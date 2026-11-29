@@ -132,7 +132,7 @@ export function PlayScreen({ onOpenHelp, hintRequests = 0, onAskHint, helpComman
         <DialogueBox dialogueId={dialogue.id} lines={dialogue.lines} activeIndex={presentation.index} onFinish={onAdvance} />
       </DialoguePlacement>}
     </div>
-    <StatusLine engine={activeEngine} learned={learnedKeycaps(session.story.flags, stage.type === 'text', stage.id)}
+    <StatusLine engine={activeEngine} learned={stageKeycaps(stage, session.story.flags)}
       textStage={Boolean(world.script) || stage.type === 'text'} restartTaught={Boolean(session.story.flags['quarry.knows-x']) || !['margin', 'lowlands', 'quarry'].includes(stage.world)}
       prompt={prompt} helpCommand={helpCommand} onOpenHelp={onOpenHelp}
       {...(hints.available && onAskHint ? { onAskHint } : {})} stuck={hints.stuck && !quiet}
@@ -176,6 +176,21 @@ export function PlayScreen({ onOpenHelp, hintRequests = 0, onAskHint, helpComman
 export function deathHint(content: StoryContent, stageId = 'margin'): string {
   return (content.dialogues.find(dialogue => dialogue.id === `${stageId}.death-hint`)
     ?? content.dialogues.find(dialogue => dialogue.id === 'margin.death-hint'))?.lines[0]?.text ?? '';
+}
+
+const KEYCAP_COMMANDS: Readonly<Record<string, string>> = { 'Ctrl-d': '<C-d>', 'Ctrl-u': '<C-u>' };
+
+/** True when the stage accepts the command a keycap shows: `4x` is `x`, `db` is `d`, `"a` is `"`, `ma` is `m`. */
+export function keycapAllowed(keycap: string, allowed: readonly string[]): boolean {
+  const command = KEYCAP_COMMANDS[keycap] ?? keycap.replace(/^[1-9][0-9]*/, '');
+  return allowed.includes(command) || allowed.includes(command.slice(0, 2)) || allowed.includes(command.charAt(0));
+}
+
+/** The keycaps a stage shows: what the player has learned, minus what the stage switches off. */
+export function stageKeycaps(stage: Stage, flags: Readonly<Record<string, boolean>>): readonly string[] {
+  const learned = learnedKeycaps(flags, stage.type === 'text', stage.id);
+  const allowed = stage.allowedCommands;
+  return allowed === undefined ? learned : learned.filter(keycap => keycapAllowed(keycap, allowed));
 }
 
 export function learnedKeycaps(flags: Readonly<Record<string, boolean>>, textStage = true, stageId = ''): readonly string[] {

@@ -220,6 +220,21 @@
   ],
   "teaches": [],
   "requires": [],
+  "allowedCommands": [
+    "h",
+    "j",
+    "k",
+    "l",
+    "w",
+    "b",
+    "e",
+    "0",
+    "$",
+    "f",
+    "t",
+    ";",
+    ","
+  ],
   "parTurns": 7,
   "solution": [
     "f",

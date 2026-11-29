@@ -71,19 +71,18 @@ it('db from (3,20) deletes only the nets and lands at (3,14), remapping Bitt and
   expect(deleted.lastEvents).toContainEqual(expect.objectContaining({ type: 'command', command: expect.objectContaining({ id: 'd', motion: 'b' }) }));
   expect(queued(deleted)).toEqual(['jetty.again']);
 });
-it.each(['x', 'dw', 'de', 'db', 'dt.'])('%s from the start bumps fixed without spending a turn', input => {
+it.each(['dw', 'de', 'db', 'dt.'])('%s from the start bumps fixed without spending a turn', input => {
   const session = start();
   const rejected = keys(session, input);
   expect(rejected.world.turn).toBe(0);
   expect(rejected.world.engine.lines).toEqual(jetty.map);
   expect(rejected.lastEvents).toEqual([{ type: 'bump', reason: 'fixed', at: expect.any(Object) }]);
 });
-it.each([13, 15])('painting %s cells into boards cannot satisfy the length-sensitive clear trigger', count => {
-  const painted = route(start(), `t.12,${count}r.`);
-  expect(painted.world.engine.lines[3]).not.toContain('c');
-  if (count === 15) expect(painted.world.engine.lines[3]).not.toContain('n');
-  expect(painted.world.engine.lines[3]?.length).toBe(jetty.map[3]?.length);
-  expect(painted.world.firedTriggers).not.toContain('jetty.clear');
+it.each(['x', 'r.'])('%s is switched off here: the piles go only with d, and painting boards is not possible', input => {
+  const rejected = keys(start(), input);
+  expect(rejected.world.turn).toBe(0);
+  expect(rejected.world.engine.lines).toEqual(jetty.map);
+  expect(rejected.lastEvents).toContainEqual(expect.objectContaining({ type: 'engine-error', error: expect.objectContaining({ code: 'not-allowed' }) }));
 });
 it.each(['nets', 'crates'])('clears both piles %s first, teaches repeat once, and never rewinds the clear flag', first => {
   const asked = dismiss(keys(start(), '<CR>'));
@@ -131,12 +130,12 @@ it('the learner clears in seven turns with all three hearts', () => {
   expect(cleared.world.hearts).toBe(3);
   expect(cleared.world.turn).toBe(7);
 });
-it('gates reject operator d but still parse dd; Port rejects y, D and insert', () => {
+it('gates reject d and dd (its allowedCommands); Port rejects y, D and insert', () => {
   const gates = dismiss(controller.resume({ stage: 'gates', story: start().story }));
   const pending = keys(gates, 'd');
   expect(pending.world.engine.pendingKeys).toEqual(['d']);
   expect(keys(pending, 'b').lastEvents).toContainEqual(expect.objectContaining({ type: 'engine-error', error: expect.objectContaining({ code: 'not-allowed' }) }));
-  expect(keys(pending, 'd').lastEvents).not.toContainEqual(expect.objectContaining({ type: 'engine-error' }));
+  expect(keys(pending, 'd').lastEvents).toContainEqual(expect.objectContaining({ type: 'engine-error', error: expect.objectContaining({ code: 'not-allowed' }) }));
   for (const input of ['yb', 'D', 'i', 'o']) {
     const after = keys(start(), input);
     expect(after.world.turn).toBe(0);

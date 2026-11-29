@@ -7,9 +7,9 @@ import { createWorldSim } from '@escape/world';
 vi.mock('../scene/FieldView.js', () => ({ FieldView: () => null }));
 vi.mock('./objectiveTarget.js', () => ({ objectiveTarget: vi.fn(() => null) }));
 import { objectiveTarget } from './objectiveTarget.js';
-import { deathHint, learnedKeycaps, PlayScreen } from './PlayScreen.js';
+import { deathHint, keycapAllowed, learnedKeycaps, PlayScreen, stageKeycaps } from './PlayScreen.js';
 import { createSession } from './session.js';
-import { stage, legend, content, lighthouse, lighthouseLegend, quarry, quarryLegend, ledger, ledgerLegend } from './content.js';
+import { stages, stage, legend, content, lighthouse, lighthouseLegend, quarry, quarryLegend, ledger, ledgerLegend } from './content.js';
 import { plainText, visibleText } from '../test-utils/visibleText';
 const storyEngine = createStoryEngine();
 const controller = createSession({ sim: createWorldSim(createEngine()), storyEngine, stage, legend, content });
@@ -167,4 +167,17 @@ it('renders the current guide as keycaps under the objective', () => {
   expect(html).toContain('Stand on ');
   expect(html).toContain('the marker');
   expect(html).toContain('<kbd>Enter</kbd>');
+});
+
+it('shows only keycaps a stage accepts: hand-written lists match allowedCommands, learned ones are filtered', () => {
+  const every = new Proxy({}, { get: () => true }) as Readonly<Record<string, boolean>>;
+  // Hand-written lists ignore flags, so every keycap in them must be a key the stage accepts.
+  for (const id of ['gallery', 'marked', 'labyrinth']) {
+    const { stage: entry } = stages.find(item => item.stage.id === id)!;
+    for (const keycap of learnedKeycaps({}, false, id)) expect(keycapAllowed(keycap, entry.allowedCommands ?? []), `${id} ${keycap}`).toBe(true);
+  }
+  const jetty = stages.find(entry => entry.stage.id === 'jetty')!.stage;
+  expect(stageKeycaps(jetty, every)).toEqual(expect.arrayContaining(['d', 'db', '.', 'Ctrl-u']));
+  expect(stageKeycaps(jetty, every)).not.toContain('x');
+  expect(stageKeycaps(jetty, every)).not.toContain('5r=');
 });
