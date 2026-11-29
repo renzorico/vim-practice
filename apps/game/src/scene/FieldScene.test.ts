@@ -956,13 +956,13 @@ it('draws the labyrinth lair and three rune variants, lights only pulled levers,
     image.texture === texture && image.x === col * 16 + 8 && image.y === line * 16 + 8);
   expect(at('field:minotaur-lair', 0, 1)).toBeDefined();
   expect(fake.images.some(image => image.texture.startsWith('field:minotaur:') || image.texture === 'field:minotaur')).toBe(false);
-  expect(at('field:rune-lever-x', 4, 8)?.alpha).toBe(0);
-  expect(at('field:rune-lever-y', 2, 9)).toBeDefined();
-  expect(at('field:rune-lever-z', 8, 2)).toBeDefined();
+  expect(at('field:rune-lever-x', 2, 9)?.alpha).toBe(0);
+  expect(at('field:rune-lever-y', 2, 2)).toBeDefined();
+  expect(at('field:rune-lever-z', 16, 3)).toBeDefined();
   const flags = { 'labyrinth.x': true };
   scene.present({ ...initial, state: { ...state, flags }, darkness: darknessFor(labyrinth, flags)! });
-  expect(at('field:rune-lever-x-lit', 4, 8)?.alpha).toBe(1);
-  expect(at('field:rune-lever-x', 2, 2)).toBeDefined();
+  expect(at('field:rune-lever-x-lit', 2, 9)?.alpha).toBe(1);
+  expect(at('field:rune-lever-x', 8, 2)).toBeDefined();
   expect(fake.images.some(image => image.texture === 'field:minotaur')).toBe(false);
 });
 

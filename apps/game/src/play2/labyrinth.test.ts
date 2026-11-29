@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createEngine, parseKeys } from '@escape/engine';
+import { findPattern } from '../../../../packages/engine/src/motions/search.js';
 import { createStoryEngine } from '@escape/story';
 import { createWorldSim, solveStage, stageReplayIssue } from '@escape/world';
 import { lintStage } from '../../../../tools/maps/lint.js';
@@ -81,11 +82,11 @@ it('below the stair the false runes lie behind you, each on a blot; the real one
 it('finds the real x behind the stair and a false x ahead; only real runes light', () => {
   const real = keys(start(), 'ma?x<CR>');
   expect(real.world.engine.marks.a).toEqual(labyrinth.start);
-  expect(real.world.engine.cursor).toEqual({ line: 4, col: 8 });
+  expect(real.world.engine.cursor).toEqual({ line: 2, col: 9 });
   expect(flags(real)).toEqual([true, false, false]);
   expect(real.queue[0]).toMatchObject({ dialogue: 'labyrinth.lever-x' });
   const falseX = keys(start(), '/x<CR>');
-  expect(falseX.world.engine.cursor).toEqual({ line: 2, col: 2 });
+  expect(falseX.world.engine.cursor).toEqual({ line: 8, col: 2 });
   expect(flags(falseX)).toEqual([false, false, false]);
   // False copies of y and z do not satisfy their real-cell triggers either.
   expect(flags(route(real, parseKeys('/y<CR>/z<CR>')))).toEqual([true, false, false]);
@@ -94,7 +95,7 @@ it('lights levers only in order, wraps backward to z, and requires a return to t
   let session = route(start(), parseKeys('ma?y<CR>?z<CR>'));
   expect(flags(session)).toEqual([false, false, false]);
   session = route(session, parseKeys('`a?x<CR>?y<CR>?z<CR>'));
-  expect(session.world.engine.cursor).toEqual({ line: 8, col: 2 });
+  expect(session.world.engine.cursor).toEqual({ line: 16, col: 3 });
   expect(flags(session)).toEqual([true, true, true]);
   expect(session.world.status).toBe('playing');
   session = dismiss(keys(dismiss(session), '`a'));
@@ -203,9 +204,9 @@ it('inherits the marked commands and keycaps, uses darker caves, and supplies di
   expect(LABYRINTH_COMMANDS).toBe(MARKED_COMMANDS);
   expect(learnedKeycaps({}, false, 'labyrinth')).toEqual(expect.arrayContaining(['ma', '`a', '?']));
   expect(darknessFor(labyrinth, {})).toEqual({ radius: 2, lights: [] });
-  expect(darknessFor(labyrinth, { 'labyrinth.x': true })).toEqual({ radius: 2, lights: [{ line: 4, col: 8 }] });
+  expect(darknessFor(labyrinth, { 'labyrinth.x': true })).toEqual({ radius: 2, lights: [{ line: 2, col: 9 }] });
   const tiles = tileGrid(labyrinth.map, labyrinthLegend);
-  for (const [line, col, rune] of [[4, 8, 'x'], [2, 9, 'y'], [8, 2, 'z'], [10, 2, 'u'], [12, 8, 'v'], [14, 5, 'w']] as const) {
+  for (const [line, col, rune] of [[2, 9, 'x'], [2, 2, 'y'], [16, 3, 'z'], [10, 2, 'u'], [12, 8, 'v'], [14, 5, 'w']] as const) {
     expect(tiles[line]?.[col]).toBe(`rune-lever-${rune}`);
     expect(SPRITES[`rune-lever-${rune}-lit`]).toBeDefined();
   }
@@ -231,9 +232,23 @@ it('finds no route without ? within 3 turns / 50 expansions, counted by simulati
   expect(steps).toBeGreaterThan(0);
   console.info(`Labyrinth without ?: ${steps} simulation steps (3 turns / 50 expansions)`);
 });
-// The full command set is too large to search, so the bound is argued and the search checks it: six sealed runes need
-// six search landings, home is reached twice and only `a lands there in one turn (no search lands on the stair), and
-// `a needs ma first: 6 + 2 + 1 = 9. The solver confirms 9 on marks plus search and finds nothing in 8.
+// The full command set is too large to search, so the bound is argued and the tests check it: six sealed runes need
+// six search landings, home is reached twice and only `a lands there in one turn (the stair ends its row, so the only
+// pattern starting there is "." and the nearest "." either way is another floor cell; a count before / or ? is
+// ignored), and `a needs ma first: 6 + 2 + 1 = 9. The solver confirms 9 on marks plus search and finds nothing in 8.
+it('no search pattern reaches the stair from the last rune of either level', () => {
+  const lines = labyrinth.map;
+  const patterns = new Set(lines.flatMap(line => Array.from(line, (_, from) => Array.from(line.slice(from), (_, length) =>
+    line.slice(from, from + length + 1))).flat()));
+  for (const from of [{ line: 16, col: 3 }, { line: 14, col: 5 }]) {
+    for (const pattern of patterns) for (const forward of [true, false]) {
+      expect(findPattern(lines, from, pattern, forward), `${forward ? '/' : '?'}${pattern}`).not.toEqual(labyrinth.start);
+    }
+  }
+  // Codex's route: a long pattern used to land on the stair and skip ma.
+  const skip = route(start(), parseKeys('?x<CR>?y<CR>?z<CR>?...########<CR>/u<CR>/v<CR>/w<CR>?...########<CR>'));
+  expect(skip.world.status).not.toBe('cleared');
+});
 it('proves par 9 on marks and search', () => {
   const vocabulary = { learnedCommands: ['m', '`', '?', '/'], flags: {} };
   const result = solveStage(sessionSolver(dependencies), labyrinth, labyrinthLegend, vocabulary, { maxTurns: labyrinth.parTurns, maxExpanded: 300_000 });
