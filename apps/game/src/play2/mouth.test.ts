@@ -58,10 +58,17 @@ it('searches deepest first, asks the Echo, wakes the stones with / and N, and cl
   expect(screen(session)).toContain('To be continued.');
 });
 it('the stones stay dark before the Echo speaks, and a plain n from the low stone lands on the blot', () => {
-  const early = keys(start(), '/o<CR>');
-  expect(early.world.engine.cursor).toEqual({ line: 1, col: 10 });
-  expect(early.world.flags['mouth.stone-back']).not.toBe(true);
+  // Every stone before the Echo speaks: the back one, the low one (the Echo's own gate), the deepest.
+  let early = start();
+  for (const [input, line, col] of [['/o<CR>', 1, 10], ['n', 7, 6], ['?o<CR>', 1, 10], ['N', 7, 6], ['?o<CR>', 1, 10], ['?o<CR>', 11, 4]] as const) {
+    early = dismiss(keys(early, input));
+    expect(early.world.engine.cursor).toEqual({ line, col });
+  }
   expect(early.world.firedTriggers).toEqual([]);
+  expect(queued(early)).toEqual([]);
+  // Visiting early does not use the stones up: after the Echo the same route still lights them.
+  const late = dismiss(route(early, [...parseKeys('?x<CR>2nn/=<CR><CR>'), ...mouth.solution.slice(-5)]));
+  expect(late.world.status).toBe('cleared');
   const low = dismiss(route(start(), [...mouth.solution.slice(0, -2)]));
   expect(low.world.flags['mouth.stone-low']).toBe(true);
   const hit = keys(low, 'n');
@@ -150,8 +157,10 @@ it('bounds the old vocabulary by expansions and counts simulation steps', () => 
   expect(steps).toBeLessThanOrEqual(2_500_000);
   console.info(`Mouth old vocabulary: ${steps} simulation steps (3 turns / 50 expansions)`);
 });
-// The full MOUTH_COMMANDS search exhausts memory; par is proven on the vocabulary that reaches the sealed crystals
-// (only search and the one step to the Echo): par finds par, one turn less finds nothing.
+// The full MOUTH_COMMANDS search exhausts memory, so the lower bound is argued and the search checks it:
+// the six crystals and stones are sealed (walking cannot reach them), so each needs its own search landing (one turn
+// each, and one landing lights at most one); the Echo talks only from (1,14), which is not a crystal, so reaching it is
+// a seventh turn. The solver then confirms 7 on the search vocabulary and finds nothing in 6.
 it('proves par 7 on the search vocabulary and replays the route', () => {
   const vocabulary = { learnedCommands: ['?', '/', 'n', 'N', 'l'], flags: {} };
   const result = solveStage(sessionSolver(dependencies), mouth, mouthLegend, vocabulary, { maxTurns: mouth.parTurns, maxExpanded: 200_000 });

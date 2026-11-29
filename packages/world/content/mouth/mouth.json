@@ -207,7 +207,7 @@
   ],
   "hints": [
     "`?x` then `Enter` searches backwards for a crystal: from the mouth it wraps round to the deepest one.",
-    "`n` repeats the search in the same direction: the next crystal up. You can't see them. Search can.",
+    "`n` repeats the search in the same direction, one match at a time. You can't see them. Search can.",
     "One crystal is a blot's, between the deep one and the middle one. `2n` skips one match: the count jumps right past it.",
     "The Echo's stones are `o`. `/o` then `Enter` finds the first one below the top crystal.",
     "`N` searches the other way: back up to the stone behind you, then again, round the end of the cave to the deepest one. A plain `n` from the low stone lands on a blot."
