@@ -162,5 +162,23 @@
   "hints": [
     "Stand anywhere in a dust word and press `daw`: it deletes the word and the space after it.",
     "Shelves 1 to 3: `daw`, then `j` and `.` repeats it. The last shelf keeps its gap: use `diw` there, not `daw`."
+  ],
+  "allowedCommands": [
+    "h",
+    "j",
+    "k",
+    "l",
+    "w",
+    "b",
+    "e",
+    "0",
+    "$",
+    "x",
+    "d",
+    ".",
+    "u",
+    "<C-r>",
+    "iw",
+    "aw"
   ]
 }

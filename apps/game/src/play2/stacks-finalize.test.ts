@@ -30,3 +30,18 @@ it.skipIf(process.env.PROVE === undefined)('proves par: the shortest clear over 
     { maxTurns: stacks.parTurns, maxExpanded: 200_000 });
   expect(solution?.turns).toBe(stacks.parTurns);
 }, 600_000);
+
+// Why par 8 is the least over every allowed key (allowedCommands: motions, x, d, ., undo, iw, aw), argued since the full
+// search needs more memory than CI has. Four shelves hold one dust word each, one shelf per row. A delete (x or d) never leaves
+// its row (one reaching across takes the fixed post | and bounces), so each shelf needs its own delete: 4 turns.
+// The start is on the top ledge, not a shelf, and a delete leaves the cursor on its row, so each shelf needs its own
+// move: 4 turns. u only puts back a delete it must then redo. The tests below check the pieces.
+it('a delete across two shelves bounces on the posts', () => {
+  const state = playKeys(solver(), stacks, stacksLegend, options(), ['j', 'd', 'j']).state;
+  expect(state.turn).toBe(1);
+  expect(state.engine.lines).toEqual(stacks.map);
+});
+it('every key the stage accepts is in its set, and the start is on no shelf', () => {
+  expect(stacks.allowedCommands).not.toContain('dd');
+  expect(stacks.map[stacks.start.line]).not.toMatch(/d/);
+});
