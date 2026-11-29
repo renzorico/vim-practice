@@ -3,17 +3,25 @@
   "world": "echo-caves",
   "type": "castle",
   "title": "The Minotaur",
-  "goalText": "Pull the three rune levers in order and get back to the stair before he finds you.",
+  "goalText": "Pull the levers behind the stair, then the ones below, ahead of it. Home before the Minotaur.",
   "map": [
     "#|###########",
+    "#####u#v###w##",
+    "#=y=####=x=###",
     "##############",
-    "#=x=####=y=###",
+    "#.....",
+    "#...",
+    "#.....",
     "##############",
-    "#.....#=x=####",
-    "#.....########",
-    "#.....#=z=#=y=#",
+    "#=x=####=z=#=y=#",
     "##############",
-    "#=z=##########",
+    "#=u=##########",
+    "##############",
+    "#######=v=####",
+    "##############",
+    "####=w=#######",
+    "##############",
+    "##=z=#########",
     "##############"
   ],
   "legend": "labyrinth",
@@ -38,6 +46,51 @@
       "every": 2,
       "damage": 0,
       "solid": true
+    },
+    {
+      "id": "blot-false-u",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 1,
+        "col": 5
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
+      "id": "blot-false-v",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 1,
+        "col": 7
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
+      "id": "blot-false-w",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 1,
+        "col": 11
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
     }
   ],
   "triggers": [
@@ -47,12 +100,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 4,
-          "col": 8
+          "line": 2,
+          "col": 9
         },
         "to": {
-          "line": 4,
-          "col": 8
+          "line": 2,
+          "col": 9
         }
       }
     },
@@ -63,11 +116,11 @@
       "area": {
         "from": {
           "line": 2,
-          "col": 9
+          "col": 2
         },
         "to": {
           "line": 2,
-          "col": 9
+          "col": 2
         }
       },
       "onlyIf": "labyrinth.x"
@@ -78,12 +131,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 8,
-          "col": 2
+          "line": 16,
+          "col": 3
         },
         "to": {
-          "line": 8,
-          "col": 2
+          "line": 16,
+          "col": 3
         }
       },
       "onlyIf": "labyrinth.y"
@@ -105,6 +158,70 @@
       "onlyIf": "labyrinth.z"
     },
     {
+      "id": "labyrinth.u",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 10,
+          "col": 2
+        },
+        "to": {
+          "line": 10,
+          "col": 2
+        }
+      },
+      "onlyIf": "labyrinth.home"
+    },
+    {
+      "id": "labyrinth.v",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 12,
+          "col": 8
+        },
+        "to": {
+          "line": 12,
+          "col": 8
+        }
+      },
+      "onlyIf": "labyrinth.u"
+    },
+    {
+      "id": "labyrinth.w",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 14,
+          "col": 5
+        },
+        "to": {
+          "line": 14,
+          "col": 5
+        }
+      },
+      "onlyIf": "labyrinth.v"
+    },
+    {
+      "id": "labyrinth.out",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 5,
+          "col": 3
+        },
+        "to": {
+          "line": 5,
+          "col": 3
+        }
+      },
+      "onlyIf": "labyrinth.w"
+    },
+    {
       "id": "labyrinth.fuse",
       "once": false,
       "on": "text",
@@ -121,7 +238,7 @@
   ],
   "teaches": [],
   "requires": [],
-  "parTurns": 5,
+  "parTurns": 9,
   "solution": [
     "m",
     "a",
@@ -135,10 +252,35 @@
     "z",
     "<CR>",
     "`",
+    "a",
+    "/",
+    "u",
+    "<CR>",
+    "/",
+    "v",
+    "<CR>",
+    "/",
+    "w",
+    "<CR>",
+    "`",
     "a"
   ],
   "hints": [
     "Each real rune lies behind you; a false one lies ahead. `?` searches backwards.",
-    "Mark the stair before you go: `ma`, and `` `a `` brings you home from any sealed chamber."
+    "Mark the stair before you go: `ma`, and `` `a `` brings you home from any sealed chamber.",
+    "Below the stair it turns round: the real runes lie ahead, and a blot sits on each false one behind you. `/` searches forwards."
+  ],
+  "allowedCommands": [
+    "h",
+    "j",
+    "k",
+    "l",
+    "m",
+    "`",
+    "'",
+    "/",
+    "?",
+    "n",
+    "N"
   ]
 }

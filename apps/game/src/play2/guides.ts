@@ -57,7 +57,7 @@ export const GUIDES: Readonly<Record<string, Readonly<Record<string, Guide>>>> =
   'caves.mouth': { crystals: use('?x', '<CR>', 'n'), echo: guide(['l', '<CR>']), stones: use('/o', '<CR>', 'N') },
   'caves.gallery': { follow: use('*', 'w') },
   'caves.marked': { fetch: use('ma', "'a", '`a'), echo: guide(['<CR>']) },
-  'caves.labyrinth': { levers: use('ma', '?', '`a') },
+  'caves.labyrinth': { levers: use('ma', '?', '`a'), down: use('/', '`a') },
   'caves.study': { index: use('<C-v>', 'V', 'v') },
   'last.page': { write: guide([':w', '<CR>']) },
 };

@@ -13,6 +13,16 @@
           "id": "levers",
           "objective": "Mark `ma`, pull `?x` `?y` `?z` (`Enter`), return `` `a ``.",
           "completeWhen": {
+            "type": "flag",
+            "flag": "labyrinth.home",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "down",
+          "objective": "Now ahead: `/u` `/v` `/w` (`Enter`), then `` `a `` home.",
+          "completeWhen": {
             "type": "stage-cleared",
             "stage": "labyrinth"
           },
@@ -71,7 +81,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The stair shudders. A way down opens\nbehind it, and the hooves stop."
+          "text": "The stair shudders. A way down opens: three\nmore runes, ahead of you this time. Hooves."
         }
       ],
       "then": []
@@ -96,7 +106,47 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "Mark the stair: `ma`. Search each rune: `?x`,\n`?y`, `?z` (+ `Enter`). Home: `` `a ``."
+          "text": "`ma`, `?x` `?y` `?z`, home `` `a ``.\nThen ahead: `/u` `/v` `/w`, home `` `a ``."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "labyrinth.lever-u",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "Below, a lever drops. The false one behind\nyou had a blot on it."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "labyrinth.lever-v",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The fifth lever. The floor tilts."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "labyrinth.lever-w",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The last one. Home, now."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "labyrinth.out",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The stair sinks all the way, and the hooves stop."
         }
       ],
       "then": []
@@ -229,6 +279,82 @@
         {
           "type": "dialogue",
           "dialogue": "labyrinth.home"
+        },
+        {
+          "type": "set-flag",
+          "flag": "labyrinth.home",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "labyrinth.u",
+      "when": {
+        "type": "trigger",
+        "trigger": "labyrinth.u"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "labyrinth.lever-u"
+        },
+        {
+          "type": "set-flag",
+          "flag": "labyrinth.u",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "labyrinth.v",
+      "when": {
+        "type": "trigger",
+        "trigger": "labyrinth.v"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "labyrinth.lever-v"
+        },
+        {
+          "type": "set-flag",
+          "flag": "labyrinth.v",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "labyrinth.w",
+      "when": {
+        "type": "trigger",
+        "trigger": "labyrinth.w"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "labyrinth.lever-w"
+        },
+        {
+          "type": "set-flag",
+          "flag": "labyrinth.w",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "labyrinth.out",
+      "when": {
+        "type": "trigger",
+        "trigger": "labyrinth.out"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "labyrinth.out"
         },
         {
           "type": "set-flag",

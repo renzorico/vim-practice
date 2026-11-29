@@ -181,8 +181,9 @@ export function deathHint(content: StoryContent, stageId = 'margin'): string {
 export function learnedKeycaps(flags: Readonly<Record<string, boolean>>, textStage = true, stageId = ''): readonly string[] {
   if (stageId === 'last-page') return ['h', 'j', 'k', 'l', 'f', 'x', 'p', 'daw', 'dd', 'u', '<C-r>', '/', ':w'];
   if (stageId === 'study') return ['h', 'j', 'k', 'l', '0', 'f', 'w', 'b', '}', '<C-v>', 'V', 'v', 'I', '$c', 'd', 'u', '<Esc>'];
-  if (stageId === 'labyrinth') return learnedKeycaps(flags, false, 'marked');
-  if (stageId === 'marked') return ['h', 'j', 'k', 'l', '/', '?', 'n', 'N', '*', '#', 'w', 'b', 'e', 'u', 'ma', '`a', "'a"];
+  // Only what each stage allows (its allowedCommands).
+  if (stageId === 'labyrinth') return ['h', 'j', 'k', 'l', '/', '?', 'n', 'N', 'ma', '`a', "'a"];
+  if (stageId === 'marked') return ['h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '$', 'ma', '`a', "'a"];
   // Only what the Gallery allows (its allowedCommands): searches and long leaps are switched off there.
   if (stageId === 'gallery') return ['h', 'j', 'k', 'l', '*', '#', 'n', 'N', 'w', 'b', 'e', '0', '$'];
   if (stageId === 'mouth') return ['h', 'j', 'k', 'l', '/', '?', 'n', 'N', 'w', 'b', 'u'];
