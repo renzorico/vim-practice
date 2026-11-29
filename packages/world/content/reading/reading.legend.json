@@ -56,6 +56,14 @@
       "walkable": true,
       "fixed": false,
       "label": "chain"
+    },
+    {
+      "char": "=",
+      "kind": "barrier",
+      "sprite": "reading-post",
+      "walkable": true,
+      "fixed": true,
+      "label": "seal"
     }
   ]
 }

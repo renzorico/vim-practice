@@ -46,9 +46,9 @@ it('enters reading after stacks.end, keeping story and starting the quest', () =
 });
 it('w lands on links; da( removes both shackles and leaves the cursor on floor', () => {
   const inside = keys(start(), 'w');
-  expect(inside.world.engine.cursor).toEqual({ line: 1, col: 5 });
+  expect(inside.world.engine.cursor).toEqual({ line: 1, col: 7 });
   const next = keys(inside, 'da(');
-  expect(next.world.engine.lines[1]).toBe('|......((cc)ccc)...(ccccc)..|');
+  expect(next.world.engine.lines[1]).toBe('|..(=)..(=)((cc)ccc)..(=)(ccccc)..|');
   expect(next.world.engine.lines[1]?.[next.world.engine.cursor.col]).toBe('.');
   expect(next.world.hearts).toBe(3);
   expect(next.world.firedTriggers).toContain('reading.first-gone');
@@ -59,29 +59,45 @@ it('w lands on links; da( removes both shackles and leaves the cursor on floor',
 });
 it.each(['d2a(', '2da('])('%s removes both nested pairs from the inner links', command => {
   const next = keys(dismiss(keys(start(), 'wda(')), `w${command}`);
-  expect(next.world.engine.lines[1]).toBe('|.........(ccccc)..|');
+  expect(next.world.engine.lines[1]).toBe('|..(=)..(=)..(=)(ccccc)..|');
   expect(next.world.hearts).toBe(3);
 });
 it('di( leaves an open shackle and sets the completion flag without repeating the hint', () => {
   const next = keys(dismiss(keys(start(), 'wda(')), 'wd2a(wdi(');
-  expect(next.world.engine.lines[1]).toBe('|.........()..|');
+  expect(next.world.engine.lines[1]).toBe('|..(=)..(=)..(=)()..|');
   expect(next.world.firedTriggers).toContain('reading.chains-gone');
   expect(queued(next)).toEqual([]);
   expect(next.story.flags['reading.chains-gone']).toBe(true);
   expect(keys(dismiss(next), '<CR>').queue[0]).toMatchObject({ dialogue: 'reading.folio-through' });
 });
+it.each(['da(', 'd%'])('%s from outside a chain reaches for the seal and bounces, without a turn', input => {
+  const next = keys(start(), input);
+  expect(next.world.turn).toBe(0);
+  expect(next.world.engine.lines).toEqual(reading.map);
+  expect(next.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump', reason: 'fixed' }));
+});
+it('da( then . for the nested chain costs a turn over d2a(', () => {
+  const session = dismiss(route(start(), parseKeys('wda(wda(.wdi(<CR>')));
+  expect(session.world.status).toBe('cleared');
+  expect(session.world.turn).toBe(reading.parTurns + 1);
+});
 it('da( on the last chain cannot satisfy the open-shackle trigger', () => {
   // da( would slide Folio's cell under the cursor: the sim cancels it (solid entity), so the
   // chain stays and the open-shackle text can never be reached this way.
   const next = keys(dismiss(keys(start(), 'wda(')), 'wd2a(wda(');
-  expect(next.world.engine.lines[1]).toBe('|.........(ccccc)..|');
+  expect(next.world.engine.lines[1]).toBe('|..(=)..(=)..(=)(ccccc)..|');
   expect(next.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump', reason: 'solid-entity' }));
   expect(next.world.firedTriggers).not.toContain('reading.chains-gone');
   expect(next.story.flags['reading.chains-gone']).not.toBe(true);
 });
+// Why par 6 is the least over every allowed key (the full search runs out of time, so this is the argument; the tests
+// around it check each step). The seals split the row into segments, each holding one target: chain 1, the nested
+// pair, Folio's chain. Any delete reaching across a segment would take a fixed seal and bounces, so each segment needs
+// its own delete (3 turns). A delete leaves the cursor in its segment, and the start is in none, so reaching each
+// segment takes its own move (3 turns). u only puts back a delete it must then redo; <C-r> needs that u first.
 it.each([
   ['objects', reading.solution, 6, READING_COMMANDS],
-  ['Stacks tools', parseKeys('w%d%w%hd%wdt)<CR>'), 9, STACKS_COMMANDS],
+  ['Stacks tools', parseKeys('w%d%w%hd%wdw<CR>'), 9, STACKS_COMMANDS],
 ] as const)('replays %s in %i turns with 3 hearts', (_label, input, turns, commands) => {
   const session = dismiss(route(start(), input));
   expect(session.world.status).toBe('cleared');
@@ -98,7 +114,7 @@ it.each([
   expect(state.hearts).toBe(3);
 });
 it.each([false, true])('shows each Folio line exclusively when chains-gone=%s', gone => {
-  let session = gone ? dismiss(route(start(), reading.solution.slice(0, -1))) : keys(start(), '30l');
+  let session = gone ? dismiss(route(start(), reading.solution.slice(0, -1))) : keys(start(), '36l');
   session = keys(session, '<CR>');
   const id = gone ? 'reading.folio-through' : 'reading.folio-wait';
   expect(queued(session)).toEqual([id]);
