@@ -21,6 +21,7 @@ export const HOOFPRINT = art((x, y) => {
 });
 const RUNES: Readonly<Record<string, readonly string[]>> = {
   x: ['101', '010', '101'], y: ['101', '010', '010'], z: ['111', '010', '111'],
+  u: ['101', '101', '111'], v: ['101', '101', '010'], w: ['101', '111', '111'],
 };
 function lever(rune: string, lit: boolean): PixelSprite {
   return art((x, y) => {

@@ -3,6 +3,16 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-11-29 · The Labyrinth: the way down
+**Who:** Opus (design, tests); Codex (review). Renzo: "Yes, Labyrinth" (audit step 3, longer stages).
+
+- **Before:** par 5. Mark the stair, `?x` `?y` `?z` to the levers behind you, `` `a `` home. The fuse (six hoofprints, turn 12) left 7 turns of slack.
+- **Now** (par 9, proven on marks plus search: 9 found, 8 none): coming home opens a way down. Three more levers `u v w`
+  lie ahead this time, so `/u` `/v` `/w`, then `` `a `` home again. Each has a false copy sealed behind you with a blot on it, so the
+  old `?` habit costs a heart. The fuse runs until the second return, so only 3 turns of slack remain: the slower
+  forward-search route upstairs clears exactly on print six.
+- Agentic lesson: a castle stage can test the world's keys by flipping the rule halfway. The same search, the other direction, against the same clock.
+
 ## 2026-11-28 · Threats for the remaining field stages
 **Who:** Opus (design, tests); Codex (review). Renzo: "Remaining stages".
 
