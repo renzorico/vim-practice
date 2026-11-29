@@ -131,7 +131,7 @@ it('seals the oil: no walk or run leaves it, only the mark does', () => {
 });
 it('offers marks immediately, rejects ma in gallery, and restores marked on Continue', () => {
   expect(stageCommands(marked)).toEqual(MARKED_COMMANDS);
-  expect(learnedKeycaps({}, false, 'marked')).toEqual(expect.arrayContaining(['ma', '`a', "'a", '/', '*']));
+  expect(learnedKeycaps({}, false, 'marked')).toEqual(['h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '$', 'ma', '`a', "'a"]);
   const before = dismiss(controller.resume({ stage: 'gallery', story: storyEngine.init(content) }));
   const after = keys(before, 'ma');
   expect(after.world.engine.marks).toEqual({});

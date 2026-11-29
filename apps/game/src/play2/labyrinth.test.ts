@@ -203,6 +203,9 @@ it('inherits the marked commands and keycaps, uses darker caves, and supplies di
   expect(stageCommands(labyrinth)).toBe(LABYRINTH_COMMANDS);
   expect(LABYRINTH_COMMANDS).toBe(MARKED_COMMANDS);
   expect(learnedKeycaps({}, false, 'labyrinth')).toEqual(expect.arrayContaining(['ma', '`a', '?']));
+  // Every keycap shown is a key the stage accepts.
+  const allowed = new Set(labyrinth.allowedCommands);
+  for (const cap of learnedKeycaps({}, false, 'labyrinth')) expect(allowed.has(cap[0]!) || allowed.has(cap), cap).toBe(true);
   expect(darknessFor(labyrinth, {})).toEqual({ radius: 2, lights: [] });
   expect(darknessFor(labyrinth, { 'labyrinth.x': true })).toEqual({ radius: 2, lights: [{ line: 2, col: 9 }] });
   const tiles = tileGrid(labyrinth.map, labyrinthLegend);
