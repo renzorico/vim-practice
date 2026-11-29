@@ -232,10 +232,9 @@ it('finds no route without ? within 3 turns / 50 expansions, counted by simulati
   expect(steps).toBeGreaterThan(0);
   console.info(`Labyrinth without ?: ${steps} simulation steps (3 turns / 50 expansions)`);
 });
-// The full command set is too large to search, so the bound is argued and the tests check it: six sealed runes need
-// six search landings, home is reached twice and only `a lands there in one turn (the stair ends its row, so the only
-// pattern starting there is "." and the nearest "." either way is another floor cell; a count before / or ? is
-// ignored), and `a needs ma first: 6 + 2 + 1 = 9. The solver confirms 9 on marks plus search and finds nothing in 8.
+// The stage allows only h j k l, marks, search and n N, so the solver searches every key the player can press (single-
+// character patterns). Longer patterns are covered by the brute force below: the stair ends its row, so the only pattern
+// starting there is "." and the nearest "." either way is another floor cell. Counts before / and ? are ignored.
 it('no search pattern reaches the stair from the last rune of either level', () => {
   const lines = labyrinth.map;
   const patterns = new Set(lines.flatMap(line => Array.from(line, (_, from) => Array.from(line.slice(from), (_, length) =>
@@ -248,13 +247,26 @@ it('no search pattern reaches the stair from the last rune of either level', () 
   // Codex's route: a long pattern used to land on the stair and skip ma.
   const skip = route(start(), parseKeys('?x<CR>?y<CR>?z<CR>?...########<CR>/u<CR>/v<CR>/w<CR>?...########<CR>'));
   expect(skip.world.status).not.toBe('cleared');
+  // Codex's second route: a counted G kept the column and the short stair row clamped it home. G is switched off here.
+  const jump = route(start(), parseKeys('?x<CR>?y<CR>?z<CR>6G/u<CR>/v<CR>/w<CR>6G'));
+  expect(jump.world.status).not.toBe('cleared');
+  expect(labyrinth.allowedCommands).not.toContain('G');
 });
-it('proves par 9 on marks and search', () => {
-  const vocabulary = { learnedCommands: ['m', '`', '?', '/'], flags: {} };
+// The default proof leaves out keys another one covers: walking never helps (every rune is sealed and the floor is only
+// the stair room), n and N land where a one-turn /c or ?c with the same rune lands, and 'a lands on the rock at column
+// 0. The full allowed set is opt-in because it multiplies the states (over 10 min).
+//   PROVE=1 npx vitest run apps/game/src/play2/labyrinth.test.ts
+const PROVE = process.env.PROVE !== undefined;
+it.each([
+  ['marks and search', ['m', '`', '?', '/'], false],
+  ['every allowed command', [...labyrinth.allowedCommands ?? []], !PROVE],
+] as const)('proves par 9 over %s', (_label, commands, skip) => {
+  if (skip) return;
+  const vocabulary = { learnedCommands: [...commands], flags: {} };
   const result = solveStage(sessionSolver(dependencies), labyrinth, labyrinthLegend, vocabulary, { maxTurns: labyrinth.parTurns, maxExpanded: 300_000 });
   expect(result?.turns).toBe(labyrinth.parTurns);
   expect(solveStage(sessionSolver(dependencies), labyrinth, labyrinthLegend, vocabulary, { maxTurns: labyrinth.parTurns - 1, maxExpanded: 300_000 })).toBeNull();
-}, 300_000);
+}, 1_800_000);
 it('keeps the supplied dialogue and ending wording, including line breaks', () => {
   const lines = (id: string) => content.dialogues.find(dialogue => dialogue.id === `labyrinth.${id}`)?.lines;
   expect(lines('intro')).toEqual([

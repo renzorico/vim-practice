@@ -269,5 +269,18 @@
     "Each real rune lies behind you; a false one lies ahead. `?` searches backwards.",
     "Mark the stair before you go: `ma`, and `` `a `` brings you home from any sealed chamber.",
     "Below the stair it turns round: the real runes lie ahead, and a blot sits on each false one behind you. `/` searches forwards."
+  ],
+  "allowedCommands": [
+    "h",
+    "j",
+    "k",
+    "l",
+    "m",
+    "`",
+    "'",
+    "/",
+    "?",
+    "n",
+    "N"
   ]
 }

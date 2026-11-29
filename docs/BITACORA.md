@@ -11,6 +11,9 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
   lie ahead this time, so `/u` `/v` `/w`, then `` `a `` home again. Each has a false copy sealed behind you with a blot on it, so the
   old `?` habit costs a heart. The fuse runs until the second return, so only 3 turns of slack remain: the slower
   forward-search route upstairs clears exactly on print six.
+- **Shortcuts Codex found and closed:** a long search pattern (`?...########`) landed on the stair and skipped `ma`, so the
+  stair now ends its row and every pattern starting there is `.` (brute-forced in a test). A counted `6G` then kept the
+  column and the short row clamped it home, so the stage allows only `h j k l m \` ' / ? n N` (audit step 4).
 - Agentic lesson: a castle stage can test the world's keys by flipping the rule halfway. The same search, the other direction, against the same clock.
 
 ## 2026-11-28 · Threats for the remaining field stages
