@@ -54,7 +54,7 @@ export const GUIDES: Readonly<Record<string, Readonly<Record<string, Guide>>>> =
   'library.archive': { file: use('dap', 'p', 'yip', 'P') },
   'library.notary': { open: use('da[', 'da{', 'dit') },
   'library.contract': { contract: use('ci"', 'ci(', 'da"', 'dap', 'cit') },
-  'caves.mouth': { crystals: use('?x', '<CR>', 'n'), echo: guide(['<CR>']) },
+  'caves.mouth': { crystals: use('?x', '<CR>', 'n'), echo: guide(['l', '<CR>']), stones: use('/o', '<CR>', 'N') },
   'caves.gallery': { follow: use('*', 'w') },
   'caves.marked': { fetch: use('ma', "'a", '`a'), echo: guide(['<CR>']) },
   'caves.labyrinth': { levers: use('ma', '?', '`a'), down: use('/', '`a') },

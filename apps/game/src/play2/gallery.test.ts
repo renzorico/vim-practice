@@ -57,8 +57,7 @@ it('replays the par route with three hearts, then dialogue, flag and ending in o
 it('keeps the Mouth ending ahead of gallery entry and carries story and quest progress', () => {
   const mouthEntry = dismiss(controller.resume({ stage: 'mouth', story: storyEngine.init(content) }));
   let session = route(mouthEntry, mouth.solution);
-  session = controller.reduce(session, '<CR>');
-  session = controller.reduce(session, '<CR>');
+  while (session.queue[0] && session.queue[0].type !== 'cutscene') session = controller.reduce(session, '<CR>');
   expect(session.world.stage).toBe('mouth');
   expect(session.queue[0]).toMatchObject({ cutscene: 'mouth.end' });
   session = controller.reduce(session, '<CR>');

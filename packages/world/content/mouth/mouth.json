@@ -3,14 +3,20 @@
   "world": "echo-caves",
   "type": "field",
   "title": "The Mouth",
-  "goalText": "Light the crystals from the deepest up, then find the echo.",
+  "goalText": "Light the crystals from the deepest up, ask the Echo, then wake the stones below.",
   "map": [
     "###################",
-    "#.......####=x=.###",
+    "#.......##o#=x=.###",
     "#.#####.###########",
     "#.#####...##=x=####",
     "#.#########.####x##",
     "#...........#=x=###",
+    "###################",
+    "#####=o=###########",
+    "###################",
+    "##########=o=######",
+    "###################",
+    "###=o=#############",
     "###################"
   ],
   "legend": "mouth",
@@ -42,6 +48,21 @@
       "at": {
         "line": 4,
         "col": 16
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
+      "id": "blot-stone",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 9,
+        "col": 11
       },
       "behaviour": {
         "type": "still"
@@ -107,6 +128,54 @@
         }
       },
       "onlyIf": "mouth.middle"
+    },
+    {
+      "id": "mouth.stone-low",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 7,
+          "col": 6
+        },
+        "to": {
+          "line": 7,
+          "col": 6
+        }
+      },
+      "onlyIf": "mouth.told"
+    },
+    {
+      "id": "mouth.stone-back",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 1,
+          "col": 10
+        },
+        "to": {
+          "line": 1,
+          "col": 10
+        }
+      },
+      "onlyIf": "mouth.stone-low"
+    },
+    {
+      "id": "mouth.stone-deep",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 11,
+          "col": 4
+        },
+        "to": {
+          "line": 11,
+          "col": 4
+        }
+      },
+      "onlyIf": "mouth.stone-back"
     }
   ],
   "scripts": [],
@@ -118,7 +187,7 @@
   ],
   "teaches": [],
   "requires": [],
-  "parTurns": 4,
+  "parTurns": 7,
   "solution": [
     "?",
     "x",
@@ -129,11 +198,18 @@
     "/",
     "=",
     "<CR>",
-    "<CR>"
+    "<CR>",
+    "/",
+    "o",
+    "<CR>",
+    "N",
+    "N"
   ],
   "hints": [
     "`?x` then `Enter` searches backwards for a crystal: from the mouth it wraps round to the deepest one.",
-    "`n` repeats the search in the same direction: the next crystal up. You can't see them. Search can.",
-    "One crystal is a blot's, between the deep one and the middle one. `2n` skips one match: the count jumps right past it."
+    "`n` repeats the search in the same direction, one match at a time. You can't see them. Search can.",
+    "One crystal is a blot's, between the deep one and the middle one. `2n` skips one match: the count jumps right past it.",
+    "The Echo's stones are `o`. `/o` then `Enter` finds the first one below the top crystal.",
+    "`N` searches the other way: back up to the stone behind you, then again, round the end of the cave to the deepest one. A plain `n` from the low stone lands on a blot."
   ]
 }

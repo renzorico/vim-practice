@@ -136,6 +136,9 @@ enemy should come with a story beat); the Labyrinth's threat stays the fuse.
 **Update 2026-11-29 (the Labyrinth):** par 5 to 9 (proven on `m ` ? /`). Home opens a lower level whose levers lie
 ahead (`/`), each with a false copy behind on a blot; the fuse runs until the second return home.
 
+**Update 2026-11-29 (the Mouth):** par 4 to 7 (proven on `? / n N l`). A second chamber of sealed stones needs `/o`,
+then `N` twice (the second wraps round); the Echo must be asked first, and a plain `n` from the low stone hits a blot.
+
 ## Findings, worst first
 
 1. **Stages are short.** Seven of the 22 field and castle stages clear in 4 turns or fewer (Quarry Road 3, Shaft 3,
