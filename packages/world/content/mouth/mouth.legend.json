@@ -40,6 +40,14 @@
       "walkable": true,
       "fixed": true,
       "label": "crystal"
+    },
+    {
+      "char": "o",
+      "kind": "object",
+      "sprite": "crystal-dark",
+      "walkable": true,
+      "fixed": true,
+      "label": "stone"
     }
   ]
 }

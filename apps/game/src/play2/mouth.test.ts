@@ -10,6 +10,7 @@ import { createSession, MOUTH_COMMANDS, NOTARY_COMMANDS, stageCommands, type Ses
 import { sessionSolver } from './solver.js';
 import { learnedKeycaps, PlayScreen } from './PlayScreen.js';
 import { readProgress, saveProgress } from './progress.js';
+import { plainText, visibleText } from '../test-utils/visibleText';
 vi.mock('../scene/FieldView.js', () => ({ FieldView: () => null }));
 const sim = createWorldSim(createEngine());
 const storyEngine = createStoryEngine();
@@ -30,7 +31,7 @@ const queued = (session: Session) => session.queue.flatMap(item => item.type ===
 const screen = (session: Session) => renderToStaticMarkup(createElement(PlayScreen, {
   session, stage: mouth, legend: mouthLegend, content, objectives: [], showSource: false, onAdvance: () => {},
 }));
-it('searches deepest first, repeats backwards and clears in four turns with three hearts', () => {
+it('searches deepest first, asks the Echo, wakes the stones with / and N, and clears in seven turns', () => {
   let session = keys(start(), '?x');
   expect(session.world.engine.commandLine).toBe('?x');
   expect(screen(session)).toContain('?x');
@@ -41,10 +42,38 @@ it('searches deepest first, repeats backwards and clears in four turns with thre
     expect(queued(session)).toEqual(['mouth.lit-' + flag]);
   }
   session = dismiss(route(session, parseKeys('l<CR>')));
+  expect(session.world.flags['mouth.told']).toBe(true);
+  expect(session.world.status).toBe('playing');
+  for (const [input, line, col, flag, dialogue] of [['/o<CR>', 7, 6, 'stone-low', 'lit-low'], ['N', 1, 10, 'stone-back', 'lit-back'],
+    ['N', 11, 4, 'stone-deep', 'lit-deep-stone']] as const) {
+    session = keys(dismiss(session), input);
+    expect(session.world.engine.cursor).toEqual({ line, col });
+    expect(session.world.flags['mouth.' + flag]).toBe(true);
+    expect(queued(session)).toEqual(['mouth.' + dialogue]);
+  }
+  session = dismiss(session);
   expect(session.world.status).toBe('cleared');
-  expect(session.world.turn).toBe(4);
+  expect(session.world.turn).toBe(7);
   expect(session.world.hearts).toBe(3);
   expect(screen(session)).toContain('To be continued.');
+});
+it('the stones stay dark before the Echo speaks, and a plain n from the low stone lands on the blot', () => {
+  // Every stone before the Echo speaks: the back one, the low one (the Echo's own gate), the deepest.
+  let early = start();
+  for (const [input, line, col] of [['/o<CR>', 1, 10], ['n', 7, 6], ['?o<CR>', 1, 10], ['N', 7, 6], ['?o<CR>', 1, 10], ['?o<CR>', 11, 4]] as const) {
+    early = dismiss(keys(early, input));
+    expect(early.world.engine.cursor).toEqual({ line, col });
+  }
+  expect(early.world.firedTriggers).toEqual([]);
+  expect(queued(early)).toEqual([]);
+  // Visiting early does not use the stones up: after the Echo the same route still lights them.
+  const late = dismiss(route(early, [...parseKeys('?x<CR>2nn/=<CR><CR>'), ...mouth.solution.slice(-5)]));
+  expect(late.world.status).toBe('cleared');
+  const low = dismiss(route(start(), [...mouth.solution.slice(0, -2)]));
+  expect(low.world.flags['mouth.stone-low']).toBe(true);
+  const hit = keys(low, 'n');
+  expect(hit.world.engine.cursor).toEqual({ line: 9, col: 11 });
+  expect(hit.world.hearts).toBe(2);
 });
 it('does not consume out-of-order triggers, and N reverses a forward search (2N past the blot)', () => {
   let session = keys(start(), '/x<CR>');
@@ -66,16 +95,17 @@ it('a plain n from the deep crystal lands on the blot and costs a heart', () => 
   expect(hit.world.hearts).toBe(2);
 });
 it.each([false, true])('shows every Echo line exclusively with top lit=%s', lit => {
-  let session = lit ? dismiss(route(start(), mouth.solution.slice(0, -1))) : keys(start(), '/x<CR>l');
+  let session = lit ? dismiss(route(start(), mouth.solution.slice(0, 9))) : keys(start(), '/x<CR>l');
   session = keys(session, '<CR>');
   const id = lit ? 'mouth.echo-through' : 'mouth.echo-wait';
   expect(queued(session)).toEqual([id]);
   for (const line of content.dialogues.find(item => item.id === id)!.lines) {
-    expect(screen(session)).toContain(line.text.replaceAll("'", '&#x27;'));
+    expect(visibleText(screen(session))).toContain(plainText(line.text));
     session = controller.reduce(session, '<CR>');
   }
-  expect(session.story.flags['mouth.through'] === true).toBe(lit);
-  if (lit) expect(session.queue[0]).toMatchObject({ cutscene: 'mouth.end' });
+  expect(session.story.flags['mouth.told'] === true).toBe(lit);
+  expect(session.story.flags['mouth.through']).not.toBe(true);
+  expect(session.world.status).toBe('playing');
 });
 it('gates search to the Mouth and keeps insert out of field stages', () => {
   expect(stageCommands(mouth)).toEqual(MOUTH_COMMANDS);
@@ -124,20 +154,22 @@ it('bounds the old vocabulary by expansions and counts simulation steps', () => 
   expect(solveStage(observed, mouth, mouthLegend, { learnedCommands: NOTARY_COMMANDS, flags: {} },
     { maxTurns: 3, maxExpanded: 50 })).toBeNull();
   expect(steps).toBeGreaterThan(0);
-  expect(steps).toBeLessThanOrEqual(1_400_000);
+  expect(steps).toBeLessThanOrEqual(2_500_000);
   console.info(`Mouth old vocabulary: ${steps} simulation steps (3 turns / 50 expansions)`);
 });
-// The full MOUTH_COMMANDS search exhausts memory before depth 4; par is proven on the
-// focused vocabulary below (a test must not pin a solver limit: it would break when the solver improves).
-it('finds and replays a four-turn route with a focused search vocabulary', () => {
-  const result = solveStage(sessionSolver(dependencies), mouth, mouthLegend,
-    { learnedCommands: ['?', 'n', 'l'], flags: {} }, { maxTurns: 4, maxExpanded: 1000 });
-  expect(result).not.toBeNull();
+// The full MOUTH_COMMANDS search exhausts memory, so the lower bound is argued and the search checks it:
+// the six crystals and stones are sealed (walking cannot reach them), so each needs its own search landing (one turn
+// each, and one landing lights at most one); the Echo talks only from (1,14), which is not a crystal, so reaching it is
+// a seventh turn. The solver then confirms 7 on the search vocabulary and finds nothing in 6.
+it('proves par 7 on the search vocabulary and replays the route', () => {
+  const vocabulary = { learnedCommands: ['?', '/', 'n', 'N', 'l'], flags: {} };
+  const result = solveStage(sessionSolver(dependencies), mouth, mouthLegend, vocabulary, { maxTurns: mouth.parTurns, maxExpanded: 200_000 });
+  expect(result?.turns).toBe(mouth.parTurns);
   if (!result) throw new Error('No focused route');
-  expect(result.turns).toBe(4);
   expect(dismiss(route(start(), result.keys)).world.status).toBe('cleared');
+  expect(solveStage(sessionSolver(dependencies), mouth, mouthLegend, vocabulary, { maxTurns: mouth.parTurns - 1, maxExpanded: 200_000 })).toBeNull();
   console.info('Mouth focused solver:', result);
-});
+}, 120_000);
 
 it('seals every crystal and the Echo off from walking', () => {
   const reachable = new Set<string>();
@@ -153,5 +185,5 @@ it('seals every crystal and the Echo off from walking', () => {
       pending.push({ line: line!, col: col! });
     }
   }
-  for (const cell of ['5:14', '3:13', '1:13', '1:14', '1:15']) expect(reachable.has(cell)).toBe(false);
+  for (const cell of ['5:14', '3:13', '1:13', '1:14', '1:15', '7:6', '1:10', '9:11', '11:4']) expect(reachable.has(cell)).toBe(false);
 });
