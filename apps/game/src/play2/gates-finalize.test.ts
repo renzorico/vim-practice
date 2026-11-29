@@ -16,3 +16,15 @@ it.each([['Gates', ['h', 'l', 'G', '%']], ['old motions', ['h', 'l', 'G']]] as c
   if (!solution) throw new Error('No solution within search budget');
   expect(playKeys(solver, gates, gatesLegend, options, solution.keys).state.status).toBe('cleared');
 }, 120_000);
+
+// The stage allows only h j k l 0 $ gg G % and the scrolls (allowedCommands), so this searches every key the player can
+// press. Uniform-cost search: the first clear returned is the shortest. With w b e and the finds allowed, it found a
+// 7-turn route (3% for h %, 62e across rows); those keys are now off. Opt-in: measured 2.7 min, 73,721 states (2026-11-29).
+//   PROVE=1 npx vitest run apps/game/src/play2/gates-finalize
+it.skipIf(process.env.PROVE === undefined)('proves par over every allowed command', () => {
+  const solver = sessionSolver({ sim: createWorldSim(createEngine()), storyEngine: createStoryEngine(), content,
+    stage: gates, legend: gatesLegend });
+  const solution = solveStage(solver, gates, gatesLegend, { learnedCommands: [...gates.allowedCommands ?? []], flags: {} },
+    { maxTurns: gates.parTurns, maxExpanded: 200_000 });
+  expect(solution?.turns).toBe(gates.parTurns);
+}, 1_800_000);

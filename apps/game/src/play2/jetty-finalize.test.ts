@@ -25,3 +25,13 @@ it('finds and replays the teaching route in six turns', () => {
   expect(solution?.turns).toBe(jetty.parTurns);
   expect(solution?.keys).toEqual(jetty.solution);
 });
+
+// The stage allows only motions, the finds, d, dd, ., undo and the scrolls (allowedCommands), so this searches every key the
+// player can press. The search is uniform-cost, so the first clear it returns is the shortest. Opt-in: measured 12 min,
+// 49,664 states (2026-11-29).
+//   PROVE=1 npx vitest run apps/game/src/play2/jetty-finalize
+it.skipIf(process.env.PROVE === undefined)('proves par over every allowed command', () => {
+  const solution = solveStage(solver(), jetty, portLegend, { learnedCommands: [...jetty.allowedCommands ?? []], flags: {} },
+    { maxTurns: jetty.parTurns, maxExpanded: 100_000 });
+  expect(solution?.turns).toBe(jetty.parTurns);
+}, 1_800_000);

@@ -4,20 +4,18 @@ import { createStoryEngine } from '@escape/story';
 import { createWorldSim, playKeys, solveStage } from '@escape/world';
 import { canopy, canopyLegend, content } from './content.js';
 import { sessionSolver } from './solver.js';
-import { LOWLANDS_COMMANDS, WORDWOOD_COMMANDS } from './session.js';
+import { LOWLANDS_COMMANDS } from './session.js';
 
-// Every Wordwood tile is fixed, so x, r and dd never change the canopy (canopy.test.ts checks it)
-// and u, <C-r> and . have nothing to act on. Searching the motions is therefore a full proof;
-// leaving the edits out avoids the solver's undo-history memory cost.
-const EDITS = new Set(['x', 'r', 'dd', 'u', '<C-r>', '.']);
-const MOTIONS = WORDWOOD_COMMANDS.filter(command => !EDITS.has(command));
+// The stage allows only motions and the finds (allowedCommands; every tile is fixed, so edits had nothing to act on).
+// Searching them is a full proof: the search is uniform-cost, so the first clear it returns is the shortest.
+const MOTIONS = [...canopy.allowedCommands ?? []];
 // Opt-in since the fast blot on the bottom branch (it moves every turn) multiplies the states: over 20 min.
 //   PROVE=1 npx vitest run apps/game/src/play2/canopy-finalize
 const PROVE = process.env.PROVE !== undefined;
 const solver = () => sessionSolver({ sim: createWorldSim(createEngine()), storyEngine: createStoryEngine(), content,
   stage: canopy, legend: canopyLegend });
 
-it.skipIf(!PROVE)('proves par over every learned motion (edits cannot change the canopy)', () => {
+it.skipIf(!PROVE)('proves par over every allowed command', () => {
   const solution = solveStage(solver(), canopy, canopyLegend, { learnedCommands: MOTIONS, flags: {} },
     { maxTurns: 8, maxExpanded: 200_000 });
   expect(solution?.turns).toBe(canopy.parTurns);

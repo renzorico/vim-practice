@@ -35,6 +35,17 @@ describe('allowedCommands', () => {
     expect(state.cursor).toEqual({ line: 0, col: 0 });
   });
 
+  it('checks the motion after an operator as a command of its own', () => {
+    const blocked = play(['a.bc'], '$dT.', { allowedCommands: ['$', 'd'] });
+    expect(blocked.steps.at(-1)?.error?.code).toBe('not-allowed');
+    expect(blocked.state.lines).toEqual(['a.bc']);
+    const allowed = play(['a.bc'], '$dT.', { allowedCommands: ['$', 'd', 'T'] });
+    expect(allowed.steps.at(-1)?.error).toBeNull();
+    expect(allowed.state.lines).toEqual(['a.c']);
+    // dd is the operator doubled, not a motion.
+    expect(play(['a', 'b'], 'dd', { allowedCommands: ['dd'] }).state.lines).toEqual(['b']);
+  });
+
   it('lets "/" open search but checks the completed search', () => {
     const { steps } = play(['one two'], '/two<CR>', { allowedCommands: ['w'] });
     expect(steps[0]?.error).toBeNull();

@@ -3,6 +3,20 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-11-29 · Small key sets, pass 1: Canopy, Gates, Jetty
+**Who:** Opus (sets, proofs); Codex (review). Renzo: "Small key sets" (audit step 4).
+
+- Each stage now lists the keys it accepts (`allowedCommands`), so the solver can search every key a player can press.
+  The search is uniform-cost, so the first clear it returns is the shortest: a full proof, opt-in where it is slow.
+- **Canopy** (par 7): motions and the finds. Its opt-in proof already searched exactly these keys.
+- **Gates** (par 8): `h j k l 0 $ gg G %` and the scrolls. With `w b e` and the finds allowed, the proof found a
+  7-turn route (`3%` for `h %`, and `62e` across rows), so those are off. Proven over the set: 2.7 min.
+- **Jetty** (par 6): motions, the finds, `d dd .`, undo and the scrolls. Proven over the set: 12 min.
+- **Keycaps** are now filtered by each stage's set, so switched-off keys no longer show.
+- **Engine:** the motion after an operator is now checked against the set as a command of its own (Codex found `dT.`
+  deleting the Jetty's nets with `T` off). Before, the solver's "every key" search could miss what the engine accepted.
+- Agentic lesson: a full proof is only as good as its key list. Widening the list is what found the shortcut.
+
 ## 2026-11-29 · The Labyrinth: the way down
 **Who:** Opus (design, tests); Codex (review). Renzo: "Yes, Labyrinth" (audit step 3, longer stages).
 
