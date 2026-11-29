@@ -13,6 +13,8 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
   7-turn route (`3%` for `h %`, and `62e` across rows), so those are off. Proven over the set: 2.7 min.
 - **Jetty** (par 6): motions, the finds, `d dd .`, undo and the scrolls. Proven over the set: 12 min.
 - **Keycaps** are now filtered by each stage's set, so switched-off keys no longer show.
+- **Engine:** the motion after an operator is now checked against the set as a command of its own (Codex found `dT.`
+  deleting the Jetty's nets with `T` off). Before, the solver's "every key" search could miss what the engine accepted.
 - Agentic lesson: a full proof is only as good as its key list. Widening the list is what found the shortcut.
 
 ## 2026-11-29 · The Labyrinth: the way down

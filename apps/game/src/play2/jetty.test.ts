@@ -184,3 +184,9 @@ it.each([
   }
   expect(queued(session)).not.toContain(`jetty.${id}`);
 });
+it('checks the motion after d against the stage: dT. is off because T is (Codex found it deleted the nets)', () => {
+  const session = keys(start(), 'b');
+  const rejected = keys(session, 'dT.');
+  expect(rejected.world.engine.lines).toEqual(session.world.engine.lines);
+  expect(rejected.lastEvents).toContainEqual(expect.objectContaining({ type: 'engine-error', error: expect.objectContaining({ code: 'not-allowed' }) }));
+});

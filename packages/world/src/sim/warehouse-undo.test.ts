@@ -9,7 +9,7 @@ import legendJson from '../../content/warehouse/warehouse.legend.json';
 const stage = parseStage(warehouseJson);
 const legend = parseLegend(legendJson);
 const sim = createWorldSim(createEngine());
-const options = { learnedCommands: ['y', 'p', 'u', '<C-r>', 'x', 'h', 'f'], flags: {} };
+const options = { learnedCommands: ['y', 'p', 'u', '<C-r>', 'x', 'h', 'f', 't'], flags: {} };
 function run(state: WorldState, input: string) {
   let next = { state, events: [] as ReturnType<typeof sim.step>['events'] };
   for (const key of parseKeys(input)) next = sim.step(next.state, key, stage, legend, options);

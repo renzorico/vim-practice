@@ -327,6 +327,8 @@ function stepNormal(state: EngineState, key: Key, options: EngineOptions | undef
   if (id !== '<Esc>' && !opensCommandLine && !isAllowed(commandId, options) && !(operator !== null && isTextObject(id) && isAllowed(operator, options) && isAllowed(id, options))) return result(clean, [], notAllowed(commandId));
 
   if (operator !== null) {
+    // The motion after an operator is a command of its own: `dT.` needs `T` allowed, as `di(` needs `i(`.
+    if (!opensCommandLine && !isTextObject(id) && id !== `${operator}${operator}` && !isAllowed(id, options)) return result(clean, [], notAllowed(id));
     if ((id === '/' || id === '?') && !isAllowed(commandId, options)) return result(clean, [], notAllowed(commandId));
     if ((id === '/' || id === '?') && !isAllowed(id, options)) return result(clean, [], notAllowed(id));
     const total = count === null && operatorCount === null ? null : Math.min((count ?? 1) * (operatorCount ?? 1), MAX_COUNT);
