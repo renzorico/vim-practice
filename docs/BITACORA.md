@@ -3,6 +3,16 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-11-29 · The Mouth: a second chamber of stones
+**Who:** Opus (design, tests); Codex (review). Renzo: "continue with the next" (audit step 3, longer stages).
+
+- **Before:** par 4. Light three crystals with `?x`, `2n`, `n`, talk to the Echo, done. `N` was taught and never needed.
+- **Now** (par 7, proven on the search vocabulary: 7 found, 6 none): the Echo's words open a second chamber of three
+  sealed stones (`o`). `/o` wakes the low one, `N` the one sealed behind you on the top row, and `N` again wraps round
+  the end of the cave to the deepest. Talking to the Echo is required: the stones stay dark until she speaks.
+- **Threat:** a blot squats on a dead stone just past the low one. A plain `n` from there lands on it; `N` goes back.
+- Agentic lesson: the cheapest second room reuses the first one's mechanic in the other direction. Here, search backwards, then forwards, then backwards with wrap-round.
+
 ## 2026-11-28 · Threats for the remaining field stages
 **Who:** Opus (design, tests); Codex (review). Renzo: "Remaining stages".
 

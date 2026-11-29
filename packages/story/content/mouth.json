@@ -38,6 +38,16 @@
           "id": "echo",
           "objective": "Talk to the Echo by the top crystal: `l`, then `Enter`.",
           "completeWhen": {
+            "type": "flag",
+            "flag": "mouth.told",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "stones",
+          "objective": "Wake the stones below: `/o` `Enter`, then `N`, then `N` again.",
+          "completeWhen": {
             "type": "stage-cleared",
             "stage": "mouth"
           },
@@ -112,12 +122,53 @@
         {
           "speaker": "npc",
           "name": "Echo",
-          "text": "You found me without seeing me. The Scribe was\ngood at that. Say something? I'll say it back."
+          "text": "You found me without seeing me.\nBelow us, three stones still sleep."
         },
         {
           "speaker": "npc",
           "name": "Echo",
-          "text": "The Scribe's words echo through the gallery.\nThe right ones come back twice. Follow them."
+          "text": "Call `/o`: the first one down. `N` goes back\nto the one behind you. `N` again: the deepest."
+        }
+      ],
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "mouth.told",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "mouth.lit-low",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "A stone answers, far below."
+        },
+        {
+          "speaker": "system",
+          "text": "Past it, a blot squats on a dead stone.\n`n` goes on down to it. `N` goes back."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "mouth.lit-back",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The stone behind you, sealed in the rock, wakes."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "mouth.lit-deep-stone",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "Echo",
+          "text": "...deepest. The Scribe's words echo through\nthe gallery. The right ones come back twice."
         }
       ],
       "then": [
@@ -245,6 +296,63 @@
         }
       ],
       "onlyIf": "mouth.top"
+    },
+    {
+      "id": "mouth.stone-low",
+      "when": {
+        "type": "trigger",
+        "trigger": "mouth.stone-low"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "mouth.lit-low"
+        },
+        {
+          "type": "set-flag",
+          "flag": "mouth.stone-low",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "mouth.stone-back",
+      "when": {
+        "type": "trigger",
+        "trigger": "mouth.stone-back"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "mouth.lit-back"
+        },
+        {
+          "type": "set-flag",
+          "flag": "mouth.stone-back",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "mouth.stone-deep",
+      "when": {
+        "type": "trigger",
+        "trigger": "mouth.stone-deep"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "mouth.lit-deep-stone"
+        },
+        {
+          "type": "set-flag",
+          "flag": "mouth.stone-deep",
+          "value": true
+        }
+      ]
     },
     {
       "id": "mouth.end",
