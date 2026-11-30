@@ -174,3 +174,5 @@ it('lints Customs and replays every stage', () => {
   expect(lintStage(customs, customsLegend)).toEqual([]);
   for (const { stage, legend } of stages) expect(stageReplayIssue(sessionSolver({ sim, storyEngine, content, stage, legend }), stage, legend, { learnedCommands: stageCommands(stage), flags: {} }), stage.id).toBeNull();
 });
+// Par 16 is the best known over the stage's set (allowedCommands: motions, finds, x, ., d, y, p, ", undo). Even a
+// search under par capped at 20,000 states runs out of a 6 GB heap: the registers multiply the states (2026-11-30).

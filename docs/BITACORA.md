@@ -3,6 +3,16 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-11-30 · Small key sets, pass 3: the Port
+**Who:** Opus (sets); Codex (review). Renzo: "continue with the next" (audit step 4).
+
+- **Warehouse** (par 15), **Customs** (16), **Counter** (12): motions, the finds, `x`, `.`, `y` `p`, undo; Customs adds
+  `d`, and Customs and the Counter add `"`. `r` is off (it could only repaint cargo inside a tally). `x` stays so a
+  misplaced paste can be cleared.
+- Pars are best known, not proven: the Warehouse's search under par (20,000 states) found nothing; for Customs and the
+  Counter even that runs out of a 6 GB heap, because registers multiply the states.
+- Agentic lesson: say which pars are proven and which are only best known. A reviewer can then pick where to dig.
+
 ## 2026-11-30 · Small key sets, pass 2: the Library
 **Who:** Opus (sets, proofs, Reading fix); Codex (review). Renzo: "continue with the next" (audit step 4).
 

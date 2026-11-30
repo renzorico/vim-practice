@@ -204,3 +204,5 @@ it('old commands cannot stock shelves, and r is switched off here', () => {
     }
   }
 });
+// Par 15 is the best known over the stage's set (allowedCommands: motions, finds, x, ., y, p, undo). A search under par
+// capped at 20,000 states found no clear (2026-11-30, 9.6 min); a full search is out of reach.
