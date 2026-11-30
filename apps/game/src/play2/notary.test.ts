@@ -159,8 +159,8 @@ it('clear wins on clause seven: no fuse line or damage; Q lights only after the 
   expect(dismiss(session).world.hearts).toBe(3);
 });
 
-it('a route that avoids the new objects takes 17 turns and dies to the fuse at turn 14', () => {
-  const avoiding = parseKeys('3Gldt.5Gdt.7Gf>ldiw9Gdiw11Gdiw13G0ldt.');
+it('a route that avoids the new objects (counted dl, lining up first) dies to the fuse at turn 14', () => {
+  const avoiding = parseKeys('3Gld5l5Gd5l7G3ld4l9G2hd3l11Gd3l13Ghd11l');
   const fused = route(start(), avoiding);
   expect(fused.world.turn).toBe(14);
   expect(fused.queue[0]).toMatchObject({ dialogue: 'notary.fuse' });

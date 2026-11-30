@@ -30,3 +30,17 @@ it.skipIf(process.env.PROVE === undefined)('no route clears in fewer turns than 
   expect(found).toBeNull();
   expect(steps).toBeLessThan(SEARCH_CAP);
 }, 1_800_000);
+
+// Why par 12 is the least over every allowed key (allowedCommands: motions, gg G, d, ., undo and the bracket and tag
+// objects), argued since the full search runs out of heap. Six locks sit on six rows, split by rows of fixed rock.
+// A delete never leaves its row (a linewise one takes the rock and bounces; a text object seeks only along its own
+// row), so each lock needs its own delete: 6 turns. The start row holds no lock and a delete leaves the cursor on its
+// row, so each lock needs its own move: 6 turns. u only puts back a delete it must then redo.
+it('a linewise delete across two lock rows bounces on the rock', () => {
+  const state = playKeys(solver(), notary, notaryLegend, options, ['3', 'G', 'd', 'j']).state;
+  expect(state.turn).toBe(1);
+  expect(state.engine.lines).toEqual(notary.map);
+});
+it('the start row holds no lock', () => {
+  expect(notary.map[notary.start.line]).not.toMatch(/[[{<]/);
+});

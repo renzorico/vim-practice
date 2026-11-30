@@ -122,5 +122,30 @@
   "hints": [
     "`da[` takes a lock whole; `di[` empties it and keeps the lock. Same for `da{` and `di{`. `dit` empties a tag, `dat` removes it whole.",
     "`3G` goes straight to row 3; each lock, seal and tag is found from the stair."
+  ],
+  "allowedCommands": [
+    "h",
+    "j",
+    "k",
+    "l",
+    "w",
+    "b",
+    "e",
+    "0",
+    "$",
+    "gg",
+    "G",
+    "d",
+    ".",
+    "u",
+    "<C-r>",
+    "i[",
+    "a[",
+    "i{",
+    "a{",
+    "iB",
+    "aB",
+    "it",
+    "at"
   ]
 }
