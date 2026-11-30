@@ -98,5 +98,31 @@
     "`yip` copies a shelf without its empty row. Count up with `6k`, then `G` and `k` to the gap by the door.",
     "The gap already has empty rows on both sides: `P` above it keeps both. `yap` would bring a third one.",
     "A blot sleeps in the empty row under the atlases. A counted `6k` passes over it; `{` or single `k`s stop on it."
+  ],
+  "allowedCommands": [
+    "h",
+    "j",
+    "k",
+    "l",
+    "w",
+    "b",
+    "e",
+    "0",
+    "$",
+    "{",
+    "}",
+    "gg",
+    "G",
+    "d",
+    "dd",
+    "y",
+    "yy",
+    "p",
+    "P",
+    ".",
+    "u",
+    "<C-r>",
+    "ip",
+    "ap"
   ]
 }
