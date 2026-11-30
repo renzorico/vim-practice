@@ -6,7 +6,8 @@ import type { WorldState } from '../types.js';
 import warehouseJson from '../../content/warehouse/warehouse.json';
 import legendJson from '../../content/warehouse/warehouse.legend.json';
 
-const stage = parseStage(warehouseJson);
+// The stage's own key set is not under test here: undo over fixed tiles is.
+const { allowedCommands: _ownKeys, ...stage } = parseStage(warehouseJson);
 const legend = parseLegend(legendJson);
 const sim = createWorldSim(createEngine());
 const options = { learnedCommands: ['y', 'p', 'u', '<C-r>', 'x', 'h', 'f', 't'], flags: {} };

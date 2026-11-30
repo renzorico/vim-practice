@@ -63,7 +63,8 @@ describe('authored objective guides', () => {
         let state = engine.init(['one two (three) [four] {five} <b>six</b>', 'next']);
         for (const key of guide.keys.flatMap(keysOf)) {
           // Interact and save are app/world controls rather than stage Vim commands.
-          const result = engine.step(state, key, { allowedCommands: [...stageCommands(stage), ':w'] });
+          const allowed = stageCommands(stage).filter(command => stage.allowedCommands?.includes(command) ?? true);
+          const result = engine.step(state, key, { allowedCommands: [...allowed, ':w'] });
           expect(result.error?.code, `${questId}/${stepId}: ${guide.keys.join(' ')}`).not.toBe('not-allowed');
           state = result.state;
         }

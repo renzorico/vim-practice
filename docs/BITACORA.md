@@ -3,6 +3,20 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-11-30 · Small key sets, pass 3: the Port
+**Who:** Opus (sets); Codex (review). Renzo: "continue with the next" (audit step 4).
+
+- **Warehouse** (par 15 to 12), **Customs** (16 to 14), **Counter** (12): motions, the finds, `x`, `.`, `y` `p`, undo; Customs adds
+  `d`, and Customs and the Counter add `"`. `r` is off (it could only repaint cargo inside a tally). `x` stays so a
+  misplaced paste can be cleared.
+- **Codex beat two pars** with counted word motions across rows (`10b`, `12w`, `8b`): the Warehouse in 12 and Customs in
+  14. They worked before the key sets too, and `w` and `b` cannot go (`yw` and `db` need them), so par drops to those
+  routes. The hints' walk (`2j`, `4kl`) still clears, at the old 15 and 16, with every heart.
+- Pars are best known, not proven: the Warehouse's capped search under 15 found nothing, yet missed the 12, so it is no
+  bound; for Customs and the Counter even that search runs out of a 6 GB heap, because registers multiply the states.
+- Guides are now checked against each stage's own set, the moment-to-moment Port guides included.
+- Agentic lesson: say which pars are proven and which are only best known. A reviewer can then pick where to dig.
+
 ## 2026-11-30 · Small key sets, pass 2: the Library
 **Who:** Opus (sets, proofs, Reading fix); Codex (review). Renzo: "continue with the next" (audit step 4).
 

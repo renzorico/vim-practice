@@ -145,5 +145,27 @@
     "A count before `p` puts it that many times: `\"a8p` puts what `\"a` holds, eight times.",
     "Yank both on the way down: `\"ayl` on the oil, `\"byl` on the rope. Then the crates: `\"a8p`, `\"b8p`, `\"a4p`, `\"b4p`.",
     "A blot sits in the column above the counter. `2j` jumps past it; `j` twice stops on it."
+  ],
+  "allowedCommands": [
+    "h",
+    "j",
+    "k",
+    "l",
+    "w",
+    "b",
+    "e",
+    "0",
+    "$",
+    "f",
+    "t",
+    ";",
+    ",",
+    "y",
+    "p",
+    "\"",
+    "x",
+    ".",
+    "u",
+    "<C-r>"
   ]
 }

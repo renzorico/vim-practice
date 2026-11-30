@@ -136,12 +136,12 @@ it.each([false, true])('presents every Ream line exclusively when stocked=%s', s
     session = controller.reduce(session, '<CR>');
   }
 });
-it('replays the supplied solution in 15 turns with three hearts and ends after warehouse.end', () => {
+it('replays the supplied solution in 12 turns with three hearts and ends after warehouse.end', () => {
   const local = createSession({ sim, storyEngine, content, stage: warehouse, legend: warehouseLegend });
   let session = route(start(), warehouse.solution.join(''));
   while (session.queue.length) session = local.reduce(session, '<CR>');
   expect(session.world.status).toBe('cleared');
-  expect(session.world.turn).toBe(15);
+  expect(session.world.turn).toBe(12);
   expect(session.world.hearts).toBe(3);
   expect(session.story.flags['warehouse.stocked']).toBe(true);
   expect(screen(session)).toContain('cleared');
@@ -191,11 +191,11 @@ it('finds no old-command route within 6 turns / 1,000 expansions', () => {
   expect(steps).toBeGreaterThan(0);
   expect(cargoStayedInRacks).toBe(true);
 }, 120_000);
-it('old commands cannot stock shelves, though r can change cargo kind inside the tally', () => {
+it('old commands cannot stock shelves, and r is switched off here', () => {
   // No old field command inserts text. Fixed shelf brackets are adjacent and
   // cannot be replaced/deleted: cargo cannot appear BETWEEN them without p.
   const changed = keys(move(start(), 1, 2), 'rr');
-  expect(changed.world.engine.lines[1]).toBe('#[rooo]___[]#');
+  expect(changed.world.engine.lines[1]).toBe(warehouse.map[1]);
   expect(changed.world.engine.lines[1]?.length).toBe(warehouse.map[1]?.length);
   for (const input of ['x', '3x', 'rr', 'd3l', 'dd']) {
     const session = route(move(start(), 1, 2), input);
@@ -203,4 +203,14 @@ it('old commands cannot stock shelves, though r can change cargo kind inside the
       expect(session.world.engine.lines[anchor.at.line]?.[anchor.at.col + 1]).toBe(']');
     }
   }
+});
+// Par 12 is the best known over the stage's set (allowedCommands: motions, finds, x, ., y, p, undo). A search under par
+// capped at 20,000 states found no clear under the old par 15 (2026-11-30, 9.6 min), yet Codex found a 12-turn route with counted
+// word motions across rows, so this is no bound; a full search is out of reach.
+it('the teaching route (2j between shelves, as the hints walk it) still clears, in 15 turns with every heart', () => {
+  // Codex found the par route: counted word motions (10b, 9w, 12w) cross rows and save three turns.
+  const played = route(start(), 'b2klywf[p4h2jp4h2j3bywf[p<CR>');
+  expect(played.world.turn).toBe(15);
+  expect(played.world.hearts).toBe(3);
+  expect(dismiss(played).story.clearedStages).toContain('warehouse');
 });

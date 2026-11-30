@@ -156,3 +156,5 @@ it('story schema mirrors put/hit and rejects malformed effects', () => {
     expect(contentSchema.safeParse({ ...raw, dialogues: [{ ...raw.dialogues[0], then: [{ type: 'world', effects: [{ type: 'spawn', entity: { ...spawn, behaviour: { type: 'put', text } } }] }] }] }).success).toBe(false);
   }
 });
+// Par 12 is the best known over the stage's set (allowedCommands: motions, finds, x, ., y, p, ", undo). Even a
+// search under par capped at 20,000 states runs out of a 6 GB heap: the registers multiply the states (2026-11-30).
