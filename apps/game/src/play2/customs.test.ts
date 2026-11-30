@@ -119,12 +119,12 @@ it('seven cargo connect Tare, and every Tare line plays exclusively in its state
     }
   }
 });
-it('par replays in 16 turns / three hearts, then customs.end and continuation', () => {
+it('par replays in 14 turns / three hearts, then customs.end and continuation', () => {
   let session = route(start(), customs.solution.join(''));
   for (let i = 0; i < 3; i++) session = controller.reduce(session, '<CR>');
   expect(session.queue[0]).toMatchObject({ cutscene: 'customs.end' });
   expect(session.world.status).toBe('cleared');
-  expect(session.world.turn).toBe(16);
+  expect(session.world.turn).toBe(14);
   expect(session.world.hearts).toBe(3);
   session = controller.reduce(session, '<CR>');
   expect(session.clearCard).toBe(true);
@@ -174,5 +174,12 @@ it('lints Customs and replays every stage', () => {
   expect(lintStage(customs, customsLegend)).toEqual([]);
   for (const { stage, legend } of stages) expect(stageReplayIssue(sessionSolver({ sim, storyEngine, content, stage, legend }), stage, legend, { learnedCommands: stageCommands(stage), flags: {} }), stage.id).toBeNull();
 });
-// Par 16 is the best known over the stage's set (allowedCommands: motions, finds, x, ., d, y, p, ", undo). Even a
+// Par 14 (Codex's route) is the best known over the stage's set (allowedCommands: motions, finds, x, ., d, y, p, ", undo). Even a
 // search under par capped at 20,000 states runs out of a 6 GB heap: the registers multiply the states (2026-11-30).
+it('the teaching route (jl, 4kl, as the hints walk it) still clears, in 16 turns with every heart', () => {
+  // Codex found the par route: counted word motions (2w, 8b) cross rows and save two turns.
+  const played = route(start(), 'jl"bywh4klyw3wdbf["0p8h2jf["0p"bp<CR>');
+  expect(played.world.turn).toBe(16);
+  expect(played.world.hearts).toBe(3);
+  expect(dismiss(played).story.clearedStages).toContain('customs');
+});

@@ -77,3 +77,27 @@ it.each([
   const story = { ...session.story, quests: { 'port.warehouse': { step: 0, done: false } } };
   expect(activeGuide(content, story, world)?.keys).toEqual(['u']);
 });
+
+it('every key a dynamic guide can show is one its stage accepts', async () => {
+  const { createEngine, parseKeys } = await import('@escape/engine');
+  const { stages } = await import('./content.js');
+  const { stageCommands } = await import('./session.js');
+  // The key sequences stageGuides.ts can return, per stage (Enter is the world's interact, not a Vim command).
+  const shown: Readonly<Record<string, readonly string[]>> = {
+    jetty: ['db', 'u'], warehouse: ['yw', 'p', 'u'], customs: ['db', 'yw', '"0p', '"byw', '"bp', 'u'],
+    counter: ['"ayl', '"byl', '"a8p', '"b8p', '"a4p', '"b4p', 'u'], gates: ['%', '<C-d>', '<C-u>', 'G'],
+  };
+  const engine = createEngine();
+  for (const [id, sequences] of Object.entries(shown)) {
+    const { stage } = stages.find(entry => entry.stage.id === id)!;
+    const allowed = stageCommands(stage).filter(command => stage.allowedCommands?.includes(command) ?? true);
+    for (const sequence of sequences) {
+      let state = engine.init(['oooo rrrr [] x'], { line: 0, col: 0 });
+      for (const key of parseKeys(sequence)) {
+        const result = engine.step(state, key, { allowedCommands: allowed });
+        expect(result.error?.code, `${id}: ${sequence}`).not.toBe('not-allowed');
+        state = result.state;
+      }
+    }
+  }
+});
