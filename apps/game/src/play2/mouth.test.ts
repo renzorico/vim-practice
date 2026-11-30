@@ -157,17 +157,16 @@ it('bounds the old vocabulary by expansions and counts simulation steps', () => 
   expect(steps).toBeLessThanOrEqual(2_500_000);
   console.info(`Mouth old vocabulary: ${steps} simulation steps (3 turns / 50 expansions)`);
 });
-// The full MOUTH_COMMANDS search exhausts memory, so the lower bound is argued and the search checks it:
-// the six crystals and stones are sealed (walking cannot reach them), so each needs its own search landing (one turn
-// each, and one landing lights at most one); the Echo talks only from (1,14), which is not a crystal, so reaching it is
-// a seventh turn. The solver then confirms 7 on the search vocabulary and finds nothing in 6.
-it('proves par 7 on the search vocabulary and replays the route', () => {
-  const vocabulary = { learnedCommands: ['?', '/', 'n', 'N', 'l'], flags: {} };
+// The stage allows only h j k l, / ? and n N (allowedCommands). The search covers them with one-character patterns;
+// it is uniform-cost, so the first clear it returns is the shortest of those. Longer patterns are covered by the
+// argument: six sealed crystals and stones need a search landing each (one landing lights one), and the Echo talks
+// only from (1,14), which is not a crystal: a seventh turn. About 20 s.
+it('proves par 7 over every allowed command and replays the route', () => {
+  const vocabulary = { learnedCommands: [...mouth.allowedCommands ?? []], flags: {} };
   const result = solveStage(sessionSolver(dependencies), mouth, mouthLegend, vocabulary, { maxTurns: mouth.parTurns, maxExpanded: 200_000 });
   expect(result?.turns).toBe(mouth.parTurns);
   if (!result) throw new Error('No focused route');
   expect(dismiss(route(start(), result.keys)).world.status).toBe('cleared');
-  expect(solveStage(sessionSolver(dependencies), mouth, mouthLegend, vocabulary, { maxTurns: mouth.parTurns - 1, maxExpanded: 200_000 })).toBeNull();
   console.info('Mouth focused solver:', result);
 }, 120_000);
 
@@ -186,4 +185,25 @@ it('seals every crystal and the Echo off from walking', () => {
     }
   }
   for (const cell of ['5:14', '3:13', '1:13', '1:14', '1:15', '7:6', '1:10', '9:11', '11:4']) expect(reachable.has(cell)).toBe(false);
+});
+
+
+it('a longer pattern changes which matches n cycles through, and still ties par (Codex)', () => {
+  // ?x= matches only the crystals with a ledge after them, so the blot's dead crystal drops out of the cycle.
+  const session = dismiss(route(start(), parseKeys('?x=<CR>nnl<CR>/o<CR>NN')));
+  expect(session.world.status).toBe('cleared');
+  expect(session.world.turn).toBe(mouth.parTurns);
+  expect(session.world.hearts).toBe(3);
+});
+it('switches off the keys it does not use, and a wrong search costs a turn, never the way through', () => {
+  expect(learnedKeycaps({}, false, 'mouth')).toEqual(['h', 'j', 'k', 'l', '/', '?', 'n', 'N']);
+  for (const input of ['w', 'b', 'u']) {
+    const after = keys(start(), input);
+    expect(after.world.turn).toBe(0);
+    expect(after.lastEvents).toContainEqual(expect.objectContaining({ type: 'engine-error', error: expect.objectContaining({ code: 'not-allowed' }) }));
+  }
+  // Nothing on the Mouth can be edited, so a mistake never needs undo: search the other way and carry on.
+  const session = dismiss(route(start(), parseKeys('/x<CR>?x<CR>2nnl<CR>/o<CR>NN')));
+  expect(session.world.status).toBe('cleared');
+  expect(session.world.turn).toBe(mouth.parTurns + 1);
 });

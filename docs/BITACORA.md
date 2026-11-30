@@ -3,6 +3,14 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-11-30 · Small key sets, pass 4: the Mouth; the Last Page left open
+**Who:** Opus (set, proof); Codex (review). Renzo: "continue with the next" (audit step 4).
+
+- **Mouth** (par 7): `h j k l / ? n N`. The solver now searches that whole set and confirms 7 in about 20 s, in CI.
+- **Last Page** (par 15): no set. It is the finale, meant to use everything learned, and its 15 turns are far past
+  what the solver can search; a set would cost the finale its point and buy no proof.
+- With this, every field and castle stage but the Last Page and the Margin (the hub, `h j k l` already) has a key set.
+
 ## 2026-11-30 · Small key sets, pass 3: the Port
 **Who:** Opus (sets); Codex (review). Renzo: "continue with the next" (audit step 4).
 

@@ -201,7 +201,7 @@ export function learnedKeycaps(flags: Readonly<Record<string, boolean>>, textSta
   if (stageId === 'marked') return ['h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '$', 'ma', '`a', "'a"];
   // Only what the Gallery allows (its allowedCommands): searches and long leaps are switched off there.
   if (stageId === 'gallery') return ['h', 'j', 'k', 'l', '*', '#', 'n', 'N', 'w', 'b', 'e', '0', '$'];
-  if (stageId === 'mouth') return ['h', 'j', 'k', 'l', '/', '?', 'n', 'N', 'w', 'b', 'u'];
+  if (stageId === 'mouth') return ['h', 'j', 'k', 'l', '/', '?', 'n', 'N'];
   if (stageId === 'contract') return ['h', 'j', 'k', 'l', '0', 'gg', 'G', 'f', '}', 'ci"', 'ci(', 'ci[', 'cit', 'cip', 'dap', '.', 'u', '<Esc>'];
   if (stageId === 'notary') return ['h', 'j', 'k', 'l', '0', '2j', 'w', 'da[', 'da{', 'dit', 'u', '<C-r>'];
   if (stageId === 'archive') return ['h', 'j', 'k', 'l', '}', '{', 'gg', 'G', 'dap', 'yap', 'p', 'P', 'u', '<C-r>'];
