@@ -3,6 +3,21 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-11-30 · Small key sets, pass 2: the Library
+**Who:** Opus (sets, proofs, Reading fix); Codex (review). Renzo: "continue with the next" (audit step 4).
+
+- **Reading** (par 6): the key-set search found a 3-turn clear in the shipped stage. From outside a chain, `da(`
+  seeks forward along the row (Neovim does too: a golden test covers it), so the `w` hops and `d2a(` were never needed.
+  Now a sealed shackle `(=)` (a fixed seal) sits before each chain: reaching from outside grabs the seal and bounces.
+  Par stays 6, argued: the seals split the row into three segments, each needing its own delete and its own move.
+- **Stacks** (par 8) and **Notary** (par 12): one target per row, rows split by fixed posts or rock, so a delete and a
+  move per row. Argued in the tests, since the full search runs out of heap. A Notary test had relied on `t` and `f`
+  to avoid the objects; counted `dl` with a step to line up does it now, and still meets the fuse.
+- **Archive** (par 7): best known. No clear under par in a 20,000-state hunt; the full search ran out of a 12 GB heap.
+- Undo stays in every set for players, and out of the searches: it only puts back a change that must be redone.
+- Agentic lesson: when the solver cannot finish, a two-line counting argument plus tests for each step is a proof the
+  reviewer can check by eye.
+
 ## 2026-11-29 · Small key sets, pass 1: Canopy, Gates, Jetty
 **Who:** Opus (sets, proofs); Codex (review). Renzo: "Small key sets" (audit step 4).
 

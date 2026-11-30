@@ -5,9 +5,9 @@
   "title": "The Reading Room",
   "goalText": "Lift the chains off the floor and open Folio's shackle.",
   "map": [
-    "###################################",
-    "|...(cccc)...((cc)ccc)...(ccccc)..|",
-    "###################################"
+    "#########################################",
+    "|..(=)(cccc)..(=)((cc)ccc)..(=)(ccccc)..|",
+    "#########################################"
   ],
   "legend": "reading",
   "start": {
@@ -22,7 +22,7 @@
       "sprite": "folio",
       "at": {
         "line": 1,
-        "col": 32
+        "col": 38
       },
       "behaviour": {
         "type": "still"
@@ -52,7 +52,7 @@
       "sprite": "blot",
       "at": {
         "line": 1,
-        "col": 11
+        "col": 13
       },
       "behaviour": {
         "type": "still"
@@ -77,14 +77,14 @@
       "once": true,
       "on": "text",
       "anchor": "door-post",
-      "text": "......((cc)ccc)...(ccccc)..|"
+      "text": "..(=)..(=)((cc)ccc)..(=)(ccccc)..|"
     },
     {
       "id": "reading.chains-gone",
       "once": true,
       "on": "text",
       "anchor": "door-post",
-      "text": ".........()..|"
+      "text": "..(=)..(=)..(=)()..|"
     }
   ],
   "scripts": [],
@@ -115,7 +115,28 @@
   ],
   "hints": [
     "`da(` deletes the chain and both its shackles, from anywhere inside them.",
+    "Before each chain sits a sealed shackle, `(=)`. Stand inside the chain itself: from outside, `da(` reaches for the seal and bounces.",
     "A chain inside a chain: `d2a(` takes both. `di(` takes the chain and leaves the shackle.",
     "A blot sits on the floor between the first two chains. `w` jumps from chain to chain over it; walking onto it costs a heart."
+  ],
+  "allowedCommands": [
+    "h",
+    "j",
+    "k",
+    "l",
+    "w",
+    "b",
+    "e",
+    "0",
+    "$",
+    "%",
+    "d",
+    ".",
+    "u",
+    "<C-r>",
+    "i(",
+    "a(",
+    "ib",
+    "ab"
   ]
 }

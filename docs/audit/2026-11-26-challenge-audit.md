@@ -142,6 +142,10 @@ then `N` twice (the second wraps round); the Echo must be asked first, and a pla
 **Update 2026-11-29 (step 4, pass 1):** Canopy, Gates and Jetty get `allowedCommands` and opt-in proofs over them.
 The Gates proof found a 7-turn route with `3%` and `62e`; dropping `w b e` and the finds restores par 8.
 
+**Update 2026-11-30 (step 4, pass 2):** Library key sets. The Reading cleared in 3 against par 6 (forward-seeking
+`da(`); sealed shackles fix it. Stacks, Reading and Notary pars are argued per row or segment; the Archive has an
+best-known par (its full search runs out of heap).
+
 ## Findings, worst first
 
 1. **Stages are short.** Seven of the 22 field and castle stages clear in 4 turns or fewer (Quarry Road 3, Shaft 3,

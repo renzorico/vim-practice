@@ -149,3 +149,6 @@ it('finds no old-command route within 3 turns / 50 expansions in under 3 seconds
   expect(steps).toBeGreaterThan(0);
   console.info(`Archive old-command bound: ${steps} steps, ${elapsed.toFixed(0)} ms`);
 });
+// Par 7 is the best known over the stage's set (allowedCommands: motions, { } gg G, d dd y yy p P ., undo, ip, ap).
+// A full search over it ran out of a 12 GB heap after 21 min (2026-11-30); a search under par capped at 20,000
+// states found no clear. Unlike the Stacks and the Notary, the puts move whole paragraphs, so no short count argument.

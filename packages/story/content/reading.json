@@ -42,7 +42,7 @@
         },
         {
           "speaker": "system",
-          "text": "Stand inside a chain. Press `da(`: chain and\nshackles go. Folio's own chain: `di(` instead."
+          "text": "Stand inside a chain, not on its seal. `da(`:\nchain and shackles go. Folio's own: `di(`."
         },
         {
           "speaker": "npc",
@@ -62,7 +62,7 @@
         },
         {
           "speaker": "system",
-          "text": "Stand on the outer ( of the double chain.\nPress `d2a(`: both chains go."
+          "text": "`w` lands inside the inner chain. Press `d2a(`:\nthe count reaches the outer one too. Both go."
         }
       ],
       "then": []
