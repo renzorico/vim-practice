@@ -191,11 +191,11 @@ it('finds no old-command route within 6 turns / 1,000 expansions', () => {
   expect(steps).toBeGreaterThan(0);
   expect(cargoStayedInRacks).toBe(true);
 }, 120_000);
-it('old commands cannot stock shelves, though r can change cargo kind inside the tally', () => {
+it('old commands cannot stock shelves, and r is switched off here', () => {
   // No old field command inserts text. Fixed shelf brackets are adjacent and
   // cannot be replaced/deleted: cargo cannot appear BETWEEN them without p.
   const changed = keys(move(start(), 1, 2), 'rr');
-  expect(changed.world.engine.lines[1]).toBe('#[rooo]___[]#');
+  expect(changed.world.engine.lines[1]).toBe(warehouse.map[1]);
   expect(changed.world.engine.lines[1]?.length).toBe(warehouse.map[1]?.length);
   for (const input of ['x', '3x', 'rr', 'd3l', 'dd']) {
     const session = route(move(start(), 1, 2), input);

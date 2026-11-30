@@ -170,5 +170,26 @@
     "Stand on the first jar and press `yw`. Then stand on a shelf's sign and press `p`. Rope: the first coil.",
     "The yank holds one thing at a time. Stock both oil shelves before you copy the rope.",
     "A blot sits in the gap between the middle and the bottom shelf. `2j` jumps past it; `j` twice stops on it."
+  ],
+  "allowedCommands": [
+    "h",
+    "j",
+    "k",
+    "l",
+    "w",
+    "b",
+    "e",
+    "0",
+    "$",
+    "f",
+    "t",
+    ";",
+    ",",
+    "y",
+    "p",
+    "x",
+    ".",
+    "u",
+    "<C-r>"
   ]
 }
