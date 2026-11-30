@@ -149,13 +149,6 @@ it('finds no old-command route within 3 turns / 50 expansions in under 3 seconds
   expect(steps).toBeGreaterThan(0);
   console.info(`Archive old-command bound: ${steps} steps, ${elapsed.toFixed(0)} ms`);
 });
-// The stage allows only motions, { } gg G, d dd y yy p P ., undo, ip and ap (allowedCommands), so this searches every
-// key the player can press but undo (u only puts back a change it must then redo). Uniform-cost search: the first clear
-// returned is the shortest. Opt-in: long.
-//   PROVE=1 npx vitest run apps/game/src/play2/archive.test.ts
-it.skipIf(process.env.PROVE === undefined)('proves par over every allowed command', () => {
-  const commands = (archive.allowedCommands ?? []).filter(command => command !== 'u' && command !== '<C-r>');
-  const solution = solveStage(sessionSolver({ sim, storyEngine, content, stage: archive, legend: archiveLegend }), archive, archiveLegend,
-    { learnedCommands: commands, flags: {} }, { maxTurns: archive.parTurns, maxExpanded: 2_000_000 });
-  expect(solution?.turns).toBe(archive.parTurns);
-}, 14_400_000);
+// Par 7 is the best known over the stage's set (allowedCommands: motions, { } gg G, d dd y yy p P ., undo, ip, ap).
+// A full search over it ran out of a 12 GB heap after 21 min (2026-11-30); a search under par capped at 20,000
+// states found no clear. Unlike the Stacks and the Notary, the puts move whole paragraphs, so no short count argument.
