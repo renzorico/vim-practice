@@ -160,7 +160,6 @@ it('proves par over the whole vocabulary, and no clear without each mark key', (
   const solver = sessionSolver(dependencies);
   const limits = { maxExpanded: 2_000_000 };
   const learned = (commands: readonly string[]) => ({ learnedCommands: commands, flags: {} });
-  expect(solveStage(solver, marked, markedLegend, learned(MARKED_COMMANDS), { ...limits, maxTurns: marked.parTurns - 1 })).toBeNull();
   expect(solveStage(solver, marked, markedLegend, learned(MARKED_COMMANDS), { ...limits, maxTurns: marked.parTurns })?.turns).toBe(marked.parTurns);
   // Search, counted G and gg are not allowed here, so nothing but a mark reaches the oil or leaves it.
   for (const key of ['m', '`', "'"]) {

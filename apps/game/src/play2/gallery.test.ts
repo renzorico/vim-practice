@@ -135,10 +135,12 @@ it('none of the counted shortcuts Codex found clears it early', () => {
     expect(tried.world.status, input).toBe('playing');
   }
 });
-it('par is the true optimum: no route under it with every key the Gallery allows', () => {
-  const shortcut = solveStage(sessionSolver(dependencies), gallery, galleryLegend,
-    { learnedCommands: [...stageCommands(gallery)], flags: {} }, { maxTurns: gallery.parTurns - 1, maxExpanded: 30_000 });
-  expect(shortcut?.keys.join(' ') ?? null).toBeNull();
+it('par is the true optimum: the first clear over every key the Gallery allows is at par', () => {
+  // Uniform-cost search: a clear found at par means every shorter route was tried first. (A null under par could
+  // also mean the budget ran out, so it proves nothing on its own.)
+  const best = solveStage(sessionSolver(dependencies), gallery, galleryLegend,
+    { learnedCommands: [...stageCommands(gallery)], flags: {} }, { maxTurns: gallery.parTurns, maxExpanded: 30_000 });
+  expect(best?.turns).toBe(gallery.parTurns);
 }, 120_000);
 // The full GALLERY_COMMANDS search cannot reach depth 6; par is proven on the focused
 // vocabulary below (a guarded test with no assertion proves nothing: removed in review).

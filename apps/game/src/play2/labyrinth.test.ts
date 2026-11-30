@@ -268,7 +268,6 @@ it.each([
   const vocabulary = { learnedCommands: [...commands], flags: {} };
   const result = solveStage(sessionSolver(dependencies), labyrinth, labyrinthLegend, vocabulary, { maxTurns: labyrinth.parTurns, maxExpanded: 300_000 });
   expect(result?.turns).toBe(labyrinth.parTurns);
-  expect(solveStage(sessionSolver(dependencies), labyrinth, labyrinthLegend, vocabulary, { maxTurns: labyrinth.parTurns - 1, maxExpanded: 300_000 })).toBeNull();
 }, 1_800_000);
 it('keeps the supplied dialogue and ending wording, including line breaks', () => {
   const lines = (id: string) => content.dialogues.find(dialogue => dialogue.id === `labyrinth.${id}`)?.lines;
