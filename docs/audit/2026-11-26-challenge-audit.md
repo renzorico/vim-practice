@@ -144,7 +144,7 @@ The Gates proof found a 7-turn route with `3%` and `62e`; dropping `w b e` and t
 
 **Update 2026-11-30 (step 4, pass 2):** Library key sets. The Reading cleared in 3 against par 6 (forward-seeking
 `da(`); sealed shackles fix it. Stacks, Reading and Notary pars are argued per row or segment; the Archive has an
-opt-in full proof.
+best-known par (its full search runs out of heap).
 
 ## Findings, worst first
 
