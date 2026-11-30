@@ -157,12 +157,12 @@ it('bounds the old vocabulary by expansions and counts simulation steps', () => 
   expect(steps).toBeLessThanOrEqual(2_500_000);
   console.info(`Mouth old vocabulary: ${steps} simulation steps (3 turns / 50 expansions)`);
 });
-// The full MOUTH_COMMANDS search exhausts memory, so the lower bound is argued and the search checks it:
-// the six crystals and stones are sealed (walking cannot reach them), so each needs its own search landing (one turn
-// each, and one landing lights at most one); the Echo talks only from (1,14), which is not a crystal, so reaching it is
-// a seventh turn. The solver then confirms 7 on the search vocabulary and finds nothing in 6.
-it('proves par 7 on the search vocabulary and replays the route', () => {
-  const vocabulary = { learnedCommands: ['?', '/', 'n', 'N', 'l'], flags: {} };
+// The stage allows only h j k l, / ? and n N (allowedCommands), so this searches every key the player can press
+// (single-character patterns; longer ones land on the same sealed cells). Uniform-cost: the first clear is the
+// shortest. The argument agrees: six sealed crystals and stones need a search landing each, and the Echo talks only
+// from (1,14), a seventh turn. About 20 s.
+it('proves par 7 over every allowed command and replays the route', () => {
+  const vocabulary = { learnedCommands: [...mouth.allowedCommands ?? []], flags: {} };
   const result = solveStage(sessionSolver(dependencies), mouth, mouthLegend, vocabulary, { maxTurns: mouth.parTurns, maxExpanded: 200_000 });
   expect(result?.turns).toBe(mouth.parTurns);
   if (!result) throw new Error('No focused route');

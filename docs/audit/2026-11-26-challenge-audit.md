@@ -146,6 +146,11 @@ The Gates proof found a 7-turn route with `3%` and `62e`; dropping `w b e` and t
 `da(`); sealed shackles fix it. Stacks, Reading and Notary pars are argued per row or segment; the Archive has an
 best-known par (its full search runs out of heap).
 
+**Update 2026-11-30 (step 4, passes 3 and 4):** Port and Mouth key sets. Codex beat the Warehouse (15 to 12) and
+Customs (16 to 14) with counted word motions across rows; pars lowered. Proven over their full sets: Gates, Jetty,
+Canopy (opt-in), Mouth. Argued: Reading, Stacks, Notary. Best known: Archive, Warehouse, Customs, Counter. The Last
+Page keeps the full vocabulary as the finale.
+
 ## Findings, worst first
 
 1. **Stages are short.** Seven of the 22 field and castle stages clear in 4 turns or fewer (Quarry Road 3, Shaft 3,
