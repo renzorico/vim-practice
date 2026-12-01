@@ -84,7 +84,7 @@ it('every key a dynamic guide can show is one its stage accepts', async () => {
   const { stageCommands } = await import('./session.js');
   // The key sequences stageGuides.ts can return, per stage (Enter is the world's interact, not a Vim command).
   const shown: Readonly<Record<string, readonly string[]>> = {
-    jetty: ['db', 'u'], warehouse: ['yw', 'p', 'u'], customs: ['db', 'yw', '"0p', '"byw', '"bp', 'u'],
+    jetty: ['db', '5db', 'u'], warehouse: ['yw', 'p', 'u'], customs: ['db', 'yw', '"0p', '"byw', '"bp', 'u'],
     counter: ['"ayl', '"byl', '"a8p', '"b8p', '"a4p', '"b4p', 'u'], gates: ['%', '<C-d>', '<C-u>', 'G'],
   };
   const engine = createEngine();

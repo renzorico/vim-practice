@@ -45,6 +45,16 @@
           "then": []
         },
         {
+          "id": "quay",
+          "objective": "Clear the quay by Ream: from the plank past the piles, `5db`.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "jetty.quay",
+            "value": true
+          },
+          "then": []
+        },
+        {
           "id": "ream",
           "objective": "Climb to Ream, then talk: `Enter`.",
           "completeWhen": {
@@ -232,6 +242,33 @@
         }
       ],
       "then": []
+    },
+    {
+      "id": "jetty.quay-ask",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "Ream",
+          "text": "And my quay's piled up, five lots by the\nladder. From past them, `5db` takes the lot."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "jetty.quay-clear",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The quay runs clear to Ream's post."
+        }
+      ],
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "jetty.quay",
+          "value": true
+        }
+      ]
     }
   ],
   "cutscenes": [
@@ -445,7 +482,7 @@
           "dialogue": "jetty.ream-through"
         }
       ],
-      "onlyIf": "jetty.ready"
+      "onlyIf": "jetty.quay"
     },
     {
       "id": "jetty.end",
@@ -460,6 +497,36 @@
           "cutscene": "jetty.end"
         }
       ]
+    },
+    {
+      "id": "jetty.quay-clear",
+      "when": {
+        "type": "trigger",
+        "trigger": "jetty.quay-clear"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "jetty.quay-clear"
+        }
+      ]
+    },
+    {
+      "id": "jetty.quay-ask",
+      "when": {
+        "type": "trigger",
+        "trigger": "jetty.talk-ream"
+      },
+      "once": false,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "jetty.quay-ask"
+        }
+      ],
+      "onlyIf": "jetty.ready",
+      "unless": "jetty.quay"
     }
   ]
 }

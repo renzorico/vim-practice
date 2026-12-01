@@ -40,7 +40,13 @@ function warehouse(world: WorldState): Guide | null {
 function jetty(world: WorldState): Guide | null {
   const pier = row(world, 3);
   const pile = Math.max(lastOf(pier, 'n'), lastOf(pier, 'c'));
-  return pile < 0 ? null : guide(['d', 'b'], cell(3, pile + 1));
+  if (pile >= 0) return guide(['d', 'b'], cell(3, pile + 1));
+  // The quay by Ream: five words of nets, rope and crates, taken from the plank just past them.
+  const quay = row(world, 1);
+  const end = Math.max(lastOf(quay, 'n'), lastOf(quay, 'c'), lastOf(quay, ','));
+  if (end < 0) return null;
+  const words = quay.slice(0, end + 1).match(/[nc]+|,+/g)?.length ?? 1;
+  return guide([...String(words), 'd', 'b'], cell(1, end + 1));
 }
 
 function customs(step: string, world: WorldState): Guide | null {
@@ -105,7 +111,7 @@ function gates(step: string, world: WorldState): Guide | null {
 
 /** Guides that depend on the field: what is yanked, what is stocked, where the player is. Undefined: not one of these steps. */
 export function stageGuide(questId: string, step: string, world: WorldState): Guide | null | undefined {
-  if (questId === 'port.jetty' && step === 'clear') return jetty(world);
+  if (questId === 'port.jetty' && (step === 'clear' || step === 'quay')) return jetty(world);
   if (questId === 'port.warehouse' && (step === 'oil' || step === 'rope')) return warehouse(world);
   if (questId === 'port.customs' && (step === 'oil' || step === 'mixed')) return customs(step, world);
   if (questId === 'port.counterfeiter' && step === 'crates') return counter(world);
