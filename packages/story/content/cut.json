@@ -205,6 +205,10 @@
         {
           "speaker": "system",
           "text": "Blots pour back onto the ledge. `Ctrl-r`\nredoes your `dd`, right where you did it."
+        },
+        {
+          "speaker": "system",
+          "text": "Far below, a gate in the west wall creaks open."
         }
       ],
       "then": [
@@ -402,6 +406,15 @@
         {
           "type": "dialogue",
           "dialogue": "cut.dot"
+        },
+        {
+          "type": "world",
+          "effects": [
+            {
+              "type": "remove-entity",
+              "entity": "west-gate"
+            }
+          ]
         }
       ],
       "unless": "cut.dot-free"

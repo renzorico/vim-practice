@@ -411,12 +411,12 @@ function repeatLastChange(state: EngineState, keys: readonly Key[], options: Eng
 }
 
 /** Keys typed in this insert session, after the command that started it (e.g. "3iab<Esc>" -> ['a','b']). */
-function insertedKeys(state: EngineState): { count: number; typed: readonly Key[] } {
+function insertedKeys(state: EngineState): { count: number; typed: readonly Key[]; opensLine: boolean } {
   const change = state.changeInProgress ?? [];
   const { count, next } = readCommandPrefix(change) ?? { count: null, next: 0 };
   const command = change[next];
-  if (command === undefined || !INSERT_KEYS.has(command)) return { count: 1, typed: [] };
-  return { count: count ?? 1, typed: change.slice(next + 1) };
+  if (command === undefined || !INSERT_KEYS.has(command)) return { count: 1, typed: [], opensLine: false };
+  return { count: count ?? 1, typed: change.slice(next + 1), opensLine: command === 'o' || command === 'O' };
 }
 
 /** modes/ drops control characters, so a literal tab is inserted here. TODO(backlog): move into modes/. */
@@ -431,10 +431,11 @@ function stepInsert(state: EngineState, rawKey: Key): StepResult {
   const key = rawKey;
   let current = state;
   if (key === '<Esc>') {
-    // A count on i/a/I/A/o/O repeats the typed text: 3iab<Esc> inserts "ababab".
-    const { count, typed } = insertedKeys(state);
+    // A count on i/a/I/A repeats the typed text: 3iab<Esc> inserts "ababab". On o/O each repeat is a line of its
+    // own (3ox<Esc> opens three lines of x); a line break at the end of the typed text opens the next one.
+    const { count, typed, opensLine } = insertedKeys(state);
     for (let repeat = 1; repeat < count; repeat += 1) {
-      for (const typedKey of typed) current = handleInsertKey({ ...current, changeInProgress: null }, typedKey);
+      for (const typedKey of opensLine ? ['<CR>', ...typed] : typed) current = handleInsertKey({ ...current, changeInProgress: null }, typedKey);
     }
     current = { ...current, changeInProgress: state.changeInProgress };
     if (state.visualAnchor !== null) current = finishBlockInsert(current);

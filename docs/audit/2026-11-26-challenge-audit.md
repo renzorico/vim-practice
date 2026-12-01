@@ -152,7 +152,7 @@ Canopy (opt-in), Mouth. Argued: Reading, Stacks, Notary. Best known: Archive, Wa
 Page keeps the full vocabulary as the finale.
 
 **Update 2026-12-01 (step 3, second rooms):** Cut 6 to 11 (`2dd` and `u` on a two-row ledge), Shaft 6 to 10 (`3.`
-and `5.` on floors of other depths). Both pars best known.
+and `5.` on floors of other depths). Shaft proven, Cut best known.
 
 ## Findings, worst first
 

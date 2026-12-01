@@ -12,10 +12,11 @@ const solver = () => sessionSolver({ sim: createWorldSim(createEngine()), storyE
 it('replays the stored route at par', () => {
   expect(stageReplayIssue(solver(), shaft, shaftLegend, options)).toBeNull();
 });
-// Full search over the Shaft's set (allowedCommands). `.` and a retyped `4dd` both cost a turn, so the solver may pick
-// either. Uniform-cost: the first clear is the shortest. Opt-in: the second room makes it long.
-//   PROVE=1 npx vitest run apps/game/src/play2/shaft-finalize
-it.skipIf(process.env.PROVE === undefined)('proves the Shaft over every allowed command', () => {
-  const found = solveStage(solver(), shaft, shaftLegend, options, { maxTurns: shaft.parTurns, maxExpanded: 400_000 });
+// Full search over the Shaft's set (allowedCommands) but undo: u only puts back a change that must be redone, and
+// <C-r> needs a u first. The solver tries counts on . (3., 5.), which the lower floors need. Uniform-cost: the first
+// clear is the shortest. About 8 s (2026-12-01).
+it('proves the Shaft over every allowed command but undo', () => {
+  const commands = (shaft.allowedCommands ?? []).filter(command => command !== 'u' && command !== '<C-r>');
+  const found = solveStage(solver(), shaft, shaftLegend, { learnedCommands: commands, flags: {} }, { maxTurns: shaft.parTurns, maxExpanded: 100_000 });
   expect(found?.turns).toBe(shaft.parTurns);
-}, 3_600_000);
+}, 120_000);

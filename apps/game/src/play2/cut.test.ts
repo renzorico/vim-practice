@@ -168,11 +168,12 @@ it('a plain dd on the lower ledge bumps (it would land on loose rock), and walki
   expect(bumped.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump' }));
   expect(keys(lower, '26lj').world.status).toBe('dead');
 });
-it('the stair waits for Dot', () => {
-  const early = keys(start(), '7j2ddu26lj<CR>');
-  expect(early.queue[0]).toMatchObject({ dialogue: 'cut.stair-wait' });
-  expect(dismiss(early).story.flags['cut.out']).not.toBe(true);
-  expect(dismiss(early).world.status).toBe('playing');
+it('a gate in the west wall keeps the lower room shut until Dot is out (Codex: no undo jump past the redo)', () => {
+  const shut = keys(start(), '7j');
+  expect(shut.world.engine.cursor.line).toBeLessThan(7);
+  expect(keys(start(), '7j2dd4kddu26lj<CR>u26lj<CR>').world.status).not.toBe('cleared');
+  const freed = dismiss(keys(start(), '3jddu26lj<CR>'));
+  expect(freed.world.entities.some(entity => entity.id === 'west-gate')).toBe(false);
 });
 it('shortcuts Codex found are closed: e across rows is off, and walking through both lower blots is lethal', () => {
   const pit = dismiss(keys(start(), '3jddu26lj<CR>'));

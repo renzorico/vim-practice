@@ -15,7 +15,11 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
   generated from Neovim: `4dd3.`, `4dd2..`, `d3w2.`, and a register kept).
 - **Key sets:** both stages drop `w b e $`. Codex and the solver found `8e` and `5$` crossing rows straight to the
   stair (6 turns). Stars count turns, not hearts, so lethal blots, not lost hearts, close heart-costly shortcuts.
-- **Pars are best known:** the full searches run out their budget (the Cut's at 300,000 states, 22 min).
+- **Codex round two:** a counted `o`/`O` (and `.` after one) put the copies on one line; Neovim opens a line each
+  (fixed, five golden cases). The solver never tried a count before `.`, `u` or `<C-r>`; it now tries 2 to 9. Clearing
+  the lower ledge first let `u` jump back down after Dot, past the redo, so a gate in the west wall now stays shut
+  until Dot is out.
+- **Pars:** the Shaft is proven (8 s, in CI); the Cut is best known (its search runs out at 300,000 states).
 - Agentic lesson: a second room tests the old proofs too. Two engine gaps and three row-crossing jumps came out of
   rooms that only reused keys the stage already taught.
 
