@@ -3,6 +3,18 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-01 · Second rooms: the Reading's oldest chain
+**Who:** Opus (design, tests); Codex (review). Renzo: "Yes, Reading next".
+
+- **Reading** (par 6 to 9): below the wall, the oldest chain, three deep, behind its own seal, with a blot on each
+  outer shackle. `2w` hops down from Folio's chain (words run on past the end of a row), `w` lands in the innermost
+  link, `d3a(` takes all three. Standing on an outer shackle to use a plain `da(` or `d%` costs a heart. Folio sends
+  you below only while the chain stands; the order is free. Par 9 is best known (the capped search ran 45 min).
+- **Undo is off here now:** Codex found `u` putting the oldest chain back while its flag stayed set, so the stage
+  cleared with it in place. A clear rule cannot read the current text, so the key goes; every wrong delete can still
+  be finished with more `da(`.
+- Agentic lesson: a flag records that something happened, not that it still holds. Undo is where the two part.
+
 ## 2026-12-01 · Second rooms: the Jetty's quay; the Glades left as is
 **Who:** Opus (design, tests); Codex (review). Renzo: "Yes, Glades next".
 

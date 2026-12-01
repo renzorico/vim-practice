@@ -160,6 +160,8 @@ every field stage). The only gap was the Jetty's Bitt; Ream now sends you back t
 **Update 2026-12-01 (Jetty, Glades):** Jetty 6 to 8 (`5db` on the quay). The Glades keeps par 6: a room would move
 where `gg`, `G`, `{` and `}` land.
 
+**Update 2026-12-01 (Reading):** 6 to 9: the oldest chain, three deep, below the wall (`2w`, `w`, `d3a(`).
+
 ## Findings, worst first
 
 1. **Stages are short.** Seven of the 22 field and castle stages clear in 4 turns or fewer (Quarry Road 3, Shaft 3,
