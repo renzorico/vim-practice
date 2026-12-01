@@ -402,11 +402,13 @@ it.each([true, false])('draws the three cage guards as a 3 px pile (reduced moti
   const state = sim.init(cut, cutLegend, { learnedCommands: QUARRY_COMMANDS, flags: {} });
   const initial = { state, events: [], stage: cut, legend: cutLegend, showSource: true };
   const scene = new FieldScene(initial, reducedMotion); scene.create();
-  const guards = fake.images.filter(image => image.texture.startsWith('field:blot'));
+  // The upper ledge's three guards (the lower ledge's two sit at rows 9 and 10, y 152 and 168).
+  const upper = (image: { y: number }) => image.y < 120;
+  const guards = fake.images.filter(image => image.texture.startsWith('field:blot') && upper(image));
   expect(guards.map(image => [image.x, image.y])).toEqual([[472, 88], [469, 85], [466, 82]]);
   // Once the top two disappear, the remaining entity returns to the cell centre.
   scene.present({ ...initial, state: { ...state, entities: state.entities.filter(entity => !['guard-1', 'guard-2'].includes(entity.id)) } });
-  const remaining = fake.images.filter(image => image.texture.startsWith('field:blot') && image.destroy.mock.calls.length === 0);
+  const remaining = fake.images.filter(image => image.texture.startsWith('field:blot') && image.destroy.mock.calls.length === 0 && upper(image));
   expect(remaining.map(image => [image.x, image.y])).toEqual([[472, 88]]);
 });
 it('keeps the deleted cage guards piled during their burst', () => {
@@ -417,7 +419,7 @@ it('keeps the deleted cage guards piled during their burst', () => {
   const scene = new FieldScene(initial, false); scene.create();
   const deleted = sim.step(sim.step(before, 'd', cut, cutLegend, options).state, 'd', cut, cutLegend, options);
   scene.present({ ...initial, ...deleted });
-  const guards = fake.images.filter(image => image.texture.startsWith('field:blot') && image.destroy.mock.calls.length === 0);
+  const guards = fake.images.filter(image => image.texture.startsWith('field:blot') && image.destroy.mock.calls.length === 0 && image.y < 120);
   expect(guards.map(image => [image.x, image.y])).toEqual([[472, 88], [469, 85], [466, 82]]);
   const clock = fake.tween.mock.calls.at(-1)?.[0];
   clock.targets.value = 0.5; clock.onUpdate();
