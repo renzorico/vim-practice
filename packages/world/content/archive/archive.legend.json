@@ -64,6 +64,14 @@
       "walkable": true,
       "fixed": false,
       "label": "misfiled"
+    },
+    {
+      "char": "B",
+      "kind": "object",
+      "sprite": "bible-shelf",
+      "walkable": false,
+      "fixed": true,
+      "label": "chained bibles"
     }
   ]
 }

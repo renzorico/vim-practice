@@ -13,6 +13,15 @@
           "id": "file",
           "objective": "File the shelf: `dap`, `p`. Copy the blue: `yip`, `P` in the gap.",
           "completeWhen": {
+            "type": "trigger",
+            "trigger": "archive.filed"
+          },
+          "then": []
+        },
+        {
+          "id": "low",
+          "objective": "Past the rail: both strays go above the chained bibles. Counted `G`, `d2ap`, `p`.",
+          "completeWhen": {
             "type": "stage-cleared",
             "stage": "archive"
           },
@@ -47,6 +56,15 @@
           "speaker": "npc",
           "name": "Index",
           "text": "A blot sleeps in the empty row under the\natlases. `6k` passes it; `{` stops on it."
+        },
+        {
+          "speaker": "npc",
+          "name": "Index",
+          "text": "Past the rail, the bibles are chained down. Two\nstrays sit under them; both go above."
+        },
+        {
+          "speaker": "system",
+          "text": "Chains stop `j`. Jump there with a counted `G`,\n`d2ap` on the first stray, then `p` above."
         }
       ],
       "then": []
@@ -58,6 +76,17 @@
           "speaker": "npc",
           "name": "Index",
           "text": "Atlases, bibles, the misfiled shelf, and a copy\nby the door. In order, for once."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "archive.low",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "Index",
+          "text": "Both strays above the chained bibles. The lower\nshelf is right again."
         }
       ],
       "then": []
@@ -112,11 +141,6 @@
         {
           "type": "dialogue",
           "dialogue": "archive.filed"
-        },
-        {
-          "type": "set-flag",
-          "flag": "archive.through",
-          "value": true
         }
       ]
     },
@@ -131,6 +155,35 @@
         {
           "type": "cutscene",
           "cutscene": "archive.end"
+        }
+      ]
+    },
+    {
+      "id": "archive.low",
+      "when": {
+        "type": "trigger",
+        "trigger": "archive.low"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "archive.low"
+        }
+      ]
+    },
+    {
+      "id": "archive.done",
+      "when": {
+        "type": "trigger",
+        "trigger": "archive.done"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "archive.through",
+          "value": true
         }
       ]
     }

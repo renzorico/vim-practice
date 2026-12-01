@@ -162,6 +162,9 @@ where `gg`, `G`, `{` and `}` land.
 
 **Update 2026-12-01 (Reading):** 6 to 9: the oldest chain, three deep, below the wall (`2w`, `w`, `d3a(`).
 
+**Update 2026-12-01 (Archive):** 7 to 11: two strays past the door rail, filed above the chained bibles with a
+counted `G`, `d2ap`, a counted `G` and `p`. The clear now reads the whole buffer in one trigger.
+
 ## Findings, worst first
 
 1. **Stages are short.** Seven of the 22 field and castle stages clear in 4 turns or fewer (Quarry Road 3, Shaft 3,

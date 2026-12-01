@@ -51,7 +51,7 @@ export const GUIDES: Readonly<Record<string, Readonly<Record<string, Guide>>>> =
   'port.customs': { tare: guide(['<CR>']) },
   'library.stacks': { dust: use('daw', '.', 'diw'), quire: guide(['<CR>']) },
   'library.reading': { chains: use('da(', 'd2a('), folio: guide(['<CR>']) },
-  'library.archive': { file: use('dap', 'p', 'yip', 'P') },
+  'library.archive': { file: use('dap', 'p', 'yip', 'P'), low: use('G', 'd2ap', 'p') },
   'library.notary': { open: use('da[', 'da{', 'dit') },
   'library.contract': { contract: use('ci"', 'ci(', 'da"', 'dap', 'cit') },
   'caves.mouth': { crystals: use('?x', '<CR>', 'n'), echo: guide(['l', '<CR>']), stones: use('/o', '<CR>', 'N') },
