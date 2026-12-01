@@ -14,9 +14,9 @@
     "........::::::::::::::::::::: :#",
     "#       ::::::::::::::::::::: :#",
     "#       :::::::::::::::::::::::#",
-    "#       :::::::::::::::::::::::#",
-    "#       :::::::::::::::::::::::#",
-    "#       :::::::::::::::::::::::#",
+    "..............................",
+    "=============================.",
+    "#       ::::::::::::::::::::: :#",
     "################################"
   ],
   "legend": "cut",
@@ -100,6 +100,51 @@
       "every": 1,
       "damage": 1,
       "solid": false
+    },
+    {
+      "id": "guard-4",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 9,
+        "col": 29
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
+      "id": "guard-5",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 10,
+        "col": 29
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
+      "id": "stair",
+      "kind": "prop",
+      "sprite": "gate",
+      "at": {
+        "line": 11,
+        "col": 29
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 0,
+      "solid": true
     }
   ],
   "triggers": [
@@ -150,6 +195,30 @@
           "col": 29
         }
       }
+    },
+    {
+      "id": "cut.lower",
+      "on": "enter",
+      "once": true,
+      "area": {
+        "from": {
+          "line": 8,
+          "col": 0
+        },
+        "to": {
+          "line": 9,
+          "col": 28
+        }
+      }
+    },
+    {
+      "id": "cut.talk-stair",
+      "on": "interact",
+      "once": false,
+      "target": {
+        "type": "entity",
+        "entity": "stair"
+      }
     }
   ],
   "scripts": [],
@@ -159,22 +228,13 @@
       "flag": "cut.dot-free"
     },
     {
-      "type": "reach",
-      "area": {
-        "from": {
-          "line": 5,
-          "col": 1
-        },
-        "to": {
-          "line": 5,
-          "col": 7
-        }
-      }
+      "type": "flag",
+      "flag": "cut.out"
     }
   ],
   "teaches": [],
   "requires": [],
-  "parTurns": 6,
+  "parTurns": 11,
   "solution": [
     "3",
     "j",
@@ -186,11 +246,23 @@
     "l",
     "j",
     "<CR>",
-    "<C-r>"
+    "<C-r>",
+    "3",
+    "j",
+    "2",
+    "d",
+    "d",
+    "u",
+    "2",
+    "6",
+    "l",
+    "j",
+    "<CR>"
   ],
   "hints": [
     "Stand on the ledge, let the Blots reach your row, then press `dd`. Then `u`: the ledge comes back, they don't.",
-    "Dot is free and the ledge is long. `Ctrl-r` redoes your `dd`, and puts you back where you did it."
+    "Dot is free and the ledge is long. `Ctrl-r` redoes your `dd`, and puts you back where you did it.",
+    "The lower ledge has a blot on it, and another on the loose rock below its end. `2dd` wipes both rows at once; `u` brings both back, empty."
   ],
   "allowedCommands": [
     "h",

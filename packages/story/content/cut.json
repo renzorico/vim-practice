@@ -293,6 +293,46 @@
         }
       ],
       "then": []
+    },
+    {
+      "id": "cut.lower",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "A lower ledge, and loose rock under its far end.\nA blot on each, right where you need to pass."
+        },
+        {
+          "speaker": "system",
+          "text": "`dd` takes one row. A count takes more:\n`2dd` wipes both. One `u` brings both back."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "cut.stair-wait",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "A stair down. Not without Dot."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "cut.stair",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "A stair, cut into the rock. It goes down,\nout of the Cut."
+        }
+      ],
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "cut.out",
+          "value": true
+        }
+      ]
     }
   ],
   "reactions": [
@@ -356,6 +396,50 @@
         }
       ],
       "unless": "cut.dot-free"
+    },
+    {
+      "id": "cut.lower",
+      "when": {
+        "type": "trigger",
+        "trigger": "cut.lower"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "cut.lower"
+        }
+      ]
+    },
+    {
+      "id": "cut.stair-wait",
+      "when": {
+        "type": "trigger",
+        "trigger": "cut.talk-stair"
+      },
+      "once": false,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "cut.stair-wait"
+        }
+      ],
+      "unless": "cut.dot-free"
+    },
+    {
+      "id": "cut.stair",
+      "when": {
+        "type": "trigger",
+        "trigger": "cut.talk-stair"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "cut.stair"
+        }
+      ],
+      "onlyIf": "cut.dot-free"
     }
   ],
   "cutscenes": [],

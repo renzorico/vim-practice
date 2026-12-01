@@ -27,7 +27,7 @@ function keys(session: Session, input: string): Session {
 }
 const start = () => dismiss(controller.init());
 const ledge = () => dismiss(keys(start(), '3j'));
-const blots = (session: Session) => session.world.entities.filter(entity => entity.def.kind === 'blot');
+const allBlots = (session: Session) => session.world.entities.filter(entity => entity.def.kind === 'blot');
 
 it('keeps story and starts the Cut quest after the Quarry Road ending', () => {
   const before = controller.resume({ stage: quarry.id, story: storyEngine.init(content) });
@@ -51,6 +51,8 @@ it('the note teaches dd and u keycaps on dismissal', () => {
 });
 it('spawns four Blots once, deletes their row, and restores only land with u', () => {
   const before = ledge();
+  // Two more wait on the lower ledge (guard-4, guard-5); this test is about the upper one.
+  const blots = (session: Session) => allBlots(session).filter(entity => entity.id !== 'guard-4' && entity.id !== 'guard-5');
   expect(blots(start())).toHaveLength(3);
   expect(blots(before)).toHaveLength(7);
   expect(blots(before).filter(entity => entity.id.startsWith('cut.blot'))).toHaveLength(4);
@@ -74,22 +76,22 @@ it('dd at column 15 bumps because its landing is the drop', () => {
   expect(bumped.world.engine.lines).toEqual(cut.map);
   expect(bumped.world.turn).toBe(east.world.turn);
 });
-it('frees Dot in the pit, then <C-r> deletes the ledge again and lands back at the start: cleared in six', () => {
+it('frees Dot in the pit, then <C-r> deletes the ledge again and lands back at the start in six', () => {
   const atDot = keys(start(), '3jddu26lj<CR>');
   expect(atDot.queue[0]).toMatchObject({ dialogue: 'cut.dot' });
   const freed = dismiss(atDot);
   expect(freed.world.status).toBe('playing');
   expect(freed.story.flags['cut.dot-free']).toBe(true);
-  expect(blots(freed).filter(entity => entity.id.startsWith('cut.wave'))).toHaveLength(3);
+  expect(allBlots(freed).filter(entity => entity.id.startsWith('cut.wave'))).toHaveLength(3);
   const ended = controller.reduce(freed, '<C-r>');
-  expect(ended.world.status).toBe('cleared');
+  expect(ended.world.status).toBe('playing');
   expect(ended.world.engine.cursor).toEqual({ line: 5, col: 3 });
-  expect(ended.world.turn).toBe(cut.parTurns);
+  expect(ended.world.turn).toBe(6);
   expect(ended.world.hearts).toBe(3);
-  expect(blots(ended)).toHaveLength(0);
+  expect(allBlots(ended).map(entity => entity.id)).toEqual(['guard-4', 'guard-5']);
   // Dot rides in your pocket: nothing is left behind in the pit when <C-r> takes you back.
   expect(ended.world.entities.some(entity => entity.id === 'dot' || entity.id === 'dot-caged')).toBe(false);
-  expect(ended.queue[0]).toMatchObject({ dialogue: 'cut.end' });
+  expect(ended.queue[0]).not.toMatchObject({ dialogue: 'cut.end' });
 });
 it('freeing Dot alone does not clear: the stage ends back at the start ledge', () => {
   const freed = dismiss(keys(start(), '3jddu26lj<CR>'));
@@ -107,7 +109,7 @@ it(':e! restores the spawn checkpoint and keeps the fired trigger as the sim def
   const restored = keys(deleted, ':e!<CR>');
   expect(restored.world).toEqual(expected.state);
   expect(restored.world.engine.lines).toEqual(cut.map);
-  expect(blots(restored)).toHaveLength(7);
+  expect(allBlots(restored)).toHaveLength(9);
   expect(restored.world.firedTriggers).toContain('cut.ledge');
 });
 it('Continue restores Cut entry with story kept', () => {
@@ -143,4 +145,32 @@ it('x and r do nothing in the Cut', () => {
     expect(refused.world.engine.lines, edit).toEqual(before.world.engine.lines);
     expect(refused.world.turn, edit).toBe(before.world.turn);
   }
+});
+it('the lower ledge: 2dd wipes both blots, u brings both rows back, and the stair takes you out with Dot', () => {
+  const back = controller.reduce(dismiss(keys(start(), '3jddu26lj<CR>')), '<C-r>');
+  const lower = keys(dismiss(back), '3j');
+  expect(lower.queue[0]).toMatchObject({ dialogue: 'cut.lower' });
+  const wiped = keys(dismiss(lower), '2dd');
+  expect(allBlots(wiped)).toHaveLength(0);
+  const restored = keys(wiped, 'u');
+  expect(restored.world.engine.lines).toEqual(back.world.engine.lines);
+  const out = keys(keys(restored, '26lj'), '<CR>');
+  expect(out.world.turn).toBe(cut.parTurns);
+  expect(out.world.hearts).toBe(3);
+  expect(out.queue[0]).toMatchObject({ dialogue: 'cut.stair' });
+  expect(dismiss(out).story.clearedStages).toContain('cut');
+});
+it('a plain dd on the lower ledge bumps (it would land on loose rock), and walking through costs two hearts', () => {
+  const back = dismiss(controller.reduce(dismiss(keys(start(), '3jddu26lj<CR>')), '<C-r>'));
+  const lower = dismiss(keys(back, '3j'));
+  const bumped = keys(lower, 'dd');
+  expect(bumped.world.turn).toBe(lower.world.turn);
+  expect(bumped.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump' }));
+  expect(dismiss(keys(lower, '26lj')).world.hearts).toBe(1);
+});
+it('the stair waits for Dot', () => {
+  const early = dismiss(keys(start(), '6j2ddu26lj<CR>'));
+  expect(early.world.status).toBe('playing');
+  expect(content.dialogues.find(dialogue => dialogue.id === 'cut.stair-wait')).toBeDefined();
+  expect(early.story.flags['cut.out']).not.toBe(true);
 });
