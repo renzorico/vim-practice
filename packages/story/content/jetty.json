@@ -29,7 +29,7 @@
           "objective": "Talk to Bitt, next to you: `Enter`.",
           "completeWhen": {
             "type": "flag",
-            "flag": "jetty.asked",
+            "flag": "jetty.met-bitt",
             "value": true
           },
           "then": []

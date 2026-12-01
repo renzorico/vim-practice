@@ -11,7 +11,8 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
   still completed (clearing the piles also set `jetty.asked`). Now Ream sends you back ("Bitt's waving at you from the
   cart") until you have talked to Bitt, in either order. Talking costs no turn, so par stays 6.
 - **Optional by design:** talks no objective names (Pell and Bram in the Margin, the gull, Kit, Fern, the Clerk).
-- **New test** (`challenge.test.ts`): wherever an objective names a character, the par route must talk to them.
+- **New test** (`challenge.test.ts`): a hand-made table of the talks each stage's story sends you to, checked on every
+  par route; every field stage must be listed. Bitt's quest step now completes on the talk itself (`jetty.met-bitt`).
 - Agentic lesson: a flag named for one event (`asked`) was set by another; check what sets a flag before trusting it.
 
 ## 2026-11-30 · Small key sets, pass 4: the Mouth; the Last Page left open

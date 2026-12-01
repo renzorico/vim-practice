@@ -195,6 +195,10 @@ it('needs Bitt as well as Ream: skip him and Ream sends you back; talk to him af
   const skipped = route(start(), 'bdbb.2<C-u>$<CR>');
   expect(skipped.world.status).toBe('playing');
   expect(queued(skipped)).toEqual(['jetty.ream-ask']);
+  // Bitt's quest step waits for the talk itself: clearing the piles alone does not tick it.
+  expect(dismiss(skipped).story.flags['jetty.met-bitt']).not.toBe(true);
+  expect(content.quests.find(quest => quest.id === 'port.jetty')?.steps[0]?.completeWhen)
+    .toEqual({ type: 'flag', flag: 'jetty.met-bitt', value: true });
   // Back down to Bitt, then up to Ream again.
   // The row shrank when the piles went, so Bitt now stands at (3,17).
   const bitt = keys(move(dismiss(skipped), 3, 16), '<CR>');
