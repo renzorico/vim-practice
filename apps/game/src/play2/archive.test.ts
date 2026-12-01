@@ -57,21 +57,34 @@ it('lifts the misfiled paragraph from its middle, files it and copies atlases in
   const copied = keys(filed, '6kyip');
   expect(copied.world.engine.registers['"']).toEqual({ text: 'aaaaaaaa\naaaaaaaa\n', linewise: true });
   const end = keys(copied, '13GP');
-  expect(end.world.engine.lines).toHaveLength(16);
-  expect(end.world.engine.lines.slice(-4)).toEqual(['aaaaaaaa', 'aaaaaaaa', '', '|========|']);
+  expect(end.world.engine.lines).toHaveLength(25);
+  expect(end.world.engine.lines.slice(12, 16)).toEqual(['aaaaaaaa', 'aaaaaaaa', '', '|========|']);
   expect(end.world.firedTriggers).toContain('archive.filed');
+  expect(end.world.status).toBe('playing');
+});
+it('files both strays past the rail above the chained bibles with one counted d2ap', () => {
+  const lifted = keys(start(), '18Gd2ap');
+  expect(lifted.world.engine.registers['"']).toEqual({ text: 'xxxxxxxx\n\nxxxxxxxx\n\n', linewise: true });
+  const filed = keys(lifted, '15Gp');
+  expect(filed.world.engine.lines.slice(13)).toEqual(['|========|', '', 'xxxxxxxx', '', 'xxxxxxxx', '', 'BBBBBBBB', '', '|========|', '##########']);
+  expect(filed.world.firedTriggers).toContain('archive.low');
+  expect(filed.world.firedTriggers).not.toContain('archive.filed');
+  expect(filed.world.status).toBe('playing');
+  // The chains stop j and k: a walk onto them is refused, so the lower room is reached by jumps only.
+  const walked = keys(start(), '13G3j');
+  expect(walked.world.engine.cursor.line).toBe(12);
 });
 it.each([
   // The old-commands route starts with `{`, which lands on the blot in the empty row under the atlases.
-  ['paragraph objects', archive.solution, 7, 3, ARCHIVE_COMMANDS],
-  ['old commands', parseKeys('{j4dd}pgg2j2yyGkP'), 11, 2, oldCommands],
+  ['paragraph objects', archive.solution, 11, 3, ARCHIVE_COMMANDS],
+  ['old commands', parseKeys('{j4dd}pgg2j2yy13GP20G4dd17Gp'), 14, 2, oldCommands],
 ] as const)('replays %s', (_label, input, turns, hearts, commands) => {
   const session = route(start(), input);
   expect(session.world.status).toBe('cleared');
   expect(session.world.turn).toBe(turns);
   expect(session.world.hearts).toBe(hearts);
   expect(session.queue.map(item => item.type === 'dialogue' ? item.dialogue : item.type === 'cutscene' ? item.cutscene : item.type))
-    .toEqual(['archive.filed', 'archive.end']);
+    .toEqual(['archive.low', 'archive.end']);
   expect(markup(dismiss(session))).toContain('To be continued.');
   const solver = sessionSolver({ sim, storyEngine, content, stage: archive, legend: archiveLegend });
   const options = { learnedCommands: commands, flags: {} };
@@ -80,7 +93,31 @@ it.each([
   expect(state.status).toBe('cleared');
   expect(state.turn).toBe(turns);
 });
-it.each(['dip}pgg2jyapGP', 'dap}p6kyapGkP', 'dap}p6kyipGP'])('rejects a wrong layout from %s', input => {
+it.each([
+  // A room filed and then broken does not count: the clear reads the whole buffer on the turn it is right.
+  'dap}p6kyip13GPdd19Gd2ap16Gp',
+  // The chained bibles are fixed: `dap` from the empty row above them is refused, so they cannot be moved up.
+  'dap}p6kyip13GP17Gdap21GP',
+])('does not clear from %s', input => {
+  const session = route(start(), parseKeys(input));
+  expect(session.world.status).toBe('playing');
+  expect(session.world.firedTriggers).toContain('archive.filed');
+  expect(session.world.firedTriggers).not.toContain('archive.done');
+  if (input.includes('dd')) expect(session.world.firedTriggers).toContain('archive.low');
+  else expect(session.world.engine.lines).toContain('BBBBBBBB');
+});
+it('refuses dap from the empty row above the chained bibles', () => {
+  const before = route(start(), archive.solution.slice(0, 14));
+  const refused = route(before, parseKeys('17Gdap'));
+  expect(refused.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump' }));
+  expect(refused.world.engine.lines).toEqual(route(before, parseKeys('17G')).world.engine.lines);
+});
+it('clears with the lower room filed first', () => {
+  const session = route(start(), parseKeys('18Gd2ap15Gp7Gdap}p6kyip13GP'));
+  expect(session.world.status).toBe('cleared');
+  expect(session.world.turn).toBe(12);
+});
+it.each(['dip}pgg2jyap14GP', 'dap}p6kyap13GP', 'dap}p6kyip14GP'])('rejects a wrong layout from %s', input => {
   const session = keys(start(), input);
   expect(session.world.status).toBe('playing');
   expect(session.world.firedTriggers).not.toContain('archive.filed');
@@ -91,10 +128,14 @@ it('plays the exact intro, filed dialogue and ending in order', () => {
     expect(visibleText(markup(session))).toContain(plainText(line.text));
     session = controller.reduce(session, '<CR>');
   }
-  session = route(session, archive.solution);
-  for (const line of content.dialogues.find(item => item.id === 'archive.filed')!.lines) {
-    expect(visibleText(markup(session))).toContain(plainText(line.text));
-    session = controller.reduce(session, '<CR>');
+  // The upper room is filed on the 14th key (`P`); the strays below on the last.
+  const upper = archive.solution.slice(0, 14);
+  for (const [keys, id] of [[upper, 'archive.filed'], [archive.solution.slice(14), 'archive.low']] as const) {
+    session = route(session, keys);
+    for (const line of content.dialogues.find(item => item.id === id)!.lines) {
+      expect(visibleText(markup(session))).toContain(plainText(line.text));
+      session = controller.reduce(session, '<CR>');
+    }
   }
   for (const beat of content.cutscenes.find(item => item.id === 'archive.end')!.beats) {
     if (beat.type !== 'line') throw new Error('Expected line');
@@ -121,7 +162,7 @@ it('gates paragraph objects, exposes the keycaps and restores Archive through Co
   expect(controller.resume(progress).world.engine.lines).toEqual(archive.map);
   expect(controller.resume(progress).world.stage).toBe('archive');
 });
-it('keeps the cursor visible after }, gg and G as the buffer grows from 14 to 16 rows', () => {
+it('keeps the cursor visible after }, gg and G as the buffer grows from 23 to 25 rows', () => {
   for (const session of [keys(start(), '}'), keys(start(), 'gg'), keys(start(), 'G'), keys(start(), 'dap}p6kyip13GP')]) {
     const cursor = session.world.engine.cursor;
     const target = cameraTarget(bufferSize(session.world.engine.lines), { width: 480, height: 192 }, cursor, 3);

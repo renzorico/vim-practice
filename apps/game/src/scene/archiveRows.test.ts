@@ -31,7 +31,7 @@ it('handles both p after an empty row and P before the bottom rail', () => {
   const lifted = command(initial, 'dap}').state;
   const put = command(lifted, 'p');
   expect(archiveRows(lifted, put.state, put.events)).toEqual({ type: 'put', fromLine: 8, count: 4 });
-  const copied = command(put.state, 'gg2jyapG').state;
+  const copied = command(put.state, 'gg2jyap14G').state;
   const end = command(copied, 'P');
   const plan = archiveRows(copied, end.state, end.events);
   // The Archive gained a blank row before the bottom rail (World 5): everything below moved down one.

@@ -3,6 +3,27 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-01 · Second rooms: the Archive's strays past the rail
+**Who:** Opus (design, tests); Codex (review). Renzo: "Yes, Archive next".
+
+- **Archive** (par 7 to 11): past the door rail, a lower shelf: the bibles are chained down (no standing on them,
+  `j` and `k` stop there), and two misfiled strays sit under them. A counted `G` to the first stray, `d2ap` lifts both
+  with their empty rows, a counted `G` and `p` put them above the bibles. One `dap` at a time costs a `.` and a
+  counted `2p`. The chains close the tie found first: with plain bibles, moving them up (`dap`, `P`) also took 11.
+  Either room can come first. A plain `G` now meets the wall under the lower room, so the gap by the door is `13G`.
+- **The clear reads the whole buffer:** Codex found that with a flag per room, a room filed and then broken by an
+  ordinary `dd` still counted (undo was not the only way). Now one text trigger from the top catalogue covers both
+  rooms and alone sets the clear flag; the room triggers only play Index's lines. Undo stays on. A wall row under the
+  bottom rail makes the rails match whole rows (the prefix match let text trail on the last rail). The chained
+  bibles are fixed, so `dap` from the empty row above cannot move them (Codex's 11-turn tie).
+- **Known limit (older than this change):** a text trigger reads forward from its anchor, and the anchor moves down
+  with rows put above it, so extra rows above the top rail still clear (Codex: `ggP`, 13 turns, over par). The old
+  Archive had the same hole; closing it needs a buffer-start check in the frozen trigger contract.
+- Par 11 is best known: the upper room's 7 plus 4 below. `20G 4dd 17G p` also takes 4 below: a counted `dd` is the
+  older key for the same block.
+- Agentic lesson: the Reading's fix (undo off) treated a symptom. The cause is a clear rule that remembers instead
+  of looking; one check of the finished text, on the turn it is right, closes every route to a broken room.
+
 ## 2026-12-01 · Second rooms: the Reading's oldest chain
 **Who:** Opus (design, tests); Codex (review). Renzo: "Yes, Reading next".
 
