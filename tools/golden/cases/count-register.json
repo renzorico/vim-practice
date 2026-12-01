@@ -350,5 +350,118 @@
       ],
       "mode": "n"
     }
+  },
+  {
+    "name": "count on dot replaces the count",
+    "lines": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "4dd3.",
+    "expect": {
+      "lines": [
+        "h",
+        "i",
+        "j"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count on dot becomes the new count",
+    "lines": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "4dd2..",
+    "expect": {
+      "lines": [
+        "i",
+        "j"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count on dot replaces an operator count",
+    "lines": [
+      "one two three four five six seven"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d3w2.",
+    "expect": {
+      "lines": [
+        "six seven"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count on dot keeps the register",
+    "lines": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"a2dd3.\"ap",
+    "expect": {
+      "lines": [
+        "f",
+        "c",
+        "d",
+        "e"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
   }
 ]

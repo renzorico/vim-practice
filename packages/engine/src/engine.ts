@@ -359,7 +359,7 @@ function stepNormal(state: EngineState, key: Key, options: EngineOptions | undef
   if (id === 'm') {
     return result(setMark(clean, arg ?? ''), [record('m', 'mark', keys, null, null, null)]);
   }
-  if (id === '.') return repeatLastChange(clean, keys, options);
+  if (id === '.') return repeatLastChange(clean, keys, options, count);
   if (id === 'Y') {
     // Neovim default mapping: Y is y$, not yy.
     const outcome = runOperator(clean, 'y', '$', count, null, register);
@@ -385,8 +385,20 @@ function runEx(state: EngineState, command: string, keys: readonly Key[]): StepR
   return result(outcome.state, [record(keys.join(''), 'ex', keys, null, null, null)], outcome.error);
 }
 
-function repeatLastChange(state: EngineState, keys: readonly Key[], options: EngineOptions | undefined): StepResult {
-  const change = state.lastChange;
+/**
+ * A count before `.` replaces the change's own count (Vim's `:help .`): `4dd` then `3.` deletes three lines, and
+ * later `.` repeats the three. Counts inside the change after its operator (`d3w`) are replaced too.
+ */
+function withCount(change: readonly Key[], count: number): readonly Key[] {
+  const prefix = readCommandPrefix(change);
+  if (prefix === null) return change;
+  let rest = change.slice(prefix.next);
+  if (OPERATOR_KEYS.has(rest[0] ?? '')) rest = [rest[0]!, ...rest.slice(readCount(rest, 1).next)];
+  return [...(prefix.register === null ? [] : ['"', prefix.register]), ...String(count).split(''), ...rest];
+}
+
+function repeatLastChange(state: EngineState, keys: readonly Key[], options: EngineOptions | undefined, count: number | null = null): StepResult {
+  const change = state.lastChange === null || count === null ? state.lastChange : withCount(state.lastChange, count);
   if (change === null) return result(state);
   let current = state;
   let error: EngineError | null = null;

@@ -16,6 +16,15 @@
             "value": true
           },
           "then": []
+        },
+        {
+          "id": "door",
+          "objective": "Down through the Mason's floors: `j`, `3.`, `j`, `5.`, then the door: `Enter`.",
+          "completeWhen": {
+            "type": "stage-cleared",
+            "stage": "shaft"
+          },
+          "then": []
         }
       ]
     }
@@ -137,6 +146,11 @@
           "speaker": "npc",
           "text": "A cage, opened. A wall with a way through.\nA door! I've been building it wrong.",
           "name": "The Mason"
+        },
+        {
+          "speaker": "npc",
+          "name": "Mason",
+          "text": "The way out is under my floor. Thinner floors,\nthen thicker. `3.` takes three rows, `5.` five."
         }
       ],
       "then": [
@@ -156,6 +170,32 @@
         }
       ],
       "then": []
+    },
+    {
+      "id": "shaft.door-wait",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "A door at the bottom of the shaft. The Mason\nis still up there, building it wrong."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "shaft.door",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The door opens. Daylight, and a road."
+        }
+      ],
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "shaft.out",
+          "value": true
+        }
+      ]
     }
   ],
   "reactions": [
@@ -219,6 +259,36 @@
           "cutscene": "shaft.end"
         }
       ]
+    },
+    {
+      "id": "shaft.door-wait",
+      "when": {
+        "type": "trigger",
+        "trigger": "shaft.talk-door"
+      },
+      "once": false,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "shaft.door-wait"
+        }
+      ],
+      "unless": "shaft.mason-cured"
+    },
+    {
+      "id": "shaft.door",
+      "when": {
+        "type": "trigger",
+        "trigger": "shaft.talk-door"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "shaft.door"
+        }
+      ],
+      "onlyIf": "shaft.mason-cured"
     }
   ],
   "cutscenes": [
