@@ -3,6 +3,17 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-01 · Second rooms: the Jetty's quay; the Glades left as is
+**Who:** Opus (design, tests); Codex (review). Renzo: "Yes, Glades next".
+
+- **Glades:** no second room. Its lesson moves across the whole buffer: `{ }` between empty rows, `gg` and `G` to the
+  very top and bottom. Rows added below or above would move where `G` or `gg` land; columns added to the right would
+  fill the empty rows. It already has five beats and a blot only `2{` skips; its par is low because the jumps are big.
+- **Jetty** (par 6 to 8): the quay at the top of the ladder is piled too, between you and Ream: nets, rope, crates,
+  rope, nets, five words. From the plank past them, `5db` takes them in one turn; one `db` at a time takes five.
+  Nothing walks or jumps past the piles. The clear needs the quay as well, and Ream asks for it.
+- Agentic lesson: a stage's own motions can rule a second room out. Say so and move on rather than bend the lesson.
+
 ## 2026-12-01 · Story beats on the par route (audit step 2)
 **Who:** Opus (design, tests); Codex (review). Renzo: "continue with anything you could be working on".
 

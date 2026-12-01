@@ -108,9 +108,10 @@ it('keeps Bitt exclusive and sets jetty.asked when clearing before asking him', 
   expect(queued(keys(move(cleared, 3, 16), '<CR>'))).toEqual(['jetty.bitt-done']);
 });
 it('Ream waits before the clear and gives both through lines afterwards', () => {
-  expect(queued(keys(move(start(), 1, 27), '<CR>'))).toEqual(['jetty.ream-wait']);
-  const ready = dismiss(route(start(), '<CR>bdbb.'));
-  const through = keys(move(ready, 1, 27), '<CR>');
+  expect(queued(keys(move(start(), 1, 5), '<CR>'))).toEqual(['jetty.ream-wait']);
+  const ready = dismiss(route(start(), '<CR>bdbb.8l2<C-u>5db'));
+  expect(ready.story.flags['jetty.quay']).toBe(true);
+  const through = keys(move(ready, 1, 5), '<CR>');
   expect(queued(through)).toEqual(['jetty.ream-through']);
   const lines = content.dialogues.find(item => item.id === 'jetty.ream-through')!.lines;
   let session = through;
@@ -123,12 +124,17 @@ it('Ream waits before the clear and gives both through lines afterwards', () => 
   expect(screen(session)).not.toContain('To be continued.');
   expect(dismiss(session).world.stage).toBe('warehouse');
 });
-it('the learner clears in seven turns with all three hearts', () => {
-  const through = route(start(), '<CR>bdbb.3h2k$<CR>');
-  const cleared = controller.reduce(controller.reduce(through, '<CR>'), '<CR>');
-  expect(cleared.world.status).toBe('cleared');
-  expect(cleared.world.hearts).toBe(3);
-  expect(cleared.world.turn).toBe(7);
+it('the par route clears with all three hearts; one db at a time on the quay takes four turns more', () => {
+  const through = route(start(), '<CR>bdbb.8l2<C-u>5dbh<CR>');
+  expect(through.world.turn).toBe(jetty.parTurns);
+  expect(through.world.hearts).toBe(3);
+  expect(dismiss(through).story.clearedStages).toContain('jetty');
+  const slow = route(start(), '<CR>bdbb.8l2<C-u>dbb.b.b.b.h<CR>');
+  expect(slow.world.turn).toBe(jetty.parTurns + 4);
+});
+it('the quay piles block the way to Ream: walking or jumping past them bumps', () => {
+  const quay = dismiss(route(start(), '<CR>bdbb.8l2<C-u>'));
+  for (const input of ['h', '9h', 'b', '0']) expect(keys(quay, input).world.engine.cursor, input).toEqual(quay.world.engine.cursor);
 });
 it('gates reject d and dd (its allowedCommands); Port rejects y, D and insert', () => {
   const gates = dismiss(controller.resume({ stage: 'gates', story: start().story }));
@@ -173,9 +179,9 @@ it.each([
 ])('presents every line of $id exclusively in its state', ({ id, target, asked, clear, met = false }) => {
   const initial = start();
   const flags = { ...initial.story.flags, 'jetty.asked': asked, 'jetty.clear': clear,
-    'jetty.bitt-settled': asked || clear, 'jetty.met-bitt': met, 'jetty.ready': met && clear };
+    'jetty.bitt-settled': asked || clear, 'jetty.met-bitt': met, 'jetty.ready': met && clear, 'jetty.quay': true };
   const ready = { ...initial, story: { ...initial.story, flags }, world: { ...initial.world, flags } };
-  let session = keys(move(ready, target === 'bitt' ? 3 : 1, 27), '<CR>');
+  let session = keys(move(ready, target === 'bitt' ? 3 : 1, target === 'bitt' ? 27 : 5), '<CR>');
   expect(queued(session)).toEqual([`jetty.${id}`]);
   const dialogue = content.dialogues.find(item => item.id === `jetty.${id}`)!;
   for (const [index, line] of dialogue.lines.entries()) {
@@ -192,7 +198,7 @@ it('checks the motion after d against the stage: dT. is off because T is (Codex 
   expect(rejected.lastEvents).toContainEqual(expect.objectContaining({ type: 'engine-error', error: expect.objectContaining({ code: 'not-allowed' }) }));
 });
 it('needs Bitt as well as Ream: skip him and Ream sends you back; talk to him after and Ream lets you through', () => {
-  const skipped = route(start(), 'bdbb.2<C-u>$<CR>');
+  const skipped = keys(move(dismiss(route(start(), 'bdbb.8l2<C-u>5db')), 1, 5), '<CR>');
   expect(skipped.world.status).toBe('playing');
   expect(queued(skipped)).toEqual(['jetty.ream-ask']);
   // Bitt's quest step waits for the talk itself: clearing the piles alone does not tick it.
@@ -203,6 +209,6 @@ it('needs Bitt as well as Ream: skip him and Ream sends you back; talk to him af
   // The row shrank when the piles went, so Bitt now stands at (3,17).
   const bitt = keys(move(dismiss(skipped), 3, 16), '<CR>');
   expect(dismiss(bitt).story.flags['jetty.ready']).toBe(true);
-  const through = keys(move(dismiss(bitt), 1, 29), '<CR>');
+  const through = keys(move(dismiss(bitt), 1, 5), '<CR>');
   expect(dismiss(through).story.clearedStages).toContain('jetty');
 });

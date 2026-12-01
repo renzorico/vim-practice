@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createEngine } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
-import { createWorldSim, solveStage } from '@escape/world';
+import { createWorldSim, solveStage, stageReplayIssue } from '@escape/world';
 import { content, jetty, portLegend } from './content.js';
 import { GATES_COMMANDS, PORT_COMMANDS } from './session.js';
 import { sessionSolver } from './solver.js';
@@ -18,17 +18,13 @@ it('finds no route with the old vocabulary in the bounded search', () => {
   expect(solution).toBeNull();
 }, 600_000);
 
-it('finds and replays the teaching route in six turns', () => {
-  const solution = solveStage(solver(), jetty, portLegend,
-    { learnedCommands: ['b', 'd', '.', '<C-u>', '$'], flags: {} },
-    { maxTurns: 6, maxExpanded: 10_000 });
-  expect(solution?.turns).toBe(jetty.parTurns);
-  expect(solution?.keys).toEqual(jetty.solution);
+it('replays the stored route at par', () => {
+  expect(stageReplayIssue(solver(), jetty, portLegend, { learnedCommands: [...jetty.allowedCommands ?? []], flags: {} })).toBeNull();
 });
 
 // The stage allows only motions, the finds, d, dd, ., undo and the scrolls (allowedCommands), so this searches every key the
 // player can press. The search is uniform-cost, so the first clear it returns is the shortest. Opt-in: measured 12 min,
-// 49,664 states (2026-11-29).
+// 49,664 states at par 6 (2026-11-29); the quay room (par 8) makes it longer.
 //   PROVE=1 npx vitest run apps/game/src/play2/jetty-finalize
 it.skipIf(process.env.PROVE === undefined)('proves par over every allowed command', () => {
   const solution = solveStage(solver(), jetty, portLegend, { learnedCommands: [...jetty.allowedCommands ?? []], flags: {} },

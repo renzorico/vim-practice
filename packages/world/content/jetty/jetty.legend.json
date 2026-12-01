@@ -66,6 +66,14 @@
       "walkable": false,
       "fixed": false,
       "label": "nets"
+    },
+    {
+      "char": ",",
+      "kind": "barrier",
+      "sprite": "nets",
+      "walkable": false,
+      "fixed": false,
+      "label": "loose rope"
     }
   ]
 }
