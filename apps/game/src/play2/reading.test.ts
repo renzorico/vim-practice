@@ -90,7 +90,8 @@ it('da( on the last chain cannot satisfy the open-shackle trigger', () => {
   expect(next.world.firedTriggers).not.toContain('reading.chains-gone');
   expect(next.story.flags['reading.chains-gone']).not.toBe(true);
 });
-// Why the first room's 6 turns are the least over every allowed key (the full search runs out of time, so this is the argument; the tests
+// Par 9 overall is best known: a search under it, capped at 100,000 states, ran 45 min without an answer
+// (2026-12-01). Why the first room's 6 turns are the least over every allowed key (the full search runs out of time, so this is the argument; the tests
 // around it check each step). The seals split the row into segments, each holding one target: chain 1, the nested
 // pair, Folio's chain. Any delete reaching across a segment would take a fixed seal and bounces, so each segment needs
 // its own delete (3 turns). A delete leaves the cursor in its segment, and the start is in none, so reaching each
