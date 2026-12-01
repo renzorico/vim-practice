@@ -23,6 +23,16 @@
           "id": "folio",
           "objective": "Talk to Folio: next to Folio, `Enter`.",
           "completeWhen": {
+            "type": "flag",
+            "flag": "reading.through",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "deep",
+          "objective": "Below the wall (`2w` hops down): the oldest chain, three deep. `d3a(`.",
+          "completeWhen": {
             "type": "stage-cleared",
             "stage": "reading"
           },
@@ -89,7 +99,7 @@
         {
           "speaker": "npc",
           "name": "Folio",
-          "text": "The archive is next. The contract misfiled a\nwhole shelf in the middle of it."
+          "text": "One more, below the wall: the oldest chain,\nthree deep. `2w` hops down. Then `d3a(`."
         }
       ],
       "then": [
@@ -99,6 +109,33 @@
           "value": true
         }
       ]
+    },
+    {
+      "id": "reading.deep",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The oldest chain falls away, all three links."
+        }
+      ],
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "reading.deep",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reading.archive-next",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "Folio",
+          "text": "The archive is next. The contract misfiled a\nwhole shelf in the middle of it."
+        }
+      ],
+      "then": []
     }
   ],
   "cutscenes": [
@@ -201,6 +238,20 @@
         {
           "type": "cutscene",
           "cutscene": "reading.end"
+        }
+      ]
+    },
+    {
+      "id": "reading.deep",
+      "when": {
+        "type": "trigger",
+        "trigger": "reading.deep"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "reading.deep"
         }
       ]
     }

@@ -77,7 +77,7 @@ it.each(['da(', 'd%'])('%s from outside a chain reaches for the seal and bounces
   expect(next.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump', reason: 'fixed' }));
 });
 it('da( then . for the nested chain costs a turn over d2a(', () => {
-  const session = dismiss(route(start(), parseKeys('wda(wda(.wdi(<CR>')));
+  const session = dismiss(route(start(), parseKeys('wda(wda(.wdi(<CR>2wwd3a(')));
   expect(session.world.status).toBe('cleared');
   expect(session.world.turn).toBe(reading.parTurns + 1);
 });
@@ -90,19 +90,20 @@ it('da( on the last chain cannot satisfy the open-shackle trigger', () => {
   expect(next.world.firedTriggers).not.toContain('reading.chains-gone');
   expect(next.story.flags['reading.chains-gone']).not.toBe(true);
 });
-// Why par 6 is the least over every allowed key (the full search runs out of time, so this is the argument; the tests
+// Why the first room's 6 turns are the least over every allowed key (the full search runs out of time, so this is the argument; the tests
 // around it check each step). The seals split the row into segments, each holding one target: chain 1, the nested
 // pair, Folio's chain. Any delete reaching across a segment would take a fixed seal and bounces, so each segment needs
 // its own delete (3 turns). A delete leaves the cursor in its segment, and the start is in none, so reaching each
 // segment takes its own move (3 turns). u only puts back a delete it must then redo; <C-r> needs that u first.
 it.each([
-  ['objects', reading.solution, 6, READING_COMMANDS],
-  ['Stacks tools', parseKeys('w%d%w%hd%wdw<CR>'), 9, STACKS_COMMANDS],
-] as const)('replays %s in %i turns with 3 hearts', (_label, input, turns, commands) => {
+  ['objects', reading.solution, 9, 3, READING_COMMANDS],
+  // Below, without objects, the only grip on the whole chain is an outer shackle, and each holds a blot.
+  ['Stacks tools', parseKeys('w%d%w%hd%wdw<CR>2w6ld%'), 12, 2, STACKS_COMMANDS],
+] as const)('replays %s in %i turns with %i hearts', (_label, input, turns, hearts, commands) => {
   const session = dismiss(route(start(), input));
   expect(session.world.status).toBe('cleared');
   expect(session.world.turn).toBe(turns);
-  expect(session.world.hearts).toBe(3);
+  expect(session.world.hearts).toBe(hearts);
   expect(session.story.flags['reading.through']).toBe(true);
   expect(screen(session)).toContain('To be continued.');
   const solver = sessionSolver({ sim, storyEngine, content, stage: reading, legend: readingLegend });
@@ -111,10 +112,10 @@ it.each([
   for (const key of input) state = solver.step(state, key, reading, readingLegend, options).state;
   expect(state.status).toBe('cleared');
   expect(state.turn).toBe(turns);
-  expect(state.hearts).toBe(3);
+  expect(state.hearts).toBe(hearts);
 });
 it.each([false, true])('shows each Folio line exclusively when chains-gone=%s', gone => {
-  let session = gone ? dismiss(route(start(), reading.solution.slice(0, -1))) : keys(start(), '36l');
+  let session = gone ? dismiss(route(start(), parseKeys('wda(wd2a(wdi('))) : keys(start(), '36l');
   session = keys(session, '<CR>');
   const id = gone ? 'reading.folio-through' : 'reading.folio-wait';
   expect(queued(session)).toEqual([id]);
@@ -124,6 +125,10 @@ it.each([false, true])('shows each Folio line exclusively when chains-gone=%s', 
   }
   expect(session.story.flags['reading.through'] === true).toBe(gone);
   if (gone) {
+    // Folio sends you below; the stage ends once the oldest chain is gone too.
+    expect(session.world.status).toBe('playing');
+    session = controller.reduce(route(start(), reading.solution), '<CR>');
+    while (session.queue[0] && session.queue[0].type !== 'cutscene') session = controller.reduce(session, '<CR>');
     expect(session.queue[0]).toMatchObject({ cutscene: 'reading.end' });
     expect(screen(session)).toContain('Past the reading room, the archive: shelves of\nrows, with an empty row between shelves.');
     const card = controller.reduce(session, '<CR>');
@@ -184,4 +189,21 @@ it('finds no Stacks route within 3 turns / 50 expansions in under 3 seconds', ()
   const elapsed = performance.now() - before;
   expect(steps).toBeGreaterThan(0);
   console.info(`Reading old-command bound: ${steps} steps, ${elapsed.toFixed(0)} ms`);
+});
+
+it('below the post, d3a( takes the oldest chain whole; standing on an outer shackle costs a heart', () => {
+  const below = dismiss(route(start(), parseKeys('02jw')));
+  expect(below.world.engine.cursor).toEqual({ line: 3, col: 9 });
+  const gone = keys(below, 'd3a(');
+  expect(gone.world.engine.lines[3]).toBe('|..(=)..|');
+  expect(gone.world.hearts).toBe(3);
+  expect(keys(dismiss(route(start(), parseKeys('02j'))), '6l').world.hearts).toBe(2);
+  expect(keys(dismiss(route(start(), parseKeys('02j'))), '15l').world.hearts).toBe(2);
+  // From outside, a forward da( reaches for the seal and bounces, as above.
+  expect(keys(dismiss(route(start(), parseKeys('02j'))), 'da(').lastEvents).toContainEqual(expect.objectContaining({ type: 'bump', reason: 'fixed' }));
+});
+it('2w hops from the first room down past the wall: words run on across rows', () => {
+  const freed = dismiss(route(start(), parseKeys('wda(wd2a(wdi(<CR>')));
+  expect(keys(freed, '2w').world.engine.cursor).toEqual({ line: 3, col: 0 });
+  expect(keys(freed, '2j').world.engine.cursor).toEqual(freed.world.engine.cursor);
 });
