@@ -3,6 +3,22 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-01 · Second rooms: the Cut and the Shaft
+**Who:** Opus (design, tests, engine fix); Codex (review). Renzo: "Second rooms anyway".
+
+- **Cut** (par 6 to 11): after Dot and `<C-r>`, a lower ledge over a row of loose rock, a blot at the far end of each.
+  A plain `dd` bumps (it would land on the rock); `2dd` takes both rows and their blots, `u` brings both back clean,
+  then the stair. Walking through both blots is lethal (2 damage each).
+- **Shaft** (par 6 to 10): under the Mason, floors of 3 and 5 rows. A plain `.` repeats `4dd`: one row too many bumps
+  on the beam, one too few leaves you on mortar. `3.` and `5.`: a count on `.` replaces the old one.
+- **Engine:** a count on `.` was ignored. It now replaces the change's count, as in Neovim (four golden cases added,
+  generated from Neovim: `4dd3.`, `4dd2..`, `d3w2.`, and a register kept).
+- **Key sets:** both stages drop `w b e $`. Codex and the solver found `8e` and `5$` crossing rows straight to the
+  stair (6 turns). Stars count turns, not hearts, so lethal blots, not lost hearts, close heart-costly shortcuts.
+- **Pars are best known:** the full searches run out their budget (the Cut's at 300,000 states, 22 min).
+- Agentic lesson: a second room tests the old proofs too. Two engine gaps and three row-crossing jumps came out of
+  rooms that only reused keys the stage already taught.
+
 ## 2026-11-30 · Small key sets, pass 4: the Mouth; the Last Page left open
 **Who:** Opus (set, proof); Codex (review). Renzo: "continue with the next" (audit step 4).
 
