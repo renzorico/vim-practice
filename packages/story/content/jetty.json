@@ -482,7 +482,7 @@
           "dialogue": "jetty.ream-through"
         }
       ],
-      "onlyIf": "jetty.ready"
+      "onlyIf": "jetty.quay"
     },
     {
       "id": "jetty.end",

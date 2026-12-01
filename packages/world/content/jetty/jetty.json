@@ -138,7 +138,8 @@
       "once": true,
       "on": "text",
       "anchor": "quay-post",
-      "text": "...............="
+      "text": "...............=",
+      "onlyIf": "jetty.ready"
     }
   ],
   "scripts": [],

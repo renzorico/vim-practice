@@ -174,12 +174,13 @@ it.each([
   { id: 'bitt-wait', target: 'bitt', asked: true, clear: false },
   { id: 'bitt-done', target: 'bitt', asked: true, clear: true },
   { id: 'ream-wait', target: 'ream', asked: false, clear: false },
-  { id: 'ream-ask', target: 'ream', asked: true, clear: true, met: false },
-  { id: 'ream-through', target: 'ream', asked: true, clear: true, met: true },
-])('presents every line of $id exclusively in its state', ({ id, target, asked, clear, met = false }) => {
+  { id: 'ream-ask', target: 'ream', asked: true, clear: true, met: false, quay: false },
+  { id: 'quay-ask', target: 'ream', asked: true, clear: true, met: true, quay: false },
+  { id: 'ream-through', target: 'ream', asked: true, clear: true, met: true, quay: true },
+])('presents every line of $id exclusively in its state', ({ id, target, asked, clear, met = false, quay = false }) => {
   const initial = start();
   const flags = { ...initial.story.flags, 'jetty.asked': asked, 'jetty.clear': clear,
-    'jetty.bitt-settled': asked || clear, 'jetty.met-bitt': met, 'jetty.ready': met && clear, 'jetty.quay': true };
+    'jetty.bitt-settled': asked || clear, 'jetty.met-bitt': met, 'jetty.ready': met && clear, 'jetty.quay': quay };
   const ready = { ...initial, story: { ...initial.story, flags }, world: { ...initial.world, flags } };
   let session = keys(move(ready, target === 'bitt' ? 3 : 1, target === 'bitt' ? 27 : 5), '<CR>');
   expect(queued(session)).toEqual([`jetty.${id}`]);
@@ -209,6 +210,19 @@ it('needs Bitt as well as Ream: skip him and Ream sends you back; talk to him af
   // The row shrank when the piles went, so Bitt now stands at (3,17).
   const bitt = keys(move(dismiss(skipped), 3, 16), '<CR>');
   expect(dismiss(bitt).story.flags['jetty.ready']).toBe(true);
-  const through = keys(move(dismiss(bitt), 1, 5), '<CR>');
+  // A turn passes (the quay is checked each turn), then up to Ream.
+  const through = keys(move(dismiss(keys(dismiss(bitt), 'h')), 1, 5), '<CR>');
   expect(dismiss(through).story.clearedStages).toContain('jetty');
+});
+it('the quay counts only once the lower jetty is ready, so Ream never waves you through early (Codex)', () => {
+  const early = route(start(), '<CR>bdbb.3h2k<CR>3f.5db');
+  expect(early.world.status).not.toBe('cleared');
+  // Clear the quay first (up from Bitt's end, walk back to the plank past the piles), then the lower jetty.
+  const quayFirst = dismiss(route(start(), '<CR>2<C-u>13h5db'));
+  expect(quayFirst.world.engine.lines[1]).toBe('~~~H.................=');
+  expect(quayFirst.story.flags['jetty.quay']).not.toBe(true);
+  const lower = dismiss(route(move(quayFirst, 3, 27), 'bdbb.'));
+  expect(lower.story.flags['jetty.ready']).toBe(true);
+  // The quay is checked every turn, so the next one counts it.
+  expect(dismiss(keys(lower, 'h')).story.flags['jetty.quay']).toBe(true);
 });
