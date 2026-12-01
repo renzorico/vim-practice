@@ -74,6 +74,8 @@ it.each(['quarry', 'wordwood', 'copper-port', 'library'] as const)(
     // Independently inspect the authored first-step trigger or direct dialogue flag setter.
     const triggerId = condition?.type === 'trigger' ? condition.trigger : content.reactions.find(reaction =>
       reaction.when.type === 'trigger' && !reaction.onlyIf && reaction.then.some(effect => {
+        // The reaction sets the flag itself (the Jetty's met-bitt), or a dialogue it plays does.
+        if (effect.type === 'set-flag') return condition?.type === 'flag' && effect.flag === condition.flag && effect.value;
         if (effect.type !== 'dialogue') return false;
         return content.dialogues.find(dialogue => dialogue.id === effect.dialogue)?.then.some(effect =>
           effect.type === 'set-flag' && condition?.type === 'flag' && effect.flag === condition.flag && effect.value);

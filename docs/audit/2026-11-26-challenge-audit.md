@@ -154,6 +154,9 @@ Page keeps the full vocabulary as the finale.
 **Update 2026-12-01 (step 3, second rooms):** Cut 6 to 11 (`2dd` and `u` on a two-row ledge), Shaft 6 to 10 (`3.`
 and `5.` on floors of other depths). Shaft proven, Cut best known.
 
+**Update 2026-12-01 (step 2):** where an objective names a character, the par route now talks to them (tested for
+every field stage). The only gap was the Jetty's Bitt; Ream now sends you back to him.
+
 ## Findings, worst first
 
 1. **Stages are short.** Seven of the 22 field and castle stages clear in 4 turns or fewer (Quarry Road 3, Shaft 3,
