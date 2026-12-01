@@ -11,7 +11,9 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
   fill the empty rows. It already has five beats and a blot only `2{` skips; its par is low because the jumps are big.
 - **Jetty** (par 6 to 8): the quay at the top of the ladder is piled too, between you and Ream: nets, rope, crates,
   rope, nets, five words. From the plank past them, `5db` takes them in one turn; one `db` at a time takes five.
-  Nothing walks or jumps past the piles. The clear needs the quay as well, and Ream asks for it.
+  Nothing walks or jumps past the piles. The clear needs the quay as well, and Ream asks for it. Par is best known:
+  the full search ran 50 min without finishing. Codex: the quay counts only once the lower jetty is ready, so Ream's
+  "through" line can never come before it.
 - Agentic lesson: a stage's own motions can rule a second room out. Say so and move on rather than bend the lesson.
 
 ## 2026-12-01 · Story beats on the par route (audit step 2)

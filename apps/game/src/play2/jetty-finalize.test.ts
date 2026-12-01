@@ -23,8 +23,8 @@ it('replays the stored route at par', () => {
 });
 
 // The stage allows only motions, the finds, d, dd, ., undo and the scrolls (allowedCommands), so this searches every key the
-// player can press. The search is uniform-cost, so the first clear it returns is the shortest. Opt-in: measured 12 min,
-// 49,664 states at par 6 (2026-11-29); the quay room (par 8) makes it longer.
+// player can press. The search is uniform-cost, so the first clear it returns is the shortest. Opt-in. At par 6 it took 12 min
+// (49,664 states, 2026-11-29); at par 8, with the quay, it ran 50 min without finishing, so par 8 is best known (2026-12-01).
 //   PROVE=1 npx vitest run apps/game/src/play2/jetty-finalize
 it.skipIf(process.env.PROVE === undefined)('proves par over every allowed command', () => {
   const solution = solveStage(solver(), jetty, portLegend, { learnedCommands: [...jetty.allowedCommands ?? []], flags: {} },
