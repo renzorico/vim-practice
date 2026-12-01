@@ -168,11 +168,12 @@ it.each([
   { id: 'bitt-wait', target: 'bitt', asked: true, clear: false },
   { id: 'bitt-done', target: 'bitt', asked: true, clear: true },
   { id: 'ream-wait', target: 'ream', asked: false, clear: false },
-  { id: 'ream-through', target: 'ream', asked: true, clear: true },
-])('presents every line of $id exclusively in its state', ({ id, target, asked, clear }) => {
+  { id: 'ream-ask', target: 'ream', asked: true, clear: true, met: false },
+  { id: 'ream-through', target: 'ream', asked: true, clear: true, met: true },
+])('presents every line of $id exclusively in its state', ({ id, target, asked, clear, met = false }) => {
   const initial = start();
   const flags = { ...initial.story.flags, 'jetty.asked': asked, 'jetty.clear': clear,
-    'jetty.bitt-settled': asked || clear };
+    'jetty.bitt-settled': asked || clear, 'jetty.met-bitt': met, 'jetty.ready': met && clear };
   const ready = { ...initial, story: { ...initial.story, flags }, world: { ...initial.world, flags } };
   let session = keys(move(ready, target === 'bitt' ? 3 : 1, 27), '<CR>');
   expect(queued(session)).toEqual([`jetty.${id}`]);
@@ -189,4 +190,15 @@ it('checks the motion after d against the stage: dT. is off because T is (Codex 
   const rejected = keys(session, 'dT.');
   expect(rejected.world.engine.lines).toEqual(session.world.engine.lines);
   expect(rejected.lastEvents).toContainEqual(expect.objectContaining({ type: 'engine-error', error: expect.objectContaining({ code: 'not-allowed' }) }));
+});
+it('needs Bitt as well as Ream: skip him and Ream sends you back; talk to him after and Ream lets you through', () => {
+  const skipped = route(start(), 'bdbb.2<C-u>$<CR>');
+  expect(skipped.world.status).toBe('playing');
+  expect(queued(skipped)).toEqual(['jetty.ream-ask']);
+  // Back down to Bitt, then up to Ream again.
+  // The row shrank when the piles went, so Bitt now stands at (3,17).
+  const bitt = keys(move(dismiss(skipped), 3, 16), '<CR>');
+  expect(dismiss(bitt).story.flags['jetty.ready']).toBe(true);
+  const through = keys(move(dismiss(bitt), 1, 29), '<CR>');
+  expect(dismiss(through).story.clearedStages).toContain('jetty');
 });

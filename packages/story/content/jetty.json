@@ -221,6 +221,17 @@
           "value": true
         }
       ]
+    },
+    {
+      "id": "jetty.ream-ask",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "Ream",
+          "text": "Clear already? Bitt's waving at you from the\ncart. He'll want to thank you first."
+        }
+      ],
+      "then": []
     }
   ],
   "cutscenes": [
@@ -359,6 +370,69 @@
       "unless": "jetty.clear"
     },
     {
+      "id": "jetty.met-bitt",
+      "when": {
+        "type": "trigger",
+        "trigger": "jetty.talk-bitt"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "jetty.met-bitt",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "jetty.ready-after-clear",
+      "when": {
+        "type": "trigger",
+        "trigger": "jetty.clear"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "jetty.ready",
+          "value": true
+        }
+      ],
+      "onlyIf": "jetty.met-bitt"
+    },
+    {
+      "id": "jetty.ready-after-ask",
+      "when": {
+        "type": "trigger",
+        "trigger": "jetty.talk-bitt"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "jetty.ready",
+          "value": true
+        }
+      ],
+      "onlyIf": "jetty.clear"
+    },
+    {
+      "id": "jetty.ream-ask",
+      "when": {
+        "type": "trigger",
+        "trigger": "jetty.talk-ream"
+      },
+      "once": false,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "jetty.ream-ask"
+        }
+      ],
+      "onlyIf": "jetty.clear",
+      "unless": "jetty.ready"
+    },
+    {
       "id": "jetty.ream-through",
       "when": {
         "type": "trigger",
@@ -371,7 +445,7 @@
           "dialogue": "jetty.ream-through"
         }
       ],
-      "onlyIf": "jetty.clear"
+      "onlyIf": "jetty.ready"
     },
     {
       "id": "jetty.end",

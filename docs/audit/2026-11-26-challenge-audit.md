@@ -151,6 +151,9 @@ Customs (16 to 14) with counted word motions across rows; pars lowered. Proven o
 Canopy (opt-in), Mouth. Argued: Reading, Stacks, Notary. Best known: Archive, Warehouse, Customs, Counter. The Last
 Page keeps the full vocabulary as the finale.
 
+**Update 2026-12-01 (step 2):** where an objective names a character, the par route now talks to them (tested for
+every field stage). The only gap was the Jetty's Bitt; Ream now sends you back to him.
+
 ## Findings, worst first
 
 1. **Stages are short.** Seven of the 22 field and castle stages clear in 4 turns or fewer (Quarry Road 3, Shaft 3,
