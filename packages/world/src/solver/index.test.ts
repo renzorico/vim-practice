@@ -429,8 +429,9 @@ it('searches dot using a real saved last change', () => {
   // Search only repeats; the underlying engine still needs dd permission to replay its keys.
   const settings = { learnedCommands: ['.'], flags: {} };
   const solution = solveStage(seeded, room, legend, settings, { maxTurns: 4, maxExpanded: 100 });
-  expect(solution?.turns).toBe(4);
-  expect(solution?.keys).toEqual(['.', '.', '.']);
+  // A count on . replaces dd's count: one 3. clears the three rows where . . . took three turns.
+  expect(solution?.turns).toBe(2);
+  expect(solution?.keys).toEqual(['3', '.']);
 });
 
 describe('clearings and half-screen routes', () => {

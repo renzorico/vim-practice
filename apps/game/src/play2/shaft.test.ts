@@ -38,9 +38,9 @@ it('chains the Cut clear into the shaft with story and the main quest', () => {
 });
 it('spawns the Mason and two Blots once and teaches the dot keycap', () => {
   const ready = lip();
-  expect(ready.world.entities.map(e => e.id)).toEqual(['dot', 'mason', 'shaft.blot-0', 'shaft.blot-1']);
+  expect(ready.world.entities.map(e => e.id)).toEqual(['dot', 'door', 'mason', 'shaft.blot-0', 'shaft.blot-1']);
   expect(learnedKeycaps(ready.story.flags)).toContain('.');
-  expect(keys(ready, 'kj').world.entities).toHaveLength(4);
+  expect(keys(ready, 'kj').world.entities).toHaveLength(5);
   expect(ready.story.firedReactions.filter(id => id === 'shaft.lip')).toHaveLength(1);
 });
 it('mortar cannot be walked, and a fixed beam stops one long dd', () => {
@@ -51,13 +51,29 @@ it('mortar cannot be walked, and a fixed beam stops one long dd', () => {
   expect(overshot.world.engine.lines).toEqual(shaft.map);
   expect(overshot.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump', reason: 'fixed' }));
 });
-it.each(['2j4ddj.j.<CR>', '2j4ddj4ddj4dd<CR>', '2j4ddj.j4dd<CR>'])('cures the Mason alive: %s', route => {
+it.each(['2j4ddj.j.<CR>', '2j4ddj4ddj4dd<CR>', '2j4ddj.j4dd<CR>'])('cures the Mason alive: %s, then the floors under him lead out', route => {
   const cured = dismiss(keys(start(), route));
-  expect(cured.world.status).toBe('cleared');
-  expect(cured.world.turn).toBe(shaft.parTurns);
+  expect(cured.world.status).toBe('playing');
+  expect(cured.world.turn).toBe(6);
   expect(cured.world.hearts).toBe(3);
   expect(cured.story.flags['shaft.mason-cured']).toBe(true);
-  expect(cured.story.statues).toContain('E');
+  const out = keys(cured, 'j3.j5.<CR>');
+  expect(out.world.turn).toBe(shaft.parTurns);
+  expect(out.world.hearts).toBe(3);
+  expect(out.queue[0]).toMatchObject({ dialogue: 'shaft.door' });
+  expect(dismiss(out).story.statues).toContain('E');
+});
+it('a plain . under the Mason repeats 4dd: one row too many bumps on the beam, one too few leaves you on mortar', () => {
+  const cured = dismiss(keys(start(), '2j4ddj.j.<CR>j'));
+  const thin = keys(cured, '.');
+  expect(thin.world.turn).toBe(cured.world.turn);
+  expect(thin.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump' }));
+  const thick = keys(keys(cured, '3.j'), '.');
+  expect(thick.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump' }));
+});
+it('the door waits for the Mason', () => {
+  expect(content.dialogues.find(dialogue => dialogue.id === 'shaft.door-wait')).toBeDefined();
+  expect(content.reactions.find(reaction => reaction.id === 'shaft.door-wait')?.unless).toBe('shaft.mason-cured');
 });
 it('a short dd bumps: it would leave you standing on wet mortar', () => {
   const ready = lip();

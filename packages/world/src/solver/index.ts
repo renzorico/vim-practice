@@ -27,6 +27,8 @@ const MOTIONS = new Set([
 const TEXT_OBJECTS = new Set([..."wW\"'`()b)[]{}B<>tp"].flatMap(object => ['i' + object, 'a' + object]));
 const TEXT_OBJECT_WORLDS = new Set(['library', 'echo-caves', 'last-page']);
 const SEARCH_WORLDS = new Set(['echo-caves', 'last-page']);
+/** Highest count tried before ., u and <C-r>. */
+const MAX_REPEAT_COUNT = 9;
 const SEARCH_COMMANDS = new Set(['/', '?', 'n', 'N', '*', '#', 'm', '`', "'"]);
 const FINDS = new Set(['f', 'F', 't', 'T']);
 
@@ -100,6 +102,9 @@ function* baseFieldActions(
     }
     if (command === 'u' || command === '<C-r>' || command === '.') {
       yield [command];
+      // A count on . replaces the change's own count (3. after 4dd deletes three lines); on u and <C-r> it steps that
+      // far through the history. Searched up to 9, so a proof covers them.
+      for (let count = 2; count <= MAX_REPEAT_COUNT; count += 1) yield [...String(count), command];
       continue;
     }
     if (command === 'x' || command === 'r' || command === 'dd') {

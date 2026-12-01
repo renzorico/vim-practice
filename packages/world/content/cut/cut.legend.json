@@ -41,6 +41,14 @@
       "fixed": true,
       "label": "the drop",
       "gap": true
+    },
+    {
+      "char": "=",
+      "kind": "barrier",
+      "sprite": "bedrock",
+      "walkable": false,
+      "fixed": false,
+      "label": "loose rock"
     }
   ]
 }

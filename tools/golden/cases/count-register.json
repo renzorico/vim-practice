@@ -350,5 +350,235 @@
       ],
       "mode": "n"
     }
+  },
+  {
+    "name": "count on dot replaces the count",
+    "lines": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "4dd3.",
+    "expect": {
+      "lines": [
+        "h",
+        "i",
+        "j"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count on dot becomes the new count",
+    "lines": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "4dd2..",
+    "expect": {
+      "lines": [
+        "i",
+        "j"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count on dot replaces an operator count",
+    "lines": [
+      "one two three four five six seven"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d3w2.",
+    "expect": {
+      "lines": [
+        "six seven"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count on dot keeps the register",
+    "lines": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"a2dd3.\"ap",
+    "expect": {
+      "lines": [
+        "f",
+        "c",
+        "d",
+        "e"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count on o opens that many lines",
+    "lines": [
+      "abc"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "3ox<Esc>",
+    "expect": {
+      "lines": [
+        "abc",
+        "x",
+        "x",
+        "x"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count on O opens that many lines above",
+    "lines": [
+      "abc"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "3Ox<Esc>",
+    "expect": {
+      "lines": [
+        "x",
+        "x",
+        "x",
+        "abc"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count on dot after o",
+    "lines": [
+      "abc"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "ox<Esc>2.",
+    "expect": {
+      "lines": [
+        "abc",
+        "x",
+        "x",
+        "x"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count on dot after O",
+    "lines": [
+      "abc"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Oxy<Esc>2.",
+    "expect": {
+      "lines": [
+        "xy",
+        "xy",
+        "xy",
+        "abc"
+      ],
+      "cursor": [
+        1,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count on dot after i",
+    "lines": [
+      "abc"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "2ix<Esc>3.",
+    "expect": {
+      "lines": [
+        "xxxxxabc"
+      ],
+      "cursor": [
+        0,
+        3
+      ],
+      "mode": "n"
+    }
   }
 ]
