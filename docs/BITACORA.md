@@ -3,6 +3,18 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-01 · Story beats on the par route (audit step 2)
+**Who:** Opus (design, tests); Codex (review). Renzo: "continue with anything you could be working on".
+
+- **Checked every field stage:** which talks the par route makes, against who its objectives name.
+- **One gap, the Jetty:** the objective says "Talk to Bitt", but the par route went straight to Ream, and its quest step
+  still completed (clearing the piles also set `jetty.asked`). Now Ream sends you back ("Bitt's waving at you from the
+  cart") until you have talked to Bitt, in either order. Talking costs no turn, so par stays 6.
+- **Optional by design:** talks no objective names (Pell and Bram in the Margin, the gull, Kit, Fern, the Clerk).
+- **New test** (`challenge.test.ts`): a hand-made table of the talks each stage's story sends you to, checked on every
+  par route; every field stage must be listed. Bitt's quest step now completes on the talk itself (`jetty.met-bitt`).
+- Agentic lesson: a flag named for one event (`asked`) was set by another; check what sets a flag before trusting it.
+
 ## 2026-11-30 · Small key sets, pass 4: the Mouth; the Last Page left open
 **Who:** Opus (set, proof); Codex (review). Renzo: "continue with the next" (audit step 4).
 
