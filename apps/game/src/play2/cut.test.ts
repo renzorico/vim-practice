@@ -160,17 +160,23 @@ it('the lower ledge: 2dd wipes both blots, u brings both rows back, and the stai
   expect(out.queue[0]).toMatchObject({ dialogue: 'cut.stair' });
   expect(dismiss(out).story.clearedStages).toContain('cut');
 });
-it('a plain dd on the lower ledge bumps (it would land on loose rock), and walking through costs two hearts', () => {
+it('a plain dd on the lower ledge bumps (it would land on loose rock), and walking through is lethal', () => {
   const back = dismiss(controller.reduce(dismiss(keys(start(), '3jddu26lj<CR>')), '<C-r>'));
   const lower = dismiss(keys(back, '3j'));
   const bumped = keys(lower, 'dd');
   expect(bumped.world.turn).toBe(lower.world.turn);
   expect(bumped.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump' }));
-  expect(dismiss(keys(lower, '26lj')).world.hearts).toBe(1);
+  expect(keys(lower, '26lj').world.status).toBe('dead');
 });
 it('the stair waits for Dot', () => {
-  const early = dismiss(keys(start(), '6j2ddu26lj<CR>'));
-  expect(early.world.status).toBe('playing');
-  expect(content.dialogues.find(dialogue => dialogue.id === 'cut.stair-wait')).toBeDefined();
-  expect(early.story.flags['cut.out']).not.toBe(true);
+  const early = keys(start(), '7j2ddu26lj<CR>');
+  expect(early.queue[0]).toMatchObject({ dialogue: 'cut.stair-wait' });
+  expect(dismiss(early).story.flags['cut.out']).not.toBe(true);
+  expect(dismiss(early).world.status).toBe('playing');
+});
+it('shortcuts Codex found are closed: e across rows is off, and walking through both lower blots is lethal', () => {
+  const pit = dismiss(keys(start(), '3jddu26lj<CR>'));
+  expect(keys(pit, '8e').lastEvents).toContainEqual(expect.objectContaining({ type: 'engine-error', error: expect.objectContaining({ code: 'not-allowed' }) }));
+  const back = dismiss(controller.reduce(pit, '<C-r>'));
+  expect(keys(dismiss(keys(back, '3j')), '26lj').world.status).toBe('dead');
 });

@@ -113,7 +113,7 @@
         "type": "still"
       },
       "every": 1,
-      "damage": 1,
+      "damage": 2,
       "solid": false
     },
     {
@@ -128,7 +128,7 @@
         "type": "still"
       },
       "every": 1,
-      "damage": 1,
+      "damage": 2,
       "solid": false
     },
     {
@@ -206,10 +206,11 @@
           "col": 0
         },
         "to": {
-          "line": 9,
+          "line": 8,
           "col": 28
         }
-      }
+      },
+      "onlyIf": "cut.dot-free"
     },
     {
       "id": "cut.talk-stair",
@@ -219,6 +220,22 @@
         "type": "entity",
         "entity": "stair"
       }
+    },
+    {
+      "id": "cut.home",
+      "on": "enter",
+      "once": true,
+      "area": {
+        "from": {
+          "line": 5,
+          "col": 1
+        },
+        "to": {
+          "line": 5,
+          "col": 7
+        }
+      },
+      "onlyIf": "cut.dot-free"
     }
   ],
   "scripts": [],
@@ -269,9 +286,6 @@
     "j",
     "k",
     "l",
-    "w",
-    "b",
-    "e",
     "0",
     "$",
     "dd",

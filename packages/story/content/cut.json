@@ -30,6 +30,15 @@
           "id": "back",
           "objective": "Bring Dot back to the start: `Ctrl-r` redoes your `dd`, right where you did it.",
           "completeWhen": {
+            "type": "trigger",
+            "trigger": "cut.home"
+          },
+          "then": []
+        },
+        {
+          "id": "lower",
+          "objective": "Down the west wall to the lower ledge: `2dd`, `u`, then the stair: `Enter`.",
+          "completeWhen": {
             "type": "stage-cleared",
             "stage": "cut"
           },
