@@ -42,7 +42,7 @@ export const GUIDES: Readonly<Record<string, Readonly<Record<string, Guide>>>> =
     // Enter reaches the gate from beside it, not from its own cell.
     south: guide(['<CR>'], [cell(1, 23), cell(2, 24), cell(1, 25)]),
   },
-  'quarry.cut': { ledge: use('dd', 'u'), dot: guide(['<CR>']), back: use('<C-r>') },
+  'quarry.cut': { ledge: use('dd', 'u'), dot: guide(['<CR>']), back: use('<C-r>'), lower: use('2dd', 'u') },
   'quarry.mason': { mason: use('4dd', 'j', '.') },
   'wordwood.ferry': { canopy: use('fH'), lift: guide(['<CR>']) },
   'wordwood.glades': { floor: use('G'), lamp: use('{'), rope: use('gg'), gate: use('G') },

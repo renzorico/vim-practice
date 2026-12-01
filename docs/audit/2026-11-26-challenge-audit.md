@@ -151,6 +151,9 @@ Customs (16 to 14) with counted word motions across rows; pars lowered. Proven o
 Canopy (opt-in), Mouth. Argued: Reading, Stacks, Notary. Best known: Archive, Warehouse, Customs, Counter. The Last
 Page keeps the full vocabulary as the finale.
 
+**Update 2026-12-01 (step 3, second rooms):** Cut 6 to 11 (`2dd` and `u` on a two-row ledge), Shaft 6 to 10 (`3.`
+and `5.` on floors of other depths). Shaft proven, Cut best known.
+
 **Update 2026-12-01 (step 2):** where an objective names a character, the par route now talks to them (tested for
 every field stage). The only gap was the Jetty's Bitt; Ream now sends you back to him.
 
