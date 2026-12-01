@@ -117,9 +117,9 @@ it.each([
 it.each([false, true])('shows each Folio line exclusively when chains-gone=%s', gone => {
   let session = gone ? dismiss(route(start(), parseKeys('wda(wd2a(wdi('))) : keys(start(), '36l');
   session = keys(session, '<CR>');
-  const id = gone ? 'reading.folio-through' : 'reading.folio-wait';
-  expect(queued(session)).toEqual([id]);
-  for (const line of content.dialogues.find(item => item.id === id)!.lines) {
+  const ids = gone ? ['reading.folio-through', 'reading.below'] : ['reading.folio-wait'];
+  expect(queued(session)).toEqual(ids);
+  for (const id of ids) for (const line of content.dialogues.find(item => item.id === id)!.lines) {
     expect(visibleText(screen(session))).toContain(plainText(line.text));
     session = controller.reduce(session, '<CR>');
   }
@@ -127,7 +127,7 @@ it.each([false, true])('shows each Folio line exclusively when chains-gone=%s', 
   if (gone) {
     // Folio sends you below; the stage ends once the oldest chain is gone too.
     expect(session.world.status).toBe('playing');
-    session = controller.reduce(route(start(), reading.solution), '<CR>');
+    session = route(start(), reading.solution);
     while (session.queue[0] && session.queue[0].type !== 'cutscene') session = controller.reduce(session, '<CR>');
     expect(session.queue[0]).toMatchObject({ cutscene: 'reading.end' });
     expect(screen(session)).toContain('Past the reading room, the archive: shelves of\nrows, with an empty row between shelves.');
@@ -206,4 +206,26 @@ it('2w hops from the first room down past the wall: words run on across rows', (
   const freed = dismiss(route(start(), parseKeys('wda(wd2a(wdi(<CR>')));
   expect(keys(freed, '2w').world.engine.cursor).toEqual({ line: 3, col: 0 });
   expect(keys(freed, '2j').world.engine.cursor).toEqual(freed.world.engine.cursor);
+});
+it('the order is free: the oldest chain first, then the room above, and Folio only sends you below while it stands', () => {
+  // 80% and 40% jump by percentage of the rows (Codex's route).
+  const lowerFirst = dismiss(route(start(), parseKeys('80%wd3a(')));
+  expect(lowerFirst.story.flags['reading.deep']).toBe(true);
+  const talked = route(lowerFirst, parseKeys('40%wda(wd2a(wdi(<CR>'));
+  expect(queued(talked)).toEqual(['reading.folio-through']);
+  expect(dismiss(talked).story.clearedStages).toContain('reading');
+  const upperFirst = route(start(), parseKeys('wda(wd2a(wdi(<CR>'));
+  expect(queued(upperFirst)).toEqual(['reading.folio-through', 'reading.below']);
+});
+it('following Folio word for word clears: 2w, w, d3a(', () => {
+  const told = content.dialogues.find(dialogue => dialogue.id === 'reading.below')!.lines[0]!.text;
+  expect(told).toContain('`2w`, `w`');
+  const session = route(start(), parseKeys('wda(wd2a(wdi(<CR>2wwd3a('));
+  expect(dismiss(session).story.clearedStages).toContain('reading');
+});
+it('undo is off here, so a finished chain cannot be put back while its flag stays set (Codex)', () => {
+  const done = dismiss(route(start(), parseKeys('80%wd3a(')));
+  const undo = keys(done, 'u');
+  expect(undo.world.engine.lines[3]).toBe('|..(=)..|');
+  expect(undo.lastEvents).toContainEqual(expect.objectContaining({ type: 'engine-error', error: expect.objectContaining({ code: 'not-allowed' }) }));
 });

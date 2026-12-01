@@ -31,7 +31,7 @@
         },
         {
           "id": "deep",
-          "objective": "Below the wall (`2w` hops down): the oldest chain, three deep. `d3a(`.",
+          "objective": "Below the wall: the oldest chain, three deep. `2w`, `w` into it, then `d3a(`.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "reading"
@@ -95,11 +95,6 @@
           "speaker": "npc",
           "name": "Folio",
           "text": "Free hands. And an open shackle,\nin case I need to be stubborn again."
-        },
-        {
-          "speaker": "npc",
-          "name": "Folio",
-          "text": "One more, below the wall: the oldest chain,\nthree deep. `2w` hops down. Then `d3a(`."
         }
       ],
       "then": [
@@ -133,6 +128,17 @@
           "speaker": "npc",
           "name": "Folio",
           "text": "The archive is next. The contract misfiled a\nwhole shelf in the middle of it."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "reading.below",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "Folio",
+          "text": "One more, below the wall: the oldest chain,\nthree deep. `2w`, `w` into it, then `d3a(`."
         }
       ],
       "then": []
@@ -226,6 +232,22 @@
         }
       ],
       "onlyIf": "reading.chains-gone"
+    },
+    {
+      "id": "reading.below",
+      "when": {
+        "type": "trigger",
+        "trigger": "reading.talk-folio"
+      },
+      "once": false,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "reading.below"
+        }
+      ],
+      "onlyIf": "reading.chains-gone",
+      "unless": "reading.deep"
     },
     {
       "id": "reading.end",
