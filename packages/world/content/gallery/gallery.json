@@ -3,16 +3,22 @@
   "world": "echo-caves",
   "type": "field",
   "title": "The Echo Gallery",
-  "goalText": "Follow the echoed words to the end of the gallery.",
+  "goalText": "Follow the echoed words past the dead end to the Echo at the bottom of the gallery.",
   "map": [
     "##################",
-    "#=ink=######=inkwell=#",
+    "#=ink#######=inkwell#",
     "##################",
-    "#=ink=map=###=maps=#",
+    "#=ink=map=###=maps#",
     "##################",
-    "#=map=key=###=keys=#",
+    "#=map=key=###=keys#",
     "##################",
-    "#.key..#",
+    "#.key=lamp#",
+    "##################",
+    "#=lamp=###=lamps#",
+    "##################",
+    "#=lamp=pen#",
+    "##################",
+    "#=pen=...#",
     "##################"
   ],
   "legend": "gallery",
@@ -27,8 +33,8 @@
       "kind": "npc",
       "sprite": "echo",
       "at": {
-        "line": 7,
-        "col": 5
+        "line": 13,
+        "col": 6
       },
       "behaviour": {
         "type": "still"
@@ -73,18 +79,24 @@
     "n",
     "N"
   ],
-  "parTurns": 6,
+  "parTurns": 10,
   "solution": [
     "*",
     "w",
     "#",
     "w",
     "*",
-    "e",
+    "w",
+    "2",
+    "*",
+    "w",
+    "*",
+    "w",
     "<CR>"
   ],
   "hints": [
     "`*` searches for the whole word under the cursor: it skips inkwell and finds the next ink.",
-    "Each chamber names the next word. `w` onto it, then `*` again. `#` goes back if you overshoot."
+    "Each chamber names the next word. `w` onto it, then `*` again. `#` goes back if you overshoot.",
+    "Below key, the next lamp is a dead end: nothing else is carved there. `2*` skips to the copy after it; `#` gets there the other way round."
   ]
 }

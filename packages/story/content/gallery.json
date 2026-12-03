@@ -11,7 +11,7 @@
       "steps": [
         {
           "id": "follow",
-          "objective": "Follow the words: `*` on a word, `w`, `*` again.",
+          "objective": "Follow the words: `*` on a word, `w`, `*` again. Skip a dead end: `2*`.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "gallery"
@@ -27,7 +27,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The echo gallery: words carved in sealed rooms,\nsaid twice. You need to follow them down."
+          "text": "The echo gallery: words carved in sealed rooms,\nrepeated. You need to follow them down."
         },
         {
           "speaker": "system",
@@ -36,6 +36,10 @@
         {
           "speaker": "system",
           "text": "The rock swallows searches and long leaps:\nonly a word you stand on carries."
+        },
+        {
+          "speaker": "system",
+          "text": "Not every copy leads on. If the next one is a\ndead end, skip it: `2*`, or `#` the other way."
         }
       ],
       "then": []
@@ -46,7 +50,7 @@
         {
           "speaker": "npc",
           "name": "Echo",
-          "text": "Ink, map, key. The Scribe's three words,\nsaid on the way down."
+          "text": "Ink, map, key, lamp, pen. The Scribe's words,\nsaid on the way down."
         },
         {
           "speaker": "npc",
