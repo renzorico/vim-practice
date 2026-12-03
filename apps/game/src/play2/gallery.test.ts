@@ -40,6 +40,27 @@ it('follows whole words past the decoys, including the keyword after punctuation
   session = keys(session, 'w*');
   expect(session.world.engine.cursor).toEqual({ line: 7, col: 2 });
 });
+it('skips the dead-end lamp with 2* or by wrapping round with #', () => {
+  const atLamp = keys(start(), '*w#w*w');
+  expect(atLamp.world.engine.cursor).toEqual({ line: 7, col: 5 });
+  // The next lamp is the dead end: nothing else is carved in its chamber.
+  expect(keys(atLamp, '*').world.engine.cursor).toEqual({ line: 9, col: 2 });
+  expect(keys(atLamp, '2*').world.engine.cursor).toEqual({ line: 11, col: 2 });
+  expect(keys(atLamp, '#').world.engine.cursor).toEqual({ line: 11, col: 2 });
+  expect(keys(atLamp, '2*w*').world.engine.cursor).toEqual({ line: 13, col: 2 });
+});
+it('ends every chamber on a word, so no punctuation search links the chambers', () => {
+  // With chambers ending in `=#`, the solver cleared in 7: `2#` on the last `=` searched `=#` down to row 11.
+  for (const row of gallery.map.filter(line => !/^#+$/.test(line))) expect(row, row).not.toMatch(/=#$/);
+  expect(dismiss(route(start(), parseKeys('w#w2#b#w<CR>'))).world.status).toBe('playing');
+});
+it('keeps the inkwell decoy sealed: nothing from the start lands where there is no way out', () => {
+  // With a ledge after the first ink, `w#` searched inkwell from it and left the player in a chamber with no other word.
+  expect(gallery.map[1]).toMatch(/^#=ink#/);
+  for (const input of ['w#', 'e#', 'e*', 'ew#']) expect(keys(start(), input).world.engine.cursor.line, input).not.toBe(1);
+  // The dead-end lamp still leads on.
+  expect(keys(start(), '*w#w*w**w*').world.engine.cursor).toEqual({ line: 13, col: 2 });
+});
 it('replays the par route with three hearts, then dialogue, flag and ending in order', () => {
   const atEcho = route(start(), gallery.solution);
   expect(atEcho.queue[0]).toMatchObject({ dialogue: 'gallery.talk' });
@@ -142,20 +163,14 @@ it('par is the true optimum: the first clear over every key the Gallery allows i
     { learnedCommands: [...stageCommands(gallery)], flags: {} }, { maxTurns: gallery.parTurns, maxExpanded: 30_000 });
   expect(best?.turns).toBe(gallery.parTurns);
 }, 120_000);
-// The full GALLERY_COMMANDS search cannot reach depth 6; par is proven on the focused
-// vocabulary below (a guarded test with no assertion proves nothing: removed in review).
-
-it('finds a route with a focused gallery search vocabulary', () => {
-  const result = solveStage(sessionSolver(dependencies), gallery, galleryLegend,
-    { learnedCommands: ['*', 'w', 'e'], flags: {} }, { maxTurns: 6, maxExpanded: 1000 });
-  expect(result).not.toBeNull();
-  if (!result) throw new Error('No focused gallery route');
-  expect(dismiss(route(start(), result.keys)).world.status).toBe('cleared');
-  console.info('Gallery focused solver:', result);
+it('without a count, stepping onto the dead end costs one turn more than par', () => {
+  const session = dismiss(route(start(), parseKeys('*w*w*w**w*w<CR>')));
+  expect(session.world.status).toBe('cleared');
+  expect(session.world.turn).toBe(gallery.parTurns + 1);
 });
 
-it('the intended word chain with * also clears at par', () => {
-  let session = route(start(), ['*', 'w', '*', 'w', '*', 'e', '<CR>']);
+it('the intended word chain with * and 2* clears at par', () => {
+  let session = route(start(), parseKeys('*w*w*w2*w*w<CR>'));
   expect(session.queue[0]).toMatchObject({ dialogue: 'gallery.talk' });
   session = controller.reduce(controller.reduce(session, '<CR>'), '<CR>');
   expect(session.world.flags['gallery.through']).toBe(true);

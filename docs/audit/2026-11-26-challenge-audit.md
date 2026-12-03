@@ -165,6 +165,9 @@ where `gg`, `G`, `{` and `}` land.
 **Update 2026-12-01 (Archive):** 7 to 11: two strays past the door rail, filed above the chained bibles with a
 counted `G`, `d2ap`, a counted `G` and `p`. The clear now reads the whole buffer in one trigger.
 
+**Update 2026-12-04 (Gallery):** 6 to 10, proven: `lamp` and `pen` below `key`; the next `lamp` is a dead end,
+skipped with `2*` or a wrapping `#`.
+
 ## Findings, worst first
 
 1. **Stages are short.** Seven of the 22 field and castle stages clear in 4 turns or fewer (Quarry Road 3, Shaft 3,

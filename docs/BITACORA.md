@@ -3,6 +3,23 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-04 · Second rooms: the Gallery's dead end
+**Who:** Opus (design, tests); Codex (review). Renzo: "lets continue working".
+
+- **Gallery** (par 6 to 10, proven over its full key set): the chain goes on past `key` to `lamp` and `pen`, and the
+  Echo moves to the new bottom chamber. The next `lamp` is a dead end (nothing else carved there), so you skip it:
+  `2*`, or `#`, which wraps round from the top to the copy after it. Plain `**` costs a turn more.
+- **A shortcut in the old walls:** with the chambers ending in `=#`, the solver cleared in 7: `*` or `#` on the last
+  `=` searches for the punctuation `=#`, which every chamber shared. Now each chamber ends on a word, so a search
+  always picks a word.
+- **A trap that fix opened (Codex):** the `=#` endings were also the only way out of the `inkwell` chamber, which `w#`
+  reaches from the start. The ledge after the first `ink` is gone, so nothing lands there; a reachability check over
+  every cell the keys reach (67) finds none that cannot still get to the Echo.
+- **The Reading keeps undo off.** A whole-buffer check, as in the Archive, does not fit there: its last required
+  step can be talking to Folio, and a talk cannot check the text.
+- Agentic lesson: a key that looks harmless (`*` on punctuation) becomes a bridge as soon as a map repeats the same
+  punctuation. The exhaustive search found it in 383 expansions; reading the map had not.
+
 ## 2026-12-01 · Second rooms: the Archive's strays past the rail
 **Who:** Opus (design, tests); Codex (review). Renzo: "Yes, Archive next".
 
