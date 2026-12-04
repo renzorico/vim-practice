@@ -3,6 +3,18 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-04 · Yanks follow the path rule; Jetty par 7
+**Who:** Opus (diagnosis, fix, tests); Codex (golf pass, review). Renzo: "Yes, lower pars".
+
+- The second audit's three beaten pars were two bugs and one real find. Warehouse `y11b` and Customs `y4k` moved the
+  cursor through walls, where `11b` and `4k` bump: a yank changes no text, so the fixed-tile check never saw it.
+  Codex's review found a third, Archive `yip`. A yank now passes its motion's path rule (walk cells for `h j k l`,
+  the run check for word and line-end motions and text objects); one that stays put may start on a ladder.
+- Warehouse par stays 12 and Customs 14. Jetty goes 8 to 7: `7b` runs back seven words over the water to the quay,
+  a fair counted word motion (water is a gap). Codex argues 6 is impossible; not solver-proven.
+- Agentic lesson: before lowering a par to a stranger's route, replay the plain-motion version of it. If the plain
+  move bumps and the clever one doesn't, the route is a bug report, not a par.
+
 ## 2026-12-04 · Challenge audit, second pass
 **Who:** Opus (probes, report); Codex (golf pass). Renzo: "Run a fresh audit".
 

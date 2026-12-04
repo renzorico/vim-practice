@@ -67,6 +67,10 @@ cut of 1-8 keys still solves.
 5. **Optional characters remain:** Canopy 1 of 5, Quarry Road 2 of 5, Margin 2 of 4, Lowlands 1 of 3. Where the
    story names a character, the clear already needs them (2026-12-01); the rest are side characters.
 
+**Update 2026-12-04 (pars):** finding 1 was two bugs and one find. `y11b` and `y4k` crossed walls that `11b` and
+`4k` bump into (so did Archive `yip`); a yank now follows its motion's path rule, and the Warehouse (12) and Customs
+(14) keep their pars. The Jetty's `7b` is fair: par 7.
+
 ## Recommended next steps
 
 1. **Lower the three pars** (Jetty 7, Warehouse 11, Customs 13), store the new routes as solutions, and update
