@@ -213,3 +213,14 @@ it('proves the lower fork: from the end of the crystal corridor, both new items 
     { maxTurns: 5, maxExpanded: 50_000 });
   expect(best?.turns).toBe(5);
 }, 120_000);
+
+it('a blot in the lower corridor chases every turn: par keeps three hearts, crawling up the tunnel loses one', () => {
+  const toClear = (session: Session): Session => { let next = session; for (let count = 0; next.queue.length && !next.clearCard && count < 200; count += 1) next = controller.reduce(next, '<CR>'); return next; };
+  const par = toClear(route(start(), marked.solution));
+  expect(par.world.status).toBe('cleared');
+  expect(par.world.hearts).toBe(marked.hearts);
+  const crawl = toClear(route(start(), parseKeys("ma3hkk7l7e11l2j7hmb4e'b'a`a<CR>")));
+  expect(crawl.world.status).toBe('cleared');
+  expect(crawl.world.hearts).toBe(marked.hearts - 1);
+  expect(crawl.stageEntry.best?.marked).toEqual({ turns: marked.parTurns + 1, stars: 1 });
+});
