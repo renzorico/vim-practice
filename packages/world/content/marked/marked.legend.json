@@ -56,6 +56,22 @@
       "walkable": true,
       "fixed": true,
       "label": "lamp oil"
+    },
+    {
+      "char": "w",
+      "kind": "object",
+      "sprite": "lamp-oil",
+      "walkable": true,
+      "fixed": true,
+      "label": "lamp wick"
+    },
+    {
+      "char": "g",
+      "kind": "object",
+      "sprite": "crystal-dark",
+      "walkable": true,
+      "fixed": true,
+      "label": "lamp glass"
     }
   ]
 }

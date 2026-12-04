@@ -49,7 +49,7 @@ it("keeps Vim linewise quote behavior: 'a lands on the first nonblank of the mar
 it.each([['x', 'o'], ['o', 'x']])('collects items in order %s, %s with exclusive Echo states', (first, second) => {
   let session = start();
   expect(lines('marked.intro')).toEqual([
-    'A fork in the tunnel. Too dark to search.\nYou need a crystal and lamp oil.',
+    'A fork in the tunnel. Too dark to search.\nYou need a lamp: crystal, oil, wick and glass.',
     'At the fork, press `ma`: it marks the spot.\nLater, `` `a `` brings you back from anywhere.',
     "`'a` goes to the start of the marked line:\nthe oil is there. `` `a `` is the exact spot.",
     'The crystal is at the end of the tunnel.\nWalk there; the mark will bring you home.',
@@ -62,13 +62,19 @@ it.each([['x', 'o'], ['o', 'x']])('collects items in order %s, %s with exclusive
     const both = item === second;
     expect(Boolean(session.story.flags['marked.both'])).toBe(both);
     session = keys(session, '<CR>');
-    expect(session.queue).toEqual([{ type: 'dialogue', dialogue: both ? 'marked.echo-through' : 'marked.echo-wait', index: 0 }]);
+    // Crystal and oil are not enough now: the Echo waits for the wick and the glass below.
+    expect(session.queue).toEqual([{ type: 'dialogue', dialogue: 'marked.echo-wait', index: 0 }]);
     expect(session.story.flags['marked.through']).not.toBe(true);
-    if (!both) session = dismiss(session);
+    session = dismiss(session);
   }
   expect(lines('marked.got-oil')).toEqual(['Lamp oil. Enough for a long dark.']);
-  expect(lines('marked.echo-wait')).toEqual(['...crystal. ...oil. Mark, then go.']);
+  expect(lines('marked.echo-wait')).toEqual(['...crystal. ...oil. ...wick. ...glass.\nMark, then go.']);
   expect(lines('marked.echo-through')).toEqual(['Light, and oil to keep it. Now you can\nface the labyrinth.', "It hunts by walking. You don't have to."]);
+  // Then the lower fork, and home.
+  session = dismiss(route(session, parseKeys("3h2k7l4j2j7hmb4e'b`a")));
+  expect(session.story.flags['marked.all']).toBe(true);
+  session = keys(session, '<CR>');
+  expect(session.queue).toEqual([{ type: 'dialogue', dialogue: 'marked.echo-through', index: 0 }]);
   session = controller.reduce(session, '<CR>');
   expect(session.world.status).toBe('playing');
   session = controller.reduce(session, '<CR>');
@@ -101,9 +107,9 @@ it('enters marked after gallery.end, carrying story and both quest steps', () =>
   expect(session.story.flags['gallery.through']).toBe(true);
   expect(session.story.quests['caves.marked']).toEqual({ step: 0, done: false });
   session = route(dismiss(session), marked.solution.slice(0, -1));
-  expect(session.story.quests['caves.marked']).toEqual({ step: 1, done: false });
+  expect(session.story.quests['caves.marked']).toEqual({ step: 2, done: false });
   session = dismiss(keys(dismiss(session), '<CR>'));
-  expect(session.story.quests['caves.marked']).toEqual({ step: 2, done: true });
+  expect(session.story.quests['caves.marked']).toEqual({ step: 3, done: true });
 });
 it('turns row 3 column 0 into non-walkable darkness rock', () => {
   const tile = markedLegend.tiles.find(entry => entry.char === ' ' && entry.kind === 'ground');
@@ -117,6 +123,45 @@ it("jumps from the crystal to the oil with 'a and fires marked.oil", () => {
   const oil = keys(crystal, "'a");
   expect(oil.world.engine.cursor).toEqual({ line: 3, col: 1 });
   expect(oil.story.flags['marked.oil']).toBe(true);
+});
+it("holds two marks: mb at the lower fork, 'b to the wick behind the rock, then 'a and `a as before", () => {
+  const glass = dismiss(route(start(), parseKeys(`ma${TUNNEL}11l2j7hmb4e`)));
+  expect(glass.world.engine.cursor).toEqual({ line: 9, col: 14 });
+  expect(glass.story.flags['marked.glass']).toBe(true);
+  expect(Object.keys(glass.world.engine.marks).sort()).toEqual(['a', 'b']);
+  const wick = dismiss(route(glass, parseKeys("'b")));
+  expect(wick.world.engine.cursor).toEqual({ line: 7, col: 1 });
+  expect(wick.story.flags['marked.lower']).toBe(true);
+  // The wick is sealed like the oil: only a mark leaves it.
+  for (const command of ['h', 'j', 'k', 'l', 'w', 'e', '$', '9w', '9e']) {
+    expect(keys(wick, command).world.engine.cursor, command).toEqual({ line: 7, col: 1 });
+  }
+  const home = dismiss(route(wick, parseKeys("'a`a")));
+  expect(home.world.engine.cursor).toEqual(marked.start);
+  expect(home.story.flags['marked.all']).toBe(true);
+});
+it('a mark set inside the wick pocket strands you; :e! starts again', () => {
+  const stuck = dismiss(route(start(), parseKeys("3h2k7l6j7hmb'bmb")));
+  expect(stuck.world.engine.cursor).toEqual({ line: 7, col: 1 });
+  for (const command of ['l', 'k', 'j', '9w', '9e', "'b", '`b']) {
+    expect(keys(stuck, command).world.engine.cursor, command).toEqual({ line: 7, col: 1 });
+  }
+  expect(keys(stuck, ':e!<CR>').world.engine.cursor).toEqual(marked.start);
+  expect(marked.hints.some(hint => hint.includes(':e!'))).toBe(true);
+});
+it('the lower-fork prompt fires where it turns down, so mb then 4e work from there', () => {
+  const trigger = marked.triggers.find(item => item.id === 'marked.lower-fork');
+  expect(trigger?.on === 'enter' && trigger.area.from).toEqual({ line: 7, col: 6 });
+  const atFork = dismiss(route(start(), parseKeys('3h2k7l6j')));
+  expect(dismiss(route(atFork, parseKeys('mb4e'))).world.engine.cursor).toEqual({ line: 7, col: 13 });
+  expect(dismiss(route(atFork, parseKeys('7hmb4e'))).world.engine.cursor).toEqual({ line: 9, col: 14 });
+});
+it('the Echo waits until all four are fetched', () => {
+  const upperOnly = dismiss(route(start(), parseKeys(`ma${TUNNEL}'a\`a`)));
+  expect(upperOnly.story.flags['marked.both']).toBe(true);
+  const talked = dismiss(route(upperOnly, ['<CR>']));
+  expect(talked.world.status).toBe('playing');
+  expect(talked.story.flags['marked.through']).not.toBe(true);
 });
 it('seals the oil: no walk or run leaves it, only the mark does', () => {
   const oil = dismiss(keys(start(), "ma'a"));
@@ -156,14 +201,15 @@ it('draws the oil jar and lights both item cells once collected', () => {
   expect(darknessFor(marked, {})).toEqual({ radius: 3, lights: [] });
   expect(darknessFor(marked, { 'marked.crystal': true, 'marked.oil': true })).toEqual({ radius: 3, lights: [{ line: 5, col: 2 }, { line: 3, col: 1 }] });
 });
-it('proves par over the whole vocabulary, and no clear without each mark key', () => {
-  const solver = sessionSolver(dependencies);
-  const limits = { maxExpanded: 2_000_000 };
-  const learned = (commands: readonly string[]) => ({ learnedCommands: commands, flags: {} });
-  expect(solveStage(solver, marked, markedLegend, learned(MARKED_COMMANDS), { ...limits, maxTurns: marked.parTurns })?.turns).toBe(marked.parTurns);
-  // Search, counted G and gg are not allowed here, so nothing but a mark reaches the oil or leaves it.
-  for (const key of ['m', '`', "'"]) {
-    expect(solveStage(solver, marked, markedLegend, learned(MARKED_COMMANDS.filter(command => command !== key)),
-      { ...limits, maxTurns: 2 * marked.parTurns }), key).toBeNull();
-  }
+// Par 13 is best known. The session solver tries one mark letter (`ma`, `'a`, `` `a ``), so it cannot search a
+// route that holds two marks; over the whole stage it also ran out of 3M expansions before depth 14 (2026-12-04).
+// Checked instead: the lower fork alone needs one mark, so the search below proves it takes 5 from the end of the
+// crystal corridor; the upper loop is the old proven 7; and Codex's independent movement search (any marks, every
+// order, damage ignored) found no route under 13 through depth 12 (1.6M states).
+it('proves the lower fork: from the end of the crystal corridor, both new items take 5 turns', () => {
+  const lower = { ...marked, start: { line: 5, col: 13 }, clear: [{ type: 'flag' as const, flag: 'marked.lower' }] };
+  const solver = sessionSolver({ ...dependencies, stage: lower });
+  const best = solveStage(solver, lower, markedLegend, { learnedCommands: MARKED_COMMANDS, flags: {} },
+    { maxTurns: 5, maxExpanded: 50_000 });
+  expect(best?.turns).toBe(5);
 }, 120_000);

@@ -3,6 +3,23 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-04 · Second rooms: the Marked lower fork
+**Who:** Opus (design, tests); Codex (review). Renzo: "merge when green and continue with the next".
+
+- **Marked** (par 7 to 13): the lamp needs four parts now. Below the crystal corridor, a second fork: walk to where
+  it turns down and mark it `mb`, so two marks are held at once. `4e` runs to the glass at the far end; `'b` jumps to
+  the wick, sealed behind the rock on the marked line like the oil; then `'a` for the oil and `` `a `` home. The
+  Echo waits for all four.
+- **Par 13 is best known.** Two marks multiply the states: the full search ran out of 3M expansions before depth 14.
+  Proven by segment: the upper loop is the old proven 7, and the lower fork from the end of the crystal corridor
+  takes 5 (CI). The segment search found the `4e` route; my first route walked (`2j 8l`) and took 14.
+- **Codex:** its own movement search (any marks, every order, damage ignored) found nothing under 13 through depth
+  12. It also found that the session solver only ever tries mark `a`, so the whole-stage search could not have held
+  two marks anyway; the test comment now says so. Fixed: the lower-fork prompt fires where the fork turns down, not
+  at its far end where `4e` bumps; a hint names `:e!` for a mark set inside a sealed pocket (the oil already had
+  that trap; the wick adds a second).
+- Agentic lesson: when the whole search will not fit, search the new part alone. It still finds what you missed.
+
 ## 2026-12-04 · Second rooms: the Canopy's knots
 **Who:** Opus (design, tests); Codex (review). Renzo: "Yes, Canopy next".
 

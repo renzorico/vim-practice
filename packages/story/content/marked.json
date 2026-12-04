@@ -20,8 +20,18 @@
           "then": []
         },
         {
+          "id": "lower",
+          "objective": "Below the crystal: walk to where it turns down, mark `mb`, walk to the glass, `'b` for the wick.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "marked.lower",
+            "value": true
+          },
+          "then": []
+        },
+        {
           "id": "echo",
-          "objective": "Give them to the Echo: next to it, `Enter`.",
+          "objective": "Back with `` `a ``, then give them to the Echo: next to it, `Enter`.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "marked"
@@ -37,7 +47,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "A fork in the tunnel. Too dark to search.\nYou need a crystal and lamp oil."
+          "text": "A fork in the tunnel. Too dark to search.\nYou need a lamp: crystal, oil, wick and glass."
         },
         {
           "speaker": "system",
@@ -84,7 +94,7 @@
         {
           "speaker": "npc",
           "name": "Echo",
-          "text": "...crystal. ...oil. Mark, then go."
+          "text": "...crystal. ...oil. ...wick. ...glass.\nMark, then go."
         }
       ],
       "then": []
@@ -110,6 +120,40 @@
           "value": true
         }
       ]
+    },
+    {
+      "id": "marked.got-wick",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "A wick, dry and coiled."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "marked.got-glass",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "Lamp glass, not a crack in it."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "marked.lower",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "A second fork. Glass down the tunnel, a wick\nbehind the rock on this line."
+        },
+        {
+          "speaker": "system",
+          "text": "Here, where it turns down: `mb`. A second\nletter, a second mark; `` `a `` still works."
+        }
+      ],
+      "then": []
     }
   ],
   "cutscenes": [
@@ -186,7 +230,7 @@
         "type": "trigger",
         "trigger": "marked.talk-echo"
       },
-      "unless": "marked.both",
+      "unless": "marked.all",
       "once": false,
       "then": [
         {
@@ -201,7 +245,7 @@
         "type": "trigger",
         "trigger": "marked.talk-echo"
       },
-      "onlyIf": "marked.both",
+      "onlyIf": "marked.all",
       "once": false,
       "then": [
         {
@@ -241,6 +285,126 @@
           "type": "set-flag",
           "flag": "marked.both",
           "value": true
+        }
+      ]
+    },
+    {
+      "id": "marked.wick",
+      "when": {
+        "type": "trigger",
+        "trigger": "marked.wick"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "marked.got-wick"
+        },
+        {
+          "type": "set-flag",
+          "flag": "marked.wick",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "marked.glass",
+      "when": {
+        "type": "trigger",
+        "trigger": "marked.glass"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "marked.got-glass"
+        },
+        {
+          "type": "set-flag",
+          "flag": "marked.glass",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "marked.lower-wick",
+      "when": {
+        "type": "flag",
+        "flag": "marked.wick",
+        "value": true
+      },
+      "onlyIf": "marked.glass",
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "marked.lower",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "marked.lower-glass",
+      "when": {
+        "type": "flag",
+        "flag": "marked.glass",
+        "value": true
+      },
+      "onlyIf": "marked.wick",
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "marked.lower",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "marked.all-both",
+      "when": {
+        "type": "flag",
+        "flag": "marked.both",
+        "value": true
+      },
+      "onlyIf": "marked.lower",
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "marked.all",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "marked.all-lower",
+      "when": {
+        "type": "flag",
+        "flag": "marked.lower",
+        "value": true
+      },
+      "onlyIf": "marked.both",
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "marked.all",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "marked.lower-fork",
+      "when": {
+        "type": "trigger",
+        "trigger": "marked.lower-fork"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "marked.lower"
         }
       ]
     },
