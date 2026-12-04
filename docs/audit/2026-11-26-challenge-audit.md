@@ -182,6 +182,10 @@ without any (Lighthouse, Stacks, Notary, Gallery, Last Page) are the next option
 par `daw` deletes it, `j b` steps on it). The Lighthouse, Notary and Last Page keep their threats (floor wipe, fuse,
 Unwriter).
 
+**Update 2026-12-04 (step 4 closed):** 21 of 22 scored stages have `allowedCommands` and a proven or best-known
+par. The Last Page keeps every learned key on purpose (the finale); the solver runs out of heap there, so its par 15
+is best known.
+
 ## Findings, worst first
 
 1. **Stages are short.** Seven of the 22 field and castle stages clear in 4 turns or fewer (Quarry Road 3, Shaft 3,

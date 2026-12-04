@@ -3,6 +3,17 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-04 · The Last Page keeps every key; its par stays best known
+**Who:** Opus (measurement). Renzo: "Keep open, best known".
+
+- Audit step 4 (a small `allowedCommands` per stage, par proven) now covers 21 of the 22 scored stages. The Last
+  Page is the exception by choice: the finale is where every learned key works, so it gets no key set.
+- Measured: the story-aware solver runs out of heap before 15 turns, both over every learned key and over a 33-key
+  set built around the par route. Par 15 is the best known route, as for the Marked and the Archive.
+- Proving it later would mean a key set of about 15 and proofs per segment (doors, `daw`, `dd p`, the R door, `:w`).
+- Agentic lesson: a proof tool has a budget. When it runs out, choose between the design and the proof; do not
+  quietly shrink the design to fit the tool.
+
 ## 2026-12-04 · Enemies: blots on the Gallery and the Stacks; three stages keep their threats
 **Who:** Opus (design, tests); Codex (review). Renzo: "Yes, enemies next".
 
