@@ -3,6 +3,16 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-04 · Two stars up to 1.25 × par
+**Who:** Opus (numbers, change). Renzo: "1.25× par".
+
+- The second audit found the 2-star band too wide: Customs cleared in 20 for 2 stars against a best of 13. Two stars
+  now go up to `ceil(1.25 × par)` (was 1.5): par 6 up to 8, par 14 up to 18, Ledger 52 up to 65. Text stages
+  share the rule. Saved bests keep their stars.
+- The old `play/` levels (curriculum runner) keep their own 1.5 rule.
+- Agentic lesson: a scoring change is a product decision. Showing the per-stage ceilings for both options made it
+  a one-click choice.
+
 ## 2026-12-04 · Yanks follow the path rule; Jetty par 7
 **Who:** Opus (diagnosis, fix, tests); Codex (golf pass, review). Renzo: "Yes, lower pars".
 

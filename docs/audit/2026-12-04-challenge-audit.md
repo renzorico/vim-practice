@@ -71,6 +71,8 @@ cut of 1-8 keys still solves.
 `4k` bump into (so did Archive `yip`); a yank now follows its motion's path rule, and the Warehouse (12) and Customs
 (14) keep their pars. The Jetty's `7b` is fair: par 7.
 
+**Update 2026-12-04 (2-star band):** finding 2 closed: two stars up to `ceil(1.25 × par)` (Renzo).
+
 ## Recommended next steps
 
 1. **Lower the three pars** (Jetty 7, Warehouse 11, Customs 13), store the new routes as solutions, and update
