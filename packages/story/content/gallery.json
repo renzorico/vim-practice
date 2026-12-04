@@ -40,6 +40,10 @@
         {
           "speaker": "system",
           "text": "Not every copy leads on. If the next one is a\ndead end, skip it: `2*`, or `#` the other way."
+        },
+        {
+          "speaker": "system",
+          "text": "A blot sleeps on the dead end. Land there and\nit costs a heart, and a star with it."
         }
       ],
       "then": []

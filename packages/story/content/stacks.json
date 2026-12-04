@@ -63,6 +63,10 @@
         {
           "speaker": "system",
           "text": "Stand on a dust word. Press `daw`: the word and\nthe space after it are gone."
+        },
+        {
+          "speaker": "system",
+          "text": "A blot sleeps on the first dust word's start.\n`daw` works mid-word: no need to step back."
         }
       ],
       "then": []

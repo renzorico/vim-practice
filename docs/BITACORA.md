@@ -3,6 +3,19 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-04 · Enemies: blots on the Gallery and the Stacks; three stages keep their threats
+**Who:** Opus (design, tests); Codex (review). Renzo: "Yes, enemies next".
+
+- **Gallery:** a still blot on the dead-end `lamp`. `*` twice lands on it (a heart, and so a star); `2*` or `#` skips
+  it. The par route keeps every heart; the slow chain now clears with 1 star.
+- **Stacks:** a still blot on the first dust word's first letter. `daw` from where `j` lands deletes it with the
+  dust; the `j b daw` habit walks back onto it and clears with 1 star.
+- **Left without a blot:** the Lighthouse (the Unwriter wipes the floor behind a slow climb), the Notary (a lethal
+  fuse) and the Last Page (the finale's Unwriter). Codex found cells there too; they stay free so each keeps one
+  threat to read.
+- Agentic lesson: I first ruled the Stacks out because the route deletes the cell. Codex pointed out that this is
+  the design: the par route removes the blot, the slower habit steps on it. Text the route deletes is a good cell.
+
 ## 2026-12-04 · Stars count hearts
 **Who:** Opus (measurement, code, tests); Codex (review). Renzo: "Stars count hearts".
 
