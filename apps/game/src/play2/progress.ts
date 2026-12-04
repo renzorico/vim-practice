@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { stages } from './content.js';
 import { isScoredStage } from './stageScoring.js';
 import type { StoryState } from '@escape/story';
+import type { Stage } from '@escape/world';
 
 export const PROGRESS_KEY = 'unsaved.progress.v1';
 export interface BestResult { readonly turns: number; readonly stars: 1 | 2 | 3 }
@@ -71,15 +72,23 @@ function withoutFinale(story: StoryState): StoryState {
   };
 }
 
-export function starsFor(turns: number, par: number): 1 | 2 | 3 {
-  return turns <= par ? 3 : turns <= Math.ceil(par * 1.5) ? 2 : 1;
+/** Stars from turns against par, then one off for each heart lost (never below one). Text stages lose none. */
+export function starsFor(turns: number, par: number, heartsLost = 0): 1 | 2 | 3 {
+  const byTurns = turns <= par ? 3 : turns <= Math.ceil(par * 1.5) ? 2 : 1;
+  return Math.max(1, byTurns - Math.max(0, heartsLost)) as 1 | 2 | 3;
 }
-export function recordBest(best: StageBests = {}, stage: string, turns: number, par: number): StageBests {
+/** Hearts a field or castle clear has lost; a text stage has none to lose. */
+export function heartsLost(stage: Stage, hearts: number): number {
+  return stage.type === 'text' ? 0 : Math.max(0, stage.hearts - hearts);
+}
+/** The best run has the most stars; between equal stars, the fewest turns. */
+export function recordBest(best: StageBests = {}, stage: string, turns: number, par: number, lost = 0): StageBests {
   const definition = stages.find(entry => entry.stage.id === stage)?.stage;
   if (definition && !isScoredStage(definition)) return best;
+  const stars = starsFor(turns, par, lost);
   const previous = best[stage];
-  if (previous && previous.turns <= turns) return best;
-  return { ...best, [stage]: { turns, stars: starsFor(turns, par) } };
+  if (previous && (previous.stars > stars || (previous.stars === stars && previous.turns <= turns))) return best;
+  return { ...best, [stage]: { turns, stars } };
 }
 
 /** Canonical starts belong to the save, never the solver's Session graph. */

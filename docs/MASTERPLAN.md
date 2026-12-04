@@ -58,6 +58,8 @@ Each stage is a text buffer drawn as tiles. Each character is one tile; the tile
 3. **A cliffhanger per castle** (section 3).
 4. **Secrets:** hidden glyphs on routes only an efficient command reaches.
 5. **Optional mastery:** the solver's best keystroke count is shown after a clear, never before. No stars gate progress.
+   Stars: 3 at par, 2 within 1.5 × par, else 1; on field and castle stages each heart lost takes one off (never below
+   one), so a blot costs something short of death (2026-12-04, Renzo).
 
 ### 2.4 Learning rules (carried over, non-negotiable)
 - Teach, then practise, then test. Nothing is required before the game has shown it.

@@ -7,7 +7,7 @@ import { createWorldSim } from '@escape/world';
 import { BUMP_LINES, blockedReason, landingMarkers, newMotionKeys, countMotionUses, solutionCaps } from './feedback.js';
 import { createSession, stageCommands, type Session } from './session.js';
 import { content, stages, lowlands, lowlandsLegend, gallery, stage, legend, canopy, canopyLegend, mouth, shaft, shaftLegend, ledger, ledgerLegend } from './content.js';
-import { recordBest, starsFor, readProgress, saveProgress, PROGRESS_KEY } from './progress.js';
+import { heartsLost, recordBest, starsFor, readProgress, saveProgress, PROGRESS_KEY } from './progress.js';
 import { StageClearCard } from './StageClearCard.js';
 import { ObjectiveHud } from '../story-ui/ObjectiveHud.js';
 
@@ -46,6 +46,36 @@ it('pins every bump reason and preserves Vim search text', () => {
 });
 it.each([[6, 3], [7, 2], [9, 2], [10, 1]] as const)('awards %i turns against par 6: %i stars', (turns, stars) => {
   expect(starsFor(turns, 6)).toBe(stars);
+});
+it.each([[6, 0, 3], [6, 1, 2], [6, 2, 1], [6, 3, 1], [8, 1, 1], [12, 0, 1]] as const)(
+  'awards %i turns against par 6 with %i hearts lost: %i stars', (turns, lost, stars) => {
+    expect(starsFor(turns, 6, lost)).toBe(stars);
+  });
+it('counts lost hearts only on field and castle stages', () => {
+  expect(heartsLost(lowlands, 1)).toBe(lowlands.hearts - 1);
+  expect(heartsLost(lowlands, lowlands.hearts)).toBe(0);
+  expect(heartsLost({ ...lowlands, type: 'text' }, 0)).toBe(0);
+});
+it('keeps the run with more stars, then the one with fewer turns', () => {
+  const clean = recordBest(undefined, 'lowlands', 8, 6);
+  expect(clean.lowlands).toEqual({ turns: 8, stars: 2 });
+  // Faster but two hearts down: 1 star, so the clean 2-star run stays.
+  expect(recordBest(clean, 'lowlands', 6, 6, 2)).toBe(clean);
+  // Par and one heart down: 2 stars in fewer turns replaces it.
+  expect(recordBest(clean, 'lowlands', 6, 6, 1).lowlands).toEqual({ turns: 6, stars: 2 });
+  // A slower 3-star run beats a fast 2-star one.
+  const hurt = recordBest(undefined, 'lowlands', 5, 6, 1);
+  expect(recordBest(hurt, 'lowlands', 6, 6).lowlands).toEqual({ turns: 6, stars: 3 });
+});
+it('the clear card takes a star per lost heart and says so', () => {
+  const session = game.init(false);
+  const card = (hearts: number) => renderToStaticMarkup(createElement(StageClearCard, {
+    session: { ...session, world: { ...session.world, turn: lowlands.parTurns, hearts } }, stage: lowlands, onContinue: () => {}, onReplay: () => {} }));
+  expect(card(lowlands.hearts)).toContain('3 of 3 stars');
+  expect(card(lowlands.hearts)).not.toContain('Lost hearts');
+  expect(card(lowlands.hearts - 1)).toContain('2 of 3 stars');
+  expect(card(lowlands.hearts - 1)).toContain('Lost hearts cost a star.');
+  expect(card(lowlands.hearts - 2)).toContain('Lost hearts cost 2 stars.');
 });
 it('rounds the two-star boundary upward for odd pars', () => {
   expect(starsFor(8, 5)).toBe(2);

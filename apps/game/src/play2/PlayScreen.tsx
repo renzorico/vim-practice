@@ -7,7 +7,7 @@ import { pendingPrompt } from './showcmd.js';
 import { stageCommands } from './session.js';
 import { SoundButton } from '../audio/SoundButton.js';
 import { useStarChimes } from '../audio/hooks.js';
-import { starsFor } from './progress.js';
+import { heartsLost, starsFor } from './progress.js';
 import { objectiveTarget } from './objectiveTarget.js';
 import { signsFor } from './stageGuides.js';
 import { useMotionUses } from './useMotionUses.js';
@@ -73,7 +73,7 @@ export function PlayScreen({ onOpenHelp, hintRequests = 0, onAskHint, helpComman
   const notebook = useNotebook(session, stage, content, clearedStages);
   const showKeyCard = notebook.entries.length > 0 && !scriptStamp;
   useNotebookDucking(showKeyCard);
-  useStarChimes(Boolean(session.clearCard && !scriptStamp && isScoredStage(stage)), starsFor(score, stagePar(stage)));
+  useStarChimes(Boolean(session.clearCard && !scriptStamp && isScoredStage(stage)), starsFor(score, stagePar(stage), heartsLost(stage, world.hearts)));
   const field = useRef<HTMLDivElement>(null);
   const uses = useMotionUses(session);
   const markers = useMemo(() => landingMarkers({ world, queue: session.queue }, stage, legend, stages, uses),

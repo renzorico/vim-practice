@@ -83,6 +83,8 @@ it.each([
   expect(session.world.status).toBe('cleared');
   expect(session.world.turn).toBe(turns);
   expect(session.world.hearts).toBe(hearts);
+  // A star per heart lost: the old-commands route is within 1.5 par (2 stars) but loses a heart on the blot.
+  expect(session.stageEntry.best?.archive?.stars).toBe(hearts === 3 ? 3 : 1);
   expect(session.queue.map(item => item.type === 'dialogue' ? item.dialogue : item.type === 'cutscene' ? item.cutscene : item.type))
     .toEqual(['archive.low', 'archive.end']);
   expect(markup(dismiss(session))).toContain('To be continued.');
@@ -116,6 +118,16 @@ it('clears with the lower room filed first', () => {
   const session = route(start(), parseKeys('18Gd2ap15Gp7Gdap}p6kyip13GP'));
   expect(session.world.status).toBe('cleared');
   expect(session.world.turn).toBe(12);
+});
+it(':e! rewinds a lost heart with its turns: the run you finish is the one scored', () => {
+  // `{` lands on the blot in the empty row under the atlases.
+  const hurt = route(start(), parseKeys('{'));
+  expect(hurt.world.hearts).toBe(archive.hearts - 1);
+  const restarted = dismiss(keys(hurt, ':e!<CR>'));
+  expect(restarted.world.hearts).toBe(archive.hearts);
+  const cleared = route(restarted, archive.solution);
+  expect(cleared.world.status).toBe('cleared');
+  expect(cleared.stageEntry.best?.archive).toEqual({ turns: archive.parTurns, stars: 3 });
 });
 it.each(['dip}pgg2jyap14GP', 'dap}p6kyap13GP', 'dap}p6kyip14GP'])('rejects a wrong layout from %s', input => {
   const session = keys(start(), input);
