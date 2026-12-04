@@ -178,6 +178,10 @@ That completes step 3's list; the Glades and the Lighthouse keep one room (reaso
 moving ones. Stars now lose one per heart lost, so every blot has a price. Enemies for the 5 non-tutorial stages
 without any (Lighthouse, Stacks, Notary, Gallery, Last Page) are the next option.
 
+**Update 2026-12-04 (enemies):** the Gallery gets a blot on its dead end, the Stacks one on the first dust word (the
+par `daw` deletes it, `j b` steps on it). The Lighthouse, Notary and Last Page keep their threats (floor wipe, fuse,
+Unwriter).
+
 ## Findings, worst first
 
 1. **Stages are short.** Seven of the 22 field and castle stages clear in 4 turns or fewer (Quarry Road 3, Shaft 3,

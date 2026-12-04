@@ -31,8 +31,8 @@ export const TEMPO_FACTOR: Readonly<Record<Pace, number>> = { still: 0.92, stead
 export const STAGE_PACE: Readonly<Record<string, Pace>> = {
   margin: 'still', lowlands: 'still', lighthouse: 'urgent', 'quarry-road': 'urgent', cut: 'urgent', shaft: 'urgent',
   ledger: 'still', canopy: 'urgent', glades: 'urgent', gates: 'urgent', manifest: 'still', jetty: 'urgent',
-  warehouse: 'urgent', customs: 'urgent', counter: 'urgent', harbour: 'still', stacks: 'still', reading: 'urgent',
-  archive: 'urgent', notary: 'urgent', contract: 'still', mouth: 'urgent', gallery: 'still', marked: 'urgent',
+  warehouse: 'urgent', customs: 'urgent', counter: 'urgent', harbour: 'still', stacks: 'urgent', reading: 'urgent',
+  archive: 'urgent', notary: 'urgent', contract: 'still', mouth: 'urgent', gallery: 'urgent', marked: 'urgent',
   labyrinth: 'urgent', study: 'still', 'last-page': 'urgent',
 };
 export function paceFor(stageId: string): Pace { return STAGE_PACE[stageId] ?? 'still'; }

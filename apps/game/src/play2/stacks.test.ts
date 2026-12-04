@@ -190,3 +190,18 @@ it('finds no COUNTER_COMMANDS route within 3 turns / 50 expansions in under 3 se
   expect(steps).toBeGreaterThan(0);
   console.info(`Stacks old-command bound: ${steps} steps, ${elapsed.toFixed(0)} ms`);
 });
+
+it('a blot sleeps on the first dust word: j b lands on it, daw from mid-word deletes it', () => {
+  const below = keys(start(), 'j');
+  expect(keys(below, 'b').world.hearts).toBe(stacks.hearts - 1);
+  const swept = keys(below, 'daw');
+  expect(swept.world.hearts).toBe(stacks.hearts);
+  expect(swept.world.entities.some(entity => entity.id === 'blot-dust')).toBe(false);
+  const par = dismiss(route(start(), stacks.solution));
+  expect(par.world.status).toBe('cleared');
+  expect(par.world.hearts).toBe(stacks.hearts);
+  const slow = dismiss(route(start(), parseKeys('jbdawj.j.jdiw<CR>')));
+  expect(slow.world.status).toBe('cleared');
+  expect(slow.world.hearts).toBe(stacks.hearts - 1);
+  expect(slow.stageEntry.best?.stacks).toEqual({ turns: stacks.parTurns + 1, stars: 1 });
+});

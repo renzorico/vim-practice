@@ -49,6 +49,15 @@ it('skips the dead-end lamp with 2* or by wrapping round with #', () => {
   expect(keys(atLamp, '#').world.engine.cursor).toEqual({ line: 11, col: 2 });
   expect(keys(atLamp, '2*w*').world.engine.cursor).toEqual({ line: 13, col: 2 });
 });
+it('a blot sleeps on the dead-end lamp: ** lands on it, 2* and # skip it', () => {
+  const atLamp = keys(start(), '*w#w*w');
+  expect(keys(atLamp, '*').world.hearts).toBe(gallery.hearts - 1);
+  for (const input of ['2*', '#']) expect(keys(atLamp, input).world.hearts, input).toBe(gallery.hearts);
+  // With a heart lost, the slow chain clears a turn over par and two stars down.
+  const slow = dismiss(route(start(), parseKeys('*w*w*w**w*w<CR>')));
+  expect(slow.world.status).toBe('cleared');
+  expect(slow.stageEntry.best?.gallery).toEqual({ turns: gallery.parTurns + 1, stars: 1 });
+});
 it('ends every chamber on a word, so no punctuation search links the chambers', () => {
   // With chambers ending in `=#`, the solver cleared in 7: `2#` on the last `=` searched `=#` down to row 11.
   for (const row of gallery.map.filter(line => !/^#+$/.test(line))) expect(row, row).not.toMatch(/=#$/);
