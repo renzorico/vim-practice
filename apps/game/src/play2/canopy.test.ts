@@ -44,7 +44,7 @@ it('enters Canopy after ledger.end, keeping story and starting the main quest', 
   expect(screen(entered)).not.toContain('To be continued.');
   expect(screen(entered)).not.toContain('>o</kbd>');
   const finished = keys(entered, canopy.solution.join(''));
-  expect(finished.story.quests['wordwood.ferry']).toEqual({ step: 2, done: true });
+  expect(finished.story.quests['wordwood.ferry']).toEqual({ step: 4, done: true });
 });
 it('Fern teaches once at the edge and later tells the Unwriter story', () => {
   const edge = keys(start(), 'l');
@@ -85,6 +85,25 @@ it('f@ bumps on thorns, t@ stops on the branch at (5,10)', () => {
   expect(bumped.world.turn).toBe(tierC.world.turn);
   expect(keys(tierC, 't@').world.engine.cursor).toEqual({ line: 5, col: 10 });
 });
+it('the broken lift sends you down; 3f* reaches the ladder under the third knot', () => {
+  const atOldLift = keys(start(), 'fH2j,2jt@2j;');
+  expect(atOldLift.world.engine.cursor).toEqual({ line: 7, col: 27 });
+  expect(atOldLift.world.status).toBe('playing');
+  const knots = keys(atOldLift, '2j3f*');
+  expect(knots.world.engine.cursor).toEqual({ line: 9, col: 36 });
+  // The first two knots have no ladder under them.
+  for (const input of ['2jf*', '2jf*;']) expect(keys(keys(atOldLift, input), 'j').world.engine.cursor.line, input).toBe(9);
+  expect(keys(knots, '2j').world.engine.cursor).toEqual({ line: 11, col: 36 });
+});
+it('moves the quest step, and so the guide, with the branch you are on', () => {
+  const steps = content.quests.find(quest => quest.id === 'wordwood.ferry')!.steps.map(step => step.id);
+  const story = { ...storyEngine.init(content), quests: { 'wordwood.ferry': { step: 0, done: false } } };
+  const begin = () => dismiss(controller.resume({ stage: canopy.id, story }));
+  const stepAt = (input: string) => steps[keys(begin(), input).story.quests['wordwood.ferry']?.step ?? -1];
+  expect(stepAt('fH2j,2j')).toBe('down');
+  expect(stepAt('fH2j,2jt@2j;2j')).toBe('knots');
+  expect(stepAt('fH2j,2jt@2j;2j3f*2j')).toBe('lift');
+});
 it('shows engine pending f and failed finds cost no turn', () => {
   const initial = start();
   const pending = keys(initial, 'f');
@@ -97,9 +116,10 @@ it('shows engine pending f and failed finds cost no turn', () => {
   expect(animationSteps(failed.lastEvents)).toContainEqual(expect.objectContaining({ type: 'bump' }));
 });
 it('the learner route clears with all hearts, lift dialogue then canopy.end then Glades', () => {
-  const cleared = keys(start(), 'f*;fH2j,2jt@2jfD<CR>');
+  // Without counts: f* ; ; to the third knot where 3f* takes one turn.
+  const cleared = keys(start(), 'f*;fH2j,2jt@2jfH2jf*;;2jt@<CR>');
   expect(cleared.world.status).toBe('cleared');
-  expect(cleared.world.turn).toBe(9);
+  expect(cleared.world.turn).toBe(15);
   expect(cleared.world.hearts).toBe(3);
   expect(cleared.story.flags['canopy.down']).toBe(true);
   expect(cleared.queue.map(item => item.type)).toEqual(['dialogue', 'cutscene']);

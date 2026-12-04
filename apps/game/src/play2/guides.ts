@@ -44,7 +44,7 @@ export const GUIDES: Readonly<Record<string, Readonly<Record<string, Guide>>>> =
   },
   'quarry.cut': { ledge: use('dd', 'u'), dot: guide(['<CR>']), back: use('<C-r>'), lower: use('2dd', 'u') },
   'quarry.mason': { mason: use('4dd', 'j', '.') },
-  'wordwood.ferry': { canopy: use('fH'), lift: guide(['<CR>']) },
+  'wordwood.ferry': { canopy: use('fH'), down: use('t@', ';'), knots: use('3f*'), lift: use('t@', '<CR>') },
   'wordwood.glades': { floor: use('G'), lamp: use('{'), rope: use('gg'), gate: use('G') },
   'port.jetty': { bitt: guide(['<CR>']), ream: guide(['<CR>']) },
   'port.warehouse': { ream: guide(['<CR>']) },

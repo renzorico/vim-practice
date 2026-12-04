@@ -168,6 +168,9 @@ counted `G`, `d2ap`, a counted `G` and `p`. The clear now reads the whole buffer
 **Update 2026-12-04 (Gallery):** 6 to 10, proven: `lamp` and `pen` below `key`; the next `lamp` is a dead end,
 skipped with `2*` or a wrapping `#`.
 
+**Update 2026-12-04 (Canopy):** 7 to 11, proven in two parts: a broken lift, a branch of knots, `3f*` to the
+ladder under the third.
+
 ## Findings, worst first
 
 1. **Stages are short.** Seven of the 22 field and castle stages clear in 4 turns or fewer (Quarry Road 3, Shaft 3,

@@ -33,8 +33,26 @@
           "then": []
         },
         {
+          "id": "down",
+          "objective": "To the broken lift: `t@` short of the thorns, `2j`, `;` again.",
+          "completeWhen": {
+            "type": "trigger",
+            "trigger": "canopy.knots"
+          },
+          "then": []
+        },
+        {
+          "id": "knots",
+          "objective": "Past the broken lift: down the ladder, `3f*` to the third knot, down again.",
+          "completeWhen": {
+            "type": "trigger",
+            "trigger": "canopy.knots-down"
+          },
+          "then": []
+        },
+        {
           "id": "lift",
-          "objective": "Ride the lift: `;` stops short of the thorns again, then `Enter`.",
+          "objective": "Ride the lift: `t@` stops short of the thorns, then `Enter`.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "canopy"
@@ -131,11 +149,11 @@
         },
         {
           "speaker": "system",
-          "text": "Thorns again past the lift, below. `;`\nrepeats your `t@`: it stops you on the lift."
+          "text": "Thorns past the lift on the next branch. `;`\nrepeats your `t@`: it stops you at the ladder."
         },
         {
           "speaker": "system",
-          "text": "A blot hunts the bottom branch. Don't dawdle:\n`2j` down the ladder, then `;` at once."
+          "text": "A blot hunts the broken lift's branch. Quick:\n`2j` down the ladder, then `;` at once."
         }
       ],
       "then": [
@@ -162,6 +180,26 @@
         {
           "speaker": "system",
           "text": "Don't walk the gaps. `fH` jumps to the ladder.\n`t@` stops one tile before the thorns."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "canopy.old-lift",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "This lift's rope is cut. A ladder goes on\ndown past it, to the knots."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "canopy.knots",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The way down is under the third knot. A count\nbefore `f` skips the first two: `3f*`."
         }
       ],
       "then": []
@@ -328,6 +366,34 @@
         {
           "type": "cutscene",
           "cutscene": "canopy.end"
+        }
+      ]
+    },
+    {
+      "id": "canopy.old-lift",
+      "when": {
+        "type": "trigger",
+        "trigger": "canopy.talk-old-lift"
+      },
+      "once": false,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "canopy.old-lift"
+        }
+      ]
+    },
+    {
+      "id": "canopy.knots",
+      "when": {
+        "type": "trigger",
+        "trigger": "canopy.knots"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "canopy.knots"
         }
       ]
     }
