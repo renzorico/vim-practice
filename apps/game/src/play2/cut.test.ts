@@ -27,7 +27,8 @@ function keys(session: Session, input: string): Session {
 }
 const start = () => dismiss(controller.init());
 const ledge = () => dismiss(keys(start(), '3j'));
-const allBlots = (session: Session) => session.world.entities.filter(entity => entity.def.kind === 'blot');
+/** The row blots the ledges spawn and dd wipes; the corridor chaser (blot-chaser) is tested on its own. */
+const allBlots = (session: Session) => session.world.entities.filter(entity => entity.def.kind === 'blot' && entity.id !== 'blot-chaser');
 
 it('keeps story and starts the Cut quest after the Quarry Road ending', () => {
   const before = controller.resume({ stage: quarry.id, story: storyEngine.init(content) });
@@ -180,4 +181,19 @@ it('shortcuts Codex found are closed: e across rows is off, and walking through 
   expect(keys(pit, '8e').lastEvents).toContainEqual(expect.objectContaining({ type: 'engine-error', error: expect.objectContaining({ code: 'not-allowed' }) }));
   const back = dismiss(controller.reduce(pit, '<C-r>'));
   expect(keys(dismiss(keys(back, '3j')), '26lj').world.status).toBe('dead');
+});
+
+it('a corridor blot chases every turn: par keeps three hearts; crawling down with j loses one, a slow l does not', () => {
+  const play = (input: string) => parseKeys(input).reduce((session, key) => controller.reduce(dismiss(session), key), start());
+  const toClear = (session: Session): Session => { let next = session; for (let count = 0; next.queue.length && !next.clearCard && count < 200; count += 1) next = controller.reduce(next, '<CR>'); return next; };
+  const par = toClear(play(cut.solution.join('')));
+  expect(par.world.status).toBe('cleared');
+  expect(par.world.hearts).toBe(cut.hearts);
+  const crawl = toClear(play('j2jddu26lj<CR><C-r>3j2ddu26lj<CR>'));
+  expect(crawl.world.status).toBe('cleared');
+  expect(crawl.world.hearts).toBe(cut.hearts - 1);
+  const slowL = toClear(play('3jddul25lj<CR><C-r>3j2ddu26lj<CR>'));
+  expect(slowL.world.status).toBe('cleared');
+  expect(slowL.world.hearts).toBe(cut.hearts);
+  expect(slowL.stageEntry.best?.cut).toEqual({ turns: cut.parTurns + 1, stars: 2 });
 });

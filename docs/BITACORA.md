@@ -3,6 +3,21 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-04 · Moving enemies: chasers in the Lighthouse, the Cut and the Marked
+**Who:** Opus (search, placement, tests); Codex (review). Renzo: "Moving enemies next".
+
+- Chasers only walk, and most maps are islands crossed by counts, so a scan of each stage's largest open floor came
+  first (Lighthouse 247 cells, Cut 103, Marked 48).
+- Placement by search: for every walkable cell, a chasing blot was added and the par route replayed, plus every
+  route one turn slower made by splitting one count (`3j` into `j 2j`). Kept: cells where par keeps 3 hearts.
+- First picks caught almost every slower route, which turned 2 stars into 1 for any wasted turn. Final picks catch
+  about half: Lighthouse (2,8) every 2nd turn (by the lamp), Cut (9,7) every turn (crawling down with `j` is caught,
+  a slow `l` is not), Marked (7,8) every turn (crawling `h`/`k` early is caught).
+- Codex replayed 2,631 alternatives: no other par route loses a heart; undo, `:e!`, retries and marks behave.
+- Lowlands and Quarry Road were left out: a chaser there catches 15-16 of 16 slower routes, too harsh that early.
+- Agentic lesson: "add moving enemies" needed a measure of what an enemy is for. Here: punish some near-par routes,
+  not all. The first search optimised hits; the right target was the middle.
+
 ## 2026-12-04 · Two stars up to 1.25 × par
 **Who:** Opus (numbers, change). Renzo: "1.25× par".
 

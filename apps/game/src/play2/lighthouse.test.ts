@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { createEngine } from '@escape/engine';
+import { createEngine, parseKeys } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
 import { createWorldSim } from '@escape/world';
 import { lintStage } from '../../../../tools/maps/lint.js';
@@ -62,7 +62,7 @@ it('spawns the Unwriter when a count lands above the old climb cell', () => {
   const spawned = dismiss(climbing);
   expect(spawned.world.entities.filter(entity => entity.id === 'unwriter')).toHaveLength(1);
 });
-it('a learner using counts and w clears with all three hearts and lights R after the ending once', () => {
+it('a learner using counts and w clears (the chaser by the lamp takes a heart) and lights R after the ending once', () => {
   const talking = keys(start(), learner);
   expect(talking.queue[0]).toMatchObject({ dialogue: 'lighthouse.lamplighter' });
   expect(talking.world.engine.lines.length).toBeGreaterThanOrEqual(6);
@@ -70,7 +70,7 @@ it('a learner using counts and w clears with all three hearts and lights R after
   const first = controller.reduce(talking, '<CR>');
   const cleared = controller.reduce(first, '<CR>');
   expect(cleared.world.status).toBe('cleared');
-  expect(cleared.world.hearts).toBe(3);
+  expect(cleared.world.hearts).toBe(2);
   expect(cleared.world.turn).toBe(21);
   expect(cleared.world.entities.some(entity => entity.id === 'unwriter')).toBe(false);
   expect(cleared.queue).toEqual([{ type: 'cutscene', cutscene: 'lighthouse.end', index: 0 }]);
@@ -115,4 +115,18 @@ it('completes the last quest step on the lit flag after the normal Lowlands rout
   const cleared = dismiss(keys(entered, lighthouse.solution));
   expect(cleared.story.flags['lighthouse.lit']).toBe(true);
   expect(cleared.story.quests['lowlands.lighthouse']).toEqual({ step: 5, done: true });
+});
+
+it('a blot by the lamp chases every second turn: par keeps three hearts, one crawled step loses one', () => {
+  const toClear = (session: Session): Session => { let next = session; for (let count = 0; next.queue.length && !next.clearCard && count < 200; count += 1) next = controller.reduce(next, '<CR>'); return next; };
+  const play = (input: string) => toClear(keys(start(), parseKeys(input)));
+  const par = play('9h41b3k03k9l<CR>');
+  expect(par.world.status).toBe('cleared');
+  expect(par.world.hearts).toBe(lighthouse.hearts);
+  for (const input of ['h8h41b3k03k9l<CR>', '9h41bk2k03k9l<CR>']) {
+    const slow = play(input);
+    expect(slow.world.status, input).toBe('cleared');
+    expect(slow.world.hearts, input).toBe(lighthouse.hearts - 1);
+    expect(slow.stageEntry.best?.lighthouse, input).toEqual({ turns: lighthouse.parTurns + 1, stars: 1 });
+  }
 });
