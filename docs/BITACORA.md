@@ -3,6 +3,15 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-04 · Challenge audit, second pass
+**Who:** Opus (probes, report); Codex (golf pass). Renzo: "Run a fresh audit".
+
+- Report: `docs/audit/2026-12-04-challenge-audit.md`. No probe shortcut on any of the 22 field and castle stages;
+  every par route uses its taught keys and keeps 3 hearts; no stage is under 6 turns (seven were on 2026-11-26).
+  Text stages replay at par with every taught key.
+- Codex beat three best-known pars with 3 hearts: Jetty 7 (was 8), Warehouse 11 (12), Customs 13 (14). All replayed.
+- The 2-star band (`ceil(1.5 × par)`) is wide: Customs clears in 20 for 2 stars against a best of 13.
+- Agentic lesson: "best known" is a claim with a date on it. A second model with a fresh eye moved three of them.
 ## 2026-12-04 · The Last Page keeps every key; its par stays best known
 **Who:** Opus (measurement). Renzo: "Keep open, best known".
 
