@@ -3,6 +3,16 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-04 · Second rooms: the Canopy's knots
+**Who:** Opus (design, tests); Codex (review). Renzo: "Yes, Canopy next".
+
+- **Canopy** (par 7 to 11): the lift on the bottom branch is broken (its rope cut); a ladder past it goes down to a
+  branch of knots. The way on is under the third knot: `3f*` reaches it in one turn, `f* ; ;` in three. Another
+  ladder, then `t@` stops you on the lower lift.
+- **Par in two proven parts:** 7 to the broken lift's ladder (the old full proof; the rows above, the solid lift and
+  the find targets are as they were) plus 4 below it, searched from that ladder in CI. The lower branches are entered
+  only there.
+- Agentic lesson: when a full proof costs 20 minutes, keep the old proof valid and prove only what is new.
 ## 2026-12-04 · Second rooms: the Gallery's dead end
 **Who:** Opus (design, tests); Codex (review). Renzo: "lets continue working".
 
