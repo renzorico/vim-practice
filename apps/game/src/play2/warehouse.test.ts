@@ -214,3 +214,13 @@ it('the teaching route (2j between shelves, as the hints walk it) still clears, 
   expect(played.world.hearts).toBe(3);
   expect(dismiss(played).story.clearedStages).toContain('warehouse');
 });
+
+it('a yank cannot carry the cursor through a wall: y11b bumps like 11b (Codex, 2026-12-04)', () => {
+  const begin = start();
+  for (const input of ['11b', 'y11b']) {
+    const after = keys(begin, input);
+    expect(after.world.engine.cursor, input).toEqual(begin.world.engine.cursor);
+    expect(after.lastEvents.some(event => event.type === 'bump'), input).toBe(true);
+  }
+  expect(dismiss(route(start(), 'y11bywf[p9wp12w3bywf[p<CR>')).world.status).toBe('playing');
+});

@@ -78,4 +78,24 @@ describe('the path rule in the field', () => {
     const below = sim.step(sim.step(sim.init(stage, legend, options), 'j', stage, legend, options).state, 'w', stage, legend, options);
     expect(below.state.engine.cursor).toEqual({ line: 2, col: 1 });
   });
+  it('a yank carries the cursor only where its motion could run: y2k, y5b and yip bump at a wall (2026-12-04)', () => {
+    const stage = { ...FIXTURE_STAGE, map: ['aaaaa', '#####', 'aaaaa'], start: { line: 2, col: 0 }, entities: [], triggers: [] };
+    const options = { learnedCommands: ['k', 'b', 'y', 'ip'], flags: {} };
+    for (const input of ['2k', 'y2k', 'y5b', 'yip']) {
+      let state = sim.init(stage, legend, options);
+      const events = [];
+      for (const key of parseKeys(input)) { const result = sim.step(state, key, stage, legend, options); state = result.state; events.push(...result.events); }
+      expect(state.engine.cursor, input).toEqual({ line: 2, col: 0 });
+      expect(events.some(event => event.type === 'bump'), input).toBe(true);
+    }
+  });
+  it('a yank that leaves the cursor in place may start on a ladder', () => {
+    const stage = { ...FIXTURE_STAGE, map: ['aHa'], start: { line: 0, col: 1 }, entities: [], triggers: [] };
+    const options = { learnedCommands: ['w', 'y'], flags: {} };
+    let state = sim.init(stage, legend, options);
+    const events = [];
+    for (const key of parseKeys('yw')) { const result = sim.step(state, key, stage, legend, options); state = result.state; events.push(...result.events); }
+    expect(events.some(event => event.type === 'bump')).toBe(false);
+    expect(state.turn).toBe(1);
+  });
 });

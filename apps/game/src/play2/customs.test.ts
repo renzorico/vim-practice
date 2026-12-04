@@ -183,3 +183,12 @@ it('the teaching route (jl, 4kl, as the hints walk it) still clears, in 16 turns
   expect(played.world.hearts).toBe(3);
   expect(dismiss(played).story.clearedStages).toContain('customs');
 });
+
+it('a yank cannot carry the cursor through a wall: y4k bumps like 4k (Codex, 2026-12-04)', () => {
+  const below = keys(start(), '2w"byw');
+  for (const input of ['4k', 'y4k']) {
+    const after = keys(below, input);
+    expect(after.world.engine.cursor, input).toEqual(below.world.engine.cursor);
+    expect(after.lastEvents.some(event => event.type === 'bump'), input).toBe(true);
+  }
+});

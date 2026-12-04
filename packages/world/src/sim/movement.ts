@@ -33,6 +33,27 @@ export function isWalk(command: CommandRecord): boolean {
 }
 
 /**
+ * The motion a command moves the cursor by. A yank changes no text, so nothing else guards where it leaves the
+ * cursor: `y11b` and `y4k` must pass the same path rule as `11b` and `4k` (2026-12-04; both crossed walls). Deletes
+ * and changes are guarded by the fixed-tile check instead.
+ */
+function movingMotion(command: CommandRecord): string | null {
+  if (command.kind === 'motion') return command.id;
+  // `y` with a motion is recorded as 'y'; with a text object as 'yiw', 'yip' (motion 'iw', 'ip').
+  return command.kind === 'operator' && command.id.startsWith('y') ? command.motion : null;
+}
+
+/** A text object ('iw', 'ap', 'i(') moves a yank's cursor to the object's start, which can lie past a wall. */
+const TEXT_OBJECT = /^[ia]./;
+
+/** Does this command's cursor move have to find a clear run (word, line-end, or a yank's text object)? */
+function isRun(command: CommandRecord): boolean {
+  const motion = movingMotion(command);
+  if (motion === null) return false;
+  return PATH_CHECKED.has(motion) || (command.kind === 'operator' && TEXT_OBJECT.test(motion));
+}
+
+/**
  * Word and line-end motions: the moves a count turns into a long run across the page. Only these must find a clear
  * path, on their own line or off it. Everything else keeps its old behaviour: searches and marks jump anywhere; the
  * structural leaps (G gg % { } <C-d> <C-u>) are what whole stages are built on (Gates, Glades); finds stay on a row.
@@ -81,11 +102,15 @@ export function jumpBlocked(lines: readonly string[], from: Position, to: Positi
 
 export function validateMovement(before: EngineState, after: EngineState, commands: readonly CommandRecord[],
   entities: readonly Entity[], legend: Legend): { reason: BumpReason; at: Position } | null {
-  for (const command of commands.filter(isWalk)) {
-    const vertical = command.id === 'j' || command.id === 'k';
-    const direction = command.id === 'j' || command.id === 'l' ? 1 : -1;
+  for (const command of commands) {
+    const motion = movingMotion(command);
+    if (motion === null || !['h', 'j', 'k', 'l'].includes(motion)) continue;
+    const vertical = motion === 'j' || motion === 'k';
+    const direction = motion === 'j' || motion === 'l' ? 1 : -1;
     // Read the engine's actual path; ragged-row column clamping belongs to Vim.
     const steps = Math.abs(vertical ? after.cursor.line - before.cursor.line : after.cursor.col - before.cursor.col);
+    // A yank forward (`yj`, `yl`) leaves the cursor where it was: nothing was walked.
+    if (steps === 0 && command.kind !== 'motion') continue;
     if (steps === 0) return { reason: 'edge', at: after.cursor };
     for (let index = 1; index <= steps; index += 1) {
       const line = before.cursor.line + (vertical ? direction * index : 0);
@@ -96,7 +121,9 @@ export function validateMovement(before: EngineState, after: EngineState, comman
     }
   }
   // On its own line too: a run hops gaps, never rock (2026-11-27; `e` crossed eight cells of Quarry bedrock).
-  if (commands.some(command => command.kind === 'motion' && PATH_CHECKED.has(command.id))) {
+  const runs = commands.filter(isRun);
+  // A yank that leaves the cursor where it was ran nowhere; a motion is checked even then, as before.
+  if (runs.some(command => command.kind === 'motion') || (runs.length > 0 && distance(before.cursor, after.cursor) > 0)) {
     // You climb off a ladder before you run: a run from a climb tile could wrap into the next row (Lowlands `4e`).
     if (tileAt(legend, before.lines, before.cursor)?.climb === true) return { reason: 'wall', at: before.cursor };
     const at = jumpBlocked(before.lines, before.cursor, after.cursor, legend);

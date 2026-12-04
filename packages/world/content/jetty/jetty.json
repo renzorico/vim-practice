@@ -177,7 +177,7 @@
     "<C-d>",
     "<C-u>"
   ],
-  "parTurns": 8,
+  "parTurns": 7,
   "solution": [
     "<CR>",
     "b",
@@ -185,10 +185,8 @@
     "b",
     "b",
     ".",
-    "8",
-    "l",
-    "2",
-    "<C-u>",
+    "7",
+    "b",
     "5",
     "d",
     "b",
@@ -198,7 +196,7 @@
   "hints": [
     "`d` deletes and the key after says how far. `db` deletes back to the start of the word behind you: one pile.",
     "Stand just past a pile and press `db`. Then `b`, and `.` repeats the `db` on the next pile.",
-    "A blot clings to the middle rung of the ladder. Standing on the ladder, `2k` climbs past it; `2 Ctrl-u` scrolls straight to the quay; `k` twice stops on it.",
+    "A blot clings to the middle rung of the ladder. `7b` runs back seven words, over the water, to the quay; `2 Ctrl-u` scrolls there too; `k` twice stops on it.",
     "The quay is piled too: nets, rope, crates, rope, nets, five words. From the plank past them, a count says how many: `5db`. One `db` at a time takes five turns."
   ]
 }
