@@ -3,7 +3,7 @@
   "world": "echo-caves",
   "type": "field",
   "title": "The Marked Way",
-  "goalText": "Mark the fork, walk the tunnel to the crystal, take the lamp oil, and come back to the echo.",
+  "goalText": "Mark the fork, fetch the crystal, mark the lower fork, fetch the glass and the wick, take the oil, and come back to the echo.",
   "map": [
     "######################",
     "######........########",
@@ -11,6 +11,10 @@
     " o####=====##.########",
     "#############.########",
     "##x...........########",
+    "#############.########",
+    " w####........########",
+    "######.###############",
+    "######........g#######",
     "######################"
   ],
   "legend": "marked",
@@ -41,6 +45,21 @@
       "sprite": "blot",
       "at": {
         "line": 1,
+        "col": 9
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
+      "id": "blot-lower",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 9,
         "col": 9
       },
       "behaviour": {
@@ -90,6 +109,51 @@
           "col": 1
         }
       }
+    },
+    {
+      "id": "marked.wick",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 7,
+          "col": 1
+        },
+        "to": {
+          "line": 7,
+          "col": 1
+        }
+      }
+    },
+    {
+      "id": "marked.glass",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 9,
+          "col": 14
+        },
+        "to": {
+          "line": 9,
+          "col": 14
+        }
+      }
+    },
+    {
+      "id": "marked.lower-fork",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 7,
+          "col": 6
+        },
+        "to": {
+          "line": 7,
+          "col": 6
+        }
+      }
     }
   ],
   "scripts": [],
@@ -101,7 +165,7 @@
   ],
   "teaches": [],
   "requires": [],
-  "parTurns": 7,
+  "parTurns": 13,
   "solution": [
     "m",
     "a",
@@ -113,6 +177,19 @@
     "l",
     "7",
     "e",
+    "1",
+    "1",
+    "l",
+    "2",
+    "j",
+    "7",
+    "h",
+    "m",
+    "b",
+    "4",
+    "e",
+    "'",
+    "b",
     "'",
     "a",
     "`",
@@ -123,7 +200,9 @@
     "`ma` marks the spot you stand on. `` `a `` jumps back to it from anywhere, even out of sealed rock.",
     "`'a` jumps to the start of the marked line: the oil is there, behind the rock.",
     "Too dark to search or count lines here. Walk the tunnel to the crystal; let the mark bring you home.",
-    "A blot sits in the top corridor of the tunnel. `7l` runs past it; walking with single `l`s stops on it."
+    "A blot sits in the top corridor of the tunnel. `7l` runs past it; walking with single `l`s stops on it.",
+    "Below the crystal, a second fork. Walk to where it turns down and mark it `mb`: two marks at once. `4e` runs to the glass; `'b` reaches the wick behind the rock.",
+    "Marked a pocket from inside it? Your way out is gone: `:e!` starts the stage again."
   ],
   "allowedCommands": [
     "h",
