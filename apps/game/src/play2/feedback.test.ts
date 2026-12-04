@@ -44,7 +44,7 @@ it('pins every bump reason and preserves Vim search text', () => {
   expect(blockedReason([{ type: 'engine-error', error }])).toBe('E486: Pattern not found: ink');
   expect(blockedReason([{ type: 'engine-error', error: { code: 'nothing-to-undo', message: 'Already at oldest change' } }])).toBe('Nothing to undo.');
 });
-it.each([[6, 3], [7, 2], [9, 2], [10, 1]] as const)('awards %i turns against par 6: %i stars', (turns, stars) => {
+it.each([[6, 3], [7, 2], [8, 2], [9, 1]] as const)('awards %i turns against par 6: %i stars', (turns, stars) => {
   expect(starsFor(turns, 6)).toBe(stars);
 });
 it.each([[6, 0, 3], [6, 1, 2], [6, 2, 1], [6, 3, 1], [8, 1, 1], [12, 0, 1]] as const)(
@@ -78,8 +78,8 @@ it('the clear card takes a star per lost heart and says so', () => {
   expect(card(lowlands.hearts - 2)).toContain('Lost hearts cost 2 stars.');
 });
 it('rounds the two-star boundary upward for odd pars', () => {
-  expect(starsFor(8, 5)).toBe(2);
-  expect(starsFor(9, 5)).toBe(1);
+  expect(starsFor(7, 5)).toBe(2);
+  expect(starsFor(8, 5)).toBe(1);
 });
 it('renders the HUD par and dims it only after par', () => {
   const render = (turn: number) => renderToStaticMarkup(createElement(ObjectiveHud, { objectives: [], hearts: 3, maxHearts: 3, turn, par: 5 }));
