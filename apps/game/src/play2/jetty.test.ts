@@ -125,12 +125,14 @@ it('Ream waits before the clear and gives both through lines afterwards', () => 
   expect(dismiss(session).world.stage).toBe('warehouse');
 });
 it('the par route clears with all three hearts; one db at a time on the quay takes four turns more', () => {
-  const through = route(start(), '<CR>bdbb.8l2<C-u>5dbh<CR>');
+  const through = route(start(), '<CR>bdbb.7b5dbh<CR>');
   expect(through.world.turn).toBe(jetty.parTurns);
   expect(through.world.hearts).toBe(3);
   expect(dismiss(through).story.clearedStages).toContain('jetty');
-  const slow = route(start(), '<CR>bdbb.8l2<C-u>dbb.b.b.b.h<CR>');
+  const slow = route(start(), '<CR>bdbb.7bdbb.b.b.b.h<CR>');
   expect(slow.world.turn).toBe(jetty.parTurns + 4);
+  // The old par route (Codex found `7b`, 2026-12-04): scrolling to the quay costs a turn more.
+  expect(route(start(), '<CR>bdbb.8l2<C-u>5dbh<CR>').world.turn).toBe(jetty.parTurns + 1);
 });
 it('the quay piles block the way to Ream: walking or jumping past them bumps', () => {
   const quay = dismiss(route(start(), '<CR>bdbb.8l2<C-u>'));
