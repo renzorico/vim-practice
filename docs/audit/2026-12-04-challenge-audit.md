@@ -73,6 +73,9 @@ cut of 1-8 keys still solves.
 
 **Update 2026-12-04 (2-star band):** finding 2 closed: two stars up to `ceil(1.25 × par)` (Renzo).
 
+**Update 2026-12-04 (moving enemies):** finding 4: chasers in the Lighthouse, the Cut and the Marked; each catches
+about half the routes one turn slower than par. Six stages now have moving enemies.
+
 ## Recommended next steps
 
 1. **Lower the three pars** (Jetty 7, Warehouse 11, Customs 13), store the new routes as solutions, and update
