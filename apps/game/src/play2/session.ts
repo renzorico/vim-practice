@@ -1,6 +1,6 @@
 import type { Key } from '@escape/engine';
 import type { StoryContent, StoryEffect, StoryEngine, StoryState, StoryStepResult } from '@escape/story';
-import { recordBest, type Progress } from './progress.js';
+import { heartsLost, recordBest, type Progress } from './progress.js';
 import { stagePar } from './stageScoring.js';
 import type { Legend, Stage, WorldEffect, WorldEvent, WorldSim, WorldState } from '@escape/world';
 
@@ -252,7 +252,7 @@ export function createSession({ sim, storyEngine, stage, legend, content, stages
       const keys = solved?.type === 'script-solved' ? solved.keys : undefined;
       if (current.type === 'text' && keys === undefined) return next;
       const count = current.type === 'text' ? keys ?? 0 : next.world.turn;
-      const best = recordBest(next.stageEntry.best, current.id, count, stagePar(current));
+      const best = recordBest(next.stageEntry.best, current.id, count, stagePar(current), heartsLost(current, next.world.hearts));
       next = { ...next, ...(current.type === 'text' ? { clearedKeys: count } : {}), stageEntry: { ...next.stageEntry, best } };
     }
     return next;

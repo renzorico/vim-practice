@@ -174,6 +174,10 @@ ladder under the third.
 **Update 2026-12-04 (Marked):** 7 to 13, best known: a lower fork held with a second mark (`mb`, `4e`, `'b`).
 That completes step 3's list; the Glades and the Lighthouse keep one room (reasons above).
 
+**Update 2026-12-04 (finding 5, hearts):** measured: no par route loses a heart, 7 of 22 stages have no enemy, 4 have
+moving ones. Stars now lose one per heart lost, so every blot has a price. Enemies for the 5 non-tutorial stages
+without any (Lighthouse, Stacks, Notary, Gallery, Last Page) are the next option.
+
 ## Findings, worst first
 
 1. **Stages are short.** Seven of the 22 field and castle stages clear in 4 turns or fewer (Quarry Road 3, Shaft 3,

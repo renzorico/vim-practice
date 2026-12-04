@@ -3,6 +3,20 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-04 · Stars count hearts
+**Who:** Opus (measurement, code, tests); Codex (review). Renzo: "Stars count hearts".
+
+- **Measured first** (audit finding 5): over the 22 field and castle stages, no par route loses a heart (by design),
+  7 stages have no enemy, 4 have moving ones. Stars counted turns only, so a lost heart cost nothing short of death:
+  every still blot was a warning with no price.
+- **Now each heart lost takes a star off** (never below one); text stages have no hearts and score as before. A best
+  record keeps the run with more stars, then fewer turns. The clear card says what the hearts cost.
+- Old saves keep their stored stars; the rule applies from the next clear.
+- A death retry or `:e!` rewinds hearts with the turns (the checkpoint holds both), so the run you finish is the
+  one scored; damage already in a checkpoint still counts (Codex check).
+- Agentic lesson: before adding enemies, check what an enemy costs. Here the price was zero, so one scoring rule made
+  every existing blot matter.
+
 ## 2026-12-04 · Second rooms: the Marked lower fork
 **Who:** Opus (design, tests); Codex (review). Renzo: "merge when green and continue with the next".
 
