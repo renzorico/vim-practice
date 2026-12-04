@@ -21,11 +21,11 @@ Same tools, plus a Codex golf pass on the stages whose par is not proven.
 | Lowlands | 11 | proven | none | all | 1 / 3 | 0 |
 | Lighthouse | 6 | proven | none | all | 1 / 1 | 0 (floor wipe) |
 | Quarry Road | 10 | proven | none | all | 2 / 5 | 1 |
-| Cut | 11 | best known | none | all | 2 / 3 | 5 |
+| Cut | 11 | proven | none | all | 2 / 3 | 5 |
 | Shaft | 10 | proven | none | all | 2 / 2 | 0 |
 | Canopy | 11 | proven | none | all | 1 / 5 | 3 (3) |
 | Glades | 6 | proven | none | all | 3 / 3 | 3 (2) |
-| Gates | 8 | best known | none | all | 3 / 4 | 2 (2) |
+| Gates | 8 | proven | none | all | 3 / 4 | 2 (2) |
 | Jetty | 8 | best known | none | all | 2 / 2 | 1 |
 | Warehouse | 12 | best known | none | all | 1 / 1 | 1 |
 | Customs | 14 | best known | none | all | 1 / 1 | 1 |
@@ -75,6 +75,10 @@ cut of 1-8 keys still solves.
 
 **Update 2026-12-04 (moving enemies):** finding 4: chasers in the Lighthouse, the Cut and the Marked; each catches
 about half the routes one turn slower than par. Six stages now have moving enemies.
+
+**Update 2026-12-04 (proofs):** finding 3: the Cut (11) is proven and the Gates (8) re-proven over every allowed key,
+chasers in. Reading, Marked, Jetty and Customs ran out 20 minutes; Warehouse, Counter and Archive ran out of 12 GB.
+Eight pars stay best known, including the Jetty's 7 and the Last Page.
 
 ## Recommended next steps
 

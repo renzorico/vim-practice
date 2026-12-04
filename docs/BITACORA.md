@@ -3,6 +3,19 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-04 · Par proofs: the Cut proven, the Gates re-proven
+**Who:** Opus (search, tests). Renzo: "Prove remaining pars".
+
+- Nine best-known stages were searched one at a time over every allowed key, with the chasers in (cap 20 min,
+  12 GB, 3 million states each).
+- **Cut** par 11 is proven: 680,024 states, 8.9 GB. `cut-finalize.test.ts` gains an opt-in proof (`PROVE=1`).
+- **Gates** par 8 is proven again under the new yank rule: same 73,721 states as on 2026-11-29. The audit table had it
+  as best known; it was already proven.
+- Still best known: Reading, Marked, Jetty and Customs ran out the 20 minutes; Warehouse, Counter and Archive ran out
+  of memory. The Last Page stays best known by decision.
+- Agentic lesson: a null from a capped search proves nothing. Only a clear at par, found by a search that returns the
+  cheapest first, closes a par.
+
 ## 2026-12-04 · Moving enemies: chasers in the Lighthouse, the Cut and the Marked
 **Who:** Opus (search, placement, tests); Codex (review). Renzo: "Moving enemies next".
 
