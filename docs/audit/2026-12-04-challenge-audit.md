@@ -80,6 +80,10 @@ about half the routes one turn slower than par. Six stages now have moving enemi
 chasers in. Reading, Marked, Jetty and Customs ran out 20 minutes; Warehouse, Counter and Archive ran out of 12 GB.
 Eight pars stay best known, including the Jetty's 7 and the Last Page.
 
+**Update 2026-12-05 (proofs below par):** a search to par - 1 with no state cap proves the Marked has no one-mark
+route under 13; two-mark routes ran out of 90 min. The other six ran out of 45 min or 12 GB. Proving them needs a
+solver that keeps less in memory.
+
 ## Recommended next steps
 
 1. **Lower the three pars** (Jetty 7, Warehouse 11, Customs 13), store the new routes as solutions, and update
