@@ -3,6 +3,20 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-05 · Par proofs, second pass: below par, no cap
+**Who:** Opus (search, tests). Renzo: "Yes, segment proofs".
+
+- Segment proofs (as in the Canopy) were dropped: they need a cell every route passes with the same state, and in
+  these edit stages the buffer, registers and undo history differ there.
+- Instead, each stage was searched to par - 1 turns with no state cap: a null then means no shorter route, so the
+  stored route proves par. It skips the largest layer, turn = par.
+- **Marked:** no route with one mark clears in 12 turns (7 GB, 21 min). The stored route holds two marks; a search
+  over marks `a` and `b` ran out of 90 min. Still best known; `marked-finalize.test.ts` keeps the one-mark proof
+  (opt-in).
+- Reading, Jetty, Customs ran out of 45 min; Warehouse, Counter, Archive out of 12 GB. Still best known.
+- Agentic lesson: check what the search can express before calling a null a proof. The solver tries one mark letter;
+  the route it was meant to bound uses two.
+
 ## 2026-12-04 · Par proofs: the Cut proven, the Gates re-proven
 **Who:** Opus (search, tests). Renzo: "Prove remaining pars".
 

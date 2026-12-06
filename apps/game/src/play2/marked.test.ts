@@ -202,7 +202,8 @@ it('draws the oil jar and lights both item cells once collected', () => {
   expect(darknessFor(marked, { 'marked.crystal': true, 'marked.oil': true })).toEqual({ radius: 3, lights: [{ line: 5, col: 2 }, { line: 3, col: 1 }] });
 });
 // Par 13 is best known. The session solver tries one mark letter (`ma`, `'a`, `` `a ``), so it cannot search a
-// route that holds two marks; over the whole stage it also ran out of 3M expansions before depth 14 (2026-12-04).
+// route that holds two marks; over the whole stage it also ran out of 3M expansions before depth 14 (2026-12-04). A one-mark search to depth 12
+// does finish with no clear (marked-finalize.test.ts, 2026-12-05).
 // Checked instead: the lower fork alone needs one mark, so the search below proves it takes 5 from the end of the
 // crystal corridor; the upper loop is the old proven 7; and Codex's independent movement search (any marks, every
 // order, damage ignored) found no route under 13 through depth 12 (1.6M states).
