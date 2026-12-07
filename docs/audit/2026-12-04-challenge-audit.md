@@ -84,6 +84,10 @@ Eight pars stay best known, including the Jetty's 7 and the Last Page.
 route under 13; two-mark routes ran out of 90 min. The other six ran out of 45 min or 12 GB. Proving them needs a
 solver that keeps less in memory.
 
+**Update 2026-12-07 (optional characters):** finding 5 closed as by design (Renzo). The side characters carry lore
+and repeat hints; nothing a clear needs is only in their lines. Making them required would raise four pars for no
+new skill. Every finding is now closed.
+
 ## Recommended next steps
 
 1. **Lower the three pars** (Jetty 7, Warehouse 11, Customs 13), store the new routes as solutions, and update
