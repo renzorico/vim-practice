@@ -3,6 +3,16 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-07 · Audit closed: side characters stay optional
+**Who:** Opus (check). Renzo: "Close as by design".
+
+- Finding 5 of the 2026-12-04 audit: Margin 2 of 4, Lowlands 1 of 3, Quarry Road 2 of 5 and Canopy 1 of 5
+  characters are not needed to clear. Read their lines: lore (Pell's scarf) and repeated hints (Bram's `30l`).
+  Every character the story names is already on the route (2026-12-01).
+- Closed as by design: optional talk rewards exploring and keeps pars short. All five findings are now closed.
+- Agentic lesson: an audit counts things; whether a count is a problem is a design call. Read what the optional
+  content says before deciding.
+
 ## 2026-12-05 · Par proofs, second pass: below par, no cap
 **Who:** Opus (search, tests). Renzo: "Yes, segment proofs".
 
