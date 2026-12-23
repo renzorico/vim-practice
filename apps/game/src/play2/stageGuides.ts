@@ -130,6 +130,51 @@ function stacks(world: WorldState): Guide | null {
   return guide(keys, ...cells);
 }
 
+// The Reading Room: one chain per row. The first four go with their brackets; Folio's keeps them.
+const FOLIO_ROW = 6;
+const READING_ROWS: Readonly<Record<string, number>> = { first: 2, second: 3, double: 4, triple: 5, own: FOLIO_ROW };
+const FOLIO_CHAIN = '|(ccccc).....|';
+const FOLIO_OPEN = '|().....|';
+/** The innermost block of a row, and how many pairs it sits in. Null without brackets, undefined when they do not pair up. */
+function innerBlock(text: string): { readonly from: number; readonly to: number; readonly pairs: number } | null | undefined {
+  const open: number[] = [];
+  let inner: { from: number; to: number; pairs: number } | null = null;
+  for (const [col, char] of [...text].entries()) {
+    if (char === '(') open.push(col);
+    else if (char === ')') {
+      const from = open.pop();
+      if (from === undefined) return undefined;
+      if (!inner || open.length + 1 > inner.pairs) inner = { from, to: col, pairs: open.length + 1 };
+    } else if (char === 'c' && open.length === 0) return undefined;
+  }
+  return open.length ? undefined : inner;
+}
+const AROUND_BLOCK = 'da(';
+
+/** The step names the row, so the goal, the keys and the label always speak of the same chain, also after an undo. */
+function reading(step: string, world: WorldState): Guide | null {
+  const line = READING_ROWS[step];
+  if (line === undefined) return null;
+  const folio = row(world, FOLIO_ROW);
+  if (folio !== FOLIO_CHAIN && folio !== FOLIO_OPEN) return undo(world);
+  if (Object.values(READING_ROWS).some(chain => innerBlock(row(world, chain)) === undefined)) return undo(world);
+  const block = innerBlock(row(world, line));
+  if (!block || (line === FOLIO_ROW && folio === FOLIO_OPEN)) return null;
+  const cells = Array.from({ length: block.to - block.from + 1 }, (_, offset) => cell(line, block.from + offset));
+  if (line === FOLIO_ROW) return guide(['d', 'i', '('], ...cells);
+  if (block.pairs > 1) return guide(['d', String(block.pairs), 'a', '('], ...cells);
+  return guide(world.engine.lastChange?.join('') === AROUND_BLOCK ? ['.'] : [...AROUND_BLOCK], ...cells);
+}
+function readingSign(step: string | undefined, world: WorldState): readonly FieldSign[] {
+  const line = READING_ROWS[step ?? ''];
+  if (line === undefined) return [];
+  const text = row(world, line);
+  const block = innerBlock(text);
+  if (!block || (line === FOLIO_ROW && text !== FOLIO_CHAIN)) return [];
+  return [{ line, from: block.from, to: block.to,
+    text: line === FOLIO_ROW ? 'keep the ( )' : block.pairs === 1 ? 'one block' : `${block.pairs} pairs of ( )` }];
+}
+
 /** Guides that depend on the field: what is yanked, what is stocked, where the player is. Undefined: not one of these steps. */
 export function stageGuide(questId: string, step: string, world: WorldState): Guide | null | undefined {
   if (questId === 'port.jetty' && (step === 'clear' || step === 'quay')) return jetty(world);
@@ -137,6 +182,7 @@ export function stageGuide(questId: string, step: string, world: WorldState): Gu
   if (questId === 'port.customs' && (step === 'oil' || step === 'mixed')) return customs(step, world);
   if (questId === 'port.counterfeiter' && step === 'crates') return counter(world);
   if (questId === 'library.stacks' && step !== 'quire') return stacks(world);
+  if (questId === 'library.reading' && step !== 'folio') return reading(step, world);
   return questId === 'wordwood.gates' ? gates(step, world) : undefined;
 }
 
@@ -151,8 +197,8 @@ const rackSign = (world: WorldState, line: number, text: string, done: boolean):
   return found ? [{ line, from: found.at.col, to: found.at.col + found.holds.length + 1, text, done }] : [];
 };
 
-/** Labels for what the tiles cannot say. The text they stand for is in the buffer, so they follow it. */
-export function signsFor(world: WorldState): readonly FieldSign[] {
+/** Labels for what the tiles cannot say. The text they stand for is in the buffer, so they follow it. `step` is the main quest's. */
+export function signsFor(world: WorldState, step?: string): readonly FieldSign[] {
   switch (world.stage) {
     case 'jetty': return [...pileSign(world, 3, 'c', 'crates'), ...pileSign(world, 3, 'n', 'nets')];
     case 'warehouse': return [
@@ -166,6 +212,7 @@ export function signsFor(world: WorldState): readonly FieldSign[] {
       ...counterCrates(world).map(crate => ({ line: 7, from: crate.at.col, to: crate.at.col + crate.holds.length + 1, text: crate.text, done: crate.holds === crate.wants }))];
     // One at a time: the shelf to clean now shows what counts as a word.
     case 'stacks': return pileSign(world, nextDust(world)?.line ?? -1, 'd', nextDust(world)?.line === KEEPS_GAP ? 'one word: keep the gap' : 'one word');
+    case 'reading': return readingSign(step, world);
     default: return [];
   }
 }

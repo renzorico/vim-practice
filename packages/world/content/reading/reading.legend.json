@@ -39,7 +39,7 @@
       "sprite": "shackle-open-left",
       "walkable": true,
       "fixed": false,
-      "label": "shackle"
+      "label": "bracket"
     },
     {
       "char": ")",
@@ -47,7 +47,7 @@
       "sprite": "shackle-open-right",
       "walkable": true,
       "fixed": false,
-      "label": "shackle"
+      "label": "bracket"
     },
     {
       "char": "c",
@@ -56,14 +56,6 @@
       "walkable": true,
       "fixed": false,
       "label": "chain"
-    },
-    {
-      "char": "=",
-      "kind": "barrier",
-      "sprite": "reading-post",
-      "walkable": true,
-      "fixed": true,
-      "label": "seal"
     }
   ]
 }

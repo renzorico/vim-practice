@@ -82,6 +82,9 @@ const HAZARD_SHADE = 0x1b2a3a;
 const DUST_DURATION_MS = 60;
 const TRAIL_ALPHAS = [0.35, 0.25, 0.15] as const;
 
+/** The Reading Room keeps its shape: only chains and brackets slide when a row gets shorter. */
+const READING_FIXED: ReadonlySet<string> = new Set(['reading-floor', 'reading-bare', 'reading-post']);
+
 export class FieldScene extends Phaser.Scene {
   private frame: FieldFrame;
   private atmosphere?: AtmosphereLayer;
@@ -799,7 +802,7 @@ export class FieldScene extends Phaser.Scene {
         : sprite === 'tree' && !this.frame.showSource ? this.pixelTexture(`village:tree:${this.frame.stage.world}:${mask}:${crown}`,
           () => treeArt(this.frame.stage.world, mask, crown))
         : replacesGround(definition) ? this.groundTexture(line, col, definition)
-        : group === 'paper' && this.frame.stage.id !== 'stacks' ? this.missingTexture(line, col) : this.texture(sprite, variant);
+        : group === 'paper' && !['stacks', 'reading'].includes(this.frame.stage.id) ? this.missingTexture(line, col) : this.texture(sprite, variant);
       live.add(key);
       const cell = this.cells.get(key);
       if (cell) {
@@ -909,7 +912,7 @@ export class FieldScene extends Phaser.Scene {
         const sprite = cell?.sprite ?? '';
         const banks = sprite === 'chasm' ? chasmBanks(state.engine.lines, at, legend) : undefined;
         const base = `terrain:${banks ? `chasm-${banks.join(',')}:` : ''}${edges.group === 'object' ? sprite : ''}:${stage.world}:${edges.group}:${edges.mask}:${edges.shore}:${Number(edges.cast)}:${Number(edges.posts)}:${variant}`;
-        const custom = !this.frame.showSource && (sprite === 'tree' || sprite === 'shelf-empty' || buildingAt(this.buildings, line, col) !== undefined);
+        const custom = !this.frame.showSource && (sprite === 'tree' || sprite === 'shelf-empty' || sprite === 'reading-bare' || buildingAt(this.buildings, line, col) !== undefined);
         const art = (phase: number): readonly PixelRect[] => custom ? [] : [...(banks ? chasmArt(banks) : []), ...terrainArt(edges, stage.world, variant, false, phase, sprite === 'chasm'),
           ...(edges.group === 'object' ? outlineArt(SPRITES[sprite], WORLD_PALETTES[stage.world].ink, phase) : [])];
         const first = this.pixelTexture(custom ? 'village:clear' : `${base}:0`, () => art(0));
@@ -1294,7 +1297,7 @@ export class FieldScene extends Phaser.Scene {
         }
         for (const [key, cell] of this.cells) {
           const col = Number(key.split(':')[1]);
-          if (cell.line !== this.deletion.line || col < this.deletion.col) continue;
+          if (cell.line !== this.deletion.line || col < this.deletion.col || READING_FIXED.has(cell.sprite)) continue;
           const x = center(col + this.deletion.junk.length * (1 - slide));
           cell.tile.setPosition(x, center(cell.line));
           cell.glyph.setPosition(x, center(cell.line));

@@ -10,11 +10,51 @@
       "kind": "main",
       "steps": [
         {
-          "id": "chains",
-          "objective": "Lift three chains: `da(`, and `d2a(` for the nested one.",
+          "id": "first",
+          "objective": "Take the marked chain away, brackets and all.",
           "completeWhen": {
             "type": "flag",
-            "flag": "reading.chains-gone",
+            "flag": "reading.chain-1",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "second",
+          "objective": "Take the marked chain away the same way.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "reading.chain-2",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "double",
+          "objective": "Take the double chain away, all of it.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "reading.chain-3",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "triple",
+          "objective": "Take the triple chain away, all of it.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "reading.chain-4",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "own",
+          "objective": "Empty Folio's chain. Leave its brackets.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "reading.own",
             "value": true
           },
           "then": []
@@ -22,16 +62,6 @@
         {
           "id": "folio",
           "objective": "Talk to Folio: next to Folio, `Enter`.",
-          "completeWhen": {
-            "type": "flag",
-            "flag": "reading.through",
-            "value": true
-          },
-          "then": []
-        },
-        {
-          "id": "deep",
-          "objective": "Below the wall: the oldest chain, three deep. `2w`, `w` into it, then `d3a(`.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "reading"
@@ -48,31 +78,88 @@
         {
           "speaker": "npc",
           "name": "Folio",
-          "text": "Folio, reader. Chains hold this room, and me,\neach shackled ( to ). Free us, I'll guide you."
-        },
-        {
-          "speaker": "system",
-          "text": "Stand inside a chain, not on its seal. `da(`:\nchain and shackles go. Folio's own: `di(`."
+          "text": "I'm Folio. I read here, until the contract\nchained the room. The last chain is mine."
         },
         {
           "speaker": "npc",
           "name": "Folio",
-          "text": "Mind the blot between the first two chains.\n`w` jumps over it; walking steps onto it."
+          "text": "Take the four chains above me away,\nthen open mine."
+        },
+        {
+          "speaker": "system",
+          "text": "Each chain sits between a ( and a ). To Vim,\nthe two brackets and all between are one block."
+        },
+        {
+          "speaker": "system",
+          "text": "Press `j` to step down onto the first chain.\nThen press `da(`: it deletes the whole block."
         }
       ],
       "then": []
     },
     {
-      "id": "reading.nested",
+      "id": "reading.again",
       "lines": [
         {
-          "speaker": "npc",
-          "name": "Dot",
-          "text": "Open! ...open."
+          "speaker": "system",
+          "text": "The whole block is gone: the chain and both\nits brackets."
         },
         {
           "speaker": "system",
-          "text": "`w` lands inside the inner chain. Press `d2a(`:\nthe count reaches the outer one too. Both go."
+          "text": "Stand on the next chain and press `da(` again.\nOr press `.`: it repeats your last change."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "reading.double",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "One chain here is double: a block inside\nanother block. `da(` takes only the inner one."
+        },
+        {
+          "speaker": "system",
+          "text": "Stand on the inner chain and press `d2a(`:\nthe 2 takes both blocks at once."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "reading.triple",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "One chain here is triple. Stand on its innermost\nchain and count again: `d3a(` takes all three."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "reading.own",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "Folio",
+          "text": "Now mine. The chain can go, but the brackets\nbelong to the library. Please leave them."
+        },
+        {
+          "speaker": "system",
+          "text": "`da(` deletes the brackets too. `di(` deletes\nonly what is inside them. Use `di(` here."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "reading.own-taken",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "Folio",
+          "text": "Oh. The brackets went too, and those have to\nstay."
+        },
+        {
+          "speaker": "system",
+          "text": "`da(` took the brackets. Press `u` to undo it,\nthen press `di(`."
         }
       ],
       "then": []
@@ -83,7 +170,7 @@
         {
           "speaker": "npc",
           "name": "Folio",
-          "text": "Chains first, please. I'm not going anywhere.\nLiterally."
+          "text": "I can't leave yet. The note at the top of the\nscreen says what to do next."
         }
       ],
       "then": []
@@ -94,7 +181,12 @@
         {
           "speaker": "npc",
           "name": "Folio",
-          "text": "Free hands. And an open shackle,\nin case I need to be stubborn again."
+          "text": "Free hands. Somebody read all the way down to\nme. That hasn't happened in years."
+        },
+        {
+          "speaker": "npc",
+          "name": "Folio",
+          "text": "The archive is next. The contract misfiled a\nwhole shelf in the middle of it."
         }
       ],
       "then": [
@@ -104,44 +196,6 @@
           "value": true
         }
       ]
-    },
-    {
-      "id": "reading.deep",
-      "lines": [
-        {
-          "speaker": "system",
-          "text": "The oldest chain falls away, all three links."
-        }
-      ],
-      "then": [
-        {
-          "type": "set-flag",
-          "flag": "reading.deep",
-          "value": true
-        }
-      ]
-    },
-    {
-      "id": "reading.archive-next",
-      "lines": [
-        {
-          "speaker": "npc",
-          "name": "Folio",
-          "text": "The archive is next. The contract misfiled a\nwhole shelf in the middle of it."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "reading.below",
-      "lines": [
-        {
-          "speaker": "npc",
-          "name": "Folio",
-          "text": "One more, below the wall: the oldest chain,\nthree deep. `2w`, `w` into it, then `d3a(`."
-        }
-      ],
-      "then": []
     }
   ],
   "cutscenes": [
@@ -175,31 +229,290 @@
       ]
     },
     {
-      "id": "reading.nested",
+      "id": "reading.chain-1",
       "when": {
         "type": "trigger",
-        "trigger": "reading.first-gone"
-      },
-      "once": true,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "reading.nested"
-        }
-      ]
-    },
-    {
-      "id": "reading.chains-gone",
-      "when": {
-        "type": "trigger",
-        "trigger": "reading.chains-gone"
+        "trigger": "reading.chain-1"
       },
       "once": true,
       "then": [
         {
           "type": "set-flag",
-          "flag": "reading.chains-gone",
+          "flag": "reading.chain-1",
           "value": true
+        }
+      ]
+    },
+    {
+      "id": "reading.chain-2",
+      "when": {
+        "type": "trigger",
+        "trigger": "reading.chain-2"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "reading.chain-2",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reading.chain-3",
+      "when": {
+        "type": "trigger",
+        "trigger": "reading.chain-3"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "reading.chain-3",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reading.chain-4",
+      "when": {
+        "type": "trigger",
+        "trigger": "reading.chain-4"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "reading.chain-4",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reading.own",
+      "when": {
+        "type": "trigger",
+        "trigger": "reading.own"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "reading.own",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reading.upper-chain-1",
+      "when": {
+        "type": "flag",
+        "flag": "reading.chain-1",
+        "value": true
+      },
+      "once": true,
+      "onlyIf": "reading.chain-2",
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "reading.upper",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reading.upper-chain-2",
+      "when": {
+        "type": "flag",
+        "flag": "reading.chain-2",
+        "value": true
+      },
+      "once": true,
+      "onlyIf": "reading.chain-1",
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "reading.upper",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reading.three-upper",
+      "when": {
+        "type": "flag",
+        "flag": "reading.upper",
+        "value": true
+      },
+      "once": true,
+      "onlyIf": "reading.chain-3",
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "reading.three",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reading.three-chain-3",
+      "when": {
+        "type": "flag",
+        "flag": "reading.chain-3",
+        "value": true
+      },
+      "once": true,
+      "onlyIf": "reading.upper",
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "reading.three",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reading.four-three",
+      "when": {
+        "type": "flag",
+        "flag": "reading.three",
+        "value": true
+      },
+      "once": true,
+      "onlyIf": "reading.chain-4",
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "reading.four",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reading.four-chain-4",
+      "when": {
+        "type": "flag",
+        "flag": "reading.chain-4",
+        "value": true
+      },
+      "once": true,
+      "onlyIf": "reading.three",
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "reading.four",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reading.done-four",
+      "when": {
+        "type": "flag",
+        "flag": "reading.four",
+        "value": true
+      },
+      "once": true,
+      "onlyIf": "reading.own",
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "reading.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reading.done-own",
+      "when": {
+        "type": "flag",
+        "flag": "reading.own",
+        "value": true
+      },
+      "once": true,
+      "onlyIf": "reading.four",
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "reading.done",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reading.again",
+      "when": {
+        "type": "trigger",
+        "trigger": "reading.chain-1"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "reading.again"
+        }
+      ],
+      "unless": "reading.chain-2"
+    },
+    {
+      "id": "reading.double",
+      "when": {
+        "type": "flag",
+        "flag": "reading.upper",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "reading.double"
+        }
+      ],
+      "unless": "reading.chain-3"
+    },
+    {
+      "id": "reading.triple",
+      "when": {
+        "type": "flag",
+        "flag": "reading.three",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "reading.triple"
+        }
+      ],
+      "unless": "reading.chain-4"
+    },
+    {
+      "id": "reading.mine",
+      "when": {
+        "type": "flag",
+        "flag": "reading.four",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "reading.own"
+        }
+      ],
+      "unless": "reading.own"
+    },
+    {
+      "id": "reading.own-taken",
+      "when": {
+        "type": "trigger",
+        "trigger": "reading.own-taken"
+      },
+      "once": false,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "reading.own-taken"
         }
       ]
     },
@@ -216,7 +529,7 @@
           "dialogue": "reading.folio-wait"
         }
       ],
-      "unless": "reading.chains-gone"
+      "unless": "reading.done"
     },
     {
       "id": "reading.folio-through",
@@ -231,23 +544,7 @@
           "dialogue": "reading.folio-through"
         }
       ],
-      "onlyIf": "reading.chains-gone"
-    },
-    {
-      "id": "reading.below",
-      "when": {
-        "type": "trigger",
-        "trigger": "reading.talk-folio"
-      },
-      "once": false,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "reading.below"
-        }
-      ],
-      "onlyIf": "reading.chains-gone",
-      "unless": "reading.deep"
+      "onlyIf": "reading.done"
     },
     {
       "id": "reading.end",
@@ -260,20 +557,6 @@
         {
           "type": "cutscene",
           "cutscene": "reading.end"
-        }
-      ]
-    },
-    {
-      "id": "reading.deep",
-      "when": {
-        "type": "trigger",
-        "trigger": "reading.deep"
-      },
-      "once": true,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "reading.deep"
         }
       ]
     }

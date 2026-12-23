@@ -7,7 +7,7 @@ export function paletteColor(value: string | undefined): number | undefined {
   if (/^#[0-9a-f]{3}$/i.test(value)) return Number.parseInt(value.slice(1).split('').map(char => char + char).join(''), 16);
   return /^#[0-9a-f]{6}$/i.test(value) ? Number.parseInt(value.slice(1), 16) : undefined;
 }
-export const TALL_SPRITES = new Set(['tree', 'pillar', 'reading-post', 'shelf-post', 'customs-post', 'archive-post',
+export const TALL_SPRITES = new Set(['tree', 'pillar', 'shelf-post', 'customs-post', 'archive-post',
   'atlas-shelf', 'bible-shelf', 'misfiled-shelf', 'lamp', 'lamp-lit', 'glade-lamp-lit', 'lamp-out', 'save-stone']);
 
 /** The gold mark carved in every Save Stone. */

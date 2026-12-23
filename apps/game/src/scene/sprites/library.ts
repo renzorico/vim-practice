@@ -53,21 +53,23 @@ export const READING_WALL = art((x, y) => {
   if (x === 7 && y > 6 && y < 11) return 'F';
   return x === 1 || x === 14 || y === 13 ? 'L' : x === 2 || y === 14 ? 'K' : 'O';
 });
-export const READING_POST = art((x, y) => x >= 4 && x <= 11
-  ? y === 2 || y === 13 ? 'F' : x === 4 || x === 11 ? 'K' : x === 6 ? 'L' : 'O' : parquet(x, y));
+// One column from row to row, without a capital: the rows beside it get shorter, the pillar does not move.
+export const READING_POST = art((x, y) => x >= 3 && x <= 12
+  ? x === 3 || x === 12 ? 'K' : x === 5 ? 'V' : x >= 10 ? 'L' : 'H' : parquet(x, y));
 export const READING_DOOR = art((x, y) => x <= 2 || y <= 1 ? 'L'
   : x === 3 || y === 2 ? 'F' : x === 12 && y === 9 ? 'F' : x % 4 === 0 ? 'K' : 'O');
 const shackle = (right: boolean): PixelSprite => art((x, y) => {
   const across = right ? 15 - x : x;
-  if ((across === 3 || across === 4) && (y === 3 || y === 12)) return 'F';
-  const ring = ((across - 8) / 5) ** 2 + ((y - 7.5) / 5.5) ** 2;
-  return across <= 8 && ring >= 0.5 && ring <= 1.25 ? across % 2 ? 'E' : 'D' : parquet(x, y);
+  // A bold brass ( or ): the pair has to read as the character it is.
+  const ring = Math.sqrt(((across - 11) / 7) ** 2 + ((y - 7.5) / 7.5) ** 2);
+  if (across > 10 || ring < 0.5 || ring > 1.02) return parquet(x, y);
+  return ring < 0.6 || ring > 0.92 ? 'K' : 'F';
 });
 export const SHACKLE_LEFT = shackle(false);
 export const SHACKLE_RIGHT = shackle(true);
 export const CHAIN = art((x, y) => {
-  const ring = ((x % 8 - 3.5) / 3.5) ** 2 + ((y - 8) / 2.5) ** 2;
-  return ring >= 0.35 && ring <= 1.4 ? y < 8 ? 'E' : 'D' : parquet(x, y);
+  const ring = ((x % 8 - 3.5) / 3.8) ** 2 + ((y - 7.5) / 3.8) ** 2;
+  return ring >= 0.3 && ring <= 1.05 ? y < 8 ? 'E' : 'D' : ring > 1.05 && ring < 1.5 && y > 7 ? 'K' : parquet(x, y);
 });
 export const CHAIN_CLATTER = art((x, y) => (x * 3 + y * 5) % 13 < 2
   && x > 1 && x < 14 && y > 2 && y < 14 ? y % 2 ? 'E' : 'F' : '.');

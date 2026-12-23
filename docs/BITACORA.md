@@ -3,6 +3,19 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-23 · The Reading Room, one screen instead of a corridor
+**Who:** Opus (design, build). Renzo: "too long in the x-axis and almost nothing occupying the whole screen".
+
+- The 41 by 5 corridor is now one room of 14 by 8 that fits the screen at the largest zoom. One chain per row,
+  `j` between rows. Every delete leaves the player right above the next chain.
+- One idea per row: `da(` on a block, `.` on the next, `d2a(` on a double, `d3a(` on a triple, and `di(` on
+  Folio's own, whose brackets must stay. Taking them too is explained and `u` fixes it.
+- Plain words: "block", "chain", "pairs of ( )". "Shackle", "seal" and the four blots are gone.
+- The brackets are drawn as brackets. The floor and the pillars stay still when a row gets shorter.
+- The goal, the keys and the label name the same row, also after an undo.
+- Par is 10, by a counting argument: five rows need five deletes and five moves.
+- Agentic lesson: a stage can pass every audit and still waste the screen. Measure how much of it the map fills.
+
 ## 2026-12-23 · Hearts and stars say what they are
 **Who:** Opus. Playtest: "the heart system is not clear, neither the star system".
 
