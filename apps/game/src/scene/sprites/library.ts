@@ -14,9 +14,12 @@ export const LIBRARY_WALL = art((x, y) => x % 8 === 0 || y === 1 || y === 14 ? '
   : x % 8 === 1 || y === 2 || y === 13 ? 'K' : 'O');
 export const SHELF_POST = art((x, y) => x >= 4 && x <= 11
   ? y === 1 || y === 12 ? 'F' : x === 4 || x === 11 ? 'K' : x === 6 ? 'L' : 'O' : shelf(x, y));
-// The one-character gap has a dark centre flanked by the edges of neighbouring spines.
-export const SHELF_GAP = art((x, y) => y > 1 && y < 14 && (x < 4 || x > 11)
-  ? y === 4 || y === 11 ? 'F' : x < 4 ? 'A' : 'C' : shelf(x, y));
+/** The back of a shelf with nothing on it: no uprights, so neighbouring empty cells join. */
+const shelfBack = (y: number): string => y === 14 ? 'F' : y === 15 ? 'O' : 'K';
+export const SHELF_GAP = art((_, y) => shelfBack(y));
+export const SHELF_EMPTY = SHELF_GAP;
+// Holds the last book of a row upright, and slides left with it.
+export const BOOKEND = art((x, y) => (x >= 1 && x <= 3 && y > 2 && y < 14) || (x >= 1 && x <= 9 && (y === 12 || y === 13)) ? 'D' : shelfBack(y));
 export const BOOK: PixelSprite = { palette, frames: ['A', 'B', 'C'].map(colour => surface((x, y) =>
   y >= 1 && y <= 13 && x >= 1 && x <= 14
     ? x === 1 || x === 14 ? 'K' : y === 3 || y === 10 ? 'F' : x === 4 ? 'H' : colour : shelf(x, y))) };
@@ -25,6 +28,15 @@ export const DUST = art((x, y) => {
   const drift = (x - 7.5) ** 2 / 1.8 + (y - 10) ** 2;
   return drift < 29 && y < 14 ? (x + y) % 4 === 0 ? 'E' : 'D' : shelf(x, y);
 });
+// A run of dust is one word, so it is drawn as one drift: only its two ends slope.
+const drift = (left: boolean, right: boolean): PixelSprite => art((x, y) => {
+  const slope = Math.max(left ? 5 - x : 0, right ? x - 10 : 0, 0);
+  const top = 6 + slope + ((x * 5) % 16 < 4 ? 1 : 0);
+  return y >= top && y < 14 ? y === top || (x * 7 + y * 5) % 31 === 0 ? 'E' : 'D' : shelfBack(y);
+});
+export const DUST_LEFT = drift(true, false);
+export const DUST_MIDDLE = drift(false, false);
+export const DUST_RIGHT = drift(false, true);
 export const DUST_PUFF = art((x, y) => {
   const radius = (x - 7.5) ** 2 + (y - 7.5) ** 2;
   return radius < 42 && (x * 3 + y * 7) % 5 < 2 ? (y % 2 ? 'E' : 'D') : '.';

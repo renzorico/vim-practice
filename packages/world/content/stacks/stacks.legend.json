@@ -28,7 +28,7 @@
     {
       "char": "|",
       "kind": "barrier",
-      "sprite": "shelf-post",
+      "sprite": "bookend",
       "walkable": true,
       "fixed": true,
       "label": "shelf post"

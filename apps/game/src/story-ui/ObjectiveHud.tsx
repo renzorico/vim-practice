@@ -49,7 +49,7 @@ export function ObjectiveHud({ objectives, hearts, maxHearts, turn, par, unit, g
         </div>
         <div className="objective-hud__guide">
       {guide && !named && <div className={`objective-guide${positioned ? ' objective-guide--ready' : ''}`}>
-        {guide.standAt ? <>Stand on <svg aria-label="the marker" width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor" strokeDasharray="2 2" /></svg> then</>
+        {positioned ? 'Press' : guide.standAt ? <>Stand on <svg aria-label="the marker" width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor" strokeDasharray="2 2" /></svg> then</>
           : guide.kind === 'do' ? 'Do:' : 'Use:'}
         {guide.keys.map((key, index) => <kbd key={index}>{keyLabel(key)}</kbd>)}
       </div>}

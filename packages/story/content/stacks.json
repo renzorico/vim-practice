@@ -21,12 +21,32 @@
     {
       "id": "library.stacks",
       "world": "library",
-      "title": "Dust the shelves",
+      "title": "Clean the shelves",
       "kind": "main",
       "steps": [
         {
-          "id": "dust",
-          "objective": "Dust four shelves: `daw`, `.` and `diw`.",
+          "id": "first",
+          "objective": "Clean the dust off the marked shelf.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "stacks.knows-dot",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "repeat",
+          "objective": "Clean the marked shelf the same way.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "stacks.three",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "last",
+          "objective": "Clean the last shelf. Keep its gap open.",
           "completeWhen": {
             "type": "flag",
             "flag": "stacks.dusted",
@@ -53,20 +73,20 @@
         {
           "speaker": "npc",
           "name": "Quire",
-          "text": "Quire, librarian. Dust sits between the books,\nand I may not touch one. You need my door: dust."
+          "text": "I'm Quire, the librarian. Dust got in between\nmy books, and I'm not allowed to clean it."
         },
         {
           "speaker": "npc",
           "name": "Quire",
-          "text": "One shelf keeps its gap: I reshelve that volume.\nThere, `diw` takes the dust, leaves the space."
+          "text": "Clean all four shelves for me,\nand I'll open the door."
         },
         {
           "speaker": "system",
-          "text": "Stand on a dust word. Press `daw`: the word and\nthe space after it are gone."
+          "text": "To Vim, a run of dust with no gap in it is one\nword. Each shelf has one dust word."
         },
         {
           "speaker": "system",
-          "text": "A blot sleeps on the first dust word's start.\n`daw` works mid-word: no need to step back."
+          "text": "Press `j` to step down onto the dust. Then press\n`daw`: it deletes the whole word."
         }
       ],
       "then": []
@@ -75,17 +95,12 @@
       "id": "stacks.down",
       "lines": [
         {
-          "speaker": "scribe",
-          "text": "Page 5. The year he stopped asking, I kept\nwriting. I told myself he'd read it later."
-        },
-        {
-          "speaker": "npc",
-          "name": "Dot",
-          "text": "Down! ...down."
+          "speaker": "system",
+          "text": "The whole word is gone, and one gap with it.\nThe books close up."
         },
         {
           "speaker": "system",
-          "text": "After `daw`, press `j`: one shelf down.\nThen `.` repeats the `daw`."
+          "text": "Same again on the marked shelf: stand on its\ndust, then press `.` to repeat your last change."
         }
       ],
       "then": [
@@ -97,12 +112,62 @@
       ]
     },
     {
+      "id": "stacks.last",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "Quire",
+          "text": "Careful with the last shelf. A book is missing\nthere, and I need its gap left open."
+        },
+        {
+          "speaker": "system",
+          "text": "`daw` deletes the word and a gap.\n`diw` deletes only the word. Use `diw` here."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "stacks.closed",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "Quire",
+          "text": "Oh. The gap closed, and my book won't fit."
+        },
+        {
+          "speaker": "system",
+          "text": "`daw` took the gap too. Press `u` to undo it,\nthen press `diw`."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "stacks.wide",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "`diw` left an extra gap on this shelf.\nPress `u` to undo it, then press `daw`."
+        }
+      ],
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "stacks.saw-wide",
+          "value": true
+        }
+      ]
+    },
+    {
       "id": "stacks.dusted",
       "lines": [
         {
           "speaker": "npc",
           "name": "Quire",
-          "text": "Clean. Every shelf, one word at a time."
+          "text": "Clean, all four. And look what was under\nthe dust: a page."
+        },
+        {
+          "speaker": "scribe",
+          "text": "Page 5. The year he stopped asking, I kept\nwriting. I told myself he'd read it later."
         }
       ],
       "then": []
@@ -113,11 +178,7 @@
         {
           "speaker": "npc",
           "name": "Quire",
-          "text": "Four shelves. I'm not allowed to, you see."
-        },
-        {
-          "speaker": "system",
-          "text": "Stand on a dust word. Press `daw`."
+          "text": "Not finished yet. The note at the top of the\nscreen says what to do next."
         }
       ],
       "then": []
@@ -195,6 +256,21 @@
       "when": {
         "type": "trigger",
         "trigger": "stacks.shelf-2"
+      },
+      "once": false,
+      "unless": "stacks.knows-dot",
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "stacks.down"
+        }
+      ]
+    },
+    {
+      "id": "stacks.down-3",
+      "when": {
+        "type": "trigger",
+        "trigger": "stacks.shelf-3"
       },
       "once": false,
       "unless": "stacks.knows-dot",
@@ -330,6 +406,116 @@
           "type": "set-flag",
           "flag": "stacks.upper",
           "value": true
+        }
+      ]
+    },
+    {
+      "id": "stacks.three-upper",
+      "when": {
+        "type": "flag",
+        "flag": "stacks.upper",
+        "value": true
+      },
+      "once": true,
+      "onlyIf": "stacks.shelf-3",
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "stacks.three",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "stacks.three-lower",
+      "when": {
+        "type": "flag",
+        "flag": "stacks.shelf-3",
+        "value": true
+      },
+      "once": true,
+      "onlyIf": "stacks.upper",
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "stacks.three",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "stacks.last",
+      "when": {
+        "type": "flag",
+        "flag": "stacks.three",
+        "value": true
+      },
+      "once": true,
+      "unless": "stacks.shelf-4",
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "stacks.last"
+        }
+      ]
+    },
+    {
+      "id": "stacks.closed",
+      "when": {
+        "type": "trigger",
+        "trigger": "stacks.closed-4"
+      },
+      "once": true,
+      "unless": "stacks.shelf-4",
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "stacks.closed"
+        }
+      ]
+    },
+    {
+      "id": "stacks.wide-1",
+      "when": {
+        "type": "trigger",
+        "trigger": "stacks.wide-1"
+      },
+      "once": false,
+      "unless": "stacks.saw-wide",
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "stacks.wide"
+        }
+      ]
+    },
+    {
+      "id": "stacks.wide-2",
+      "when": {
+        "type": "trigger",
+        "trigger": "stacks.wide-2"
+      },
+      "once": false,
+      "unless": "stacks.saw-wide",
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "stacks.wide"
+        }
+      ]
+    },
+    {
+      "id": "stacks.wide-3",
+      "when": {
+        "type": "trigger",
+        "trigger": "stacks.wide-3"
+      },
+      "once": false,
+      "unless": "stacks.saw-wide",
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "stacks.wide"
         }
       ]
     },

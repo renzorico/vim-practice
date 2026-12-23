@@ -414,13 +414,21 @@ export class FieldScene extends Phaser.Scene {
     if (!this.textures.exists(key)) {
       const graphics = this.make.graphics({ x: 0, y: 0 });
       graphics.fillStyle(color);
-      if (shape === 'stand' || shape === 'stand-ready') {
+      const [base, joins = ''] = shape.split(':');
+      if (base === 'stand' || base === 'stand-ready') {
+        // Cells side by side share one frame: five places to stand on one word are one target, not five.
+        const left = joins.includes('l') ? 0 : 1; const right = TILE_SIZE - (joins.includes('r') ? 0 : 1);
         // A tinted cell in a two-tone frame: it reads on grass, on pale stone and on paper.
-        graphics.fillStyle(color, 0.18).fillRect(2, 2, TILE_SIZE - 4, TILE_SIZE - 4);
-        for (let pixel = 1; pixel < TILE_SIZE - 1; pixel++) {
-          graphics.fillStyle(shape === 'stand' && pixel % 4 >= 2 ? ARROW_OUTLINE : color);
+        graphics.fillStyle(color, 0.18).fillRect(left * 2, 2, right - 1 - left * 2 + (right === TILE_SIZE ? 1 : 0), TILE_SIZE - 4);
+        const dash = (pixel: number): number => base === 'stand' && pixel % 4 >= 2 ? ARROW_OUTLINE : color;
+        for (let pixel = left; pixel < right; pixel++) {
+          graphics.fillStyle(dash(pixel));
           graphics.fillRect(pixel, 1, 1, 1); graphics.fillRect(pixel, TILE_SIZE - 2, 1, 1);
-          graphics.fillRect(1, pixel, 1, 1); graphics.fillRect(TILE_SIZE - 2, pixel, 1, 1);
+        }
+        for (let pixel = 1; pixel < TILE_SIZE - 1; pixel++) {
+          graphics.fillStyle(dash(pixel));
+          if (left === 1) graphics.fillRect(1, pixel, 1, 1);
+          if (right < TILE_SIZE) graphics.fillRect(TILE_SIZE - 2, pixel, 1, 1);
         }
       } else if (shape === 'range') graphics.fillRect(1, 1, TILE_SIZE - 2, TILE_SIZE - 2);
       else if (shape === 'insert') {
@@ -508,11 +516,13 @@ export class FieldScene extends Phaser.Scene {
       && !this.frame.darkness && !DARK_STAGES[stage.id];
     const cells = visible ? this.frame.standAt ?? NO_CELLS : NO_CELLS;
     while (this.standMarks.length > cells.length) this.standMarks.pop()?.destroy();
+    const marked = new Set(cells.map(at => `${at.line}:${at.col}`));
     cells.forEach((at, index) => {
+      const joins = `${marked.has(`${at.line}:${at.col - 1}`) ? 'l' : ''}${marked.has(`${at.line}:${at.col + 1}`) ? 'r' : ''}`;
       const ready = at.line === state.engine.cursor.line && at.col === state.engine.cursor.col;
       const mark = this.standMarks[index] ?? this.add.image(0, 0, this.guidanceTexture('stand')).setDepth(3.1);
       this.standMarks[index] = mark;
-      mark.setTexture(this.guidanceTexture(ready ? 'stand-ready' : 'stand'))
+      mark.setTexture(this.guidanceTexture(`${ready ? 'stand-ready' : 'stand'}${joins ? `:${joins}` : ''}`))
         .setPosition(center(at.col), center(at.line))
         .setAlpha(ready || this.reducedMotion ? 1 : 0.65 + 0.35 * Math.cos(this.guidanceElapsed * Math.PI * 2 / GUIDANCE_PERIOD_MS));
     });
@@ -789,7 +799,7 @@ export class FieldScene extends Phaser.Scene {
         : sprite === 'tree' && !this.frame.showSource ? this.pixelTexture(`village:tree:${this.frame.stage.world}:${mask}:${crown}`,
           () => treeArt(this.frame.stage.world, mask, crown))
         : replacesGround(definition) ? this.groundTexture(line, col, definition)
-        : group === 'paper' ? this.missingTexture(line, col) : this.texture(sprite, variant);
+        : group === 'paper' && this.frame.stage.id !== 'stacks' ? this.missingTexture(line, col) : this.texture(sprite, variant);
       live.add(key);
       const cell = this.cells.get(key);
       if (cell) {
@@ -899,7 +909,7 @@ export class FieldScene extends Phaser.Scene {
         const sprite = cell?.sprite ?? '';
         const banks = sprite === 'chasm' ? chasmBanks(state.engine.lines, at, legend) : undefined;
         const base = `terrain:${banks ? `chasm-${banks.join(',')}:` : ''}${edges.group === 'object' ? sprite : ''}:${stage.world}:${edges.group}:${edges.mask}:${edges.shore}:${Number(edges.cast)}:${Number(edges.posts)}:${variant}`;
-        const custom = !this.frame.showSource && (sprite === 'tree' || buildingAt(this.buildings, line, col) !== undefined);
+        const custom = !this.frame.showSource && (sprite === 'tree' || sprite === 'shelf-empty' || buildingAt(this.buildings, line, col) !== undefined);
         const art = (phase: number): readonly PixelRect[] => custom ? [] : [...(banks ? chasmArt(banks) : []), ...terrainArt(edges, stage.world, variant, false, phase, sprite === 'chasm'),
           ...(edges.group === 'object' ? outlineArt(SPRITES[sprite], WORLD_PALETTES[stage.world].ink, phase) : [])];
         const first = this.pixelTexture(custom ? 'village:clear' : `${base}:0`, () => art(0));
@@ -1013,7 +1023,8 @@ export class FieldScene extends Phaser.Scene {
 
   private updateAmbient(delta: number): void {
     if (!this.ready) return;
-    const count = this.frame.showSource ? 0 : particleCount(this.reducedMotion, Boolean(this.frame.darkness || DARK_STAGES[this.frame.stage.id]), this.frame.stage.world);
+    // In the Stacks dust is the thing to delete: drifting motes would read as more of it.
+    const count = this.frame.showSource || this.frame.stage.id === 'stacks' ? 0 : particleCount(this.reducedMotion, Boolean(this.frame.darkness || DARK_STAGES[this.frame.stage.id]), this.frame.stage.world);
     if (count === 0 && this.ambientHidden) return;
     this.ambientHidden = count === 0;
     if (count > 0) this.ambientElapsed += delta;

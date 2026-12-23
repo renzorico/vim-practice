@@ -733,7 +733,7 @@ it.each([false, true])('renders shelf spaces, posts and Quire; puffs dust before
   const before = playKeys(sim, stacks, stacksLegend, options, ['j']).state;
   const initial = { state: before, stage: stacks, legend: stacksLegend, events: [], showSource: true };
   const scene = new FieldScene(initial, reducedMotion); scene.create();
-  for (const sprite of ['gallery', 'library-wall', 'shelf-post', 'library-dust', 'quire', 'book', 'book:1', 'book:2']) {
+  for (const sprite of ['gallery', 'library-wall', 'shelf-post', 'library-dust-left', 'library-dust-middle', 'library-dust-right', 'quire', 'book', 'book:1', 'book:2']) {
     expect(fake.images.some(image => image.texture === `field:${sprite}`), sprite).toBe(true);
   }
   expect(fake.images.some(image => image.texture === 'field:shelf-end')).toBe(false);
@@ -752,7 +752,7 @@ it.each([false, true])('renders shelf spaces, posts and Quire; puffs dust before
     expect(puffs).toHaveLength(6);
     const clock = fake.tween.mock.calls.at(-1)?.[0];
     expect(clock.duration).toBeLessThanOrEqual(180);
-    const post = fake.images.find(image => image.texture === 'field:shelf-post'
+    const post = fake.images.find(image => image.texture === 'field:bookend'
       && image.y === 24 && image.x === (stacks.map[1]!.length - 1) * 16 + 8 && !image.destroy.mock.calls.length);
     const originalX = post?.x;
     clock.targets.value = 0.2; clock.onUpdate();

@@ -27,7 +27,7 @@ function playAsTold(stageId: string, questId: string): { readonly session: Sessi
     const guide = activeGuide(content, session.story, session.world);
     // Beside a person the marker is theirs to give: the arrow points at them.
     const person = questId === 'port.jetty' ? session.world.entities.find(entity => entity.id === (told.length === 0 ? 'bitt' : 'ream'))
-      : session.world.entities.find(entity => ['ream', 'tare', 'shut', 'ope'].includes(entity.id));
+      : session.world.entities.find(entity => ['ream', 'tare', 'shut', 'ope', 'quire'].includes(entity.id));
     const here = session.world.engine.cursor;
     const stands: readonly Position[] = guide?.standAt ?? [];
     const walkable = (cell: Position): boolean => Boolean(entry.legend.tiles.find(item =>
@@ -48,7 +48,7 @@ function playAsTold(stageId: string, questId: string): { readonly session: Sessi
   return { session, told };
 }
 
-for (const [stage, quest] of [['warehouse', 'port.warehouse'], ['customs', 'port.customs'], ['counter', 'port.counterfeiter'], ['gates', 'wordwood.gates'], ['jetty', 'port.jetty']] as const) {
+for (const [stage, quest] of [['warehouse', 'port.warehouse'], ['customs', 'port.customs'], ['counter', 'port.counterfeiter'], ['gates', 'wordwood.gates'], ['jetty', 'port.jetty'], ['stacks', 'library.stacks']] as const) {
   it(`${stage}: doing only what the screen says clears it`, () => {
     const { session, told } = playAsTold(stage, quest);
     expect(session.world.status, told.join('\n')).toBe('cleared');
@@ -86,6 +86,7 @@ it('every key a dynamic guide can show is one its stage accepts', async () => {
   const shown: Readonly<Record<string, readonly string[]>> = {
     jetty: ['db', '5db', 'u'], warehouse: ['yw', 'p', 'u'], customs: ['db', 'yw', '"0p', '"byw', '"bp', 'u'],
     counter: ['"ayl', '"byl', '"a8p', '"b8p', '"a4p', '"b4p', 'u'], gates: ['%', '<C-d>', '<C-u>', 'G'],
+    stacks: ['daw', '.', 'diw', 'u'],
   };
   const engine = createEngine();
   for (const [id, sequences] of Object.entries(shown)) {
