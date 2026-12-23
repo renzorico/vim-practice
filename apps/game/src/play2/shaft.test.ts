@@ -40,6 +40,18 @@ it('chains the Cut clear into the shaft with story and the main quest', () => {
   expect(entered.story.flags['cut.dot-free']).toBe(true);
   expect(entered.story.quests['quarry.mason']).toEqual({ step: 0, done: false });
 });
+it('undo puts a floor back, and the note asks for it again', () => {
+  const detail = (session: Session) => activeGuide(content, session.story, session.world)?.keys.join('');
+  const mason = dismiss(keys(questStart(), 'j3ddj.'));
+  expect(detail(mason)).toBe('<CR>');
+  const undone = dismiss(keys(mason, 'u'));
+  expect(detail(undone)).toMatch(/^(3dd|\.|3\.)$/);
+  expect(signsFor(undone.world, 'mason')).toHaveLength(1);
+  const cured = dismiss(keys(mason, '<CR>'));
+  const door = dismiss(keys(cured, 'j2.'));
+  expect(detail(door)).toBe('<CR>');
+  expect(detail(dismiss(keys(door, 'u')))).not.toBe('<CR>');
+});
 it('fits one screen: two floors of three rows, then one of two', () => {
   expect(shaft.map).toHaveLength(14);
   expect(new Set(shaft.map.map(line => line.length))).toEqual(new Set([26]));

@@ -59,7 +59,7 @@ const BASE_SPRITES: Readonly<Record<string, PixelSprite>> = {
   'mark-flag': MARK_FLAG,
   'crystal-dark': CRYSTAL_DARK, 'crystal-lit': CRYSTAL_LIT, echo: ECHO,
   'tag-label': TAG_LABEL, 'seal-ribbon': SEAL_RIBBON,
-  'vault-floor': VAULT_FLOOR,
+  'vault-floor': VAULT_FLOOR, 'vault-bare': dimmed(VAULT_FLOOR),
   'vault-wall': VAULT_WALL,
   'notary-desk': NOTARY_DESK,
   'clause-quote': CLAUSE_QUOTE,

@@ -56,6 +56,7 @@ const ORIGINAL_COUNTS: Readonly<Record<string, number>> = {
   "tag-label": 1,
   "seal-ribbon": 1,
   "vault-floor": 2,
+  "vault-bare": 2,
   "vault-wall": 1,
   "notary-desk": 1,
   "clause-quote": 1,

@@ -256,6 +256,12 @@ function nextFloor(world: WorldState): Floor | null {
   const below = lines.slice(line + 1).findIndex(under => !/^\.+$/.test(under));
   return { line, from: text.indexOf('-'), to: lastOf(text, '-'), rows: 1 + Math.max(0, below) };
 }
+/** Undo can put a floor back over someone the quest already sends the player to: the Mason stands on the last floor, the door below it. */
+function needsFloors(step: string | undefined, world: WorldState): boolean {
+  if (FLOOR_STEPS.has(step ?? '')) return true;
+  const floors = world.engine.lines.filter(text => text.includes('-')).length;
+  return step === 'mason' ? floors > 1 : step === 'door' && floors > 0;
+}
 function shaft(world: WorldState): Guide | null {
   const floor = nextFloor(world);
   if (!floor) return null;
@@ -266,8 +272,38 @@ function shaft(world: WorldState): Guide | null {
   return guide(last.endsWith('dd') ? [count, '.'] : [count, 'd', 'd'], ...boards);
 }
 function shaftSign(step: string | undefined, world: WorldState): readonly FieldSign[] {
-  const floor = FLOOR_STEPS.has(step ?? '') ? nextFloor(world) : null;
+  const floor = needsFloors(step, world) ? nextFloor(world) : null;
   return floor ? [{ line: floor.line, from: floor.from, to: floor.to, text: `${floor.rows} rows` }] : [];
+}
+
+// The Notary: one lock per row. The first three go whole, the last three keep their brackets.
+const KEYS_IN_LOCK = 'k'.repeat(12);
+const WAX_IN_TAG = 'w'.repeat(12);
+const LOCKS = [
+  { line: 2, lock: `[${KEYS_IN_LOCK}]`, open: '', object: '[' }, { line: 4, lock: `{${KEYS_IN_LOCK}}`, open: '', object: '{' },
+  { line: 6, lock: `<w>${WAX_IN_TAG}</w>`, open: '', object: 't' }, { line: 8, lock: `[${KEYS_IN_LOCK}]`, open: '[]', object: '[' },
+  { line: 10, lock: `{${KEYS_IN_LOCK}}`, open: '{}', object: '{' }, { line: 12, lock: `<w>${WAX_IN_TAG}</w>`, open: '<w></w>', object: 't' },
+] as const;
+type Lock = (typeof LOCKS)[number];
+/** What is left of a row between the stairs and the floor behind it. */
+const lockText = (world: WorldState, lock: Lock): string => row(world, lock.line).slice(1).replace(/\.*$/, '');
+const nextLock = (world: WorldState): Lock | undefined => LOCKS.find(lock => lockText(world, lock) !== lock.open);
+
+function notary(world: WorldState): Guide | null {
+  const lock = nextLock(world);
+  if (!lock) return null;
+  const left = lockText(world, lock);
+  const whole = lock.open === '';
+  // A lock that has to go whole can still go once it is empty; anything else is a slip.
+  if (left !== lock.lock && !(whole && left === LOCKS.find(other => other.object === lock.object && other.open !== '')?.open)) return undo(world);
+  // Vim looks ahead on the row for a bracket, but a tag only counts from inside it.
+  const from = lock.object === 't' ? 1 : 0;
+  return guide(['d', whole ? 'a' : 'i', lock.object], ...Array.from({ length: left.length + 1 - from }, (_, offset) => cell(lock.line, from + offset)));
+}
+function notarySign(world: WorldState): readonly FieldSign[] {
+  const lock = nextLock(world);
+  if (!lock || lockText(world, lock) === '') return [];
+  return [{ line: lock.line, from: 1, to: lockText(world, lock).length, text: lock.open === '' ? 'all of it' : 'only the inside' }];
 }
 
 /** Guides that depend on the field: what is yanked, what is stocked, where the player is. Undefined: not one of these steps. */
@@ -278,7 +314,8 @@ export function stageGuide(questId: string, step: string, world: WorldState): Gu
   if (questId === 'port.counterfeiter' && step === 'crates') return counter(world);
   if (questId === 'library.stacks' && step !== 'quire') return stacks(world);
   if (questId === 'library.reading' && step !== 'folio') return reading(step, world);
-  if (questId === 'quarry.mason' && FLOOR_STEPS.has(step)) return shaft(world);
+  if (questId === 'quarry.mason' && needsFloors(step, world)) return shaft(world);
+  if (questId === 'library.notary') return notary(world);
   if (questId === 'library.archive') return archive(world);
   return questId === 'wordwood.gates' ? gates(step, world) : undefined;
 }
@@ -312,6 +349,7 @@ export function signsFor(world: WorldState, step?: string): readonly FieldSign[]
     case 'stacks': return pileSign(world, nextDust(world)?.line ?? -1, 'd', nextDust(world)?.line === KEEPS_GAP ? 'one word: keep the gap' : 'one word');
     case 'reading': return readingSign(step, world);
     case 'archive': return archiveSign(world);
+    case 'notary': return notarySign(world);
     default: return [];
   }
 }

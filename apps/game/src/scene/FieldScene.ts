@@ -84,7 +84,8 @@ const TRAIL_ALPHAS = [0.35, 0.25, 0.15] as const;
 
 /** Rooms that keep their shape: the ground and end posts stay still when a row gets shorter; only things slide. */
 const FIXED_GROUND: Readonly<Record<string, ReadonlySet<string>>> = {
-  reading: new Set(['reading-floor', 'reading-bare', 'reading-post']), jetty: new Set(['boards', 'boards-bare', 'pier-post']) };
+  reading: new Set(['reading-floor', 'reading-bare', 'reading-post']), jetty: new Set(['boards', 'boards-bare', 'pier-post']),
+  notary: new Set(['vault-floor', 'vault-bare', 'vault-wall']) };
 
 export class FieldScene extends Phaser.Scene {
   private frame: FieldFrame;
@@ -803,7 +804,7 @@ export class FieldScene extends Phaser.Scene {
         : sprite === 'tree' && !this.frame.showSource ? this.pixelTexture(`village:tree:${this.frame.stage.world}:${mask}:${crown}`,
           () => treeArt(this.frame.stage.world, mask, crown))
         : replacesGround(definition) ? this.groundTexture(line, col, definition)
-        : group === 'paper' && !['stacks', 'reading', 'archive', 'jetty'].includes(this.frame.stage.id) ? this.missingTexture(line, col) : this.texture(sprite, variant);
+        : group === 'paper' && !['stacks', 'reading', 'archive', 'notary', 'jetty'].includes(this.frame.stage.id) ? this.missingTexture(line, col) : this.texture(sprite, variant);
       live.add(key);
       const cell = this.cells.get(key);
       if (cell) {
@@ -913,7 +914,7 @@ export class FieldScene extends Phaser.Scene {
         const sprite = cell?.sprite ?? '';
         const banks = sprite === 'chasm' ? chasmBanks(state.engine.lines, at, legend) : undefined;
         const base = `terrain:${banks ? `chasm-${banks.join(',')}:` : ''}${edges.group === 'object' ? sprite : ''}:${stage.world}:${edges.group}:${edges.mask}:${edges.shore}:${Number(edges.cast)}:${Number(edges.posts)}:${variant}`;
-        const custom = !this.frame.showSource && (sprite === 'tree' || sprite === 'shelf-empty' || sprite === 'reading-bare' || sprite === 'boards-bare' || sprite === 'aisle-bare' || buildingAt(this.buildings, line, col) !== undefined);
+        const custom = !this.frame.showSource && (sprite === 'tree' || sprite === 'shelf-empty' || sprite === 'reading-bare' || sprite === 'boards-bare' || sprite === 'aisle-bare' || sprite === 'vault-bare' || buildingAt(this.buildings, line, col) !== undefined);
         const art = (phase: number): readonly PixelRect[] => custom ? [] : [...(banks ? chasmArt(banks) : []), ...terrainArt(edges, stage.world, variant, false, phase, sprite === 'chasm'),
           ...(edges.group === 'object' ? outlineArt(SPRITES[sprite], WORLD_PALETTES[stage.world].ink, phase) : [])];
         const first = this.pixelTexture(custom ? 'village:clear' : `${base}:0`, () => art(0));

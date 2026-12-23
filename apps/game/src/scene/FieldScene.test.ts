@@ -849,7 +849,7 @@ it.each([false, true])('renders Notary signing, lock shards and wax melting, wit
   for (const sprite of ['vault-door', 'notary', 'vault-floor', 'vault-wall', 'notary-desk', 'lock-left', 'seal-left', 'tag-open', 'keys', 'wax']) {
     expect(fake.images.some(image => image.texture === 'field:' + sprite), sprite).toBe(true);
   }
-  for (const key of parseKeys('jw')) {
+  for (const key of parseKeys('jwbw')) {
     const result = sim.step(state, key, notary, notaryLegend, options);
     state = result.state;
     scene.present({ ...initial, ...result });
@@ -889,7 +889,7 @@ it.each([false, true])('renders Notary signing, lock shards and wax melting, wit
     expect(wax?.setScale).toHaveBeenCalled();
   }
   scene.finish();
-  expect(state.engine.lines[6]).toBe('.<w></w>.#');
+  expect(state.engine.lines[6]).toBe('.<w></w>.....');
   expect(fake.images.some(image => image.texture === 'field:unknown')).toBe(false);
 });
 

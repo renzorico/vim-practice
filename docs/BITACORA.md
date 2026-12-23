@@ -12,6 +12,11 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
   so the lamps are `12 Ctrl-d` and `6 Ctrl-u` away. The note says the count from wherever the player hangs.
 - Plain words: "wall rows" for mortar, "the hole in the trunk" for the hollow.
 - The played-as-told test now covers the Archive and the Shaft: following only the note clears them.
+- **Notary** (14x14 to 26x14, par 12): each lock is long enough to be worth a text object. A label says "all of it" (`da[`,
+  `da{`, `dat`) or "only the inside" (`di[`, `di{`, `dit`), and the note names one lock at a time instead of six commands.
+  The Notary signs every fourth turn, not every second, so walking down the stairs is in time. Trade-off: counting letters
+  with `14dl` also clears, over par.
+- After an undo in the Shaft the note asks for the floor again instead of sending the player through it (Codex).
 - Known limit: a text trigger cannot see the end of the buffer, so an extra shelf put below the Archive's bottom rail
   does not stop the clear. The trigger contract is frozen.
 

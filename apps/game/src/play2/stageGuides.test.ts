@@ -49,7 +49,7 @@ function playAsTold(stageId: string, questId: string): { readonly session: Sessi
   return { session, told };
 }
 
-for (const [stage, quest] of [['warehouse', 'port.warehouse'], ['customs', 'port.customs'], ['counter', 'port.counterfeiter'], ['gates', 'wordwood.gates'], ['jetty', 'port.jetty'], ['stacks', 'library.stacks'], ['reading', 'library.reading'], ['archive', 'library.archive'], ['shaft', 'quarry.mason']] as const) {
+for (const [stage, quest] of [['warehouse', 'port.warehouse'], ['customs', 'port.customs'], ['counter', 'port.counterfeiter'], ['gates', 'wordwood.gates'], ['jetty', 'port.jetty'], ['stacks', 'library.stacks'], ['reading', 'library.reading'], ['archive', 'library.archive'], ['shaft', 'quarry.mason'], ['notary', 'library.notary']] as const) {
   it(`${stage}: doing only what the screen says clears it`, () => {
     const { session, told } = playAsTold(stage, quest);
     expect(session.world.status, told.join('\n')).toBe('cleared');

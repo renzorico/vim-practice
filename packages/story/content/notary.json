@@ -11,7 +11,7 @@
       "steps": [
         {
           "id": "open",
-          "objective": "Open six locks: `da[` `da{` `dit`, then `di[` `di{` `dat`.",
+          "objective": "Open the marked lock.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "notary"
@@ -28,11 +28,19 @@
         {
           "speaker": "npc",
           "name": "Notary",
-          "text": "Notary. A clause every four turns. At seven the\nvault shuts for good. You need it open: hurry."
+          "text": "Notary. I sign a clause every four turns.\nAt seven, this vault shuts for good."
         },
         {
           "speaker": "system",
-          "text": "`da[` `da{` `dit`: take it whole, or empty it.\nThen `di[` `di{` `dat`. Six locks, top down."
+          "text": "Six locks, one per row. For some, `da[` deletes\nthe whole [ ] block: brackets and all between."
+        },
+        {
+          "speaker": "system",
+          "text": "For others, `di[` deletes only what is inside\nand keeps the brackets. The label says which."
+        },
+        {
+          "speaker": "system",
+          "text": "`{` works the same way, and `t` is for a tag:\n`da{`, `dat`. Step down to the first row."
         }
       ],
       "then": []
@@ -63,12 +71,12 @@
         {
           "speaker": "npc",
           "name": "Notary",
-          "text": "Empty the lock, keep the lock. Empty the seal.\nThe contract does not say you may."
+          "text": "Empty the lock, keep the lock. The contract does\nnot say you may."
         },
         {
           "speaker": "npc",
           "name": "Notary",
-          "text": "And a whole tag gone, tag and all.\nI will need a new form."
+          "text": "Whole locks gone, and the rest left empty.\nI will need a new form."
         }
       ],
       "then": []
@@ -78,7 +86,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "Each row: `0` `2j` `w`, then the edit.\n`da[` `da{` `dit`, then `di[` `di{` `dat`."
+          "text": "`5G` goes straight to row 5: count the rows.\n`da` takes all of it, `di` only the inside."
         }
       ],
       "then": []
