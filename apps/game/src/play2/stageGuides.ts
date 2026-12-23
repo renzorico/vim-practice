@@ -1,5 +1,6 @@
 import type { Position } from '@escape/engine';
 import type { WorldState } from '@escape/world';
+import { caveSigns } from './caveGuides.js';
 import type { Guide } from './guides.js';
 import type { FieldSign } from '../scene/labelLayout.js';
 
@@ -350,6 +351,7 @@ export function signsFor(world: WorldState, step?: string): readonly FieldSign[]
     case 'reading': return readingSign(step, world);
     case 'archive': return archiveSign(world);
     case 'notary': return notarySign(world);
+    case 'mouth': case 'marked': case 'labyrinth': return caveSigns(world);
     default: return [];
   }
 }

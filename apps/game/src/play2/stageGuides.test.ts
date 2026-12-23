@@ -3,7 +3,7 @@ import { createStoryEngine } from '@escape/story';
 import { createWorldSim } from '@escape/world';
 import { expect, it } from 'vitest';
 import { content, stages } from './content.js';
-import { activeGuide } from './guides.js';
+import { activeGuide, keysOf } from './guides.js';
 import { createSession, type Session } from './session.js';
 import { signsFor } from './stageGuides.js';
 
@@ -36,20 +36,23 @@ function playAsTold(stageId: string, questId: string): { readonly session: Sessi
     const beside = (at: Position): number => Math.abs(at.line - here.line) + Math.abs(at.col - here.col);
     const at = [...stands].sort((left, right) => beside(left) - beside(right))[0]
       ?? (person ? [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([line, col]) => ({ line: person.at.line + line!, col: person.at.col + col! }))
-        .find(cell => walkable(cell) && !session.world.entities.some(entity => entity.at.line === cell.line && entity.at.col === cell.col)) : undefined);
+        .find(cell => walkable(cell) && !session.world.entities.some(entity => entity.at.line === cell.line && entity.at.col === cell.col)) : here);
     if (!guide || !at) throw new Error(`${stageId}: nothing to do after ${told.join(' ')}\n${session.world.engine.lines.join('\n')}`);
     for (const stand of stands) {
       expect(walkable(stand), `${stageId}: stand at ${stand.line}:${stand.col}`).toBe(true);
     }
-    const moved = sim.apply(session.world, [{ type: 'move-player', to: at }], entry.stage, entry.legend);
-    session = dismiss({ ...session, world: moved.state, lastEvents: moved.events });
-    for (const key of guide.keys) session = dismiss(game.reduce(session, key));
+    // A guide without a place starts from where the player is.
+    if (guide.standAt || guide.keys.join('') === '<CR>' && at !== here) {
+      const moved = sim.apply(session.world, [{ type: 'move-player', to: at }], entry.stage, entry.legend);
+      session = dismiss({ ...session, world: moved.state, lastEvents: moved.events });
+    }
+    for (const key of guide.keys.flatMap(keysOf)) session = dismiss(game.reduce(session, key));
     told.push(`${at.line}:${at.col} ${guide.keys.join('')}`);
   }
   return { session, told };
 }
 
-for (const [stage, quest] of [['warehouse', 'port.warehouse'], ['customs', 'port.customs'], ['counter', 'port.counterfeiter'], ['gates', 'wordwood.gates'], ['jetty', 'port.jetty'], ['stacks', 'library.stacks'], ['reading', 'library.reading'], ['archive', 'library.archive'], ['shaft', 'quarry.mason'], ['notary', 'library.notary']] as const) {
+for (const [stage, quest] of [['warehouse', 'port.warehouse'], ['customs', 'port.customs'], ['counter', 'port.counterfeiter'], ['gates', 'wordwood.gates'], ['jetty', 'port.jetty'], ['stacks', 'library.stacks'], ['reading', 'library.reading'], ['archive', 'library.archive'], ['shaft', 'quarry.mason'], ['notary', 'library.notary'], ['mouth', 'caves.mouth'], ['gallery', 'caves.gallery'], ['marked', 'caves.marked'], ['labyrinth', 'caves.labyrinth']] as const) {
   it(`${stage}: doing only what the screen says clears it`, () => {
     const { session, told } = playAsTold(stage, quest);
     expect(session.world.status, told.join('\n')).toBe('cleared');

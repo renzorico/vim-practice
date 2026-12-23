@@ -11,7 +11,7 @@
       "steps": [
         {
           "id": "follow",
-          "objective": "Follow the words: `*` on a word, `w`, `*` again. Skip a dead end: `2*`.",
+          "objective": "Follow the words down to the Echo.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "gallery"
@@ -27,23 +27,19 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The echo gallery: words carved in sealed rooms,\nrepeated. You need to follow them down."
+          "text": "The echo gallery: closed rooms with words cut in\nthe rock. The same word is in the next room."
         },
         {
           "speaker": "system",
-          "text": "Stand on a word. Press `*`: you jump to its\nnext copy. `#` jumps back."
+          "text": "`*` jumps to the next copy of the word you stand\non. `#` jumps back to the one before."
         },
         {
           "speaker": "system",
-          "text": "The rock swallows searches and long leaps:\nonly a word you stand on carries."
+          "text": "In each room, step to the other word with `w`,\nthen press `*` again."
         },
         {
           "speaker": "system",
-          "text": "Not every copy leads on. If the next one is a\ndead end, skip it: `2*`, or `#` the other way."
-        },
-        {
-          "speaker": "system",
-          "text": "A blot sleeps on the dead end. Land there and\nit costs a heart, and a star with it."
+          "text": "One copy is a dead end with a blot on it. `2*`\nskips it and lands on the copy after."
         }
       ],
       "then": []

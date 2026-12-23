@@ -11,17 +11,17 @@
       "steps": [
         {
           "id": "fetch",
-          "objective": "Mark `ma`. Walk the tunnel to the crystal. `'a` for the oil, `` `a `` home.",
+          "objective": "Mark this spot, then walk to the crystal.",
           "completeWhen": {
             "type": "flag",
-            "flag": "marked.both",
+            "flag": "marked.crystal",
             "value": true
           },
           "then": []
         },
         {
           "id": "lower",
-          "objective": "Below the crystal: walk to where it turns down, mark `mb`, walk to the glass, `'b` for the wick.",
+          "objective": "Get the glass, then the wick.",
           "completeWhen": {
             "type": "flag",
             "flag": "marked.lower",
@@ -31,7 +31,7 @@
         },
         {
           "id": "echo",
-          "objective": "Back with `` `a ``, then give them to the Echo: next to it, `Enter`.",
+          "objective": "Get the oil, then go back to the Echo.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "marked"
@@ -47,7 +47,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "A fork in the tunnel. Too dark to search.\nYou need a lamp: crystal, oil, wick and glass."
+          "text": "A fork in the tunnel. No searches in here.\nYou need a lamp: crystal, oil, wick and glass."
         },
         {
           "speaker": "system",

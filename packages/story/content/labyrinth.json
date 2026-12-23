@@ -11,7 +11,7 @@
       "steps": [
         {
           "id": "levers",
-          "objective": "Mark `ma`, pull `?x` `?y` `?z` (`Enter`), return `` `a ``.",
+          "objective": "Pull levers x, y and z, then go back to the stair.",
           "completeWhen": {
             "type": "flag",
             "flag": "labyrinth.home",
@@ -21,7 +21,7 @@
         },
         {
           "id": "down",
-          "objective": "Now ahead: `/u` `/v` `/w` (`Enter`), then `` `a `` home.",
+          "objective": "Pull levers u, v and w, then go back to the stair.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "labyrinth"
@@ -37,7 +37,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The labyrinth. You need three levers pulled,\nthen the stair. Hooves, getting closer."
+          "text": "The labyrinth. Six levers, each in a closed\nroom. The hooves you hear are getting closer."
         },
         {
           "speaker": "system",

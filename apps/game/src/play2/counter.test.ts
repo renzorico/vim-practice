@@ -42,7 +42,7 @@ it.each([
   expect(session.world.turn).toBe(turns);
   expect(session.world.hearts).toBe(3);
   expect(ledgerFakes(session.world)).toBe(fakes);
-  expect(session.world.engine.lines[7]).toBe('#.[oooooooo]..[rrrrrrrr]..[oooorrrr]#');
+  expect(session.world.engine.lines[7]).toBe('#.[oooooooo]..[rrrrrrrr]..[oooorrrr]##########');
 });
 it('counted puts land on the eighth cargo; dot repeats four in one turn', () => {
   const before = prepared();

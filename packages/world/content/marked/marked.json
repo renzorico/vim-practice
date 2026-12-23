@@ -5,17 +5,17 @@
   "title": "The Marked Way",
   "goalText": "Mark the fork, fetch the crystal, mark the lower fork, fetch the glass and the wick, take the oil, and come back to the echo.",
   "map": [
-    "######################",
-    "######........########",
-    "######.######.########",
-    " o####=====##.########",
-    "#############.########",
-    "##x...........########",
-    "#############.########",
-    " w####........########",
-    "######.###############",
-    "######........g#######",
-    "######################"
+    "#################",
+    "######........###",
+    "######.######.###",
+    " o####=====##.###",
+    "#############.###",
+    "##x...........###",
+    "#############.###",
+    " w####........###",
+    "######.##########",
+    "######........g##",
+    "#################"
   ],
   "legend": "marked",
   "start": {
@@ -214,7 +214,7 @@
   "hints": [
     "`ma` marks the spot you stand on. `` `a `` jumps back to it from anywhere, even out of sealed rock.",
     "`'a` jumps to the start of the marked line: the oil is there, behind the rock.",
-    "Too dark to search or count lines here. Walk the tunnel to the crystal; let the mark bring you home.",
+    "No searches or line jumps in here. Walk the tunnel to the crystal; let the mark bring you home.",
     "A blot sits in the top corridor of the tunnel. `7l` runs past it; walking with single `l`s stops on it.",
     "Below the crystal, a second fork. Walk to where it turns down and mark it `mb`: two marks at once. `4e` runs to the glass; `'b` reaches the wick behind the rock.",
     "Marked a pocket from inside it? Your way out is gone: `:e!` starts the stage again.",

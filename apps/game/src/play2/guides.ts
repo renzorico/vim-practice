@@ -2,6 +2,7 @@ import { currentQuest } from './currentQuest.js';
 import type { Position } from '@escape/engine';
 import type { StoryContent, StoryState } from '@escape/story';
 import type { WorldState } from '@escape/world';
+import { caveGuide } from './caveGuides.js';
 import { stageGuide } from './stageGuides.js';
 
 export interface Guide {
@@ -52,10 +53,6 @@ export const GUIDES: Readonly<Record<string, Readonly<Record<string, Guide>>>> =
   'library.stacks': { quire: guide(['<CR>']) },
   'library.reading': { folio: guide(['<CR>']) },
   'library.contract': { contract: use('ci"', 'ci(', 'da"', 'dap', 'cit') },
-  'caves.mouth': { crystals: use('?x', '<CR>', 'n'), echo: guide(['l', '<CR>']), stones: use('/o', '<CR>', 'N') },
-  'caves.gallery': { follow: use('*', 'w', '2*') },
-  'caves.marked': { fetch: use('ma', "'a", '`a'), lower: use('mb', "'b"), echo: use('`a', '<CR>') },
-  'caves.labyrinth': { levers: use('ma', '?', '`a'), down: use('/', '`a') },
   'caves.study': { index: use('<C-v>', 'V', 'v') },
   'last.page': { write: guide([':w', '<CR>']) },
 };
@@ -74,6 +71,7 @@ export function guideApplies(guide: Guide, at: Position, rows: readonly string[]
 export function activeGuide(content: StoryContent, story: StoryState, world: WorldState): Guide | null {
   const current = currentQuest(content, story);
   if (!current) return null;
-  const live = stageGuide(current.quest.id, current.step.id, world);
+  const staged = stageGuide(current.quest.id, current.step.id, world);
+  const live = staged === undefined ? caveGuide(current.quest.id, current.step.id, world) : staged;
   return live === undefined ? guideFor(current.quest.id, current.step.id) : live;
 }

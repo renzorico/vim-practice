@@ -11,7 +11,7 @@
       "steps": [
         {
           "id": "oil",
-          "objective": "Copy the oil: `yw` on the first jar. Put it on shelves 1 and 2: `p`.",
+          "objective": "Copy the oil. Put it on shelves 1 and 2.",
           "completeWhen": {
             "type": "flag",
             "flag": "warehouse.oil",
@@ -21,7 +21,7 @@
         },
         {
           "id": "rope",
-          "objective": "Copy the rope: `yw` on the first coil. Put it on shelf 3: `p`.",
+          "objective": "Copy the rope. Put it on shelf 3.",
           "completeWhen": {
             "type": "flag",
             "flag": "warehouse.stocked",
@@ -31,7 +31,7 @@
         },
         {
           "id": "ream",
-          "objective": "Talk to Ream: next to him, `Enter`.",
+          "objective": "Talk to Ream: next to Ream, `Enter`.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "warehouse"

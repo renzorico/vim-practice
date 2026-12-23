@@ -1,6 +1,6 @@
 import type { Legend, Stage } from '@escape/world';
 import { SPRITES } from '../sprites/index.js';
-import { blankEdges } from '../tiles.js';
+import { blankEdges, tileGrid } from '../tiles.js';
 import { overhangArt, paletteColor, TALL_SPRITES } from '../sprites/tall.js';
 import { DARK_STAGES } from '../darkness.js';
 import { WORLD_PALETTES } from '../palette.js';
@@ -19,8 +19,6 @@ import { paintPixels, TABLEAU_TILE, type Brush } from './tableau.js';
 
 /** A window of a map, in cells. */
 export interface PictureWindow { readonly line: number; readonly col: number; readonly rows: number; readonly cols: number }
-/** Legend names that the field draws with another sprite. */
-const FIELD_SPRITE: Readonly<Record<string, string>> = { fern: 'fern-fronds', dust: 'library-dust', 'echo-rune': 'cave-floor' };
 
 /** The window of `rows` by `cols` cells that holds the stage's start: inside the map, or centred on a map smaller than it. */
 export function pictureWindow(stage: Stage, rows: number, cols: number): PictureWindow {
@@ -47,6 +45,8 @@ export function paintStage(brush: Brush, stage: Stage, legend: Legend, view: Pic
   const forest = around === 'forest';
   const width = Math.max(...rows.map(row => row.length));
   const buildings = findBuildings(rows, legend);
+  // The field's own choice of sprites: a run of dust is one drift, a short row ends in the room's floor.
+  const grid = tileGrid(rows, legend);
   const place = (line: number, col: number): { readonly x: number; readonly y: number } => ({
     x: (col - view.col) * TABLEAU_TILE, y: (line - view.line) * TABLEAU_TILE });
   const fill = (color: number): PixelRect => ({ x: 0, y: 0, width: TABLEAU_TILE, height: TABLEAU_TILE, color, alpha: 1 });
@@ -68,14 +68,19 @@ export function paintStage(brush: Brush, stage: Stage, legend: Legend, view: Pic
       return;
     }
     const tile = tileAt(rows, at, legend);
-    if (!tile || col >= (rows[line]?.length ?? 0)) { paintPixels(brush, [fill(palette.shade)], x, y); return; }
+    const drawn = grid[line]?.[col] ?? 'blank';
+    if (!tile || col >= (rows[line]?.length ?? 0)) {
+      paintPixels(brush, [fill(palette.shade)], x, y);
+      if (drawn !== 'blank') paintArt(brush, drawn, 0, x, y);
+      return;
+    }
     const variant = groundVariant(line, col);
     const group = terrainGroup(tile);
     const building = buildingAt(buildings, line, col);
     if (group === 'object') floor(substrate(rows, at, legend), variant, x, y);
     if (building) { paintPixels(brush, buildingArt(building, line - building.line, col - building.col), x, y); return; }
     if (tile.sprite === 'tree') { paintPixels(brush, treeArt(world, treeMask(rows, line, col, legend, forest), treeVariant(line, col)), x, y); return; }
-    const name = stairsAt(stage.id, rows, legend, line, col) ? 'stairs' : FIELD_SPRITE[tile.sprite] ?? tile.sprite;
+    const name = stairsAt(stage.id, rows, legend, line, col) ? 'stairs' : drawn;
     if (replacesGround(tile)) paintPixels(brush, groundArt(world, variant, decorationAt(tile, line, col)), x, y);
     else if (group === 'paper') paintPixels(brush, [fill(palette.paper)], x, y);
     else paintArt(brush, name, name === 'blank' ? blankEdges(rows, line, col) : positionHash(line, col) % (SPRITES[name]?.frames.length ?? 1), x, y);

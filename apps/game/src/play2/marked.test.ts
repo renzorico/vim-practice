@@ -49,7 +49,7 @@ it("keeps Vim linewise quote behavior: 'a lands on the first nonblank of the mar
 it.each([['x', 'o'], ['o', 'x']])('collects items in order %s, %s with exclusive Echo states', (first, second) => {
   let session = start();
   expect(lines('marked.intro')).toEqual([
-    'A fork in the tunnel. Too dark to search.\nYou need a lamp: crystal, oil, wick and glass.',
+    'A fork in the tunnel. No searches in here.\nYou need a lamp: crystal, oil, wick and glass.',
     'At the fork, press `ma`: it marks the spot.\nLater, `` `a `` brings you back from anywhere.',
     "`'a` goes to the start of the marked line:\nthe oil is there. `` `a `` is the exact spot.",
     'The crystal is at the end of the tunnel.\nWalk there; the mark will bring you home.',
