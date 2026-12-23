@@ -3,6 +3,16 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-23 · Hearts and stars say what they are
+**Who:** Opus. Playtest: "the heart system is not clear, neither the star system".
+
+- The first lost heart opens a note under the hearts: what hit you, what happens at zero, and that it takes a star.
+  Later hits get one line. A new game explains it again. The death card says where you go back to.
+- "Par" is gone from everything the player reads. The clear card says "You took 9 moves", then the rule for each star,
+  then the fastest way we know. The stage list and help give the same rule. A turn is called a "move".
+- Pages of text show no hearts: nothing there can take one.
+- The Stacks: the bookend was drawn in dust grey and looked like dust left behind. It is brass now.
+
 ## 2026-12-23 · The bars are gone
 **Who:** Opus (mockups, build). Renzo picked "A, pinned note" out of three, after "I hate the bottom bar... same as the top bar".
 

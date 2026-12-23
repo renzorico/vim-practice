@@ -2,7 +2,8 @@ import { keyLabel } from './keyLabel.js';
 import { KeyText } from './KeyText.js';
 import type { Stage } from '@escape/world';
 import type { Session } from './session.js';
-import { heartsLost, starsFor } from './progress.js';
+import { heartsLost, starsFor, twoStarLimit } from './progress.js';
+import { countText, threeStarRule } from './scoreText.js';
 import { isScoredStage, solutionCaps } from './feedback.js';
 import { scoreUnit, stagePar } from './stageScoring.js';
 
@@ -15,7 +16,8 @@ export function StageClearCard({ session, stage, onContinue, onReplay, practise 
   const unit = scoreUnit(stage);
   const turns = unit === 'keys' ? session.clearedKeys ?? 0 : session.world.turn;
   const par = stagePar(stage);
-  const stars = starsFor(turns, par, heartsLost(stage, session.world.hearts));
+  const lost = heartsLost(stage, session.world.hearts);
+  const stars = starsFor(turns, par, lost);
   // Stars the lost hearts took (one each, never below one star).
   const heartCost = starsFor(turns, par) - stars;
   return <section className="play-panel play-card stage-clear" role="dialog" aria-modal="true" aria-labelledby="clear-title">
@@ -27,12 +29,18 @@ export function StageClearCard({ session, stage, onContinue, onReplay, practise 
           fill={star <= stars ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5" />
       </svg>)}</span>
     </p>
-    <p>{unit === 'keys' ? 'Keys' : 'Turns'}: {turns} · par {par}</p></>}
-    {unit === 'turns' && <p>{session.world.hearts} of {stage.hearts} hearts left.{isScoredStage(stage) && heartCost > 0
-      && ` Lost hearts cost ${heartCost === 1 ? 'a star' : `${heartCost} stars`}.`}</p>}
-    {isScoredStage(stage) && (turns <= par ? <p>Par route found.</p> : <div className="stage-clear__route">
-      <p>Par route:</p><div aria-label="Par route">{solutionCaps(stage).map((key, index) => <kbd className="learned-key" key={index}>{keyLabel(key)}</kbd>)}</div>
-    </div>)}
+    <p>You took {countText(stage, turns)}.</p>
+    {heartCost > 0 && <p>You lost {lost === 1 ? 'a heart' : `${lost} hearts`}: {heartCost === 1 ? 'one star' : 'two stars'} less.</p>}
+    <ul className="stage-clear__rules" aria-label="How stars work">
+      <li>{threeStarRule(stage)}</li>
+      <li>2 stars: {countText(stage, twoStarLimit(par))} or fewer</li>
+    </ul>
+    {turns < par ? <p>That beats the fastest way we knew.</p> : turns === par ? <p>That is the fastest way we know.</p>
+      : <div className="stage-clear__route">
+        <p>The fastest way we know:</p>
+        <div aria-label="The fastest way">{solutionCaps(stage).map((key, index) => <kbd className="learned-key" key={index}>{keyLabel(key)}</kbd>)}</div>
+      </div>}</>}
+    {!isScoredStage(stage) && unit === 'turns' && <p>{session.world.hearts} of {stage.hearts} hearts left.</p>}
     <div className="stage-clear__actions">
       <button autoFocus onClick={onContinue}><kbd>Enter</kbd> continue</button>
       {practise && <button onClick={practise.onPractise}><kbd>p</kbd> practise {practise.keys.map(key =>

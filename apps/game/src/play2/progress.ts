@@ -74,9 +74,11 @@ function withoutFinale(story: StoryState): StoryState {
 
 /** Two stars up to this many times par, rounded up (Renzo, 2026-12-04: 1.5 let a 20-turn Customs earn two). */
 export const TWO_STAR_PAR_MULTIPLIER = 1.25;
+/** The most turns (or keys) that still earn two stars. */
+export function twoStarLimit(par: number): number { return Math.ceil(par * TWO_STAR_PAR_MULTIPLIER); }
 /** Stars from turns against par, then one off for each heart lost (never below one). Text stages lose none. */
 export function starsFor(turns: number, par: number, heartsLost = 0): 1 | 2 | 3 {
-  const byTurns = turns <= par ? 3 : turns <= Math.ceil(par * TWO_STAR_PAR_MULTIPLIER) ? 2 : 1;
+  const byTurns = turns <= par ? 3 : turns <= twoStarLimit(par) ? 2 : 1;
   return Math.max(1, byTurns - Math.max(0, heartsLost)) as 1 | 2 | 3;
 }
 /** Hearts a field or castle clear has lost; a text stage has none to lose. */

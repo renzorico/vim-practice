@@ -16,6 +16,7 @@ function stageScript(stage: Stage): Script | undefined {
 export function stagePar(stage: Stage): number {
   return stage.type === 'text' ? stageScript(stage)?.par ?? 0 : stage.parTurns;
 }
+/** What the player reads: a turn is a "move", one whole command. */
 export function unitLabel(unit: ScoreUnit, count: number): string {
-  return unit === 'keys' ? (count === 1 ? 'key' : 'keys') : (count === 1 ? 'turn' : 'turns');
+  return unit === 'keys' ? (count === 1 ? 'key' : 'keys') : (count === 1 ? 'move' : 'moves');
 }

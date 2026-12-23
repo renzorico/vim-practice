@@ -13,7 +13,7 @@ import './drills.css';
 
 const engine = createEngine();
 const SHOWN_MODES: ReadonlySet<string> = new Set(['insert', 'visual', 'visual-line', 'visual-block']);
-const RESULT_MARK: Readonly<Record<RepResult, string>> = { clean: 'clean', done: 'over par', missed: 'missed' };
+const RESULT_MARK: Readonly<Record<RepResult, string>> = { clean: 'clean', done: 'solved', missed: 'missed' };
 const MAX_BOX = 5;
 
 /** How a key reads on screen: a space is visible, everything else is Vim notation. */
@@ -67,11 +67,11 @@ function Replay({ rep, onContinue }: { readonly rep: DrillRep; readonly onContin
   if (frame === undefined) return null;
   const goal = rep.level.goals[0];
   return <>
-    <p className="script-goal">Watch the par route, then try once more.</p>
+    <p className="script-goal">Watch how it is done, then try once more.</p>
     <div className="script-columns">
       <div className="script-editor">
         <Buffer state={frame} {...(goal?.type === 'reach' ? { target: goal.target } : {})} />
-        <p className="drill-replay-key">Par route: <KeyRow keys={rep.level.solution} label="Par keys" /> · key {index} of {rep.level.solution.length}</p>
+        <p className="drill-replay-key">The keys: <KeyRow keys={rep.level.solution} label="The keys" /> · key {index} of {rep.level.solution.length}</p>
       </div>
       <Target rep={rep} engineState={frame} />
     </div>
@@ -196,7 +196,7 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
 
     {drill.phase === 'finished' ? <section className="drill-summary" role="status">
       <h2>{score.passed ? 'Set passed.' : 'Not yet.'}</h2>
-      <p>{score.clean} clean · {score.done} over par · {score.missed} missed. A set passes with 8 done and 6 of them clean.</p>
+      <p>{score.clean} clean · {score.done} solved · {score.missed} missed. A set passes with 8 done and 6 of them clean.</p>
       <p>Mastery: <BoxDots box={box} /></p>
       <div className="drill-actions">
         <button autoFocus onClick={advance}><kbd>Enter</kbd> {nextSkill === undefined ? 'done' : `next: ${drillSkill(nextSkill)?.name ?? nextSkill}`}</button>
@@ -229,7 +229,7 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
 
     {drill.feedback && drill.phase !== 'replay' && <p className="drill-feedback" aria-live="polite">
       <span>Last rep, you:</span> <KeyRow keys={drill.feedback.keys} label="Your keys" />
-      <span>par:</span> <KeyRow keys={drill.feedback.par} label="Par keys" />
+      <span>shortest:</span> <KeyRow keys={drill.feedback.par} label="Shortest keys" />
     </p>}
     </article>
   </main>;
