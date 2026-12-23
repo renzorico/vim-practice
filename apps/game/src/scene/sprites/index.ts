@@ -1,3 +1,4 @@
+import { paletteColor } from './tall.js';
 import { PAGE_PAPER, PAGE_MARGIN, PAGE_DOOR, PAGE_SMEAR } from './last-page.js';
 import { MINOTAUR_LAIR, HOOFPRINT, RUNE_LEVERS, RUNE_LEVER, MINOTAUR } from './labyrinth.js';
 import { ECHO_RUNES } from './gallery.js';
@@ -37,6 +38,17 @@ import { TREE } from './tree.js';
 import { CHARACTER_FIELDS } from './characters.js';
 import { tallBody } from './tall.js';
 import type { PixelSprite } from './sprite.js';
+/** Ground past the end of a shortened row: the same art, darker, because nobody can stand there. */
+const OUT_OF_REACH = 0.62;
+function dimmed(sprite: PixelSprite): PixelSprite {
+  const darker = (color: string): string => {
+    const ink = paletteColor(color);
+    if (ink === undefined) return color;
+    return `#${[16, 8, 0].map(shift => Math.round((ink >> shift & 0xff) * OUT_OF_REACH).toString(16).padStart(2, '0')).join('')}`;
+  };
+  return { ...sprite, palette: Object.fromEntries(Object.entries(sprite.palette).map(([key, color]) => [key, darker(color)])) };
+}
+
 const BASE_SPRITES: Readonly<Record<string, PixelSprite>> = {
   'page-ink': PAGE_PAPER, 'page-paper': PAGE_PAPER, 'page-blank': PAGE_PAPER, 'page-void': PAGE_PAPER, 'page-corner': PAGE_MARGIN, 'page-margin': PAGE_MARGIN, 'page-door': PAGE_DOOR, 'page-smear': PAGE_SMEAR,
 
@@ -69,7 +81,7 @@ const BASE_SPRITES: Readonly<Record<string, PixelSprite>> = {
   'atlas-shelf': ATLAS_SHELF, 'bible-shelf': BIBLE_SHELF, 'misfiled-shelf': MISFILED_SHELF,
   'archive-aisle': ARCHIVE_AISLE, 'archive-rail': ARCHIVE_RAIL, 'archive-post': ARCHIVE_POST,
   catalogue: CATALOGUE, 'filed-stamp': FILED_STAMP, index: INDEX,
-  'reading-floor': READING_FLOOR, 'reading-bare': READING_FLOOR, 'reading-wall': READING_WALL, 'reading-post': READING_POST,
+  'reading-floor': READING_FLOOR, 'reading-bare': dimmed(READING_FLOOR), 'reading-wall': READING_WALL, 'reading-post': READING_POST,
   'reading-door': READING_DOOR, 'shackle-open-left': SHACKLE_LEFT, 'shackle-open-right': SHACKLE_RIGHT,
   chain: CHAIN, 'chain-clatter': CHAIN_CLATTER, folio: FOLIO,
   gallery: GALLERY, 'library-wall': LIBRARY_WALL, 'shelf-post': SHELF_POST, 'shelf-gap': SHELF_GAP,
@@ -82,7 +94,7 @@ const BASE_SPRITES: Readonly<Record<string, PixelSprite>> = {
   'warehouse-floor': WAREHOUSE_FLOOR, 'warehouse-wall': WAREHOUSE_WALL,
   'shelf-end': SHELF_END, 'shelf-lip': SHELF_LIP, oil: OIL, 'cargo-rope': CARGO_ROPE, 'oil-icon': OIL_ICON, 'rope-icon': ROPE_ICON,
   'shelf-top': OIL_STENCIL, 'shelf-middle': OIL_STENCIL, 'shelf-bottom': ROPE_STENCIL, 'counter-end': COUNTER_END,
-  boards: BOARDS, 'boards-bare': BOARDS, 'port-water': PORT_WATER, 'pier-post': PIER_POST, 'port-ladder': PORT_LADDER,
+  boards: BOARDS, 'boards-bare': dimmed(BOARDS), 'port-water': PORT_WATER, 'pier-post': PIER_POST, 'port-ladder': PORT_LADDER,
   warehouse: WAREHOUSE, crates: CRATES, nets: NETS, cart: CART, bitt: BITT, ream: REAM, splash: SPLASH,
   semi: SEMI, cleat: CLEAT,
   'gate-glint': GATE_GLINT, heartwood: HEARTWOOD, hollow: HOLLOW, 'gate-open': GATE_OPEN, 'gate-close': GATE_CLOSE, ope: OPE, shut: SHUT,

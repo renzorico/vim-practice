@@ -132,7 +132,7 @@
         },
         {
           "speaker": "system",
-          "text": "Step down with `j`, just past the next pile,\nand press `db` again."
+          "text": "Step down with `j`. Stand just past the next\npile and press `db` again."
         },
         {
           "speaker": "system",
@@ -152,11 +152,11 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The last row is three words side by side: nets,\nrope, crates. One `db` takes only one of them."
+          "text": "The last row is different: nets, rope and crates\nare one word each. One `db` takes only one."
         },
         {
           "speaker": "system",
-          "text": "A number in front counts words. Stand just past\nthe row and press `3db`: all three go at once."
+          "text": "A number in front counts words: `3db` takes\nthree at once. Stand just past the last word."
         }
       ],
       "then": []

@@ -782,7 +782,7 @@ it('keeps the Reading Room floor and pillar still while a shorter row slides', a
   clock.targets.value = 0.5; clock.onUpdate();
   const during = { bare: placed('field:reading-bare'), post: placed('field:reading-post') };
   scene.finish();
-  expect(during.bare).toHaveLength(5);
+  expect(during.bare).toHaveLength(4);
   expect(during.bare).toEqual(placed('field:reading-bare'));
   expect(during.post).toEqual(placed('field:reading-post'));
 });

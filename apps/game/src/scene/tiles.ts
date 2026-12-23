@@ -30,19 +30,21 @@ function stacksSprite(row: string, col: number, width: number, sprites: Readonly
   return before && after ? 'library-dust-middle' : before ? 'library-dust-right' : after ? 'library-dust-left' : 'library-dust';
 }
 
-/** The Reading Room keeps its shape too: the room past a short row is bare floor, and the last post stays where it was. */
+/** The Reading Room keeps its shape too: the room past a short row is dark floor, and the last post stays where it was. */
 function readingSprite(row: string, col: number, width: number, sprites: ReadonlyMap<string, string>): string | undefined {
   const char = row.charAt(col);
   if (char === '#') return 'reading-wall';
   if (col === width - 1) return 'reading-post';
-  return col >= row.length || (char === '|' && col > 0) ? 'reading-bare' : sprites.get(char);
+  if (col >= row.length) return 'reading-bare';
+  return char === '|' && col > 0 ? 'reading-floor' : sprites.get(char);
 }
 
-/** The Jetty keeps its planks: the dock past a short row is bare boards, and the end post stays where it was. */
+/** The Jetty keeps its planks: the dock past a short row is dark boards, and the end post stays where it was. */
 function jettySprite(row: string, col: number, width: number, sprites: ReadonlyMap<string, string>): string | undefined {
   const char = row.charAt(col);
   if (col === width - 1 && char !== '#' && char !== '~') return 'pier-post';
-  return col >= row.length || (char === '=' && col > 0) ? 'boards-bare' : sprites.get(char);
+  if (col >= row.length) return 'boards-bare';
+  return char === '=' && col > 0 ? 'boards' : sprites.get(char);
 }
 
 /** Top, right, bottom, left. A ragged row's missing cells never become land. */

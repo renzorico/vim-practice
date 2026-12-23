@@ -192,7 +192,7 @@ it('knows d and db from the intro on', () => {
 });
 it('the planks and the end post stay put when a row gets shorter', () => {
   const grid = tileGrid(['#'.repeat(6), '=..=', '=nn.=', '~'.repeat(6)], portLegend);
-  expect(grid[1]).toEqual(['pier-post', 'boards', 'boards', 'boards-bare', 'boards-bare', 'pier-post']);
+  expect(grid[1]).toEqual(['pier-post', 'boards', 'boards', 'boards', 'boards-bare', 'pier-post']);
   expect(grid[3]).toEqual(Array<string>(6).fill('port-water'));
 });
 // Par 8 is the least. Each of the four rows holds planks and posts that cannot be deleted, so no delete spans two rows:
