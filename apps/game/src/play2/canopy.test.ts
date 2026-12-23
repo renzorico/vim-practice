@@ -90,13 +90,16 @@ it('only the third knot is beside the lift', () => {
     expect(keys(last, route).world.status, route).toBe(status);
   }
 });
-it('the blot catches whoever waits on its branch, not whoever jumps', () => {
+it('the blot is jumped over; waiting beside the ladder costs nothing, landing on its boards does', () => {
   const branch = keys(start(), 'fH2j,2jt@2j;2j');
+  const blotAt = (session: Session) => session.world.entities.find(entity => entity.id === 'blot')?.at;
   expect(keys(branch, ',2j').world.hearts).toBe(3);
-  let waiting = branch;
-  for (let count = 0; count < 30 && waiting.world.hearts === 3; count += 1) waiting = keys(waiting, count % 2 ? 'l' : 'h');
-  // The gap holds it back: whoever walks to the near edge is still safe from it, so waiting is never fatal.
-  expect(waiting.world.status).toBe('playing');
+  const waited = keys(branch, 'hlhlhlhlhlhlhlhl');
+  expect(waited.world.hearts).toBe(3);
+  expect(blotAt(waited)).toEqual({ line: 9, col: 14 });
+  let near = keys(branch, ',2fv');
+  for (let count = 0; count < 12 && near.world.hearts === 3; count += 1) near = keys(near, count % 2 ? 'l' : 'h');
+  expect(near.world.hearts).toBe(2);
 });
 it('moves the quest step with the branch you are on', () => {
   const steps = content.quests.find(quest => quest.id === 'wordwood.ferry')!.steps.map(step => step.id);
