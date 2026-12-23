@@ -31,7 +31,7 @@
         },
         {
           "id": "double",
-          "objective": "Take away the double chain: 2 pairs of brackets.",
+          "objective": "Take the double chain away, all of it.",
           "completeWhen": {
             "type": "flag",
             "flag": "reading.chain-3",
@@ -41,7 +41,7 @@
         },
         {
           "id": "triple",
-          "objective": "Take away the triple chain: 3 pairs of brackets.",
+          "objective": "Take the triple chain away, all of it.",
           "completeWhen": {
             "type": "flag",
             "flag": "reading.chain-4",
@@ -105,7 +105,7 @@
         },
         {
           "speaker": "system",
-          "text": "`.` repeats your last change. Stand on the next\nchain and press it."
+          "text": "Stand on the next chain and press `da(` again.\nOr press `.`: it repeats your last change."
         }
       ],
       "then": []
@@ -338,27 +338,10 @@
       ]
     },
     {
-      "id": "reading.lower-chain-3",
+      "id": "reading.three-upper",
       "when": {
         "type": "flag",
-        "flag": "reading.chain-3",
-        "value": true
-      },
-      "once": true,
-      "onlyIf": "reading.chain-4",
-      "then": [
-        {
-          "type": "set-flag",
-          "flag": "reading.lower",
-          "value": true
-        }
-      ]
-    },
-    {
-      "id": "reading.lower-chain-4",
-      "when": {
-        "type": "flag",
-        "flag": "reading.chain-4",
+        "flag": "reading.upper",
         "value": true
       },
       "once": true,
@@ -366,20 +349,37 @@
       "then": [
         {
           "type": "set-flag",
-          "flag": "reading.lower",
+          "flag": "reading.three",
           "value": true
         }
       ]
     },
     {
-      "id": "reading.four-upper",
+      "id": "reading.three-chain-3",
       "when": {
         "type": "flag",
-        "flag": "reading.upper",
+        "flag": "reading.chain-3",
         "value": true
       },
       "once": true,
-      "onlyIf": "reading.lower",
+      "onlyIf": "reading.upper",
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "reading.three",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "reading.four-three",
+      "when": {
+        "type": "flag",
+        "flag": "reading.three",
+        "value": true
+      },
+      "once": true,
+      "onlyIf": "reading.chain-4",
       "then": [
         {
           "type": "set-flag",
@@ -389,14 +389,14 @@
       ]
     },
     {
-      "id": "reading.four-lower",
+      "id": "reading.four-chain-4",
       "when": {
         "type": "flag",
-        "flag": "reading.lower",
+        "flag": "reading.chain-4",
         "value": true
       },
       "once": true,
-      "onlyIf": "reading.upper",
+      "onlyIf": "reading.three",
       "then": [
         {
           "type": "set-flag",
@@ -457,8 +457,9 @@
     {
       "id": "reading.double",
       "when": {
-        "type": "trigger",
-        "trigger": "reading.chain-2"
+        "type": "flag",
+        "flag": "reading.upper",
+        "value": true
       },
       "once": true,
       "then": [
@@ -472,8 +473,9 @@
     {
       "id": "reading.triple",
       "when": {
-        "type": "trigger",
-        "trigger": "reading.chain-3"
+        "type": "flag",
+        "flag": "reading.three",
+        "value": true
       },
       "once": true,
       "then": [
@@ -487,8 +489,9 @@
     {
       "id": "reading.mine",
       "when": {
-        "type": "trigger",
-        "trigger": "reading.chain-4"
+        "type": "flag",
+        "flag": "reading.four",
+        "value": true
       },
       "once": true,
       "then": [

@@ -142,6 +142,17 @@ it('the rows can go in any order; no line promises a chain that is already gone'
   expect(seen).toEqual([]);
   expect(session.story.flags['reading.done']).toBe(true);
 });
+it('a lesson waits until the goal reaches its row', () => {
+  // The double chain first: nothing may point at the triple one yet.
+  let session = keys(start(), '3jhhd2a(');
+  expect(rows(session)[2]).toBe('|...|');
+  expect(queued(session)).toEqual([]);
+  session = dismiss(keys(session, 'kk$hhda('));
+  expect(rows(session)[0]).toBe('|.......|');
+  session = keys(session, 'j$hhda(');
+  expect(rows(session)[1]).toBe('|.....|');
+  expect(queued(session)).toEqual(['reading.triple']);
+});
 it('Folio waits until every row is done', () => {
   const early = keys(start(), '5jhhhhh<CR>');
   expect(queued(early)).toEqual(['reading.folio-wait']);
