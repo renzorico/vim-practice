@@ -154,7 +154,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "Thorns again. Press `;`: it repeats your last\njump, so it stops one tile short again."
+          "text": "Thorns again. `;` repeats your last jump: after\na `t@`, it stops one tile short again."
         }
       ],
       "then": []
@@ -164,7 +164,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "A blot, and it moves. Press `,`: the same jump\nthe other way, right over it."
+          "text": "A blot, and it moves. After a `t@`, press `,`:\nthe same jump the other way, right over it."
         }
       ],
       "then": []

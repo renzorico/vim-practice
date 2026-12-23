@@ -16,6 +16,8 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
   the note scores three stars in both.
 - `G` and `gg` keep the column in this engine: on the far side of the floor the note repeated `G` for ever. It now goes
   back by the glade beside it.
+- Codex found a dead spot past the ferry lift where the note repeated `Enter`, and lines that promised `;` would stop at
+  the thorns after any jump. Its trace also showed the last-lamp line playing twice. All three fixed and tested.
 - Both pars are proven by a full search (opt-in, 2 to 3 minutes each).
 
 ## 2026-12-23 · The caves have light, and notes name one move

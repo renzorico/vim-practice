@@ -619,44 +619,6 @@
       ]
     },
     {
-      "id": "glades.upper-mid",
-      "when": {
-        "type": "flag",
-        "flag": "glades.lamp-mid",
-        "value": true
-      },
-      "onlyIf": "glades.lamp-top",
-      "once": true,
-      "then": [
-        {
-          "type": "set-flag",
-          "flag": "glades.lamps-upper",
-          "value": true
-        }
-      ]
-    },
-    {
-      "id": "glades.all-low",
-      "when": {
-        "type": "flag",
-        "flag": "glades.lamp-low",
-        "value": true
-      },
-      "onlyIf": "glades.lamps-upper",
-      "once": true,
-      "then": [
-        {
-          "type": "set-flag",
-          "flag": "glades.lamp",
-          "value": true
-        },
-        {
-          "type": "dialogue",
-          "dialogue": "glades.lamps-lit"
-        }
-      ]
-    },
-    {
       "id": "glades.all-upper",
       "when": {
         "type": "flag",

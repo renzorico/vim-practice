@@ -84,6 +84,10 @@ it('f@ bumps on the thorns; t@, `;` and `,` each stop on a ladder', () => {
   expect(keys(third, 't@2j;').world.engine.cursor).toEqual({ line: 7, col: 23 });
   expect(keys(third, 't@2j;2j,').world.engine.cursor).toEqual({ line: 9, col: 2 });
 });
+it('nobody can jump past the lift', () => {
+  const beside = keys(start(), 'fH2j,2jt@2j;2j,2j3f*');
+  for (const route of ['fD', '2fD', '3fD', '$', 'w', 'e']) expect(keys(beside, route).world.engine.cursor.col, route).toBeLessThan(20);
+});
 it('only the third knot is beside the lift', () => {
   const last = keys(start(), 'fH2j,2jt@2j;2j,2j');
   for (const [route, status] of [['f*<CR>', 'playing'], ['f*;<CR>', 'playing'], ['3f*<CR>', 'cleared']] as const) {

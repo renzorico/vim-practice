@@ -72,6 +72,18 @@ it('lights the three lamps, swapping the entities; the lowest waits for Pilcrow'
   }
   expect(lit.world.hearts).toBe(3);
 });
+it('says once that every lamp burns, whichever is lit last', () => {
+  for (const route of ['}2}G<CR>{', 'G2h<CR>{{2{', 'G2h<CR>{gg}2}']) {
+    let session = keys(start(), route);
+    const heard: string[] = [];
+    for (let count = 0; session.queue.length && count < 20; count += 1) {
+      const item = session.queue[0];
+      if (item?.type === 'dialogue' && item.index === 0) heard.push(item.dialogue);
+      session = controller.reduce(session, '<CR>');
+    }
+    expect(heard.filter(id => id === 'glades.lamps-lit'), route).toHaveLength(1);
+  }
+});
 it('the lamps may be lit in any order', () => {
   expect(dismiss(keys(start(), 'G2h<CR>{{2{')).story.flags['glades.lamp']).toBe(true);
   expect(dismiss(keys(start(), 'G2h<CR>{gg}2}')).story.flags['glades.lamp']).toBe(true);
