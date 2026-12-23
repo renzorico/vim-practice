@@ -36,6 +36,14 @@ export function darknessAlpha(at: Position, player: Position, darkness?: Darknes
   return Math.max(nearby, glow);
 }
 
+/** How bright a cave is out of the player's sight: its shape shows, and what a search can find stands out from the rock. */
+export const ROCK_LIGHT = 0.5;
+export const FIND_LIGHT = 0.8;
+/** What to draw a person, a letter or a blot at. In sight or not is still `darknessAlpha`'s to say. */
+export function drawnAlpha(at: Position, player: Position, darkness?: Darkness): number {
+  return Math.max(darknessAlpha(at, player, darkness), darkness ? FIND_LIGHT : 0);
+}
+
 /** Smooth sub-cell illumination, gated by the original Manhattan visibility set. */
 export function darknessSample(at: Position, x: number, y: number, player: Position, darkness: Darkness): number {
   if (darknessAlpha(at, player, darkness) === 0) return 0;

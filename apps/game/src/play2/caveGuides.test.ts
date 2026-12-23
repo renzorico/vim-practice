@@ -1,0 +1,72 @@
+import { createEngine } from '@escape/engine';
+import { createStoryEngine } from '@escape/story';
+import { createWorldSim } from '@escape/world';
+import { expect, it } from 'vitest';
+import { content, stages } from './content.js';
+import { activeGuide, keysOf } from './guides.js';
+import { createSession, type Session } from './session.js';
+import { signsFor } from './stageGuides.js';
+
+const sim = createWorldSim(createEngine());
+const storyEngine = createStoryEngine();
+const MAX_NOTES = 60;
+const CAVES = [['mouth', 'caves.mouth'], ['gallery', 'caves.gallery'], ['marked', 'caves.marked'], ['labyrinth', 'caves.labyrinth']] as const;
+
+function open(stageId: string, questId: string) {
+  const entry = stages.find(item => item.stage.id === stageId);
+  if (!entry) throw new Error(`Unknown stage ${stageId}`);
+  const game = createSession({ sim, storyEngine, content, stages, ...entry });
+  const dismiss = (session: Session): Session => {
+    let next = session;
+    for (let count = 0; next.queue.length && next.world.status === 'playing' && count < 100; count += 1) next = game.reduce(next, '<CR>');
+    return next;
+  };
+  const initial = game.init();
+  const start = dismiss({ ...initial, story: { ...initial.story, quests: { [questId]: { step: 0, done: false } } } });
+  return { entry, start, press: (session: Session, key: string) => dismiss(game.reduce(session, key)) };
+}
+/** A fixed sequence, so a failure can be replayed. */
+function sequence(seed: number): () => number {
+  let state = seed;
+  return () => { state = (state * 1103515245 + 12345) % 2147483648; return state / 2147483648; };
+}
+const WANDER: Readonly<Record<string, readonly (readonly string[])[]>> = {
+  mouth: [['h'], ['j'], ['k'], ['l'], ['n'], ['N'], ['/', 'x', '<CR>'], ['?', 'o', '<CR>'], ['/', 'o', '<CR>'], ['<CR>']],
+  gallery: [['h'], ['l'], ['w'], ['b'], ['e'], ['$'], ['0'], ['*'], ['#'], ['n'], ['N']],
+  marked: [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['m', 'a'], ['m', 'b'], ['`', 'a'], ["'", 'a'], ['$']],
+  labyrinth: [['h'], ['j'], ['k'], ['l'], ['m', 'a'], ['`', 'a'], ['n'], ['/', 'x', '<CR>'], ['?', 'y', '<CR>'], ['/', 'u', '<CR>']],
+};
+
+it.each(CAVES)('%s: after any wandering, the note still leads out', (stageId, questId) => {
+  const { start, press } = open(stageId, questId);
+  let cleared = 0;
+  for (let seed = 1; seed <= 60; seed += 1) {
+    const random = sequence(seed);
+    const pressed: string[] = [];
+    let session = start;
+    const moves = WANDER[stageId] ?? [];
+    for (let count = 0; count < 1 + seed % 8; count += 1) {
+      for (const key of moves[Math.floor(random() * moves.length)] ?? []) if (session.world.status === 'playing') { session = press(session, key); pressed.push(key); }
+    }
+    pressed.push('|');
+    for (let count = 0; count < MAX_NOTES && session.world.status === 'playing' && session.world.stage === stageId; count += 1) {
+      const guide = activeGuide(content, session.story, session.world);
+      if (!guide) break;
+      // Starting over is the App's to run; the note may ask for it when a sealed room was entered with no mark.
+      if (guide.keys[0] === ':e!') { session = start; pressed.push(':e!'); continue; }
+      for (const key of guide.keys.flatMap(keysOf)) session = press(session, key);
+      pressed.push(...guide.keys, ' ');
+    }
+    // Wandering may cost every heart; it may not leave the note without an answer.
+    expect(['cleared', 'dead'], pressed.join('') + JSON.stringify(session.world.engine.cursor)).toContain(session.world.status);
+    if (session.world.status === 'cleared') cleared += 1;
+  }
+  expect(cleared).toBeGreaterThan(40);
+}, 30_000);
+
+it('labels what a search can find, and what the lamp needs', () => {
+  const letters = (stageId: string) => signsFor(open(stageId, `caves.${stageId}`).start.world).map(sign => sign.text).sort().join(' ');
+  expect(letters('mouth')).toBe('o o o o x x x x');
+  expect(letters('labyrinth')).toBe('u u v v w w x x y y z z');
+  expect(letters('marked')).toBe('crystal glass oil wick');
+});

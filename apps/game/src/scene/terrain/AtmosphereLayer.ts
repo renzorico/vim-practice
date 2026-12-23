@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import type { Position } from '@escape/engine';
 import type { FieldFrame } from '../FieldScene.js';
 import { stageZoom } from '../camera.js';
-import { darknessAlpha, falloffPattern, FALLOFF_LEVELS } from '../darkness.js';
+import { darknessAlpha, FIND_LIGHT, ROCK_LIGHT, falloffPattern, FALLOFF_LEVELS } from '../darkness.js';
 import { tileAt } from './edges.js';
 import { overhangArt } from '../sprites/tall.js';
 import type { PixelRect } from './art.js';
@@ -223,12 +223,13 @@ export class AtmosphereLayer {
       if (frame.darkness) {
         falloffPattern(line, col, frame.state.engine.cursor, frame.darkness, this.pattern);
         const { level, horizontal, vertical } = this.pattern;
-        const texture = this.texture(`darkness:${level}:${horizontal}:${vertical}`, () => {
+        const ambient = tile?.kind === 'object' ? FIND_LIGHT : ROCK_LIGHT;
+        const texture = this.texture(`darkness:${level}:${horizontal}:${vertical}:${ambient}`, () => {
           const pixels: PixelRect[] = [];
           for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
             const alpha = level === 0 ? 0 : Math.max(0.01, Math.min(1, level / (FALLOFF_LEVELS - 1)
               - (horizontal * (x - 7.5) + vertical * (y - 7.5)) / 160));
-            pixels.push({ x, y, width: 1, height: 1, color: 0, alpha: 1 - alpha });
+            pixels.push({ x, y, width: 1, height: 1, color: 0, alpha: (1 - alpha) * (1 - ambient) });
           }
           return pixels;
         });

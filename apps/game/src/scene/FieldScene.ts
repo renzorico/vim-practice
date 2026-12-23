@@ -15,7 +15,7 @@ import { decorationAt, groundVariant, particleCount, particleInside, particleX, 
 import { WORLD_PALETTES } from './palette.js';
 import { rangePreview } from '../play2/showcmd.js';
 import type { LandingMarker } from '../play2/feedback.js';
-import { darknessAlpha, stageLights, DARK_STAGES, type Darkness } from './darkness.js';
+import { drawnAlpha, stageLights, DARK_STAGES, type Darkness } from './darkness.js';
 import { archiveRows, archiveRowPose, type ArchiveRows } from './archiveRows.js';
 import { counterStamp, type CounterStamp } from './counterStamp.js';
 import { warehouseTransfer, type WarehouseTransfer } from './warehouseTransfer.js';
@@ -804,7 +804,7 @@ export class FieldScene extends Phaser.Scene {
         : sprite === 'tree' && !this.frame.showSource ? this.pixelTexture(`village:tree:${this.frame.stage.world}:${mask}:${crown}`,
           () => treeArt(this.frame.stage.world, mask, crown))
         : replacesGround(definition) ? this.groundTexture(line, col, definition)
-        : group === 'paper' && !['stacks', 'reading', 'archive', 'notary', 'jetty'].includes(this.frame.stage.id) ? this.missingTexture(line, col) : this.texture(sprite, variant);
+        : group === 'paper' && !['stacks', 'reading', 'archive', 'notary', 'jetty', 'labyrinth'].includes(this.frame.stage.id) ? this.missingTexture(line, col) : this.texture(sprite, variant);
       live.add(key);
       const cell = this.cells.get(key);
       if (cell) {
@@ -956,8 +956,8 @@ export class FieldScene extends Phaser.Scene {
   }
 
   private syncTerrainLight(): void {
-    for (const slot of this.underImages) slot.image.setAlpha(darknessAlpha(slot.at, this.frame.state.engine.cursor, this.frame.darkness) === 0 ? 0 : 1);
-    for (const slot of this.terrainImages) slot.image.setAlpha(darknessAlpha(slot.at, this.frame.state.engine.cursor, this.frame.darkness) === 0 ? 0 : 1);
+    for (const slot of this.underImages) slot.image.setAlpha(1);
+    for (const slot of this.terrainImages) slot.image.setAlpha(1);
   }
 
   private actorShadow(index: number, actor: Phaser.GameObjects.Image, groundX: number, groundY: number): void {
@@ -1158,7 +1158,7 @@ export class FieldScene extends Phaser.Scene {
     this.markFlags?.removeAll(true);
     for (const at of Object.values(this.frame.state.engine.marks)) {
       this.markFlags?.add(this.add.image(center(at.col), center(at.line) - 6, this.texture('mark-flag'))
-        .setAlpha(darknessAlpha(at, this.frame.state.engine.cursor, this.frame.darkness)));
+        .setAlpha(drawnAlpha(at, this.frame.state.engine.cursor, this.frame.darkness)));
     }
     if (!this.player) {
       this.player = this.add.image(0, 0, this.texture('player')).setDepth(1);
@@ -1223,12 +1223,12 @@ export class FieldScene extends Phaser.Scene {
     if (!this.frame.darkness) return;
     for (const [key, cell] of this.cells) {
       const at = { line: cell.line, col: Number(key.split(':')[1]) };
-      const alpha = darknessAlpha(at, this.frame.state.engine.cursor, this.frame.darkness);
-      cell.tile.setAlpha(alpha === 0 ? 0 : 1);
+      const alpha = drawnAlpha(at, this.frame.state.engine.cursor, this.frame.darkness);
+      cell.tile.setAlpha(1);
       cell.glyph.setAlpha(alpha);
     }
     for (const entity of this.frame.state.entities) {
-      const alpha = darknessAlpha(entity.at, this.frame.state.engine.cursor, this.frame.darkness);
+      const alpha = drawnAlpha(entity.at, this.frame.state.engine.cursor, this.frame.darkness);
       this.entities.get(entity.id)?.setAlpha(alpha * (entity.def.sprite === 'echo' ? 0.55 : 1));
     }
   }

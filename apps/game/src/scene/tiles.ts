@@ -12,7 +12,9 @@ export function tileGrid(lines: WorldState['engine']['lines'], legend: Legend): 
   if (legend.id === 'archive') return lines.map(row => Array.from({ length: width }, (_, col) => archiveSprite(row, col, sprites) ?? legend.fallback.sprite));
   if (legend.id === 'notary') return lines.map(row => Array.from({ length: width }, (_, col) => notarySprite(row, col, sprites) ?? legend.fallback.sprite));
   return lines.map((row, line) => Array.from({ length: width }, (_, col) =>
-    row === '' && col === 0 && legend.emptyRow !== undefined ? legend.emptyRow.sprite : col >= row.length ? (legend.id === 'last-page' ? 'page-paper' : 'blank')
+    row === '' && col === 0 && legend.emptyRow !== undefined ? legend.emptyRow.sprite : col >= row.length ? (legend.id === 'last-page' ? 'page-paper'
+      // The stair room's rows are short on purpose: rock in the buffer would give a search something to land by.
+      : legend.id === 'labyrinth' ? 'cave-rock' : 'blank')
       : legend.id === 'labyrinth' && sprites.get(row.charAt(col)) === 'rune-lever' ? `rune-lever-${row.charAt(col)}`
       : legend.id === 'gallery' && sprites.get(row.charAt(col)) === 'echo-rune' ? `echo-rune-${row.charAt(col)}`
       : sprites.get(row.charAt(col)) ?? legend.fallback.sprite));

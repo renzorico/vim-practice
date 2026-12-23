@@ -33,6 +33,7 @@ const fake = vi.hoisted(() => {
     pixels: new Map<string, number[][]>(), colors: new Map<string, Set<number>>(), background: vi.fn(), strokeText: vi.fn(), fillText: vi.fn(), idle: vi.fn(),
     scale: { width: 900, height: 600 }, centerOn: vi.fn(), on: vi.fn(), off: vi.fn(), once: vi.fn(), textures: new Set<string>() };
 });
+import { FIND_LIGHT } from './darkness.js';
 vi.mock('phaser', () => ({ default: {
   BlendModes: { ADD: 1 },
   Scenes: { Events: { SHUTDOWN: 'shutdown' } }, Scale: { Events: { RESIZE: 'resize' } },
@@ -715,7 +716,7 @@ it.each([false, true])('stamps and slides the clerk fake on the shared clock, fi
   expect(fakeCrate?.x).toBe(40);
   expect(fakeCrate?.alpha).toBe(1);
   expect(fake.images.find(image => image.texture === 'field:counterfeiter' && !image.destroy.mock.calls.length)?.y).toBe(24);
-  expect(state.engine.lines[1]).toBe('#|f...................');
+  expect(state.engine.lines[1]).toBe('#|f...................#');
 });
 
 it.each([false, true])('renders shelf spaces, posts and Quire; puffs dust before sliding (reduced=%s)', async reducedMotion => {
@@ -893,7 +894,7 @@ it.each([false, true])('renders Notary signing, lock shards and wax melting, wit
   expect(fake.images.some(image => image.texture === 'field:unknown')).toBe(false);
 });
 
-it('hides distant Mouth tiles, source glyphs and Echo, while lit crystals keep their neighbours visible', async () => {
+it('dims distant Mouth letters and the Echo, while lit crystals keep their neighbours visible', async () => {
   const { mouth, mouthLegend } = await import('../play2/content.js');
   const { MOUTH_COMMANDS } = await import('../play2/session.js');
   const sim = createWorldSim(createEngine());
@@ -905,15 +906,16 @@ it('hides distant Mouth tiles, source glyphs and Echo, while lit crystals keep t
     image.texture.startsWith(texture) && image.x === col * 16 + 8 && image.y === line * 16 + 8 && !image.destroy.mock.calls.length);
   expect(at('field:cave-floor', 1, 1)?.alpha).toBe(1);
   expect(at('field:cave-floor', 1, 4)?.alpha).toBe(1); // Smooth darkness is a pooled pixel overlay.
-  expect(at('field:crystal-dark', 5, 14)?.alpha).toBe(0);
-  expect(at('glyph:120', 5, 14)?.alpha).toBe(0);
-  expect(at('field:echo', 1, 15)?.alpha).toBe(0);
+  // Out of sight a find is dim, not gone.
+  expect(at('field:crystal-dark', 5, 14)).toBeDefined();
+  expect(at('glyph:120', 5, 14)?.alpha).toBe(FIND_LIGHT);
+  expect(at('field:echo', 1, 15)?.alpha).toBeCloseTo(FIND_LIGHT * 0.55);
   const lit = { ...state, flags: { ...state.flags, 'mouth.deep': true } };
   scene.present({ ...initial, state: lit, darkness: { radius: 3, lights: [{ line: 5, col: 14 }] } });
   expect(at('field:crystal-lit', 5, 14)?.alpha).toBe(1);
   expect(at('field:crystal-ledge', 5, 13)?.alpha).toBe(1);
-  expect(at('field:crystal-dark', 3, 13)?.alpha).toBe(0);
-  expect(at('field:echo', 1, 15)?.alpha).toBe(0);
+  expect(at('field:crystal-dark', 3, 13)).toBeDefined();
+  expect(at('field:echo', 1, 15)?.alpha).toBeCloseTo(FIND_LIGHT * 0.55);
 });
 
 it('pulses a newly lit crystal for 150 ms and settles it on the next key', async () => {
@@ -932,7 +934,7 @@ it('pulses a newly lit crystal for 150 ms and settles it on the next key', async
   expect(pulse.targets.alpha).toBe(1);
 });
 
-it('draws distinct carved gallery letters and keeps distant chambers dark after a search jump', async () => {
+it('draws distinct carved gallery letters and shows distant chambers before and after a search jump', async () => {
   const { gallery, galleryLegend } = await import('../play2/content.js');
   const { GALLERY_COMMANDS } = await import('../play2/session.js');
   const { darknessFor } = await import('./darkness.js');
@@ -945,11 +947,11 @@ it('draws distinct carved gallery letters and keeps distant chambers dark after 
     image.texture.startsWith(`field:echo-rune-${letter}`) && image.x === col * 16 + 8 && image.y === line * 16 + 8);
   expect(at('i', 1, 2)?.alpha).toBe(1);
   expect(at('n', 1, 3)?.alpha).toBe(1);
-  expect(at('k', 7, 2)?.alpha).toBe(0);
+  expect(at('k', 7, 2)).toBeDefined();
   const jumped = sim.step(state, '*', gallery, galleryLegend, { learnedCommands: GALLERY_COMMANDS, flags: {} });
   scene.present({ ...initial, state: jumped.state, events: jumped.events });
   expect(at('i', 3, 2)?.alpha).toBe(1);
-  expect(at('k', 7, 2)?.alpha).toBe(0);
+  expect(at('k', 7, 2)).toBeDefined();
 });
 
 it('draws an amber flag from engine marks and clears it when marks disappear', () => {
@@ -978,7 +980,7 @@ it('draws the labyrinth lair and three rune variants, lights only pulled levers,
     image.texture === texture && image.x === col * 16 + 8 && image.y === line * 16 + 8);
   expect(at('field:minotaur-lair', 0, 1)).toBeDefined();
   expect(fake.images.some(image => image.texture.startsWith('field:minotaur:') || image.texture === 'field:minotaur')).toBe(false);
-  expect(at('field:rune-lever-x', 2, 9)?.alpha).toBe(0);
+  expect(at('field:rune-lever-x', 2, 9)).toBeDefined();
   expect(at('field:rune-lever-y', 2, 2)).toBeDefined();
   expect(at('field:rune-lever-z', 16, 3)).toBeDefined();
   const flags = { 'labyrinth.x': true };

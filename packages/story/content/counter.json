@@ -11,7 +11,7 @@
       "steps": [
         {
           "id": "crates",
-          "objective": "Fill the crates: `\"a8p`, `\"b8p`, `\"a4p`, `\"b4p`.",
+          "objective": "Fill the three crates.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "counter"

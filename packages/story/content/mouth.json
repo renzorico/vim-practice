@@ -26,7 +26,7 @@
       "steps": [
         {
           "id": "crystals",
-          "objective": "Light the crystals, deepest first: `?x` `Enter`, `2n` past the blot, then `n`.",
+          "objective": "Light the three crystals, deepest first.",
           "completeWhen": {
             "type": "flag",
             "flag": "mouth.top",
@@ -36,7 +36,7 @@
         },
         {
           "id": "echo",
-          "objective": "Talk to the Echo by the top crystal: `l`, then `Enter`.",
+          "objective": "Talk to the Echo beside the top crystal.",
           "completeWhen": {
             "type": "flag",
             "flag": "mouth.told",
@@ -46,7 +46,7 @@
         },
         {
           "id": "stones",
-          "objective": "Wake the stones below: `/o` `Enter`, then `N`, then `N` again.",
+          "objective": "Wake the three round stones.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "mouth"
@@ -62,11 +62,11 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The Echo Caves, pitch dark. You need the study,\nand the crystals that show it are sealed."
+          "text": "The Echo Caves. The rock is solid: you cannot\nwalk to the crystals. A search jumps to them."
         },
         {
           "speaker": "system",
-          "text": "From the mouth, press `?x`, then `Enter`:\nthe deepest crystal. Then `2n`, then `n`."
+          "text": "Each crystal is an x. `?x`, then `Enter`, looks\nback for one, and wraps to the deepest."
         }
       ],
       "then": []
@@ -80,7 +80,7 @@
         },
         {
           "speaker": "system",
-          "text": "Above it, a blot crouches on a dead crystal.\n`2n` skips one match: the count jumps past it."
+          "text": "The next x up holds a blot. `n` repeats the\nsearch; `2n` goes two on, past the blot."
         }
       ],
       "then": []
@@ -127,7 +127,7 @@
         {
           "speaker": "npc",
           "name": "Echo",
-          "text": "Call `/o`: the first one down. `N` goes back\nto the one behind you. `N` again: the deepest."
+          "text": "Each stone is an o. `/o` then `Enter` searches\nforward. `N` searches the other way."
         }
       ],
       "then": [
