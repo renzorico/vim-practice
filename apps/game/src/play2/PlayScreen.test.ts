@@ -1,3 +1,5 @@
+import { HelpHere } from './help/HelpHere.js';
+import { helpKeyFor } from './help/helpKey.js';
 import { expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -82,15 +84,20 @@ it('reveals Quarry keycaps from flags and selects its authored death hint', () =
   expect(deathHint(content, 'unknown')).toBe(deathHint(content, 'margin'));
 });
 
-it('shows start over only after Ash teaches it', () => {
-  const session = controller.init(false);
-  for (const taught of [false, true]) {
-    const html = renderToStaticMarkup(createElement(PlayScreen, {
-      session: { ...session, story: { ...session.story, flags: { 'quarry.knows-x': taught } } },
-      stage: quarry, legend: quarryLegend, content, showSource: false, objectives: [], onAdvance: () => {},
-    }));
-    expect(html.includes('<kbd>:e!</kbd> start over')).toBe(taught);
-  }
+it('help lists start over only after Ash teaches it, and the file view except on a page of text', () => {
+  const help = (current: typeof stage, restartTaught: boolean) => renderToStaticMarkup(createElement(HelpHere, { stage: current, restartTaught }));
+  expect(help(quarry, false)).not.toContain(':e!');
+  expect(help(quarry, true)).toContain(':e!');
+  expect(help(quarry, true)).toContain('<kbd>Tab</kbd>');
+  expect(help(ledger, true)).not.toContain('<kbd>Tab</kbd>');
+});
+
+it('offers ? for help except where it is the backward search', () => {
+  const keyIn = (id: string) => helpKeyFor(stages.find(entry => entry.stage.id === id)!.stage);
+  expect(keyIn('margin')).toBe('?');
+  expect(keyIn('stacks')).toBe('?');
+  expect(keyIn('mouth')).toBe(':h');
+  expect(keyIn('labyrinth')).toBe(':h');
 });
 
 it('hides HUD par for text stages and announces only blocked reasons', () => {
@@ -106,13 +113,14 @@ it('hides HUD par for text stages and announces only blocked reasons', () => {
 });
 
 
-it('hides the Margin par and explains the Tab view', () => {
+it('shows no turn count or par during play, and puts the note away while somebody speaks', () => {
   const session = controller.init(false);
-  const html = renderToStaticMarkup(createElement(PlayScreen, {
-    session, stage, legend, content, objectives: [], showSource: false, onAdvance: () => {},
+  const render = (queue: typeof session.queue) => renderToStaticMarkup(createElement(PlayScreen, {
+    session: { ...session, queue }, stage: lighthouse, legend: lighthouseLegend, content, objectives: ['Climb up'], showSource: false, onAdvance: () => {},
   }));
-  expect(html).not.toContain(' · par');
-  expect(html).toContain('<kbd>Tab</kbd> file view');
+  expect(render([])).toContain('Climb up');
+  expect(render([])).not.toMatch(/par \d|Turn \d/);
+  expect(render([{ type: 'dialogue', dialogue: 'margin.mira', index: 0 }])).not.toContain('Climb up');
 });
 
 it('resolves objective targets only when an arrow can show', () => {

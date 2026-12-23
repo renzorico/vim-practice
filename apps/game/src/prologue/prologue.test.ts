@@ -4,7 +4,8 @@ import { createElement } from 'react';
 import { CAPTIONS, AUTO_WAIT_MS, CHARACTERS_PER_SECOND, goalLine, WORLDS, WORLD_WHY } from './data.js';
 import { CurrentWorld, WorldMap } from './WorldMap.js';
 import { WorldBanner, BANNER_DURATION_MS } from '../scene/WorldBanner.js';
-import { ObjectiveHud } from '../story-ui/ObjectiveHud.js';
+import { HelpHere } from '../play2/help/HelpHere.js';
+import { stage } from '../play2/content.js';
 
 it('keeps the eight captions in exact order and reaches the final prompt within 45 seconds', () => {
   expect(CAPTIONS).toEqual([
@@ -36,9 +37,8 @@ it.each(WORLDS)('shows visited, current and unknown map places for %s', world =>
   expect(banner).toContain(renderToStaticMarkup(createElement('p', null, WORLD_WHY[world])));
   expect(banner).toContain('Folio map'); expect(BANNER_DURATION_MS).toBe(2600);
 });
-it.each(WORLDS)('keeps the goal visible in the HUD for %s', world => {
-  const html = renderToStaticMarkup(createElement(CurrentWorld.Provider, { value: world },
-    createElement(ObjectiveHud, { objectives: [], hearts: 3, maxHearts: 3, turn: 0 })));
+it.each(WORLDS)('tells the goal in the help of %s', world => {
+  const html = renderToStaticMarkup(createElement(HelpHere, { stage: { ...stage, world }, restartTaught: false }));
   expect(html).toContain(goalLine(world));
   if (world === 'last-page' || world === 'margin') expect(html).not.toContain('World ');
   else expect(html).toContain(`World ${WORLDS.indexOf(world)} of 6`);

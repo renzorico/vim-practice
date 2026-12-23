@@ -23,23 +23,19 @@ button.dialogue__hint:focus-visible { outline: 2px solid var(--you); outline-off
   .dialogue__text { font-size: 15px; }
 }
 
-/* One band: where you are, what to do now, how it stands. The slip of paper is the only bright thing in it. */
-.objective-hud { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(0, auto) minmax(200px, 1fr); align-items: center; gap: 24px; padding: 0 20px; background: var(--bg); color: var(--text); font: 15px/1.2 var(--font-ui); }
-.objective-hud__place { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; min-width: 0; }
-.objective-hud__place h1 { color: var(--paper); }
-.objective-hud__hearts { font-size: 18px; line-height: 1; color: var(--danger); letter-spacing: 0.1em; }
-.objective-hud__journey { flex-basis: 100%; margin: 0; color: var(--text-muted); font: 15px/1.2 var(--font-ui); }
-.objective-hud__stats { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 16px; min-width: 0; }
-.objective-hud__turn { color: var(--text-muted); white-space: nowrap; }
-.objective-hud__strip { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; min-height: 48px; max-width: 800px; padding: 0 4px; background: var(--paper); color: var(--ink); box-shadow: 0 -3px 0 var(--paper-edge), 0 3px 0 var(--paper-edge), -3px 0 0 var(--paper-edge), 3px 0 0 var(--paper-edge); }
+/* Hearts, one pinned note, and the stage's gauge if it has one. */
+.objective-hud { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items: start; gap: 16px; padding: 14px; color: var(--ink); font: 16px/1.2 var(--font-ui); }
+.objective-hud__hearts { font-size: 26px; line-height: 1; letter-spacing: 0.1em; color: var(--danger); text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink); }
+.objective-hud__strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 16px; max-width: 760px; padding: 8px 16px; background: var(--paper); box-shadow: var(--paper-frame), var(--paper-drop); font-size: 18px; line-height: 24px; }
 .objective-hud__strip[data-empty='true'] { visibility: hidden; }
-.objective-hud__main { padding: 4px 12px 4px 8px; color: var(--ink); font-size: 18px; line-height: 22px; text-wrap: balance; animation: ink-in 200ms ease-out; }
-.objective-hud__label { margin-right: 8px; padding: 0 6px; background: var(--tab-gold); color: var(--ink); }
-.objective-hud .keycap, .objective-hud .objective-guide kbd { padding: 0 5px; color: var(--ink); background: var(--paper-secondary); border: 1px solid var(--ink-muted); border-bottom-width: 3px; border-radius: 0; font-size: 14px; line-height: 18px; }
-.objective-hud__guide:not(:empty) { align-self: stretch; display: grid; align-items: center; padding: 0 12px; border-left: 2px dashed var(--paper-edge); }
-.objective-hud .objective-guide { margin: 0; gap: 6px; flex-wrap: nowrap; color: var(--ink-muted); font-size: 18px; white-space: nowrap; }
-.objective-hud .objective-guide--ready kbd { color: var(--ink); background: var(--tab-gold); border-color: var(--ink); opacity: 1; }
-.objective-hud__side { padding-right: 8px; color: var(--ink-muted); }
+.objective-hud__main { text-wrap: balance; animation: ink-in 200ms ease-out; }
+.objective-hud__side { color: var(--ink-muted); }
+.objective-hud__side:empty, .objective-hud__guide:empty { display: none; }
+.objective-guide { display: flex; align-items: center; gap: 5px; color: var(--ink-muted); white-space: nowrap; }
+.objective-hud .keycap, .objective-guide kbd { padding: 0 6px; color: var(--ink); background: var(--paper-secondary); border: 1px solid var(--ink-muted); border-bottom-width: 3px; font: 15px/20px var(--font-mono); }
+.objective-guide--ready kbd { background: var(--tab-gold); border-color: var(--ink); }
+.objective-hud__stats { justify-self: end; display: grid; gap: 6px; padding: 8px 12px; background: var(--paper); box-shadow: var(--paper-frame); }
+.objective-hud__stats:empty { display: none; }
 .dialogue { color: var(--ink); background: var(--paper); border: 0; border-radius: 0; padding: 24px 20px 12px; width: min(800px, calc(100% - 38px)); box-shadow: var(--paper-frame), var(--paper-drop); }
 .dialogue > .dialogue__portrait { width: 128px; height: 128px; border: 3px solid var(--ink); box-sizing: content-box; background: var(--paper-secondary); margin: 0 20px 0 0; }
 .dialogue__name { position: absolute; top: -15px; left: 20px; padding: 3px 10px; margin: 0; color: var(--ink); background: var(--paper-secondary); box-shadow: var(--paper-frame); }
@@ -61,23 +57,15 @@ button.dialogue__hint:focus-visible { outline: 2px solid var(--you); outline-off
 @keyframes dialogue-next { 50% { opacity: 0; } }
 @keyframes ink-in { from { opacity: 0; } to { opacity: 1; } }
 /* No room beside it: the slip takes a row of its own. */
-@media (max-width: 1179px) {
-  .objective-hud { grid-template-columns: minmax(0, auto) minmax(0, 1fr); grid-template-rows: 36px minmax(0, 1fr); gap: 0 16px; padding: 0 12px 6px; }
-  .objective-hud__strip { grid-row: 2; grid-column: 1 / -1; justify-self: center; width: fit-content; max-width: 100%; margin: 0 3px; }
-  .objective-hud__stats { grid-row: 1; grid-column: 2; flex-wrap: nowrap; }
-  .objective-hud__place { flex-wrap: nowrap; white-space: nowrap; }
-  .objective-hud__journey { display: none; }
-}
-@media (max-width: 899px) {
-  .objective-hud__main, .objective-hud .objective-guide { font-size: 15px; line-height: 18px; }
-}
-@media (max-width: 640px) {
-  .objective-hud__turn { display: none; }
-  .objective-hud__strip { grid-template-columns: minmax(0, 1fr) auto; }
-  .objective-hud__guide:not(:empty) { grid-column: 1 / -1; border-left: 0; padding: 0 8px 4px; }
-}
 @media (max-width: 899px) {
   .dialogue > .dialogue__portrait { width: 96px; height: 96px; margin-right: 12px; }
 }
 @media (max-width: 540px) { .dialogue { padding: 16px 12px 8px; } .dialogue > .dialogue__portrait { width: 64px; height: 64px; } .dialogue__text { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { .dialogue__triangle, .objective-hud__main { animation: none; } }
+
+/* No room beside the hearts: the note takes a row of its own. */
+@media (max-width: 899px) {
+  .objective-hud { grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 10px 14px; }
+  .objective-hud__strip { grid-row: 2; grid-column: 1 / -1; justify-self: center; font-size: 16px; line-height: 20px; }
+  .objective-hud__stats { grid-row: 1; grid-column: 2; padding: 4px 8px; }
+}

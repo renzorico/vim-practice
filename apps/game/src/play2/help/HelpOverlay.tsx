@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { StoryContent } from '@escape/story';
 import { keyLabel } from '../keyLabel.js';
 import type { HelpKey } from './keys.js';
@@ -10,8 +10,10 @@ interface HelpOverlayProps {
   readonly newKeys: ReadonlySet<string>;
   readonly worlds: StoryContent['worlds'];
   readonly onClose: () => void;
+  /** The stage being played, above the list of keys. */
+  readonly here?: ReactNode;
 }
-export function HelpOverlay({ entries, newKeys, worlds, onClose }: HelpOverlayProps) {
+export function HelpOverlay({ entries, newKeys, worlds, onClose, here }: HelpOverlayProps) {
   const panel = useRef<HTMLElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [filtering, setFiltering] = useState(false);
@@ -55,6 +57,7 @@ export function HelpOverlay({ entries, newKeys, worlds, onClose }: HelpOverlayPr
   return <section ref={panel} tabIndex={-1} className="help-reference" role="dialog" aria-modal="true" aria-label="Keys">
     <header className="help-reference__header"><h1>Keys</h1><button onClick={onClose}>Close <kbd>Esc</kbd></button></header>
     <p><kbd>j</kbd> / <kbd>k</kbd> scroll · <kbd>/</kbd> filter · <kbd>q</kbd> close</p>
+    {here}
     <label>Filter keys<input ref={input} type="search" value={query} placeholder="A key or what it does"
       onFocus={() => setFiltering(true)} onChange={event => setQuery(event.target.value)}
       onKeyDown={event => { if (event.key === 'Enter') { setFiltering(false); panel.current?.focus(); } }} /></label>

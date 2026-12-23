@@ -9,7 +9,6 @@ import { createSession, stageCommands, type Session } from './session.js';
 import { content, stages, lowlands, lowlandsLegend, gallery, stage, legend, canopy, canopyLegend, mouth, shaft, shaftLegend, ledger, ledgerLegend } from './content.js';
 import { heartsLost, recordBest, starsFor, readProgress, saveProgress, PROGRESS_KEY } from './progress.js';
 import { StageClearCard } from './StageClearCard.js';
-import { ObjectiveHud } from '../story-ui/ObjectiveHud.js';
 
 const sim = createWorldSim(createEngine());
 const game = createSession({ sim, storyEngine: createStoryEngine(), stages, stage: lowlands, legend: lowlandsLegend, content });
@@ -80,12 +79,6 @@ it('the clear card takes a star per lost heart and says so', () => {
 it('rounds the two-star boundary upward for odd pars', () => {
   expect(starsFor(7, 5)).toBe(2);
   expect(starsFor(8, 5)).toBe(1);
-});
-it('renders the HUD par and dims it only after par', () => {
-  const render = (turn: number) => renderToStaticMarkup(createElement(ObjectiveHud, { objectives: [], hearts: 3, maxHearts: 3, turn, par: 5 }));
-  expect(render(3)).toContain('Turn 3');
-  expect(render(3)).toContain('par 5');
-  expect(render(6)).toContain('opacity:0.45');
 });
 it('groups engine-parsed commands into caps for a search, Enter and a count', () => {
   const examples = [

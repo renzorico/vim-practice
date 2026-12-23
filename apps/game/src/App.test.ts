@@ -455,13 +455,9 @@ function soundProps(node: ReactNode): { enabled: boolean; onToggle: () => void; 
       if (found) return found;
     }
   }
-  if (!isValidElement<{ children?: ReactNode; enabled?: boolean; onToggle?: () => void;
-    soundEnabled?: boolean; onToggleSound?: () => void }>(node)) return;
+  if (!isValidElement<{ children?: ReactNode; enabled?: boolean; onToggle?: () => void }>(node)) return;
   if (node.type === SoundButton && node.props.onToggle) {
     return { enabled: node.props.enabled ?? true, onToggle: node.props.onToggle, compact: false };
-  }
-  if (node.props.onToggleSound) {
-    return { enabled: node.props.soundEnabled ?? true, onToggle: node.props.onToggleSound, compact: true };
   }
   return soundProps(node.props.children);
 }
@@ -485,14 +481,9 @@ function clickSoundThenEnter(): void {
   }
   window.dispatchEvent(enter); flush(); skipIntroForPlaythrough();
 }
-it('clicking the title and footer sound controls leaves Enter for start, dialogue and death replay', () => {
+it('clicking the title sound control leaves Enter for start', () => {
   flush(); clickSoundThenEnter();
   expect(session().queue[0]?.index).toBe(0);
-  clickSoundThenEnter();
-  expect(session().queue[0]?.index).toBe(1);
-  hooks.session = { ...session(), world: { ...session().world, status: 'dead', hearts: 0 } }; flush();
-  clickSoundThenEnter();
-  expect(session().world.status).toBe('playing');
 });
 it('keeps native Enter and Space activation when a sound button is focused by keyboard', () => {
   flush();

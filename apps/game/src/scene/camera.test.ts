@@ -80,10 +80,27 @@ it('keeps a castle keeper on screen when the player and the keeper fit in one vi
 it('draws a map that fits larger, in whole steps, and a big one at the usual scale', async () => {
   const { stageZoom } = await import('./camera.js');
   const map = (width: number, height: number): readonly string[] => Array.from({ length: height }, () => '.'.repeat(width));
-  const view = { width: 1440, height: 780 };
+  const view = { width: 1440, height: 900 };
   expect(stageZoom({ map: map(14, 7) }, view)).toBe(5);
   expect(stageZoom({ map: map(19, 10) }, view)).toBe(4);
   expect(stageZoom({ map: map(40, 13) }, view)).toBe(3);
   expect(stageZoom({ map: map(14, 7) }, { width: 390, height: 620 })).toBe(3);
   expect(stageZoom({ map: map(14, 7), windowHeight: 12 }, { width: 900, height: 0 })).toBe(3);
+});
+
+it('lets a tall map scroll clear of the pinned note, and keeps a map that fits in the middle', async () => {
+  const { cameraTarget, viewInsets } = await import('./camera.js');
+  const view = { width: 1440, height: 900 };
+  const insets = viewInsets(view, {});
+  const at = (height: number, line: number) => cameraTarget({ width: 40, height }, view, { line, col: 0 }, 3, 0, undefined, insets).y;
+  // The first row starts right below the note, the last ends right above the corners.
+  expect(at(80, 0)).toBe((view.height / 2 - insets.top) / 3);
+  expect(at(80, 79)).toBe(80 * 16 - (view.height / 2 - insets.bottom) / 3);
+  expect(at(10, 0)).toBe(80);
+  // Fits the view but not the room between them: one still place, clear of the note.
+  expect(at(18, 0)).toBeLessThanOrEqual((view.height / 2 - insets.top) / 3);
+  // A short window still clears the note; a pane with no room for two rows gives up.
+  expect(viewInsets({ width: 800, height: 300 }, {}).top).toBeGreaterThan(0);
+  expect(viewInsets({ width: 800, height: 200 }, {})).toEqual({ top: 0, bottom: 0 });
+  expect(viewInsets(view, { windowHeight: 24 })).toEqual({ top: 0, bottom: 0 });
 });

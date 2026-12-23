@@ -63,10 +63,3 @@ it('a longer solve scores its keys, shows the par route and keeps the better bes
   expect(cleared.stageEntry.best?.ledger).toEqual({ turns: book.par + 2, stars: starsFor(book.par + 2, book.par) });
 });
 
-it('the HUD counts keys while the script is open', () => {
-  const session = type(start(), parseKeys('iTH'));
-  const html = renderToStaticMarkup(createElement(PlayScreen, {
-    session, stage: ledger, legend: ledgerLegend, content, objectives: storyEngine.objectives(session.story, content),
-    showSource: false, onAdvance: () => {} }));
-  expect(html.replace(/<[^>]+>/g, '')).toContain(`Keys 3 · par ${book.par}`);
-});
