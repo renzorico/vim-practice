@@ -18,7 +18,7 @@ it.each([0, 1, 3])('keeps every header box with %i objectives, with and without 
   for (const guide of [null, { kind: 'do' as const, keys: ['5', 'r', '='], standAt: [{ line: 0, col: 0 }] }]) {
     const html = renderToStaticMarkup(createElement(ObjectiveHud, {
       title: 'The Margin', objectives: ['Main quest', 'Side one', 'Side two'].slice(0, count),
-      hearts: 3, maxHearts: 3, turn: 0, guide,
+      hearts: 3, maxHearts: 3, guide,
     }));
     expect(headerSkeleton(html)).toEqual(['objective-hud', 'objective-hud__place', 'objective-hud__strip',
       'objective-hud__main', 'objective-hud__side', 'objective-hud__guide', 'objective-hud__stats']);
@@ -53,26 +53,28 @@ it('keeps every authored objective inside the 96 visible character budget', () =
   expect(checked).toBeGreaterThan(50);
 });
 
-it.each(Object.keys(MODE_LABELS) as Mode[])('labels engine mode %s', mode => {
-  const html = renderToStaticMarkup(createElement(StatusLine, {
-    engine: { ...createEngine().init(['hello']), mode, commandLine: mode === 'command-line' ? '/hello' : '' },
-    learned: ['h', 'j', 'k', 'l', 'w', 'b', 'e', '$'], textStage: true, restartTaught: false, prompt: null,
-  }));
-  expect(html).toContain(`>${MODE_LABELS[mode]}</span>`);
-  expect(html.match(/class="learned-key"/g)).toHaveLength(6);
-  expect(html).toContain('>+2</button>');
-  expect(html).toContain('aria-label="Learned commands"');
-  expect(html).toContain('aria-label="Pending keys"');
-  if (mode === 'command-line') expect(html).toContain('aria-label="Command line">/hello</output>');
-  else expect(html).toContain('1:1');
+const corners = (engine: object, more: object = {}) => renderToStaticMarkup(createElement(StatusLine, {
+  engine: { ...createEngine().init(['hello']), ...engine }, prompt: null, helpKey: '?', ...more,
+}));
+
+it.each(Object.keys(MODE_LABELS) as Mode[])('names mode %s only when the player should notice it', mode => {
+  const quiet = ['normal', 'operator-pending', 'command-line'].includes(mode);
+  expect(corners({ mode }).includes(`>${MODE_LABELS[mode]}</span>`)).toBe(!quiet);
 });
 
-it.each([':w', '/stone', '?scribe'])('shows command line %s in the left half', commandLine => {
-  const html = renderToStaticMarkup(createElement(StatusLine, {
-    engine: { ...createEngine().init(['']), mode: 'command-line', commandLine }, learned: [],
-    textStage: false, restartTaught: false, prompt: null,
-  }));
-  expect(html).toContain(`aria-label="Command line">${commandLine}</output>`);
+it('shows nothing at the bottom left until Vim waits for something', () => {
+  expect(corners({})).toContain('data-empty="true"');
+  expect(corners({ mode: 'operator-pending', pendingKeys: ['d'] }, { prompt: 'now a motion' })).toContain('data-empty="false"');
+  expect(corners({}, { helpCommand: ':hi' })).toContain('aria-label="Command line">:hi</output>');
+});
+
+it('offers a hint only when asked to', () => {
+  expect(corners({})).not.toContain('stuck?');
+  expect(corners({}, { onAskHint: () => {} })).toContain('stuck?');
+});
+
+it.each([':w', '/stone', '?scribe'])('shows command line %s', commandLine => {
+  expect(corners({ mode: 'command-line', commandLine })).toContain(`aria-label="Command line">${commandLine}</output>`);
 });
 
 it('places dialogue opposite the player using the rendered camera', () => {

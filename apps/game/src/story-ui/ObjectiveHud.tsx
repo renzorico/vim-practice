@@ -1,10 +1,8 @@
-import { useContext, type ReactNode } from 'react';
-import { CurrentWorld } from '../prologue/WorldMap.js';
-import { goalLine } from '../prologue/data.js';
+import type { ReactNode } from 'react';
 import { keyLabel } from '../play2/keyLabel.js';
 import { keyParts, KeyText } from '../play2/KeyText.js';
 import type { Guide } from '../play2/guides.js';
-import { heartsText, turnText } from './hud';
+import { heartsText } from './hud';
 
 interface ObjectiveHudProps {
   readonly title?: string;
@@ -13,10 +11,6 @@ interface ObjectiveHudProps {
   readonly objectives: readonly string[];
   readonly hearts: number;
   readonly maxHearts: number;
-  readonly turn: number;
-  readonly par?: number;
-  /** What `turn` and `par` count: field turns, or keys typed in a text stage. */
-  readonly unit?: 'turns' | 'keys';
   readonly guide?: Guide | null;
   readonly positioned?: boolean;
 }
@@ -26,22 +20,21 @@ function plainText(objective: string): string {
   return keyParts(objective).map(part => part.text).join('');
 }
 
-export function ObjectiveHud({ objectives, hearts, maxHearts, turn, par, unit, guide, positioned, title, gauges }: ObjectiveHudProps) {
-  const world = useContext(CurrentWorld);
+/** Three things over the field: hearts, the pinned note with what to do now, and the stage's own gauge if it has one. */
+export function ObjectiveHud({ objectives, hearts, maxHearts, guide, positioned, title, gauges }: ObjectiveHudProps) {
   // With no tile to stand on, a guide would only repeat the keycaps already in the objective.
   const named = !guide?.standAt && keyParts(objectives[0] ?? '').some(part => part.keycap);
   return (
     <aside className="objective-hud" aria-label="Objectives">
       <div className="objective-hud__place">
-        {title && <h1>{title}</h1>}
+        {title && <h1 className="frame-accessible">{title}</h1>}
         <span className="objective-hud__hearts" aria-label={`${hearts} of ${maxHearts} hearts`}>
           {heartsText(hearts, maxHearts)}
         </span>
-        <p className="objective-hud__journey">{goalLine(world)}</p>
       </div>
       <div className="objective-hud__strip" data-empty={objectives.length === 0}>
         <div className="objective-hud__main" key={objectives[0] ?? ''}>
-          {objectives.length > 0 && <><span className="objective-hud__label">Now</span> <KeyText text={objectives[0] ?? ''} /></>}
+          {objectives.length > 0 && <KeyText text={objectives[0] ?? ''} />}
         </div>
         <div className="objective-hud__side">
           {objectives.length > 1 && <><span aria-hidden="true" title={objectives.slice(1).map(plainText).join('\n')}>+{objectives.length - 1}</span>
@@ -55,10 +48,7 @@ export function ObjectiveHud({ objectives, hearts, maxHearts, turn, par, unit, g
       </div>}
         </div>
       </div>
-      <div className="objective-hud__stats">
-        {gauges}
-        <span className="objective-hud__turn">{turnText(turn, unit)}{par !== undefined && <span style={{ opacity: turn > par ? 0.45 : 1 }}> · par {par}</span>}</span>
-      </div>
+      <div className="objective-hud__stats">{gauges}</div>
     </aside>
   );
 }

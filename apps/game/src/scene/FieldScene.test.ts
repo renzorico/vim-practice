@@ -500,7 +500,7 @@ it('renders Glades terrain and actors and follows G and gg over all eighteen row
     expect(player?.y).toBeCloseTo(134); // long vertical jumps flatten the capped arc to ten pixels
     playback.targets.value = 1; playback.onUpdate(); scene.finish();
     expect(player?.y).toBe(jumped.state.engine.cursor.line * 16 + 8);
-    expect(fake.centerOn).toHaveBeenLastCalledWith(128, keys[0] === 'G' ? 238 : 50);
+    expect(fake.centerOn).toHaveBeenLastCalledWith(128, keys[0] === 'G' ? 238 + 40 / 3 : 50 - 72 / 3);
     state = jumped.state;
   }
 });

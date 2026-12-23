@@ -5,7 +5,7 @@ import { Notebook } from './notebook/Notebook.js';
 import { useNotebook } from './notebook/useNotebook.js';
 import { pendingPrompt } from './showcmd.js';
 import { stageCommands } from './session.js';
-import { SoundButton } from '../audio/SoundButton.js';
+import { helpKeyFor } from './help/helpKey.js';
 import { useStarChimes } from '../audio/hooks.js';
 import { heartsLost, starsFor } from './progress.js';
 import { objectiveTarget } from './objectiveTarget.js';
@@ -36,7 +36,7 @@ import { FieldView } from '../scene/FieldView.js';
 import { DialogueBox } from '../story-ui/DialogueBox.js';
 import { ObjectiveHud } from '../story-ui/ObjectiveHud.js';
 import { resultData, type Session } from './session.js';
-import { scoreUnit, stagePar } from './stageScoring.js';
+import { stagePar } from './stageScoring.js';
 import type { StoryContent } from '@escape/story';
 
 /** A script shows its own instructions. */
@@ -51,8 +51,6 @@ interface PlayScreenProps {
   readonly helpOpen?: boolean;
   /** Stages cleared in this game, including after the replayed stage's entry. */
   readonly clearedStages?: readonly string[];
-  readonly soundEnabled?: boolean;
-  readonly onToggleSound?: () => void;
   readonly session: Session;
   readonly stage: Stage;
   readonly legend: Legend;
@@ -66,7 +64,7 @@ interface PlayScreenProps {
   readonly practiseKeys?: readonly string[];
   readonly onPractise?: () => void;
 }
-export function PlayScreen({ onOpenHelp, hintRequests = 0, onAskHint, helpCommand, helpOpen = false, clearedStages, session, stage, legend, content, objectives, showSource, onAdvance, onReplay, practiseKeys = [], onPractise, scriptStamp = false, soundEnabled = true, onToggleSound }: PlayScreenProps) {
+export function PlayScreen({ onOpenHelp, hintRequests = 0, onAskHint, helpCommand, helpOpen = false, clearedStages, session, stage, legend, content, objectives, showSource, onAdvance, onReplay, practiseKeys = [], onPractise, scriptStamp = false }: PlayScreenProps) {
   const { world } = session;
   // A text stage scores the keys typed into its script; after the solve the script is closed, so use the kept count.
   const score = stage.type === 'text' ? session.clearedKeys ?? world.script?.keys ?? 0 : world.turn;
@@ -107,17 +105,18 @@ export function PlayScreen({ onOpenHelp, hintRequests = 0, onAskHint, helpComman
   const quiet = session.queue.length > 0 || Boolean(session.clearCard) || showKeyCard || scriptStamp || world.status !== 'playing';
   const hints = useHints({ session, hints: script ? NO_HINTS : stage.hints, objective: objectives[0] ?? '', guideKeys: guide?.keys ?? [],
     requests: hintRequests, quiet, scriptId: script?.id ?? '' });
-  // Clearing a stage begins the next quest at once; its objective waits for its own stage.
-  const shownObjectives = world.status === 'cleared' ? [] : objectives;
+  // While somebody speaks or a card is open, only they do. Clearing a stage also begins the next quest at once.
+  const shownObjectives = quiet ? [] : objectives;
   const prompt = session.queue.length || session.clearCard || showKeyCard || scriptStamp ? null : pendingPrompt(activeEngine, stageCommands(stage));
-  return <main className="play-screen">
+  const page = stage.type === 'text' || script !== undefined;
+  return <main className="play-screen" data-page={page} data-window={stage.windowHeight !== undefined}>
     <header className="play-header">
       <ObjectiveHud title={stage.title} gauges={<>
         {['warehouse', 'customs', 'counter'].includes(stage.id) && <YankedSlot registers={world.engine.registers} expanded={stage.id !== 'warehouse'} />}
         {stage.id === 'counter' && <CounterGauge world={world} />}
         {stage.id === 'notary' && <NotaryGauge world={world} />}
         {stage.id === 'labyrinth' && <HoofprintGauge world={world} />}
-      </>} guide={visibleGuide} positioned={positioned} objectives={shownObjectives} hearts={world.hearts} maxHearts={stage.hearts} turn={score} unit={scoreUnit(stage)} {...(isScoredStage(stage) ? { par: stagePar(stage) } : {})} />
+      </>} guide={visibleGuide} positioned={positioned} objectives={shownObjectives} hearts={world.hearts} maxHearts={stage.hearts} />
     </header>
     <div className="play-field" ref={field}>
       {script && scriptEngine ? <ScriptPanel script={script} engine={scriptEngine} solved={scriptStamp} /> : stage.type === 'text' ? null : <FieldView {...(darkness ? { darkness } : {})} state={world} events={session.lastEvents} stage={stage}
@@ -132,11 +131,8 @@ export function PlayScreen({ onOpenHelp, hintRequests = 0, onAskHint, helpComman
         <DialogueBox dialogueId={dialogue.id} lines={dialogue.lines} activeIndex={presentation.index} onFinish={onAdvance} />
       </DialoguePlacement>}
     </div>
-    <StatusLine engine={activeEngine} learned={stageKeycaps(stage, session.story.flags)}
-      textStage={Boolean(world.script) || stage.type === 'text'} restartTaught={Boolean(session.story.flags['quarry.knows-x']) || !['margin', 'lowlands', 'quarry'].includes(stage.world)}
-      prompt={prompt} helpCommand={helpCommand} onOpenHelp={onOpenHelp}
-      {...(hints.available && onAskHint ? { onAskHint } : {})} stuck={hints.stuck && !quiet}
-      sound={onToggleSound && <SoundButton compact enabled={soundEnabled} onToggle={onToggleSound} />} />
+    <StatusLine engine={activeEngine} prompt={prompt} helpKey={helpKeyFor(stage)} page={page} helpCommand={helpCommand} onOpenHelp={onOpenHelp}
+      onAskHint={hints.available && hints.stuck && !quiet ? onAskHint : undefined} />
     {showKeyCard && <Notebook key={notebook.entries.map(entry => entry.key).join()} entries={notebook.entries} suspended={helpOpen} onDismiss={notebook.close} onOpenHelp={onOpenHelp} />}
     {session.clearCard && !scriptStamp && <StageClearCard session={session} stage={stage} onContinue={onAdvance} onReplay={onReplay ?? (() => {})}
       {...(onPractise && practiseKeys.length > 0 ? { practise: { keys: practiseKeys, onPractise } } : {})} />}

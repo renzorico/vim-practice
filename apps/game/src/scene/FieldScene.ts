@@ -34,7 +34,7 @@ import {
 } from './animate.js';
 import { BACKGROUND, BUFFER_NAME, edgeColor, spriteColor, TILE_SCALE, TILE_SIZE } from './palette.js';
 import { blankEdges, tileGrid } from './tiles.js';
-import { bufferSize, cameraTarget, stageZoom } from './camera.js';
+import { bufferSize, cameraTarget, stageZoom, viewInsets } from './camera.js';
 
 /** Letters are drawn this many times finer than tiles, so the buffer reads as text at any zoom. */
 const GLYPH_DETAIL = 4;
@@ -501,7 +501,7 @@ export class FieldScene extends Phaser.Scene {
       || Math.abs(targetY - this.cameraY) > halfHeight - inset;
     const x = Math.max(this.cameraX - halfWidth + inset, Math.min(this.cameraX + halfWidth - inset, targetX));
     const bob = this.reducedMotion ? 0 : Math.sin(this.guidanceElapsed * Math.PI * 2 / GUIDANCE_PERIOD_MS) * OBJECTIVE_BOB_PX;
-    const y = Math.max(this.cameraY - halfHeight + inset,
+    const y = Math.max(this.cameraY - halfHeight + inset + (offscreen ? viewInsets(this.scale, this.frame.stage).top / zoom : 0),
       Math.min(this.cameraY + halfHeight - inset, targetY - TILE_SIZE + bob));
     const shape = this.guidanceTexture(person ? 'person' : 'arrow');
     if (this.objectiveTexture !== shape) this.objectiveArrow.setTexture(shape);
@@ -720,7 +720,7 @@ export class FieldScene extends Phaser.Scene {
     // A castle keeps its keeper in view when the player and the keeper fit on one screen.
     const keeper = this.frame.stage.type === 'castle'
       ? this.frame.state.entities.find(entity => entity.def.kind === 'keeper')?.at : undefined;
-    const target = cameraTarget(bufferSize(this.frame.state.engine.lines), this.scale, cell, zoom, this.scrollOffset, keeper);
+    const target = cameraTarget(bufferSize(this.frame.state.engine.lines), this.scale, cell, zoom, this.scrollOffset, keeper, viewInsets(this.scale, this.frame.stage));
     this.cameraY = target.y;
     this.cameraX = target.x;
     this.cameras.main.centerOn(target.x, target.y);

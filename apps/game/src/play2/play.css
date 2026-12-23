@@ -9,21 +9,14 @@ kbd { font-family: var(--font-mono); color: var(--you); }
 .play-title, .play-panel { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; }
 .play-title { min-height: 100svh; }
 .play-screen { height: 100svh; display: flex; flex-direction: column; }
-.play-header { padding: 16px 24px 0; }
-.play-header h1 { margin: 0 0 12px; font-size: 20px; font-weight: 500; }
 .play-field { flex: 1; min-height: 0; position: relative; }
 .play-field > div { min-height: 0 !important; }
-.play-controls { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; color: var(--text-soft); font-size: 13px; }
-.play-controls output { min-width: 4ch; font-family: var(--font-mono); color: var(--you); }
 .play-panel { position: fixed; inset: 0; z-index: 30; background: var(--bg); }
 .play-panel h2 { font-size: clamp(28px, 5vw, 48px); margin: 0 0 24px; }
 .play-panel p { margin: 0 0 16px; max-width: 48ch; line-height: 1.5; }
 .play-panel button { margin-top: 24px; }
 .dialogue__hint { display: block; margin-left: auto; background: transparent; border: 0; padding: 8px 0; }
 @media (max-width: 540px) {
-  .play-header { padding: 12px 16px 0; }
-  .play-controls { padding: 8px 16px; flex-wrap: wrap; gap: 8px; }
-  .play-controls span:first-child { flex-basis: 100%; }
   .dialogue { bottom: 12px; padding: 12px 16px; }
 }
 .play-panel p { white-space: pre-line; }
@@ -104,9 +97,9 @@ kbd { font-family: var(--font-mono); color: var(--you); }
   .yanked-slot__cargo[data-changed="true"], .yanked-slot__cargo[data-changed="true"] .register-row__current, .yanked-slot__cargo[data-changed="true"] .register-row__old { animation: none; }
 }
 
-.counter-gauge { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--text); font: 15px var(--font-ui); }
+.counter-gauge { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--ink); font: 16px var(--font-ui); }
 .counter-gauge__slots { display: flex; gap: 3px; }
-.counter-gauge__slots i { width: 12px; height: 16px; border: 1px solid var(--text-soft); }
+.counter-gauge__slots i { width: 12px; height: 16px; border: 1px solid var(--ink-muted); }
 .counter-gauge__slots i[data-filled="true"] { background: #d39b69; border-color: #d39b69; }
 .counter-gauge[data-full="true"] { animation: ledger-filed 180ms ease-out 2; }
 @keyframes ledger-filed { 50% { color: #ffe8b2; opacity: 0.45; } }
@@ -189,7 +182,6 @@ kbd { font-family: var(--font-mono); color: var(--you); }
 }
 .play-menu__sound button { width: 100%; }
 
-.help-link { padding: 8px; white-space: nowrap; }
 .help-reference { position: fixed; inset: 0; z-index: 50; overflow-y: auto; padding: 24px max(16px, calc((100% - 880px) / 2)); background: var(--paper); color: var(--ink); scrollbar-color: var(--ink-muted) var(--paper-secondary); }
 .help-reference:focus { outline: none; }
 .help-reference__header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -218,15 +210,6 @@ kbd { font-family: var(--font-mono); color: var(--you); }
 @media (max-width: 540px) { .help-reference__entry { grid-template-columns: minmax(0, 1fr); gap: 8px; } .help-reference dt { flex-direction: row; } }
 
 /* Instruction surfaces use the same keycaps and palette as the field. */
-.objective-guide { display: flex; align-items: center; gap: 6px; }
-.play-controls output { color: var(--you); }
-.objective-guide kbd, .keycap { font-family: var(--font-mono); }
-.pending-prompt { font-family: var(--font-ui); font-size: 15px; max-width: 32ch; }
-.objective-guide kbd { opacity: 0.7; }
-.objective-guide--ready kbd { opacity: 1; }
-@media (max-width: 600px) {
-  .play-controls { flex-wrap: wrap; gap: 8px 12px; }
-}
 
 /* Dawn at the edge of the buffer. Atlas pixels stay crisp at every viewport. */
 .play-title { position: relative; isolation: isolate; overflow: hidden; background: #3b5144; }
@@ -277,43 +260,22 @@ kbd { font-family: var(--font-mono); color: var(--you); }
 @media (max-width: 540px) { .play-title { padding: 16px; justify-content: flex-end; } .play-title__menu { margin-left: 0; padding: 24px; } }
 
 /* P-19: a fixed frame. Both rows exist even before a quest starts. */
-.play-header { flex: 0 0 72px; height: 72px; padding: 0; }
-@media (max-width: 1179px) { .play-header { flex-basis: 98px; height: 98px; } }
 
-.play-header .objective-hud { height: 100%; }
-.play-header h1 { margin: 0; font-size: 24px; line-height: 1; font-weight: 400; white-space: nowrap; }
-.play-controls { flex: 0 0 40px; height: 40px; min-width: 0; flex-wrap: nowrap; gap: 12px; padding: 0 12px 0 0; font: 12px var(--font-mono); background: var(--surface); }
-.status-identity, .status-right, .status-learned { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }
-.status-identity { flex: 0 1 50%; }
-.status-buffer { color: var(--text-muted); }
-.status-identity output { overflow-x: auto; }
-.status-mode { align-self: stretch; display: grid; place-items: center; min-height: 40px; padding: 0 10px; color: var(--ink); background: var(--mode-normal); font-weight: 600; }
 .status-mode--insert { background: var(--mode-insert); }
 .status-mode--visual { background: var(--mode-visual); }
 .status-mode--visual-line { background: var(--mode-line); }
 .status-mode--visual-block { background: var(--mode-block); }
 .status-mode--operator-pending { background: var(--mode-pending); }
 .status-mode--command-line { background: var(--mode-command); }
-.status-learned { margin-left: auto; flex-shrink: 0; }
-.status-learned .learned-key { min-width: 0; margin: 0; padding: 2px 4px; }
-.status-right { margin-left: auto; flex-shrink: 1; }
-.status-right output { min-width: 0; }
-.status-right .pending-prompt { overflow: hidden; text-overflow: ellipsis; font-size: 13px; flex-shrink: 0; max-width: 40ch; }
-.play-controls button { padding: 0 4px; min-height: 32px; border: 0; font: inherit; }
-.play-controls [data-sound-toggle] { width: 32px; }
-.play-controls .status-more { color: var(--text); }
-.frame-accessible { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.action-toast { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 15; max-width: calc(100% - 32px); padding: 8px 14px; color: var(--ink); background: var(--paper); box-shadow: var(--paper-frame), var(--paper-drop); font: 18px/1.3 var(--font-ui); pointer-events: none; }
+.frame-accessible { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.action-toast { position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%); z-index: 15; max-width: calc(100% - 32px); padding: 8px 14px; color: var(--ink); background: var(--paper); box-shadow: var(--paper-frame), var(--paper-drop); font: 18px/1.3 var(--font-ui); pointer-events: none; }
 .action-toast[data-visible='false'] { visibility: hidden; }
-.hint-slip { position: absolute; z-index: 14; left: 16px; bottom: 16px; box-sizing: border-box; width: min(340px, calc(100% - 32px)); padding: 12px 16px; color: var(--ink); background: var(--paper); border-left: 6px solid var(--tab-gold); box-shadow: var(--paper-frame), var(--paper-drop); font: 18px/1.4 var(--font-ui); pointer-events: none; animation: slip-arrive 160ms ease-out; }
-.dialogue-placement--top .hint-slip { top: 16px; bottom: auto; }
+.hint-slip { position: absolute; z-index: 14; left: 16px; bottom: 60px; box-sizing: border-box; width: min(340px, calc(100% - 32px)); padding: 12px 16px; color: var(--ink); background: var(--paper); border-left: 6px solid var(--tab-gold); box-shadow: var(--paper-frame), var(--paper-drop); font: 18px/1.4 var(--font-ui); pointer-events: none; animation: slip-arrive 160ms ease-out; }
+.dialogue-placement--top .hint-slip { top: 84px; bottom: auto; }
 .hint-slip p { margin: 0; white-space: pre-line; }
 .hint-slip .hint-slip__label { margin-bottom: 4px; font: 15px/1 var(--font-ui); color: var(--ink-muted); }
 .hint-slip .hint-slip__more { margin-top: 8px; font-size: 15px; color: var(--ink-muted); }
 .hint-slip .keycap { padding: 0 0.3em; color: var(--ink); background: var(--paper-secondary); border: 1px solid var(--ink-muted); border-bottom-width: 2px; }
-.status-hint { color: var(--text); }
-.status-hint[data-stuck='true'] { color: var(--ink); background: var(--tab-gold); padding: 0 8px; }
-.status-hint[data-stuck='true'] kbd { color: var(--ink); }
 .dialogue-placement { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
 .dialogue-placement > .dialogue { pointer-events: auto; position: absolute; bottom: 16px; }
 .dialogue-placement--top > .dialogue { top: 16px; bottom: auto; }
@@ -371,15 +333,6 @@ kbd { font-family: var(--font-mono); color: var(--you); }
 .script-stamp { color: var(--green-ink); background: var(--paper); }
 @keyframes slip-arrive { from { opacity: 0; translate: 0 4px; } to { opacity: 1; translate: 0 0; } }
 
-@media (max-width: 899px) {
-  .play-header { flex-basis: 112px; height: 112px; }
-  .status-buffer, .status-tab, .status-restart { display: none; }
-  .play-controls { gap: 6px; padding-right: 4px; }
-  .status-mode { padding: 0 6px; }
-  .status-right .pending-prompt { flex-shrink: 1; }
-  .status-right { gap: 4px; }
-}
-@media (max-width: 540px) { .play-controls span:first-child { flex-basis: auto; } .status-identity { flex-basis: auto; } .status-right .pending-prompt { max-width: 18ch; } .help-link { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hint-slip, .play-panel.play-card { animation: none; } }
 
 .script-panel--contract { --sheet-size: clamp(14px, 1.2vw, 18px); --paper: var(--contract-paper); --paper-secondary: var(--contract-sheet); }
@@ -420,14 +373,37 @@ kbd { font-family: var(--font-mono); color: var(--you); }
 
 /* A large screen: everything the game says grows by a third, so it keeps its place beside larger tiles. */
 @media (min-width: 1600px) and (min-height: 820px) {
-  .play-header { flex-basis: 96px; height: 96px; }
-  .play-controls { flex-basis: 53px; height: 53px; }
-  .objective-hud, .play-controls > *, .dialogue, .hint-slip, .action-toast, .play-panel.play-card > *, .play-title__menu, .world-banner__card, .notebook { zoom: 1.3333; }
-  .play-screen .objective-hud { height: 72px; }
+  .objective-hud, .play-corners > *, .dialogue, .hint-slip, .action-toast, .play-panel.play-card > *, .play-title__menu, .world-banner__card, .notebook { zoom: 1.3333; }
   .stage-select, .help-reference { zoom: 1.2; }
   .stage-select { min-height: 83.33svh; height: 83.33svh; }
 }
-@media (max-width: 640px) { .play-header h1 { font-size: 18px; } .objective-hud__hearts { font-size: 15px; } .objective-hud__place { gap: 0 6px; } .register-row > span:first-child { font-size: 12px; } .play-header { flex-basis: auto; height: auto; min-height: 98px; } }
+@media (max-width: 640px) { .register-row > span:first-child { font-size: 12px; } }
 @media (max-width: 899px) { .counter-gauge__slots { display: none; } .counter-gauge { white-space: nowrap; } }
-@media (max-width: 1179px) { .status-buffer { display: none; } .status-identity { flex-basis: auto; } }
 .play-title__menu .play-menu__sound { margin-top: 14px; }
+
+/* No bars: the field takes the whole screen, and only what the player needs lies over it. */
+.play-screen { position: relative; overflow: hidden; }
+.play-header { position: absolute; inset: 0 0 auto; z-index: 12; pointer-events: none; }
+/* A page of text scrolls: there the note keeps a strip of the desk to itself. */
+.play-screen[data-page='true'] { background: repeating-linear-gradient(0deg, var(--desk) 0 7px, var(--desk-grain) 7px 8px); }
+.play-screen[data-page='true'] .play-header { position: static; flex: none; min-height: 72px; }
+.play-screen[data-page='true'] .script-panel { padding-bottom: 60px; }
+.play-corners { position: absolute; inset: auto 0 0; z-index: 13; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 0 14px 12px; pointer-events: none; font: 16px/1.2 var(--font-ui); }
+.vim-line, .play-corners button { color: var(--paper); background: var(--ink); border: 0; padding: 6px 10px; }
+.vim-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.vim-line[data-empty='true'] { visibility: hidden; }
+.vim-line output { font: 18px/1.2 var(--font-mono); color: var(--you); white-space: pre; overflow: hidden; }
+.vim-line output:empty { display: none; }
+.vim-line .status-mode { padding: 1px 8px; color: var(--ink); font: 600 14px/1.4 var(--font-mono); }
+.play-corners__help { display: flex; gap: 8px; margin-left: auto; white-space: nowrap; }
+.play-corners button { pointer-events: auto; font: inherit; }
+.play-corners button:hover { background: var(--surface-raised); }
+.play-corners kbd { padding: 0 6px; color: var(--ink); background: var(--tab-gold); }
+.play-corners .status-hint { color: var(--ink); background: var(--tab-gold); }
+.play-corners .status-hint kbd { background: var(--paper); }
+.help-here ul { margin: 0; padding: 0; list-style: none; line-height: 2; }
+.help-here h2 { margin-top: 24px; }
+.help-here [data-sound-toggle] { margin: 12px 0 24px; }
+/* A stage with a Vim window fills the height exactly: its narrow map leaves room at the side, so the note hangs there. */
+.play-screen[data-window='true'] .objective-hud { grid-template-columns: minmax(0, calc(50% - 21svh - 24px)); }
+.play-screen[data-window='true'] .objective-hud__strip { grid-row: 2; grid-column: 1; justify-self: start; justify-content: start; }

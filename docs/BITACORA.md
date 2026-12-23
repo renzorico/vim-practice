@@ -3,6 +3,18 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-23 · The bars are gone
+**Who:** Opus (mockups, build). Renzo picked "A, pinned note" out of three, after "I hate the bottom bar... same as the top bar".
+
+- The field fills the screen. Over it: hearts, one paper note with the goal and its keys, and `?` for help.
+  A stage's own gauge (pockets, ledger) sits on a slip at the top right.
+- The bottom left corner speaks only while Vim waits for something: a half-typed command, a `:` line, INSERT or VISUAL.
+  The hint offer shows only when the player is stuck. The note steps aside while somebody speaks.
+- World name, turn count, par, learned keys, file name and key reminders left the play screen. Help now opens with
+  "This stage": where you are, `:hint`, `Tab`, `:e!`, and sound. `?` opens it except where `?` is a search.
+- The camera keeps margins so no row hides under the note, except in the Gates, whose 24-row window is the lesson.
+- Agentic lesson: draw the options before building when the complaint is about taste; the pick took one message.
+
 ## 2026-12-23 · The Stacks, rewritten for someone who does not know it
 **Who:** Opus (diagnosis, design, build). Renzo, after playing: "super stuck... what is a dust word?"
 

@@ -3,6 +3,8 @@ import { CurrentWorld } from './prologue/WorldMap.js';
 import { clearSeenKeys } from './play2/notebook/seen.js';
 import { TitleScene } from './title/TitleScene.js';
 import { bannerBrowserKey, WorldBanner, useWorldBanner } from './scene/WorldBanner.js';
+import { HelpHere } from './play2/help/HelpHere.js';
+import { helpKeyFor } from './play2/help/helpKey.js';
 import { HelpOverlay } from './play2/help/HelpOverlay.js';
 import { learnedReference } from './play2/help/learned.js';
 import { routeHelpCommand } from './play2/help/command.js';
@@ -162,6 +164,8 @@ export function App() {
     if (replayStage && session.clearCard && key === '<CR>') {
       leaveReplay(replayStage); return;
     }
+    if (key === '?' && active.mode === 'normal' && active.pendingKeys.length === 0
+      && helpKeyFor(stages.find(item => item.stage.id === session.world.stage)?.stage ?? stage) === '?') { openHelp(); return; }
     if (key === '<Tab>') { setShowSource(true); return; }
     if ((terminal || ending === 'recover') && key === '<CR>') { setStarted(false); setChoice(ending === 'recover' ? MENU.newGame : 0); return; }
     dispatch(key);
@@ -255,9 +259,12 @@ export function App() {
   }, []);
   const helpStory = started ? session.story : saved?.story ?? session.story;
   const reference = helpOpen ? learnedReference(helpStory, started ? session.world.stage : saved?.stage ?? content.openingStage) : null;
+  const helpStage = stages.find(item => item.stage.id === session.world.stage)?.stage;
   const withHelp = (view: ReactNode): ReactNode => <SoundModeContext.Provider value={sound.mode}>
     <div hidden={helpOpen}>{view}</div>
-    {reference && <HelpOverlay {...reference} worlds={content.worlds} onClose={closeHelp} />}
+    {reference && <HelpOverlay {...reference} worlds={content.worlds} onClose={closeHelp}
+      here={started && helpStage ? <HelpHere stage={helpStage} restartTaught={Boolean(session.story.flags['quarry.knows-x']) || !['margin', 'lowlands', 'quarry'].includes(helpStage.world)}
+        sound={<SoundButton enabled={sound.enabled} onToggle={sound.toggle} />} /> : null} />}
   </SoundModeContext.Provider>;
   if (intro) return <Prologue key={introRun} onComplete={finishIntro} soundEnabled={sound.enabled} />;
   const cleared = clearedForCopybook(saved, stageIds, [...clearedSince, ...session.story.clearedStages]);
@@ -298,7 +305,7 @@ export function App() {
     {banner.visible && <WorldBanner world={banner.visible} stage={current.stage} legend={current.legend} onDismiss={() => { banner.dismiss(); }} />}
     {/* While a drill or the written exercise is open, the game under it is inert: no focus, no clicks, no native Enter on its buttons. */}
     <div className="play-behind" {...(draft || practice ? { inert: '' } : {})}>
-    <PlayScreen clearedStages={clearedStages} helpOpen={helpOpen} soundEnabled={sound.enabled} onToggleSound={sound.toggle} session={session} stage={current.stage} legend={current.legend} content={content}
+    <PlayScreen clearedStages={clearedStages} helpOpen={helpOpen} session={session} stage={current.stage} legend={current.legend} content={content}
     onOpenHelp={openHelp} hintRequests={hintRequests} onAskHint={askHint} helpCommand={helpCommand} objectives={currentObjectives(content, session.story)} showSource={showSource} scriptStamp={scriptStamp} onAdvance={advance} onReplay={replay}
     practiseKeys={stageDrills.flatMap(skill => skill.keys)} onPractise={() => onKey('p')} /></div>
     {draft && <DraftSheet key={draft.stage} draft={draft} suspended={helpOpen} onClose={closeDraft} onOpenHelp={openHelp} />}</CurrentWorld.Provider>);
