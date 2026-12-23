@@ -3,6 +3,17 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-23 · The Archive is one room that fits the screen
+**Who:** Opus (design, code, tests); Codex (review). Renzo: "fix all the next stages".
+
+- **Archive** (10x23 to 26x13, par 11 to 7): three wide shelves and a gap instead of two tall rooms. Two steps: `dap` and
+  `p` move the misfiled shelf to the end, then `yip` and `p` put a copy of the atlases in the last gap.
+- Gone: the blot, the chained bibles, the strays and `d2ap`. They asked for five ideas in one stage.
+- The goal, the keys and the label follow the room as it is; any layout off the plan asks for `u`.
+- Books are drawn as plain book backs, one colour per shelf. An empty row is floor across the room, dark where nobody can
+  stand. When a shelf is lifted the room closes up; before, blank paper stayed where the last rows had been.
+- Par 7 is the best known, not proven.
+
 ## 2026-12-23 · The Jetty, a dock instead of a strip
 **Who:** Opus (design, build). Second stage with the shape Renzo disliked in the Reading Room.
 

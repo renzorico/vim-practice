@@ -10,17 +10,18 @@
       "kind": "main",
       "steps": [
         {
-          "id": "file",
-          "objective": "File the shelf: `dap`, `p`. Copy the blue: `yip`, `P` in the gap.",
+          "id": "move",
+          "objective": "Move the marked shelf under the bibles.",
           "completeWhen": {
-            "type": "trigger",
-            "trigger": "archive.filed"
+            "type": "flag",
+            "flag": "archive.moved",
+            "value": true
           },
           "then": []
         },
         {
-          "id": "low",
-          "objective": "Past the rail: both strays go above the chained bibles. Counted `G`, `d2ap`, `p`.",
+          "id": "copy",
+          "objective": "Put a copy of the blue shelf in the last gap.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "archive"
@@ -37,56 +38,64 @@
         {
           "speaker": "npc",
           "name": "Index",
-          "text": "Oh good, hands. I'm Index. This shelf is filed\nwrong. It goes below the bibles, the dark one."
-        },
-        {
-          "speaker": "system",
-          "text": "In the shelf, press `dap`: it lifts, empty row\nand all. Then `}` to the next empty row, `p`."
+          "text": "Oh good, hands. I'm Index. The shelf you're\nstanding on is in the wrong place."
         },
         {
           "speaker": "npc",
           "name": "Index",
-          "text": "And the blue one, the atlases: I want a copy in\nthe gap by the door, between two empty rows."
+          "text": "It goes last, under the bibles. Those are the\ndark shelf at the bottom."
         },
         {
           "speaker": "system",
-          "text": "Paragraph without its empty row: `yip`. Then\nstand on that gap and press `P`."
-        },
-        {
-          "speaker": "npc",
-          "name": "Index",
-          "text": "A blot sleeps in the empty row under the\natlases. `6k` passes it; `{` stops on it."
-        },
-        {
-          "speaker": "npc",
-          "name": "Index",
-          "text": "Past the rail, the bibles are chained down. Two\nstrays sit under them; both go above."
+          "text": "Rows with no empty row between them are one\nparagraph. In here, each shelf is a paragraph."
         },
         {
           "speaker": "system",
-          "text": "Chains stop `j`. Jump there with a counted `G`,\n`d2ap` on the first stray, then `p` above."
+          "text": "Press `dap`: it deletes the whole shelf, and the\nempty row after it."
         }
       ],
       "then": []
     },
     {
-      "id": "archive.filed",
+      "id": "archive.lifted",
       "lines": [
         {
-          "speaker": "npc",
-          "name": "Index",
-          "text": "Atlases, bibles, the misfiled shelf, and a copy\nby the door. In order, for once."
+          "speaker": "system",
+          "text": "The shelf is out, but not lost: Vim keeps the\nlast thing you deleted. `p` puts it back."
+        },
+        {
+          "speaker": "system",
+          "text": "`}` jumps down to the next empty row. Go to the\none under the bibles and press `p`."
         }
       ],
       "then": []
     },
     {
-      "id": "archive.low",
+      "id": "archive.moved",
       "lines": [
         {
           "speaker": "npc",
           "name": "Index",
-          "text": "Both strays above the chained bibles. The lower\nshelf is right again."
+          "text": "Last, where it belongs. Now the atlases, the\nblue shelf: I want a second copy at the bottom."
+        },
+        {
+          "speaker": "system",
+          "text": "`yip` copies a shelf without its empty row. The\ngap at the bottom already has empty rows."
+        },
+        {
+          "speaker": "system",
+          "text": "Stand on the blue shelf and press `yip`. Then go\nto the marked gap and press `p`."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "archive.done",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "Index",
+          "text": "Atlases, bibles, the lost shelf, and a copy to\nlend. In order, for once."
         }
       ],
       "then": []
@@ -131,16 +140,59 @@
       ]
     },
     {
-      "id": "archive.filed",
+      "id": "archive.lifted",
       "when": {
         "type": "trigger",
-        "trigger": "archive.filed"
+        "trigger": "archive.lifted"
       },
       "once": true,
       "then": [
         {
           "type": "dialogue",
-          "dialogue": "archive.filed"
+          "dialogue": "archive.lifted"
+        }
+      ]
+    },
+    {
+      "id": "archive.moved",
+      "when": {
+        "type": "trigger",
+        "trigger": "archive.moved"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "archive.moved",
+          "value": true
+        },
+        {
+          "type": "dialogue",
+          "dialogue": "archive.moved"
+        }
+      ]
+    },
+    {
+      "id": "archive.done",
+      "when": {
+        "type": "trigger",
+        "trigger": "archive.done"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "archive.moved",
+          "value": true
+        },
+        {
+          "type": "dialogue",
+          "dialogue": "archive.done"
+        },
+        {
+          "type": "set-flag",
+          "flag": "archive.through",
+          "value": true
         }
       ]
     },
@@ -155,35 +207,6 @@
         {
           "type": "cutscene",
           "cutscene": "archive.end"
-        }
-      ]
-    },
-    {
-      "id": "archive.low",
-      "when": {
-        "type": "trigger",
-        "trigger": "archive.low"
-      },
-      "once": true,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "archive.low"
-        }
-      ]
-    },
-    {
-      "id": "archive.done",
-      "when": {
-        "type": "trigger",
-        "trigger": "archive.done"
-      },
-      "once": true,
-      "then": [
-        {
-          "type": "set-flag",
-          "flag": "archive.through",
-          "value": true
         }
       ]
     }

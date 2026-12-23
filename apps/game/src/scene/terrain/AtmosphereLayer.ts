@@ -8,7 +8,7 @@ import { darknessAlpha, falloffPattern, FALLOFF_LEVELS } from '../darkness.js';
 import { tileAt } from './edges.js';
 import { overhangArt } from '../sprites/tall.js';
 import type { PixelRect } from './art.js';
-import { GLOW_SPRITES, glowStrength, mapContains, mapExtent, meadowFades, overhangVisible, surroundingArt, surroundingFor, surroundingVariant, forestDistance } from './atmosphere.js';
+import { GLOW_SPRITES, glowStrength, mapContains, roomExtent, meadowFades, overhangVisible, surroundingArt, surroundingFor, surroundingVariant, forestDistance } from './atmosphere.js';
 import { WORLD_PALETTES } from '../palette.js';
 import { positionHash } from './life.js';
 
@@ -90,7 +90,7 @@ export class AtmosphereLayer {
     const changed = this.rows !== frame.state.engine.lines || this.stage !== frame.stage;
     const darknessChanged = this.sight !== frame.darkness;
     if (this.stage !== frame.stage) this.meadow = frame.stage.world === 'lowlands' ? meadowFades(frame.stage.map) : [];
-    if (changed) this.extent = mapExtent(frame.stage.map, frame.state.engine.lines, frame.legend.emptyRow !== undefined);
+    if (changed) this.extent = roomExtent(frame.stage.id, frame.stage.map, frame.state.engine.lines, frame.legend.emptyRow !== undefined);
     if (changed || darknessChanged || this.viewLeft !== left || this.viewRight !== right || this.viewTop !== top || this.viewBottom !== bottom
       || this.viewWidth !== width || this.viewHeight !== height) {
       const kind = surroundingFor(frame.stage.world, frame.stage.id);

@@ -188,6 +188,50 @@ function readingSign(step: string | undefined, world: WorldState): readonly Fiel
     text: line === FOLIO_ROW ? 'keep the ( )' : block.pairs === 1 ? 'one block' : `${block.pairs} pairs of ( )` }];
 }
 
+// The Archive: shelves are paragraphs. One letter per row, a dot for an empty one, says which shelf is where.
+const ARCHIVE_ROOMS = { start: '|.xx.aa.bb..|', lifted: '|.aa.bb..|', moved: '|.aa.bb.xx..|', copiedFirst: '|.xx.aa.bb.aa.|', liftedLast: '|.aa.bb.aa.|', done: '|.aa.bb.xx.aa.|' } as const;
+const shelfLetters = (world: WorldState): string => world.engine.lines.map(text => text.charAt(0) || '.').join('');
+/** The rows of the first shelf with this letter. */
+const shelfRows = (letters: string, letter: string): readonly number[] => {
+  const from = letters.indexOf(letter);
+  return from < 0 ? [] : [from, from + 1];
+};
+const shelfCells = (world: WorldState, letters: string, letter: string): readonly Position[] =>
+  shelfRows(letters, letter).flatMap(line => [...row(world, line)].map((_, col) => cell(line, col)));
+/** The empty row right after a shelf: `p` there puts the next shelf under it. */
+const gapAfter = (letters: string, letter: string): number => letters.indexOf(letter) + 2;
+const heldShelf = (world: WorldState): string => register(world, '"').split('\n').map(text => text.charAt(0) || '.').join('');
+const HELD_WITH_GAP = 'xx..';
+const HELD_COPY = 'aa.';
+const ARCHIVE_WIDTH = 26;
+
+function archive(world: WorldState): Guide | null {
+  const letters = shelfLetters(world);
+  switch (letters) {
+    case ARCHIVE_ROOMS.start: case ARCHIVE_ROOMS.copiedFirst: return guide(['d', 'a', 'p'], ...shelfCells(world, letters, 'x'));
+    case ARCHIVE_ROOMS.lifted: case ARCHIVE_ROOMS.liftedLast:
+      return heldShelf(world) === HELD_WITH_GAP ? guide(['p'], cell(gapAfter(letters, 'b'), 0)) : undo(world);
+    case ARCHIVE_ROOMS.moved:
+      return heldShelf(world) === HELD_COPY ? guide(['p'], cell(gapAfter(letters, 'x'), 0)) : guide(['y', 'i', 'p'], ...shelfCells(world, letters, 'a'));
+    case ARCHIVE_ROOMS.done: return null;
+    default: return undo(world);
+  }
+}
+function archiveSign(world: WorldState): readonly FieldSign[] {
+  const letters = shelfLetters(world);
+  const shelf = (letter: string, text: string): readonly FieldSign[] => {
+    const line = letters.indexOf(letter);
+    return [{ line, from: 0, to: row(world, line).length - 1, text }];
+  };
+  const gap = (letter: string, text: string): readonly FieldSign[] => [{ line: gapAfter(letters, letter), from: 0, to: ARCHIVE_WIDTH - 1, text }];
+  switch (letters) {
+    case ARCHIVE_ROOMS.start: case ARCHIVE_ROOMS.copiedFirst: return shelf('x', 'one paragraph');
+    case ARCHIVE_ROOMS.lifted: case ARCHIVE_ROOMS.liftedLast: return gap('b', 'it goes here');
+    case ARCHIVE_ROOMS.moved: return heldShelf(world) === HELD_COPY ? gap('x', 'the copy goes here') : shelf('a', 'copy this one');
+    default: return [];
+  }
+}
+
 /** Guides that depend on the field: what is yanked, what is stocked, where the player is. Undefined: not one of these steps. */
 export function stageGuide(questId: string, step: string, world: WorldState): Guide | null | undefined {
   if (questId === 'port.jetty' && step !== 'ream') return jetty(step, world);
@@ -196,6 +240,7 @@ export function stageGuide(questId: string, step: string, world: WorldState): Gu
   if (questId === 'port.counterfeiter' && step === 'crates') return counter(world);
   if (questId === 'library.stacks' && step !== 'quire') return stacks(world);
   if (questId === 'library.reading' && step !== 'folio') return reading(step, world);
+  if (questId === 'library.archive') return archive(world);
   return questId === 'wordwood.gates' ? gates(step, world) : undefined;
 }
 
@@ -226,6 +271,7 @@ export function signsFor(world: WorldState, step?: string): readonly FieldSign[]
     // One at a time: the shelf to clean now shows what counts as a word.
     case 'stacks': return pileSign(world, nextDust(world)?.line ?? -1, 'd', nextDust(world)?.line === KEEPS_GAP ? 'one word: keep the gap' : 'one word');
     case 'reading': return readingSign(step, world);
+    case 'archive': return archiveSign(world);
     default: return [];
   }
 }

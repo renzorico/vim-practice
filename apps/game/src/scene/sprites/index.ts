@@ -79,7 +79,7 @@ const BASE_SPRITES: Readonly<Record<string, PixelSprite>> = {
   'wax-melt': WAX_MELT,
   'notary': NOTARY,
   'atlas-shelf': ATLAS_SHELF, 'bible-shelf': BIBLE_SHELF, 'misfiled-shelf': MISFILED_SHELF,
-  'archive-aisle': ARCHIVE_AISLE, 'archive-rail': ARCHIVE_RAIL, 'archive-post': ARCHIVE_POST,
+  'archive-aisle': ARCHIVE_AISLE, 'aisle-bare': dimmed(ARCHIVE_AISLE), 'archive-rail': ARCHIVE_RAIL, 'archive-post': ARCHIVE_POST,
   catalogue: CATALOGUE, 'filed-stamp': FILED_STAMP, index: INDEX,
   'reading-floor': READING_FLOOR, 'reading-bare': dimmed(READING_FLOOR), 'reading-wall': READING_WALL, 'reading-post': READING_POST,
   'reading-door': READING_DOOR, 'shackle-open-left': SHACKLE_LEFT, 'shackle-open-right': SHACKLE_RIGHT,

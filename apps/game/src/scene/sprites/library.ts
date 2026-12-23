@@ -78,19 +78,15 @@ export const FOLIO: PixelSprite = CHARACTER_FIELDS.folio;
 // One continuous shelf per paragraph: no vertical dividers between its cells.
 const archiveShelf = (pixel: (x: number, y: number) => string): PixelSprite => art((x, y) =>
   y === 15 ? 'O' : y === 14 ? 'F' : pixel(x, y));
-export const ATLAS_SHELF = archiveShelf((x, y) => y < 2 ? 'K'
-  : y % 5 === 2 ? 'F' : y % 5 === 3 ? 'V' : x === 1 || x === 14 ? 'L' : 'C');
-export const BIBLE_SHELF = archiveShelf((x, y) => y < 2 ? 'K'
-  : x % 8 === 0 ? 'O' : y === 3 || y === 12 ? 'F' : x % 8 === 2 ? 'H' : 'K');
-export const MISFILED_SHELF = archiveShelf((x, y) => {
-  // Red question slip amid books tilted in opposite directions.
-  if (x >= 10 && x <= 13 && y >= 2 && y <= 8) {
-    return (y === 3 && x < 13 || y === 4 && x === 12 || y === 5 && x === 11 || y === 7 && x === 11) ? 'V' : 'A';
-  }
-  return (x + Math.floor(y / 3)) % 7 === 0 ? 'F' : y < 2 ? 'K' : x < 8 ? 'B' : 'L';
+/** Book backs side by side, one colour per shelf: the colour is what tells two shelves apart. */
+const bookBacks = (width: number, cover: string, band: string, bandRow: number): PixelSprite => archiveShelf((x, y) => {
+  const top = 2 + (Math.floor(x / width) * 3) % 2;
+  return y < top || x % width === 0 ? 'K' : y === bandRow ? band : cover;
 });
-export const ARCHIVE_AISLE = art((x, y) => y < 5 || y > 10 ? 'V'
-  : y === 5 || y === 10 ? 'F' : x % 5 === 0 ? 'H' : 'A');
+export const ATLAS_SHELF = bookBacks(8, 'C', 'V', 5);
+export const BIBLE_SHELF = bookBacks(4, 'O', 'F', 11);
+export const MISFILED_SHELF = bookBacks(5, 'A', 'H', 8);
+export const ARCHIVE_AISLE = art((x, y) => parquet(x, y));
 export const ARCHIVE_RAIL = art((_x, y) => y === 6 || y === 9 ? 'H' : y === 7 || y === 8 ? 'F' : 'O');
 export const ARCHIVE_POST = art((x, y) => x >= 5 && x <= 10
   ? y === 2 || y === 13 ? 'F' : x === 5 || x === 10 ? 'H' : 'L' : y === 7 || y === 8 ? 'F' : 'O');

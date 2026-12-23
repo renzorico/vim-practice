@@ -805,22 +805,22 @@ it.each([false, true])('folds Archive rows before sliding, unfolds puts and clea
     scene.present({ ...initial, ...result });
   }
   const ghosts = fake.images.slice(firstGhost).filter(image => image.depth === 1 && image.texture === 'field:misfiled-shelf');
-  expect(ghosts).toHaveLength(reducedMotion ? 0 : 24);
+  expect(ghosts).toHaveLength(reducedMotion ? 0 : 52);
   const bible = fake.images.find(image => image.texture === 'field:bible-shelf' && !image.destroy.mock.calls.length);
   if (!reducedMotion) {
     const clock = fake.tween.mock.calls.at(-1)?.[0];
     expect(clock.duration).toBeLessThanOrEqual(180);
-    expect(bible?.y).toBe(9 * 16 + 8);
+    expect(bible?.y).toBe(8 * 16 + 8);
     clock.targets.value = 0.2; clock.onUpdate();
     expect(ghosts[0]?.alpha).toBeLessThan(1);
-    expect(bible?.y).toBe(9 * 16 + 8);
+    expect(bible?.y).toBe(8 * 16 + 8);
     clock.targets.value = 0.8; clock.onUpdate();
-    expect(bible?.y).toBeLessThan(9 * 16 + 8);
+    expect(bible?.y).toBeLessThan(8 * 16 + 8);
   }
   scene.finish();
   for (const ghost of ghosts) expect(ghost.destroy).toHaveBeenCalledOnce();
   expect(bible?.y).toBe(5 * 16 + 8);
-  for (const key of ['}', 'p']) {
+  for (const key of ['2', '}', 'p']) {
     const result = sim.step(state, key, archive, archiveLegend, options);
     state = result.state;
     scene.present({ ...initial, ...result });
