@@ -82,8 +82,9 @@ function labyrinth(step: string, world: WorldState): Guide | null {
   const here = world.engine.cursor;
   const mark = world.engine.marks['a'];
   const inStairRoom = Math.abs(here.line - STAIR.line) <= 1;
+  const markInStairRoom = mark !== undefined && Math.abs(mark.line - STAIR.line) <= 1;
   if (!same(mark, STAIR)) {
-    if (!inStairRoom) return mark ? press('`a') : RESTART;
+    if (!inStairRoom) return markInStairRoom ? press('`a') : RESTART;
     if (same(here, STAIR)) return press('ma');
     return towards(here, STAIR);
   }
@@ -110,7 +111,9 @@ function gallery(world: WorldState): Guide | null {
   const from = text.indexOf(leave.word);
   // On the word, or on the ledge right before it: `*` takes the word ahead.
   if (here.col >= from - 1 && here.col < from + leave.word.length) return leave.copies === 1 ? press('*') : press(String(leave.copies), '*');
-  return press(here.col < from ? 'w' : 'b');
+  if (here.col < from) return press('w');
+  // A counted jump can end in the closed room on the right, and no way back crosses its rock.
+  return text.slice(from, here.col).includes('#') ? RESTART : press('b');
 }
 
 /** The Marked's tunnel, corner by corner, from the fork beside the Echo to the glass. The crystal's branch leaves it at its row. */

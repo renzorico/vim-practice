@@ -32,7 +32,7 @@ function sequence(seed: number): () => number {
 }
 const WANDER: Readonly<Record<string, readonly (readonly string[])[]>> = {
   mouth: [['h'], ['j'], ['k'], ['l'], ['n'], ['N'], ['/', 'x', '<CR>'], ['?', 'o', '<CR>'], ['/', 'o', '<CR>'], ['<CR>']],
-  gallery: [['h'], ['l'], ['w'], ['b'], ['e'], ['$'], ['0'], ['*'], ['#'], ['n'], ['N']],
+  gallery: [['h'], ['l'], ['w'], ['3', 'w'], ['5', 'w'], ['b'], ['e'], ['$'], ['0'], ['*'], ['#'], ['n'], ['N']],
   marked: [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['m', 'a'], ['m', 'b'], ['`', 'a'], ["'", 'a'], ['$']],
   labyrinth: [['h'], ['j'], ['k'], ['l'], ['m', 'a'], ['`', 'a'], ['n'], ['/', 'x', '<CR>'], ['?', 'y', '<CR>'], ['/', 'u', '<CR>']],
 };
@@ -63,6 +63,15 @@ it.each(CAVES)('%s: after any wandering, the note still leads out', (stageId, qu
   }
   expect(cleared).toBeGreaterThan(40);
 }, 30_000);
+
+it.each([
+  ['gallery', 'caves.gallery', ['*', '3', 'w', '*'], ':e!<CR>'],
+  ['labyrinth', 'caves.labyrinth', ['?', 'x', '<CR>', 'm', 'a'], ':e!<CR>'],
+] as const)('%s: names a way out of a closed room, not a wall', (stageId, questId, route, keys) => {
+  const { start, press } = open(stageId, questId);
+  const session = route.reduce(press, start);
+  expect(activeGuide(content, session.story, session.world)?.keys.join('')).toBe(keys);
+});
 
 it('labels what a search can find, and what the lamp needs', () => {
   const letters = (stageId: string) => signsFor(open(stageId, `caves.${stageId}`).start.world).map(sign => sign.text).sort().join(' ');

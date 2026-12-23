@@ -13,6 +13,8 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
   next straight run of the tunnel, `ma` when the mark is missing, `:e!` when a sealed room was entered without one. A test
   wanders 60 ways into each cave and then follows only the note.
 - The Marked's first step now ends at the crystal, then glass and wick, then oil and home: the order the tunnel gives.
+- Codex found the note looping in the Gallery's sealed side rooms and with a Labyrinth mark set in a closed room. Both now
+  ask for `:e!`; the wandering test covers them.
 - Maps: the Marked loses five columns of plain rock, the Gallery and the Labyrinth are squared off, and the Counter is one
   room instead of an L. The Labyrinth's stair rows stay short in the buffer (a pattern could land on the stair otherwise);
   only the drawing continues the rock.
