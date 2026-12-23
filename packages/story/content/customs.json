@@ -11,7 +11,7 @@
       "steps": [
         {
           "id": "oil",
-          "objective": "Oil in the crate past the nets: `db`, `yw`, `\"0p`.",
+          "objective": "Clear the nets, then put oil in crate 1.",
           "completeWhen": {
             "type": "flag",
             "flag": "customs.oil",
@@ -21,7 +21,7 @@
         },
         {
           "id": "mixed",
-          "objective": "Oil, then rope, in the O+R crate: `\"byw`, `\"bp`.",
+          "objective": "Put oil, then rope, in crate 2.",
           "completeWhen": {
             "type": "flag",
             "flag": "customs.mixed",
