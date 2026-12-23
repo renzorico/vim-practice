@@ -49,6 +49,15 @@
       "walkable": false,
       "fixed": true,
       "label": "lamp"
+    },
+    {
+      "char": "_",
+      "kind": "barrier",
+      "sprite": "stone-floor",
+      "walkable": true,
+      "fixed": false,
+      "label": "stairs",
+      "climb": true
     }
   ],
   "fallback": {

@@ -39,3 +39,22 @@ export const BLANK: PixelSprite = {
         || ((sides & 8) !== 0 && x === torn) ? 'e' : 'p';
     }).join(''))),
 };
+/** Knee-high, so the stones of the row above stay in full view. */
+export const HEDGE: PixelSprite = { palette: PALETTE, frames: [[
+  '................',
+  '................',
+  '................',
+  '..gg...ggg...gg.',
+  '.gaagggaaagggaag',
+  'gaaaggaaaaaggaaa',
+  'gaaggaaagaaaggaa',
+  'ggagggaagggaggga',
+  'GggGgggagGgggagg',
+  'gGgggGggggGggggG',
+  'GgGgGggGgGgGggGg',
+  'GGGgGGGgGGGgGGGg',
+  'dGGGdGGdGGGdGGGd',
+  '.dddddddddddddd.',
+  '................',
+  '................',
+]] };

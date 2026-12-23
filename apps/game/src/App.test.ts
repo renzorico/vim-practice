@@ -319,7 +319,7 @@ it('saves the entry story on New game and the actual Margin-to-Lowlands change o
   const entryStory = session().story;
   expect(savedProgress()).toMatchObject({ stage: 'lowlands', story: entryStory, best: session().stageEntry.best });
   expect(Object.keys(savedProgress().entries ?? {})).toEqual(['margin', 'lowlands']);
-  play([...'9l']); dismiss();
+  play([...'4l']); dismiss();
   expect(session().story.flags['lowlands.knows-w']).toBe(true);
   expect(savedProgress().story.flags['lowlands.knows-w']).toBeUndefined();
   expect(savedProgress().story).toEqual(entryStory);
@@ -500,9 +500,9 @@ it('passes the current reduced-motion preference into movement cue timing', () =
   enterLowlands();
   Object.assign(window, { matchMedia: () => ({ matches: true }) });
   const play = vi.spyOn(synth, 'play').mockReturnValue(() => {});
-  key('9'); key('l');
+  key('4'); key('l');
   const movement = play.mock.calls.flatMap(call => call[0]).find(cue => cue.kind === 'step');
-  expect(movement?.pulsesMs).toEqual([0, 0, 0, 0, 0]);
+  expect(movement?.pulsesMs).toEqual([0, 0, 0, 0]);
 });
 
 function appHtml(): string {

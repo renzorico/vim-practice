@@ -1,4 +1,4 @@
-import { createEngine } from '@escape/engine';
+import { createEngine, type Position } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
 import { createWorldSim } from '@escape/world';
 import { expect, it } from 'vitest';
@@ -10,7 +10,8 @@ import { signsFor } from './stageGuides.js';
 const sim = createWorldSim(createEngine());
 const storyEngine = createStoryEngine();
 const MAX_NOTES = 60;
-const WANDERED = [['canopy', 'wordwood.ferry'], ['glades', 'wordwood.glades'], ['mouth', 'caves.mouth'], ['gallery', 'caves.gallery'], ['marked', 'caves.marked'], ['labyrinth', 'caves.labyrinth']] as const;
+const WANDERED = [['margin', 'margin.warning'], ['lowlands', 'lowlands.lighthouse'], ['lighthouse', 'lowlands.lighthouse'], ['quarry-road', 'quarry.road'], ['cut', 'quarry.cut'],
+  ['canopy', 'wordwood.ferry'], ['glades', 'wordwood.glades'], ['mouth', 'caves.mouth'], ['gallery', 'caves.gallery'], ['marked', 'caves.marked'], ['labyrinth', 'caves.labyrinth']] as const;
 
 function open(stageId: string, questId: string) {
   const entry = stages.find(item => item.stage.id === stageId);
@@ -23,7 +24,8 @@ function open(stageId: string, questId: string) {
   };
   const initial = game.init();
   const start = dismiss({ ...initial, story: { ...initial.story, quests: { [questId]: { step: 0, done: false } } } });
-  return { entry, start, press: (session: Session, key: string) => dismiss(game.reduce(session, key)) };
+  const put = (session: Session, to: Position): Session => dismiss({ ...session, world: sim.apply(session.world, [{ type: 'move-player', to }], entry.stage, entry.legend).state });
+  return { entry, start, put, press: (session: Session, key: string) => dismiss(game.reduce(session, key)) };
 }
 /** A fixed sequence, so a failure can be replayed. */
 function sequence(seed: number): () => number {
@@ -31,6 +33,11 @@ function sequence(seed: number): () => number {
   return () => { state = (state * 1103515245 + 12345) % 2147483648; return state / 2147483648; };
 }
 const WANDER: Readonly<Record<string, readonly (readonly string[])[]>> = {
+  margin: [['h'], ['j'], ['k'], ['l'], ['4', 'h'], ['3', 'j'], ['3', 'k'], ['<CR>']],
+  lowlands: [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['e'], ['$'], ['2', 'j'], ['2', 'k'], ['2', 'e'], ['3', 'w'], ['2', 'b'], ['<CR>']],
+  lighthouse: [['h'], ['j'], ['k'], ['l'], ['9', 'h'], ['7', 'k'], ['3', 'k'], ['w'], ['4', 'w'], ['b'], ['0'], ['$'], ['<CR>']],
+  'quarry-road': [['h'], ['l'], ['3', 'j'], ['7', 'k'], ['5', 'l'], ['7', 'j'], ['x'], ['4', 'x'], ['w'], ['b'], ['$'], ['0'], ['<CR>']],
+  cut: [['h'], ['l'], ['3', 'j'], ['k'], ['3', 'k'], ['d', 'd'], ['2', 'd', 'd'], ['u'], ['<C-r>'], ['0'], ['2', '0', 'l'], ['j'], ['<CR>']],
   canopy: [['h'], ['l'], ['w'], ['b'], ['e'], ['$'], ['0'], ['f', 'H'], ['f', '='], ['t', 'H'], ['t', '@'], [';'], [','], ['2', 'j'], ['j'], ['k'], ['2', 'k'], ['3', 'f', '=']],
   glades: [['h'], ['l'], ['j'], ['k'], ['$'], ['0'], ['}'], ['{'], ['2', '}'], ['2', '{'], ['4', '}'], ['5', '}'], ['g', 'g'], ['G'], ['<CR>'], ['w']],
   mouth: [['h'], ['j'], ['k'], ['l'], ['n'], ['N'], ['/', 'x', '<CR>'], ['?', 'o', '<CR>'], ['/', 'o', '<CR>'], ['<CR>']],
@@ -40,7 +47,7 @@ const WANDER: Readonly<Record<string, readonly (readonly string[])[]>> = {
 };
 
 it.each(WANDERED)('%s: after any wandering, the note still leads out', (stageId, questId) => {
-  const { start, press } = open(stageId, questId);
+  const { start, press, put } = open(stageId, questId);
   let cleared = 0;
   for (let seed = 1; seed <= 60; seed += 1) {
     const random = sequence(seed);
@@ -56,6 +63,10 @@ it.each(WANDERED)('%s: after any wandering, the note still leads out', (stageId,
       if (!guide) break;
       // Starting over is the App's to run; the note may ask for it when a sealed room was entered with no mark.
       if (guide.keys[0] === ':e!') { session = start; pressed.push(':e!'); continue; }
+      // The marker on the map is the player's to walk to.
+      const { cursor } = session.world.engine;
+      const at = guide.standAt?.[0];
+      if (at && !guide.standAt?.some(place => place.line === cursor.line && place.col === cursor.col)) session = put(session, at);
       for (const key of guide.keys.flatMap(keysOf)) session = press(session, key);
       pressed.push(...guide.keys, ' ');
     }

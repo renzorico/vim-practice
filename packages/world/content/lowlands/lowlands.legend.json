@@ -83,6 +83,14 @@
       "fixed": true,
       "label": "ladder",
       "climb": true
+    },
+    {
+      "char": "h",
+      "kind": "object",
+      "sprite": "hedge",
+      "walkable": false,
+      "fixed": false,
+      "label": "hedge"
     }
   ],
   "fallback": {

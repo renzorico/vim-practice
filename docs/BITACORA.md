@@ -3,6 +3,22 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-24 · The first five stages fit the screen
+**Who:** Opus (design, code, tests); Codex (review). Renzo: "keep working on the next stages, no stopping".
+
+- **Margin** (40x13 to 28x13, par 6): the road is twelve tiles, labelled, and the lesson is `12l` instead of `30l`.
+- **Lowlands** (56x16 to 26x12, par 8): one row of stones per key (`w`, `e`, `b`), then the jetty for `$`. Trees used to hide
+  the stones; a low hedge now separates the rows. The fourth row, which taught nothing new, is gone.
+- **Lighthouse** (21x26 to 21x15, par 7): most of the hall was empty floor. Its stairs are now climbed, not run through, which
+  closes a `41b` shortcut from the hall to the far stair.
+- **Quarry Road** (30 to 28 wide, par 10) and **The Cut** (32 to 26 wide, par 11): same puzzles, trimmed. Reading the river
+  note is now its own quest step.
+- `roadGuides.ts` works out the note for all five from where the player is, including `:e!` after a wrong cut and the way
+  back to Wren for whoever ran past. Following only the note clears each stage with every heart (tested), and the
+  wandering test covers all five.
+- Pars: Margin, Lowlands and Lighthouse are proven by the solver in the normal test run. The Cut's proof is from the
+  wider map and has not been run again (it needs about 9 GB).
+
 ## 2026-12-23 · The Canopy and the Glades fit the screen
 **Who:** Opus (design, code, tests); Codex (review). Renzo: "fix Glades and Canopy too".
 

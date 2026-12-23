@@ -31,7 +31,7 @@
         },
         {
           "id": "cross",
-          "objective": "Cross the blank field, row by row: `w` `e` `b`, ladders `j`.",
+          "objective": "Hop from stone to stone, down to the jetty.",
           "completeWhen": {
             "type": "flag",
             "flag": "lowlands.crossed",
@@ -41,7 +41,7 @@
         },
         {
           "id": "note",
-          "objective": "Read the Scribe's note at the end of the jetty: `Enter`.",
+          "objective": "Read the Scribe's note on the jetty.",
           "completeWhen": {
             "type": "flag",
             "flag": "lowlands.read-note",
@@ -51,7 +51,7 @@
         },
         {
           "id": "lighthouse",
-          "objective": "Reach the Lighthouse door along the jetty: `$`.",
+          "objective": "Jump along the jetty to the Lighthouse door.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "lowlands"
@@ -107,7 +107,7 @@
         },
         {
           "speaker": "system",
-          "text": "Stand on the path, then on each stone.\nPress `w`: you hop to the next one."
+          "text": "Every stone is a word. Press `w`: you hop to\nthe start of the next word."
         }
       ],
       "then": [
@@ -142,7 +142,7 @@
         },
         {
           "speaker": "system",
-          "text": "`w` lands on a stone's first cell, `e` on its\nlast. Press `e` twice, or `2e`."
+          "text": "`w` lands on a word's first tile, `e` on its\nlast. Press `2e`: this end, then the next."
         }
       ],
       "then": [
@@ -163,7 +163,7 @@
         },
         {
           "speaker": "system",
-          "text": "`b` hops back to the start of the stone before.\n`2b`: two stones back."
+          "text": "`b` hops back to the start of the word before.\n`2b`: two words back."
         }
       ],
       "then": []
@@ -193,7 +193,7 @@
         },
         {
           "speaker": "system",
-          "text": "Stand on the jetty's row, left of this note.\nPress `$`: you land at the Lighthouse door."
+          "text": "The door is at the end of this row. Press `$`:\nyou jump to the end of the row."
         }
       ],
       "then": [
@@ -223,7 +223,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "Blots crawl up the jetty behind you."
+          "text": "Blots crawl along the jetty."
         },
         {
           "speaker": "system",
@@ -246,8 +246,8 @@
                 "kind": "blot",
                 "sprite": "blot",
                 "at": {
-                  "line": 14,
-                  "col": 50
+                  "line": 9,
+                  "col": 20
                 },
                 "behaviour": {
                   "type": "chase"
@@ -264,8 +264,8 @@
                 "kind": "blot",
                 "sprite": "blot",
                 "at": {
-                  "line": 14,
-                  "col": 53
+                  "line": 9,
+                  "col": 23
                 },
                 "behaviour": {
                   "type": "chase"

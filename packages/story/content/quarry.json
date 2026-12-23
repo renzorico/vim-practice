@@ -23,7 +23,7 @@
       "steps": [
         {
           "id": "cut",
-          "objective": "Slide the road: `4x` on the gravel, then down the shaft.",
+          "objective": "Slide the road under the shaft, then climb down it.",
           "completeWhen": {
             "type": "trigger",
             "trigger": "quarry.through"
@@ -31,8 +31,18 @@
           "then": []
         },
         {
+          "id": "note",
+          "objective": "Read the note pinned by the river.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "quarry.knows-r",
+            "value": true
+          },
+          "then": []
+        },
+        {
           "id": "river",
-          "objective": "Cross the river: `5r=` from the bank.",
+          "objective": "Lay planks over the river, bank to bank.",
           "completeWhen": {
             "type": "trigger",
             "trigger": "quarry.far"

@@ -149,6 +149,7 @@ const ORIGINAL_COUNTS: Readonly<Record<string, number>> = {
   "cleat": 1,
   "gate-glint": 1,
   "heartwood": 1,
+  "hedge": 1,
   "hollow": 1,
   "gate-open": 1,
   "gate-close": 1,

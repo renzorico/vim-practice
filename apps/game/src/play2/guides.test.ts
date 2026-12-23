@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createEngine, type Position } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
 import { createWorldSim } from '@escape/world';
-import { activeGuide, guideApplies, GUIDES, guideFor, keysOf } from './guides.js';
+import { activeGuide, GUIDES, guideFor, keysOf } from './guides.js';
 import { content, stages } from './content.js';
 import { createSession, stageCommands, type Session } from './session.js';
 
@@ -30,6 +30,12 @@ function gameFor(id: string) {
 function dismiss(game: ReturnType<typeof gameFor>, initial: Session): Session {
   let next = initial;
   for (let count = 0; next.queue.length && count < 100; count += 1) next = game.reduce(next, '<CR>');
+  return next;
+}
+/** As `dismiss`, but a cleared stage stays open. */
+function dismissOpen(game: ReturnType<typeof gameFor>, initial: Session): Session {
+  let next = initial;
+  for (let count = 0; next.queue.length && next.world.status === 'playing' && count < 100; count += 1) next = game.reduce(next, '<CR>');
   return next;
 }
 function play(game: ReturnType<typeof gameFor>, initial: Session, keys: readonly string[]): Session {
@@ -121,77 +127,25 @@ describe('authored objective guides', () => {
       expect([...checked]).toContain(questId === 'quarry.road' ? 'river' : questId === 'margin.warning' ? 'cross' : 'lighthouse');
     }
   });
-  it('the Margin Enter guides advance each conversation, and 30l clears from the road', () => {
-    const { game, session: initial } = start('margin', 'margin.warning');
+  it.each([
+    ['margin', 'margin.warning'], ['lowlands', 'lowlands.lighthouse'], ['lighthouse', 'lowlands.lighthouse'],
+    ['quarry-road', 'quarry.road'], ['cut', 'quarry.cut'],
+  ])('%s: following the note from the start clears it with every heart', (stageId, questId) => {
+    const { game, session: initial } = start(stageId, questId);
+    const { stage } = entryFor(stageId);
     let session = initial;
-    for (const step of ['meet-elder', 'see-mira']) {
-      const guide = guideFor('margin.warning', step);
-      const at = guide?.standAt?.[0];
-      if (!guide || !at) throw new Error('Missing Margin guide');
-      const before = session.story.quests['margin.warning']?.step ?? 0;
-      session = dismiss(game, play(game, move(session, at), guide.keys));
-      expect(session.story.quests['margin.warning']?.step).toBeGreaterThan(before);
+    let turnsOnFoot = 0;
+    for (let count = 0; count < 40 && session.world.status === 'playing'; count += 1) {
+      const guide = activeGuide(content, session.story, session.world);
+      if (!guide) throw new Error(`No note at ${JSON.stringify(session.world.engine.cursor)}`);
+      const { cursor } = session.world.engine;
+      const at = guide.standAt?.[0];
+      if (at && !guide.standAt?.some(place => place.line === cursor.line && place.col === cursor.col)) { session = dismiss(game, move(session, at)); turnsOnFoot += 1; }
+      session = play(game, session, guide.keys.flatMap(keysOf));
+      session = dismissOpen(game, session);
     }
-    session = play(game, move(session, { line: 7, col: 18 }), guideFor('margin.warning', 'cross')?.keys ?? []);
     expect(session.world.status).toBe('cleared');
-  });
-  it('8k from both marks of the Lighthouse climbs the stairs, and the guide ends at their top', () => {
-    const { game, session: initial } = start('lighthouse', 'lowlands.lighthouse');
-    const guide = guideFor('lowlands.lighthouse', 'lamp');
-    if (!guide?.standAt) throw new Error('Missing Lighthouse guide');
-    let session = initial;
-    for (const [index, at] of guide.standAt.entries()) {
-      session = dismiss(game, play(game, index === 0 ? move(session, at) : session, guide.keys));
-      expect(session.world.engine.cursor, `mark ${index}`).toEqual({ line: at.line - 8, col: 1 });
-    }
-    expect(guideApplies(guide, { line: 25, col: 10 }, [])).toBe(true);
-    expect(guideApplies(guide, session.world.engine.cursor, [])).toBe(false);
-    expect(guideApplies({ kind: 'use', keys: ['w'] }, { line: 0, col: 0 }, [])).toBe(true);
-  });
-  it('stops asking for 4x once the road has slid, and the shaft then lands on open road', () => {
-    const { game, session: initial } = start('quarry-road', 'quarry.road');
-    const guide = guideFor('quarry.road', 'cut');
-    if (!guide?.standAt?.[0]) throw new Error('Missing Quarry guide');
-    const at = guide.standAt[0];
-    const before = dismiss(game, move(initial, at));
-    expect(guideApplies(guide, at, before.world.engine.lines)).toBe(true);
-    const slid = dismiss(game, play(game, before, guide.keys));
-    expect(guideApplies(guide, at, slid.world.engine.lines)).toBe(false);
-    expect(slid.story.quests['quarry.road']?.step).toBe(0);
-    expect(dismiss(game, play(game, slid, [...'7k5l7j'])).story.quests['quarry.road']?.step).toBe(1);
-  });
-  it('Enter at every cell of the Quarry gate guide clears the stage', () => {
-    const { game, session: initial } = start('quarry-road', 'quarry.road');
-    const route = entryFor('quarry-road').stage.solution;
-    const far = dismiss(game, play(game, initial, route.slice(0, -3)));
-    expect(far.story.quests['quarry.road']?.step).toBe(2);
-    const guide = guideFor('quarry.road', 'south');
-    expect(guide?.standAt?.length).toBeGreaterThan(0);
-    for (const at of guide?.standAt ?? []) {
-      expect(play(game, move(far, at), guide?.keys ?? []).world.status, `${at.line}:${at.col}`).toBe('cleared');
-    }
-  });
-  it('the Lowlands guide hops a stone, and $ clears from the jetty', () => {
-    const { game, session } = start('lowlands', 'lowlands.lighthouse');
-    // Wren first: the end of the path is her edge of the field.
-    const met = dismiss(game, play(game, session, ['e']));
-    expect(met.story.quests['lowlands.lighthouse']?.step).toBe(1);
-    const hopped = play(game, move(met, { line: 7, col: 13 }), guideFor('lowlands.lighthouse', 'cross')?.keys ?? []);
-    expect(hopped.world.engine.cursor).toEqual({ line: 7, col: 16 });
-    const crossed = play(game, hopped, ['w', '2', 'j', '2', 'e', '2', 'j', '2', 'b', '2', 'j', '3', 'e', 'l']);
-    expect(crossed.story.quests['lowlands.lighthouse']?.step).toBe(2);
-    // The door also needs the Scribe's note, read from the jetty beside it.
-    const cleared = play(game, move(crossed, { line: 14, col: 40 }), ['<CR>', '$']);
-    expect(cleared.world.status).toBe('cleared');
-  });
-  it('the Quarry river guide bridges from the bank onto the stairs', () => {
-    const { game, session } = start('quarry-road', 'quarry.road');
-    const route = entryFor('quarry-road').stage.solution;
-    const bank = dismiss(game, play(game, session, route.slice(0, route.indexOf('r') - 1)));
-    const river = guideFor('quarry.road', 'river');
-    expect(river?.standAt).toEqual([bank.world.engine.cursor]);
-    const bridge = play(game, bank, river?.keys ?? []);
-    expect(bridge.world.engine.lines[6]?.slice(15, 20)).toBe('=====');
-    expect(play(game, bridge, [...'4l']).story.quests['quarry.road']?.step).toBe(2);
+    expect(session.world.hearts).toBe(stage.hearts);
+    expect(session.world.turn + turnsOnFoot).toBeLessThanOrEqual(stage.parTurns + 1);
   });
 });

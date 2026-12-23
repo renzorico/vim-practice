@@ -78,7 +78,7 @@ it('dd at column 15 bumps because its landing is the drop', () => {
   expect(bumped.world.turn).toBe(east.world.turn);
 });
 it('frees Dot in the pit, then <C-r> deletes the ledge again and lands back at the start in six', () => {
-  const atDot = keys(start(), '3jddu26lj<CR>');
+  const atDot = keys(start(), '3jddu20lj<CR>');
   expect(atDot.queue[0]).toMatchObject({ dialogue: 'cut.dot' });
   const freed = dismiss(atDot);
   expect(freed.world.status).toBe('playing');
@@ -95,9 +95,9 @@ it('frees Dot in the pit, then <C-r> deletes the ledge again and lands back at t
   expect(ended.queue[0]).not.toMatchObject({ dialogue: 'cut.end' });
 });
 it('freeing Dot alone does not clear: the stage ends back at the start ledge', () => {
-  const freed = dismiss(keys(start(), '3jddu26lj<CR>'));
+  const freed = dismiss(keys(start(), '3jddu20lj<CR>'));
   expect(freed.world.status).toBe('playing');
-  expect(freed.world.engine.cursor).toEqual({ line: 6, col: 29 });
+  expect(freed.world.engine.cursor).toEqual({ line: 6, col: 23 });
 });
 it('walking east one step at a time dies', () => {
   let next = ledge();
@@ -127,15 +127,15 @@ it('lints and replays the best-known Cut solution', () => {
   const options = { learnedCommands: QUARRY_COMMANDS, flags: {} };
   expect(stageReplayIssue(replay, cut, cutLegend, options)).toBeNull();
 });
-it('3j26l<CR> dies on the three cage guards before Dot can be freed', () => {
+it('3j20l<CR> dies on the three cage guards before Dot can be freed', () => {
   // Assert death before Enter: Enter on the death panel is the session retry action.
-  const dead = keys(start(), '3j26l');
+  const dead = keys(start(), '3j20l');
   expect(dead.world.status).toBe('dead');
   expect(dead.world.hearts).toBe(0);
   expect(dead.lastEvents).toContainEqual({ type: 'player-died' });
   expect(dead.story.flags['cut.dot-free']).not.toBe(true);
   const replay = sessionSolver(dependencies);
-  const result = playKeys(replay, cut, cutLegend, { learnedCommands: QUARRY_COMMANDS, flags: {} }, parseKeys('3j26l<CR>'));
+  const result = playKeys(replay, cut, cutLegend, { learnedCommands: QUARRY_COMMANDS, flags: {} }, parseKeys('3j20l<CR>'));
   expect(result.events).toContainEqual({ type: 'player-died' });
   expect(result.state.flags['cut.dot-free']).not.toBe(true);
 });
@@ -148,39 +148,39 @@ it('x and r do nothing in the Cut', () => {
   }
 });
 it('the lower ledge: 2dd wipes both blots, u brings both rows back, and the stair takes you out with Dot', () => {
-  const back = controller.reduce(dismiss(keys(start(), '3jddu26lj<CR>')), '<C-r>');
+  const back = controller.reduce(dismiss(keys(start(), '3jddu20lj<CR>')), '<C-r>');
   const lower = keys(dismiss(back), '3j');
   expect(lower.queue[0]).toMatchObject({ dialogue: 'cut.lower' });
   const wiped = keys(dismiss(lower), '2dd');
   expect(allBlots(wiped)).toHaveLength(0);
   const restored = keys(wiped, 'u');
   expect(restored.world.engine.lines).toEqual(back.world.engine.lines);
-  const out = keys(keys(restored, '26lj'), '<CR>');
+  const out = keys(keys(restored, '20lj'), '<CR>');
   expect(out.world.turn).toBe(cut.parTurns);
   expect(out.world.hearts).toBe(3);
   expect(out.queue[0]).toMatchObject({ dialogue: 'cut.stair' });
   expect(dismiss(out).story.clearedStages).toContain('cut');
 });
 it('a plain dd on the lower ledge bumps (it would land on loose rock), and walking through is lethal', () => {
-  const back = dismiss(controller.reduce(dismiss(keys(start(), '3jddu26lj<CR>')), '<C-r>'));
+  const back = dismiss(controller.reduce(dismiss(keys(start(), '3jddu20lj<CR>')), '<C-r>'));
   const lower = dismiss(keys(back, '3j'));
   const bumped = keys(lower, 'dd');
   expect(bumped.world.turn).toBe(lower.world.turn);
   expect(bumped.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump' }));
-  expect(keys(lower, '26lj').world.status).toBe('dead');
+  expect(keys(lower, '20lj').world.status).toBe('dead');
 });
 it('a gate in the west wall keeps the lower room shut until Dot is out (Codex: no undo jump past the redo)', () => {
   const shut = keys(start(), '7j');
   expect(shut.world.engine.cursor.line).toBeLessThan(7);
-  expect(keys(start(), '7j2dd4kddu26lj<CR>u26lj<CR>').world.status).not.toBe('cleared');
-  const freed = dismiss(keys(start(), '3jddu26lj<CR>'));
+  expect(keys(start(), '7j2dd4kddu20lj<CR>u20lj<CR>').world.status).not.toBe('cleared');
+  const freed = dismiss(keys(start(), '3jddu20lj<CR>'));
   expect(freed.world.entities.some(entity => entity.id === 'west-gate')).toBe(false);
 });
 it('shortcuts Codex found are closed: e across rows is off, and walking through both lower blots is lethal', () => {
-  const pit = dismiss(keys(start(), '3jddu26lj<CR>'));
+  const pit = dismiss(keys(start(), '3jddu20lj<CR>'));
   expect(keys(pit, '8e').lastEvents).toContainEqual(expect.objectContaining({ type: 'engine-error', error: expect.objectContaining({ code: 'not-allowed' }) }));
   const back = dismiss(controller.reduce(pit, '<C-r>'));
-  expect(keys(dismiss(keys(back, '3j')), '26lj').world.status).toBe('dead');
+  expect(keys(dismiss(keys(back, '3j')), '20lj').world.status).toBe('dead');
 });
 
 it('a corridor blot chases every turn: par keeps three hearts; crawling down with j loses one, a slow l does not', () => {
@@ -189,10 +189,10 @@ it('a corridor blot chases every turn: par keeps three hearts; crawling down wit
   const par = toClear(play(cut.solution.join('')));
   expect(par.world.status).toBe('cleared');
   expect(par.world.hearts).toBe(cut.hearts);
-  const crawl = toClear(play('j2jddu26lj<CR><C-r>3j2ddu26lj<CR>'));
+  const crawl = toClear(play('j2jddu20lj<CR><C-r>3j2ddu20lj<CR>'));
   expect(crawl.world.status).toBe('cleared');
   expect(crawl.world.hearts).toBe(cut.hearts - 1);
-  const slowL = toClear(play('3jddul25lj<CR><C-r>3j2ddu26lj<CR>'));
+  const slowL = toClear(play('3jddul19lj<CR><C-r>3j2ddu20lj<CR>'));
   expect(slowL.world.status).toBe('cleared');
   expect(slowL.world.hearts).toBe(cut.hearts);
   expect(slowL.stageEntry.best?.cut).toEqual({ turns: cut.parTurns + 1, stars: 2 });

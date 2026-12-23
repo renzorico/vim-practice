@@ -406,11 +406,11 @@ it.each([true, false])('draws the three cage guards as a 3 px pile (reduced moti
   // The upper ledge's three guards (the lower ledge's two sit at rows 9 and 10, y 152 and 168).
   const upper = (image: { y: number }) => image.y < 120;
   const guards = fake.images.filter(image => image.texture.startsWith('field:blot') && upper(image));
-  expect(guards.map(image => [image.x, image.y])).toEqual([[472, 88], [469, 85], [466, 82]]);
+  expect(guards.map(image => [image.x, image.y])).toEqual([[376, 88], [373, 85], [370, 82]]);
   // Once the top two disappear, the remaining entity returns to the cell centre.
   scene.present({ ...initial, state: { ...state, entities: state.entities.filter(entity => !['guard-1', 'guard-2'].includes(entity.id)) } });
   const remaining = fake.images.filter(image => image.texture.startsWith('field:blot') && image.destroy.mock.calls.length === 0 && upper(image));
-  expect(remaining.map(image => [image.x, image.y])).toEqual([[472, 88]]);
+  expect(remaining.map(image => [image.x, image.y])).toEqual([[376, 88]]);
 });
 it('keeps the deleted cage guards piled during their burst', () => {
   const sim = createWorldSim(createEngine());
@@ -421,7 +421,7 @@ it('keeps the deleted cage guards piled during their burst', () => {
   const deleted = sim.step(sim.step(before, 'd', cut, cutLegend, options).state, 'd', cut, cutLegend, options);
   scene.present({ ...initial, ...deleted });
   const guards = fake.images.filter(image => image.texture.startsWith('field:blot') && image.destroy.mock.calls.length === 0 && image.y < 120);
-  expect(guards.map(image => [image.x, image.y])).toEqual([[472, 88], [469, 85], [466, 82]]);
+  expect(guards.map(image => [image.x, image.y])).toEqual([[376, 88], [373, 85], [370, 82]]);
   const clock = fake.tween.mock.calls.at(-1)?.[0];
   clock.targets.value = 0.5; clock.onUpdate();
   for (const guard of guards) expect(guard.alpha).toBeLessThan(1);
@@ -1683,11 +1683,11 @@ it('marks an explicit on-screen person above their head, keeping stand cells sep
   const elder = state.entities.find(entity => entity.id === 'elder');
   expect(elder).toBeDefined();
   const initial = { state, stage, legend, events: [], showSource: false,
-    objectiveTarget: { line: 4, col: 6 }, objectiveEntity: 'elder' };
+    objectiveTarget: { line: 4, col: 5 }, objectiveEntity: 'elder' };
   const scene = new FieldScene(initial, true); scene.create();
   const bubble = fake.images.find(image => image.texture.startsWith('guidance:person:'));
   expect(bubble?.visible).toBe(true);
-  expect(bubble?.x).toBe(6 * 16 + 8); expect(bubble?.y).toBe(3 * 16 + 8 - 16);
+  expect(bubble?.x).toBe(5 * 16 + 8); expect(bubble?.y).toBe(3 * 16 + 8 - 16);
   expect(fake.images.filter(image => image.visible && image.texture.startsWith('guidance:arrow:'))).toHaveLength(0);
   const { objectiveEntity: _person, ...withoutPerson } = initial;
   scene.present(withoutPerson);
