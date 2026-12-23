@@ -82,8 +82,9 @@ const HAZARD_SHADE = 0x1b2a3a;
 const DUST_DURATION_MS = 60;
 const TRAIL_ALPHAS = [0.35, 0.25, 0.15] as const;
 
-/** The Reading Room keeps its shape: only chains and brackets slide when a row gets shorter. */
-const READING_FIXED: ReadonlySet<string> = new Set(['reading-floor', 'reading-bare', 'reading-post']);
+/** Rooms that keep their shape: the ground and end posts stay still when a row gets shorter; only things slide. */
+const FIXED_GROUND: Readonly<Record<string, ReadonlySet<string>>> = {
+  reading: new Set(['reading-floor', 'reading-bare', 'reading-post']), jetty: new Set(['boards', 'boards-bare', 'pier-post']) };
 
 export class FieldScene extends Phaser.Scene {
   private frame: FieldFrame;
@@ -631,7 +632,7 @@ export class FieldScene extends Phaser.Scene {
     for (const [offset, char] of [...this.deletion.junk].entries()) {
       const at = { line: this.deletion.line, col: this.deletion.col + offset };
       this.junk.push({ at,
-        image: this.add.image(center(at.col), center(at.line), this.texture(frame.stage.id === 'notary' ? frame.legend.tiles.find(tile => tile.char === char)?.sprite ?? 'unknown' : frame.stage.id === 'reading' ? char === 'c' ? 'chain' : char === '(' ? 'shackle-open-left' : 'shackle-open-right' : frame.stage.id === 'stacks' ? char === 'd' ? 'library-dust' : 'shelf-gap' : char === 'c' ? 'crates' : 'nets')).setDepth(3),
+        image: this.add.image(center(at.col), center(at.line), this.texture(frame.stage.id === 'notary' ? frame.legend.tiles.find(tile => tile.char === char)?.sprite ?? 'unknown' : frame.stage.id === 'reading' ? char === 'c' ? 'chain' : char === '(' ? 'shackle-open-left' : 'shackle-open-right' : frame.stage.id === 'stacks' ? char === 'd' ? 'library-dust' : 'shelf-gap' : char === 'c' ? 'crates' : char === ',' ? 'cargo-rope' : 'nets')).setDepth(3),
         splash: this.add.image(center(at.col), center(at.line) + 5, this.texture(frame.stage.id === 'notary' ? /^w+$/.test(this.deletion.junk) ? 'wax-melt' : 'lock-shards' : frame.stage.id === 'reading' ? 'chain-clatter' : frame.stage.id === 'stacks' ? 'dust-puff' : 'splash')).setDepth(3).setAlpha(0),
       });
     }
@@ -791,7 +792,7 @@ export class FieldScene extends Phaser.Scene {
       const variant = sprite === 'blank' ? blankEdges(this.frame.state.engine.lines, line, col)
         : (sprite === 'port-water' || sprite === 'water' || sprite === 'river' || sprite === 'chasm' || sprite === 'fake') ? (this.reducedMotion ? 0 : this.idleFrame)
         : sprite === 'book' ? ((line * 73856093 ^ col * 19349663) >>> 0) % 3
-        : (sprite === 'cave-floor' || sprite === 'boards' || sprite === 'grass' || sprite === 'dirt' || sprite === 'branch' || sprite === 'moss' || sprite === 'warehouse-floor' || sprite === 'customs-floor' || sprite === 'counter-floor' || sprite === 'vault-floor') ? ((line * 73856093 ^ col * 19349663) >>> 0) % 2 : 0;
+        : (sprite === 'cave-floor' || sprite === 'boards' || sprite === 'boards-bare' || sprite === 'grass' || sprite === 'dirt' || sprite === 'branch' || sprite === 'moss' || sprite === 'warehouse-floor' || sprite === 'customs-floor' || sprite === 'counter-floor' || sprite === 'vault-floor') ? ((line * 73856093 ^ col * 19349663) >>> 0) % 2 : 0;
       const definition = tileAt(this.frame.state.engine.lines, { line, col }, this.frame.legend);
       const group = terrainGroup(definition);
       const building = !this.frame.showSource ? buildingAt(this.buildings, line, col) : undefined;
@@ -802,7 +803,7 @@ export class FieldScene extends Phaser.Scene {
         : sprite === 'tree' && !this.frame.showSource ? this.pixelTexture(`village:tree:${this.frame.stage.world}:${mask}:${crown}`,
           () => treeArt(this.frame.stage.world, mask, crown))
         : replacesGround(definition) ? this.groundTexture(line, col, definition)
-        : group === 'paper' && !['stacks', 'reading'].includes(this.frame.stage.id) ? this.missingTexture(line, col) : this.texture(sprite, variant);
+        : group === 'paper' && !['stacks', 'reading', 'jetty'].includes(this.frame.stage.id) ? this.missingTexture(line, col) : this.texture(sprite, variant);
       live.add(key);
       const cell = this.cells.get(key);
       if (cell) {
@@ -912,7 +913,7 @@ export class FieldScene extends Phaser.Scene {
         const sprite = cell?.sprite ?? '';
         const banks = sprite === 'chasm' ? chasmBanks(state.engine.lines, at, legend) : undefined;
         const base = `terrain:${banks ? `chasm-${banks.join(',')}:` : ''}${edges.group === 'object' ? sprite : ''}:${stage.world}:${edges.group}:${edges.mask}:${edges.shore}:${Number(edges.cast)}:${Number(edges.posts)}:${variant}`;
-        const custom = !this.frame.showSource && (sprite === 'tree' || sprite === 'shelf-empty' || sprite === 'reading-bare' || buildingAt(this.buildings, line, col) !== undefined);
+        const custom = !this.frame.showSource && (sprite === 'tree' || sprite === 'shelf-empty' || sprite === 'reading-bare' || sprite === 'boards-bare' || buildingAt(this.buildings, line, col) !== undefined);
         const art = (phase: number): readonly PixelRect[] => custom ? [] : [...(banks ? chasmArt(banks) : []), ...terrainArt(edges, stage.world, variant, false, phase, sprite === 'chasm'),
           ...(edges.group === 'object' ? outlineArt(SPRITES[sprite], WORLD_PALETTES[stage.world].ink, phase) : [])];
         const first = this.pixelTexture(custom ? 'village:clear' : `${base}:0`, () => art(0));
@@ -1297,7 +1298,7 @@ export class FieldScene extends Phaser.Scene {
         }
         for (const [key, cell] of this.cells) {
           const col = Number(key.split(':')[1]);
-          if (cell.line !== this.deletion.line || col < this.deletion.col || READING_FIXED.has(cell.sprite)) continue;
+          if (cell.line !== this.deletion.line || col < this.deletion.col || FIXED_GROUND[this.frame.stage.id]?.has(cell.sprite)) continue;
           const x = center(col + this.deletion.junk.length * (1 - slide));
           cell.tile.setPosition(x, center(cell.line));
           cell.glyph.setPosition(x, center(cell.line));

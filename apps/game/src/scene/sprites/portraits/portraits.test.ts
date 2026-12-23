@@ -131,6 +131,7 @@ const ORIGINAL_COUNTS: Readonly<Record<string, number>> = {
   "shelf-bottom": 1,
   "counter-end": 1,
   "boards": 2,
+  "boards-bare": 2,
   "port-water": 2,
   "pier-post": 1,
   "port-ladder": 1,

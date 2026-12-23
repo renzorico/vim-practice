@@ -25,38 +25,48 @@
       "kind": "main",
       "steps": [
         {
-          "id": "bitt",
-          "objective": "Talk to Bitt, next to you: `Enter`.",
+          "id": "first",
+          "objective": "Clear the marked pile.",
           "completeWhen": {
             "type": "flag",
-            "flag": "jetty.met-bitt",
+            "flag": "jetty.row-1",
             "value": true
           },
           "then": []
         },
         {
-          "id": "clear",
-          "objective": "Clear both piles: just past each one, `db`.",
+          "id": "second",
+          "objective": "Clear the marked pile the same way.",
           "completeWhen": {
             "type": "flag",
-            "flag": "jetty.clear",
+            "flag": "jetty.row-2",
             "value": true
           },
           "then": []
         },
         {
-          "id": "quay",
-          "objective": "Clear the quay by Ream: from the plank past the piles, `5db`.",
+          "id": "third",
+          "objective": "Clear the marked pile the same way.",
           "completeWhen": {
             "type": "flag",
-            "flag": "jetty.quay",
+            "flag": "jetty.row-3",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "row",
+          "objective": "Clear the whole marked row.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "jetty.row-4",
             "value": true
           },
           "then": []
         },
         {
           "id": "ream",
-          "objective": "Climb to Ream, then talk: `Enter`.",
+          "objective": "Talk to Ream: next to Ream, `Enter`.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "jetty"
@@ -71,43 +81,32 @@
       "id": "jetty.intro",
       "lines": [
         {
-          "speaker": "system",
-          "text": "Copper Port. You need the quay, but crates and\nnets block the whole jetty."
-        },
-        {
-          "speaker": "system",
-          "text": "Bitt, the dockhand, is next to you.\nPress `Enter` to talk."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "jetty.bitt-ask",
-      "lines": [
-        {
           "speaker": "npc",
-          "text": "First ferry in a month, and they dumped the\ncargo on my jetty. My cart can't roll over it.",
-          "name": "Bitt"
+          "name": "Bitt",
+          "text": "I'm Bitt. The ferry dumped its cargo all over\nmy jetty: nets, crates, rope."
         },
         {
           "speaker": "npc",
-          "text": "Mind the boards, they're nailed down. Only the\npiles come off.",
-          "name": "Bitt"
+          "name": "Bitt",
+          "text": "Clear it, and Ream will let you through.\nThe planks are nailed down, so they stay."
         },
         {
           "speaker": "system",
-          "text": "Stand on the plank just past a pile.\nPress `db`: the pile goes, the boards close up."
+          "text": "To Vim, each pile is one word.\n`d` deletes. The key after it says how far."
+        },
+        {
+          "speaker": "system",
+          "text": "`b` goes back to the start of a word, so `db`\ndeletes the word behind you."
+        },
+        {
+          "speaker": "system",
+          "text": "Press `j`: you stand just past the first pile.\nThen press `db`."
         }
       ],
       "then": [
         {
           "type": "set-flag",
           "flag": "jetty.asked",
-          "value": true
-        },
-        {
-          "type": "set-flag",
-          "flag": "jetty.bitt-settled",
           "value": true
         }
       ]
@@ -117,12 +116,8 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "Don't stop at the first pile. There are two.",
-          "name": "Bitt"
-        },
-        {
-          "speaker": "system",
-          "text": "Stand just past a pile. Press `db`."
+          "name": "Bitt",
+          "text": "Stand just past a pile, on its right.\nThen `db`. Over the side it goes."
         }
       ],
       "then": []
@@ -131,17 +126,17 @@
       "id": "jetty.again",
       "lines": [
         {
-          "speaker": "scribe",
-          "text": "Page 4. He drew Copper Port himself, badly: the\nships are bananas. I kept it. Just that one."
-        },
-        {
           "speaker": "npc",
-          "text": "Again! ...again.",
-          "name": "Dot"
+          "name": "Dot",
+          "text": "Again! ...again."
         },
         {
           "speaker": "system",
-          "text": "After one `db`, press `b`. Then `.` repeats\nthe `db` on the next pile."
+          "text": "Step down with `j`, just past the next pile,\nand press `db` again."
+        },
+        {
+          "speaker": "system",
+          "text": "Or press `.`: it repeats your last change."
         }
       ],
       "then": [
@@ -153,48 +148,41 @@
       ]
     },
     {
-      "id": "jetty.clear",
+      "id": "jetty.count",
       "lines": [
         {
           "speaker": "system",
-          "text": "The last of it goes over the side.\nThe boards run clear from cart to post."
+          "text": "The last row is three words side by side: nets,\nrope, crates. One `db` takes only one of them."
         },
         {
-          "speaker": "npc",
-          "text": "Thirteen planks, end to end. Ha!\nUp the ladder. Ream's at the top.",
-          "name": "Bitt"
-        },
+          "speaker": "system",
+          "text": "A number in front counts words. Stand just past\nthe row and press `3db`: all three go at once."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "jetty.clear",
+      "lines": [
         {
           "speaker": "npc",
           "name": "Bitt",
-          "text": "Mind the middle rung: a blot clings to it.\nOn the ladder `2k` climbs past; `2 Ctrl-u` too."
+          "text": "Every plank clear. Ha!\nGo and tell Ream."
+        },
+        {
+          "speaker": "scribe",
+          "text": "Page 4. He drew Copper Port himself, badly: the\nships are bananas. I kept it. Just that one."
         }
       ],
-      "then": [
-        {
-          "type": "set-flag",
-          "flag": "jetty.clear",
-          "value": true
-        },
-        {
-          "type": "set-flag",
-          "flag": "jetty.asked",
-          "value": true
-        },
-        {
-          "type": "set-flag",
-          "flag": "jetty.bitt-settled",
-          "value": true
-        }
-      ]
+      "then": []
     },
     {
       "id": "jetty.bitt-done",
       "lines": [
         {
           "speaker": "npc",
-          "text": "Go on. The quay's up the ladder.",
-          "name": "Bitt"
+          "name": "Bitt",
+          "text": "Go on. Ream's waiting for you."
         }
       ],
       "then": []
@@ -204,8 +192,8 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "Quartermaster. Nothing reaches my\nwarehouse while that jetty's blocked.",
-          "name": "Ream"
+          "name": "Ream",
+          "text": "I run the warehouse. Nothing reaches it while\nthat jetty's blocked."
         }
       ],
       "then": []
@@ -228,44 +216,6 @@
         {
           "type": "set-flag",
           "flag": "jetty.through",
-          "value": true
-        }
-      ]
-    },
-    {
-      "id": "jetty.ream-ask",
-      "lines": [
-        {
-          "speaker": "npc",
-          "name": "Ream",
-          "text": "Clear already? Bitt's waving at you from the\ncart. He'll want to thank you first."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "jetty.quay-ask",
-      "lines": [
-        {
-          "speaker": "npc",
-          "name": "Ream",
-          "text": "And my quay's piled up, five lots by the\nladder. From past them, `5db` takes the lot."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "jetty.quay-clear",
-      "lines": [
-        {
-          "speaker": "system",
-          "text": "The quay runs clear to Ream's post."
-        }
-      ],
-      "then": [
-        {
-          "type": "set-flag",
-          "flag": "jetty.quay",
           "value": true
         }
       ]
@@ -302,19 +252,212 @@
       ]
     },
     {
-      "id": "jetty.bitt-ask",
+      "id": "jetty.row-1",
       "when": {
         "type": "trigger",
-        "trigger": "jetty.talk-bitt"
+        "trigger": "jetty.row-1"
       },
-      "once": false,
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "jetty.row-1",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "jetty.row-2",
+      "when": {
+        "type": "trigger",
+        "trigger": "jetty.row-2"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "jetty.row-2",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "jetty.row-3",
+      "when": {
+        "type": "trigger",
+        "trigger": "jetty.row-3"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "jetty.row-3",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "jetty.row-4",
+      "when": {
+        "type": "trigger",
+        "trigger": "jetty.row-4"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "jetty.row-4",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "jetty.two-row-1",
+      "when": {
+        "type": "flag",
+        "flag": "jetty.row-1",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "jetty.two",
+          "value": true
+        }
+      ],
+      "onlyIf": "jetty.row-2"
+    },
+    {
+      "id": "jetty.two-row-2",
+      "when": {
+        "type": "flag",
+        "flag": "jetty.row-2",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "jetty.two",
+          "value": true
+        }
+      ],
+      "onlyIf": "jetty.row-1"
+    },
+    {
+      "id": "jetty.three-two",
+      "when": {
+        "type": "flag",
+        "flag": "jetty.two",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "jetty.three",
+          "value": true
+        }
+      ],
+      "onlyIf": "jetty.row-3"
+    },
+    {
+      "id": "jetty.three-row-3",
+      "when": {
+        "type": "flag",
+        "flag": "jetty.row-3",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "jetty.three",
+          "value": true
+        }
+      ],
+      "onlyIf": "jetty.two"
+    },
+    {
+      "id": "jetty.done-three",
+      "when": {
+        "type": "flag",
+        "flag": "jetty.three",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "jetty.done",
+          "value": true
+        }
+      ],
+      "onlyIf": "jetty.row-4"
+    },
+    {
+      "id": "jetty.done-row-4",
+      "when": {
+        "type": "flag",
+        "flag": "jetty.row-4",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "jetty.done",
+          "value": true
+        }
+      ],
+      "onlyIf": "jetty.three"
+    },
+    {
+      "id": "jetty.again",
+      "when": {
+        "type": "trigger",
+        "trigger": "jetty.row-1"
+      },
+      "once": true,
       "then": [
         {
           "type": "dialogue",
-          "dialogue": "jetty.bitt-ask"
+          "dialogue": "jetty.again"
         }
       ],
-      "unless": "jetty.bitt-settled"
+      "unless": "jetty.row-2"
+    },
+    {
+      "id": "jetty.count",
+      "when": {
+        "type": "flag",
+        "flag": "jetty.three",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "jetty.count"
+        }
+      ],
+      "unless": "jetty.row-4"
+    },
+    {
+      "id": "jetty.clear",
+      "when": {
+        "type": "flag",
+        "flag": "jetty.done",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "jetty.clear"
+        }
+      ]
     },
     {
       "id": "jetty.bitt-wait",
@@ -329,52 +472,7 @@
           "dialogue": "jetty.bitt-wait"
         }
       ],
-      "onlyIf": "jetty.asked",
-      "unless": "jetty.clear"
-    },
-    {
-      "id": "jetty.again-nets",
-      "when": {
-        "type": "trigger",
-        "trigger": "jetty.nets-gone"
-      },
-      "once": false,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "jetty.again"
-        }
-      ],
-      "unless": "jetty.knows-dot"
-    },
-    {
-      "id": "jetty.again-crates",
-      "when": {
-        "type": "trigger",
-        "trigger": "jetty.crates-gone"
-      },
-      "once": false,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "jetty.again"
-        }
-      ],
-      "unless": "jetty.knows-dot"
-    },
-    {
-      "id": "jetty.clear",
-      "when": {
-        "type": "trigger",
-        "trigger": "jetty.clear"
-      },
-      "once": true,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "jetty.clear"
-        }
-      ]
+      "unless": "jetty.done"
     },
     {
       "id": "jetty.bitt-done",
@@ -389,7 +487,7 @@
           "dialogue": "jetty.bitt-done"
         }
       ],
-      "onlyIf": "jetty.clear"
+      "onlyIf": "jetty.done"
     },
     {
       "id": "jetty.ream-wait",
@@ -404,70 +502,7 @@
           "dialogue": "jetty.ream-wait"
         }
       ],
-      "unless": "jetty.clear"
-    },
-    {
-      "id": "jetty.met-bitt",
-      "when": {
-        "type": "trigger",
-        "trigger": "jetty.talk-bitt"
-      },
-      "once": true,
-      "then": [
-        {
-          "type": "set-flag",
-          "flag": "jetty.met-bitt",
-          "value": true
-        }
-      ]
-    },
-    {
-      "id": "jetty.ready-after-clear",
-      "when": {
-        "type": "trigger",
-        "trigger": "jetty.clear"
-      },
-      "once": true,
-      "then": [
-        {
-          "type": "set-flag",
-          "flag": "jetty.ready",
-          "value": true
-        }
-      ],
-      "onlyIf": "jetty.met-bitt"
-    },
-    {
-      "id": "jetty.ready-after-ask",
-      "when": {
-        "type": "trigger",
-        "trigger": "jetty.talk-bitt"
-      },
-      "once": true,
-      "then": [
-        {
-          "type": "set-flag",
-          "flag": "jetty.ready",
-          "value": true
-        }
-      ],
-      "onlyIf": "jetty.clear"
-    },
-    {
-      "id": "jetty.ream-ask",
-      "when": {
-        "type": "trigger",
-        "trigger": "jetty.talk-ream"
-      },
-      "once": false,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "jetty.ream-ask"
-        }
-      ],
-      "onlyIf": "jetty.clear",
-      "unless": "jetty.ready"
+      "unless": "jetty.done"
     },
     {
       "id": "jetty.ream-through",
@@ -482,7 +517,7 @@
           "dialogue": "jetty.ream-through"
         }
       ],
-      "onlyIf": "jetty.quay"
+      "onlyIf": "jetty.done"
     },
     {
       "id": "jetty.end",
@@ -497,36 +532,6 @@
           "cutscene": "jetty.end"
         }
       ]
-    },
-    {
-      "id": "jetty.quay-clear",
-      "when": {
-        "type": "trigger",
-        "trigger": "jetty.quay-clear"
-      },
-      "once": true,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "jetty.quay-clear"
-        }
-      ]
-    },
-    {
-      "id": "jetty.quay-ask",
-      "when": {
-        "type": "trigger",
-        "trigger": "jetty.talk-ream"
-      },
-      "once": false,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "jetty.quay-ask"
-        }
-      ],
-      "onlyIf": "jetty.ready",
-      "unless": "jetty.quay"
     }
   ]
 }

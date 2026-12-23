@@ -46,7 +46,7 @@ export const GUIDES: Readonly<Record<string, Readonly<Record<string, Guide>>>> =
   'quarry.mason': { mason: use('4dd', 'j', '.') },
   'wordwood.ferry': { canopy: use('fH'), down: use('t@', ';'), knots: use('3f*'), lift: use('t@', '<CR>') },
   'wordwood.glades': { floor: use('G'), lamp: use('{'), rope: use('gg'), gate: use('G') },
-  'port.jetty': { bitt: guide(['<CR>']), ream: guide(['<CR>']) },
+  'port.jetty': { ream: guide(['<CR>']) },
   'port.warehouse': { ream: guide(['<CR>']) },
   'port.customs': { tare: guide(['<CR>']) },
   'library.stacks': { quire: guide(['<CR>']) },

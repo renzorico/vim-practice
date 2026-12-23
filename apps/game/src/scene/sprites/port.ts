@@ -37,7 +37,7 @@ export const CRATES = art((x, y) => {
   return (x - left) % 7 === y % 8 ? 'B' : 'C';
 });
 export const NETS = art((x, y) => {
-  if (y < 4 || y < 8 && (x < 3 || x > 12)) return 'V';
+  if (y < 4 || y < 8 && (x < 3 || x > 12)) return '.';
   if ((y === 7 && x % 6 < 2) || (y === 12 && x % 7 < 2)) return 'c';
   return (x + y) % 5 === 0 || (x - y + 20) % 5 === 0 ? 'N' : 'K';
 });

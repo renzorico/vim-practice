@@ -3,6 +3,16 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-23 · The Jetty, a dock instead of a strip
+**Who:** Opus (design, build). Second stage with the shape Renzo disliked in the Reading Room.
+
+- The 31 by 4 strip in a sea of water is now a 19 by 9 dock that fits the screen. One pile per row, `j` between rows.
+- One idea per row: `db`, `.` twice, then a row of three words for `3db`. Bitt teaches it in the first lines.
+- The second quay, the ladder and its blot are gone. Rope is drawn as rope. The planks stay still when a pile goes.
+- Par is 8, by counting: four rows need four moves and four deletes.
+- Found on the way: working from the bottom up, Bitt stood on the only way back to the first pile. Bitt moved.
+- Agentic lesson: a test that plays the rows in the wrong order finds the dead end that the solution never meets.
+
 ## 2026-12-23 · The Reading Room, one screen instead of a corridor
 **Who:** Opus (design, build). Renzo: "too long in the x-axis and almost nothing occupying the whole screen".
 

@@ -27,14 +27,6 @@
       "label": "pier end"
     },
     {
-      "char": "H",
-      "kind": "object",
-      "sprite": "ladder",
-      "walkable": true,
-      "fixed": true,
-      "label": "ladder"
-    },
-    {
       "char": "~",
       "kind": "barrier",
       "sprite": "water",
@@ -70,10 +62,10 @@
     {
       "char": ",",
       "kind": "barrier",
-      "sprite": "nets",
+      "sprite": "cargo-rope",
       "walkable": false,
       "fixed": false,
-      "label": "loose rope"
+      "label": "rope"
     }
   ]
 }

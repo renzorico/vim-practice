@@ -553,15 +553,15 @@ it.each([false, true])('scrolls exactly half the 24-row window with no arc (redu
   expect(fake.centerOn).toHaveBeenLastCalledWith(72, 24 * 16);
 });
 
-it.each([false, true])('tips Jetty junk, splashes, then slides the row and actors (reduced motion: %s)', async reducedMotion => {
+it.each([false, true])('tips Jetty junk, splashes, and leaves the planks and the end post where they were (reduced motion: %s)', async reducedMotion => {
   const { jetty, portLegend } = await import('../play2/content.js');
   const { PORT_COMMANDS } = await import('../play2/session.js');
   const sim = createWorldSim(createEngine());
   const options = { learnedCommands: PORT_COMMANDS, flags: {} };
-  const before = playKeys(sim, jetty, portLegend, options, ['b']).state;
+  const before = playKeys(sim, jetty, portLegend, options, ['j']).state;
   const initial = { state: before, stage: jetty, legend: portLegend, events: [], showSource: true };
   const scene = new FieldScene(initial, reducedMotion); scene.create();
-  for (const sprite of ['port-water', 'port-ladder', 'boards', 'boards:1', 'pier-post', 'warehouse', 'crates', 'nets', 'bitt', 'ream', 'cart']) {
+  for (const sprite of ['port-water', 'boards', 'boards:1', 'pier-post', 'warehouse', 'crates', 'nets', 'bitt', 'ream', 'cart']) {
     expect(fake.images.some(image => image.texture === `field:${sprite}`), sprite).toBe(true);
   }
   const pending = sim.step(before, 'd', jetty, portLegend, options);
@@ -571,40 +571,33 @@ it.each([false, true])('tips Jetty junk, splashes, then slides the row and actor
   const junk = fake.images.filter(image => image.texture === 'field:nets' && image.depth === 3);
   const splashes = fake.images.filter(image => image.texture === 'field:splash');
   const player = fake.images.find(image => image.texture === 'field:player:7');
-  const post = fake.images.find(image => image.texture === 'field:pier-post' && image.x === (reducedMotion ? 23 : 29) * 16 + 8 && image.y === 56);
+  const post = fake.images.find(image => image.texture === 'field:pier-post' && image.x === 18 * 16 + 8 && image.y === 40);
   if (reducedMotion) {
     expect(fake.tween).not.toHaveBeenCalled();
     expect(junk).toHaveLength(0);
   } else {
-    expect(junk).toHaveLength(6);
-    expect(splashes).toHaveLength(6);
+    expect(junk).toHaveLength(3);
+    expect(splashes).toHaveLength(3);
     const clock = fake.tween.mock.calls.at(-1)?.[0];
     expect(clock.duration).toBeLessThanOrEqual(180);
-    expect(player?.x).toBe(20 * 16 + 8);
-    expect(post?.x).toBe(29 * 16 + 8);
-    const movingBitt = fake.images.filter(image => image.texture === 'field:bitt' && !image.destroy.mock.calls.length)[0];
-    expect(movingBitt?.x).toBe(28 * 16 + 8);
+    expect(player?.x).toBe(17 * 16 + 8);
+    expect(post?.x).toBe(18 * 16 + 8);
     clock.targets.value = 0.2; clock.onUpdate();
-    expect(junk[0]?.y).toBeGreaterThan(56);
+    expect(junk[0]?.y).toBeGreaterThan(40);
     expect(junk[0]?.alpha).toBeLessThan(1);
     expect(splashes[0]?.alpha).toBeGreaterThan(0);
-    expect(player?.x).toBe(20 * 16 + 8);
+    expect(player?.x).toBe(17 * 16 + 8);
     clock.targets.value = 0.7; clock.onUpdate();
     expect(junk[0]?.alpha).toBe(0);
     expect(player?.x).toBeGreaterThan(14 * 16 + 8);
-    expect(player?.x).toBeLessThan(20 * 16 + 8);
-    expect(player?.y).toBe(56);
-    expect(post?.x).toBeGreaterThan(23 * 16 + 8);
-    expect(post?.x).toBeLessThan(29 * 16 + 8);
-    expect(movingBitt?.x).toBeGreaterThan(22 * 16 + 8);
-    expect(movingBitt?.x).toBeLessThan(28 * 16 + 8);
+    expect(player?.x).toBeLessThan(17 * 16 + 8);
+    expect(player?.y).toBe(40);
+    expect(post?.x).toBe(18 * 16 + 8);
     scene.finish();
     for (const image of [...junk, ...splashes]) expect(image.destroy).toHaveBeenCalledOnce();
   }
   expect(player?.x).toBe(14 * 16 + 8);
-  expect(post?.x).toBe(23 * 16 + 8);
-  const bitt = fake.images.filter(image => image.texture === 'field:bitt' && image.destroy.mock.calls.length === 0);
-  expect(bitt.map(image => image.x)).toEqual([22 * 16 + 8]);
+  expect(post?.x).toBe(18 * 16 + 8);
   for (const tile of fake.images.filter(image => image.texture.startsWith('field:boards') && !image.destroy.mock.calls.length)) {
     expect(tile.x % 16).toBe(8);
   }
@@ -1728,7 +1721,7 @@ it('bounds Margin texture creation, reuses all walking shapes, and restores sour
   const initial = { state, stage, legend, events: [], showSource: false };
   const scene = new FieldScene(initial, false); scene.create();
   // Includes glyphs, finite terrain masks, ten player frames/outlines, glows and surroundings.
-  // 621 today, one per registered sprite frame among them; a texture per cell would add hundreds.
+  // 622 today, one per registered sprite frame among them; a texture per cell would add hundreds.
   expect(fake.textures.size).toBeLessThanOrEqual(630);
   const textures = new Set(fake.textures);
   const erased = fake.images.find(image => image.texture === 'village:erased:0');
