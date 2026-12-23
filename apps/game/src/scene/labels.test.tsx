@@ -52,7 +52,7 @@ const standing = (id: string, cursor: Position): WorldState => {
   const state = sim.init(stage, legend, { learnedCommands: [], flags: {} });
   return { ...state, engine: { ...state.engine, cursor } };
 };
-it.each([['quarry-road', { line: 1, col: 23 }, 'Enter: go south'], ['canopy', { line: 7, col: 27 }, 'Enter: take lift']] as const)(
+it.each([['quarry-road', { line: 1, col: 23 }, 'Enter: go south'], ['canopy', { line: 11, col: 19 }, 'Enter: take lift']] as const)(
   '%s: says what Enter does beside the exit', (id, cursor, text) => {
     const { stage } = entry(id);
     const state = standing(id, cursor);

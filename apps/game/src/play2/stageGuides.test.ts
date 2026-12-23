@@ -52,7 +52,7 @@ function playAsTold(stageId: string, questId: string): { readonly session: Sessi
   return { session, told };
 }
 
-for (const [stage, quest] of [['warehouse', 'port.warehouse'], ['customs', 'port.customs'], ['counter', 'port.counterfeiter'], ['gates', 'wordwood.gates'], ['jetty', 'port.jetty'], ['stacks', 'library.stacks'], ['reading', 'library.reading'], ['archive', 'library.archive'], ['shaft', 'quarry.mason'], ['notary', 'library.notary'], ['mouth', 'caves.mouth'], ['gallery', 'caves.gallery'], ['marked', 'caves.marked'], ['labyrinth', 'caves.labyrinth']] as const) {
+for (const [stage, quest] of [['warehouse', 'port.warehouse'], ['customs', 'port.customs'], ['counter', 'port.counterfeiter'], ['canopy', 'wordwood.ferry'], ['glades', 'wordwood.glades'], ['gates', 'wordwood.gates'], ['jetty', 'port.jetty'], ['stacks', 'library.stacks'], ['reading', 'library.reading'], ['archive', 'library.archive'], ['shaft', 'quarry.mason'], ['notary', 'library.notary'], ['mouth', 'caves.mouth'], ['gallery', 'caves.gallery'], ['marked', 'caves.marked'], ['labyrinth', 'caves.labyrinth']] as const) {
   it(`${stage}: doing only what the screen says clears it`, () => {
     const { session, told } = playAsTold(stage, quest);
     expect(session.world.status, told.join('\n')).toBe('cleared');

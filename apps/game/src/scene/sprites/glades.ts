@@ -30,6 +30,9 @@ export const CLEARING = art(surface((x, y) => {
   if ((x === 2 && y === 3) || (x === 13 && y === 12)) return 'w';
   return (x * 7 + y * 11) % 19 < 3 ? 'a' : 'L';
 }));
+/** The rest of a glade: an empty row has no cell there, so nobody can stand on it. */
+export const GLADE_GRASS = art(...[0, 1].map(seed => surface((x, y) =>
+  grain(x >> 1, y >> 2, seed + 21) < 9 && y % 4 < 2 ? 'a' : 'L')));
 export const PILCROW = CHARACTER_FIELDS.pilcrow;
 export const ROPE = art(surface((x, y) => {
   if ((x - 8) ** 2 + (y - 3) ** 2 < 10) return x === 8 ? 'k' : 'O';

@@ -24,8 +24,17 @@
       "kind": "main",
       "steps": [
         {
-          "id": "canopy",
-          "objective": "Cross the cut bridges: `fH` jumps to the next ladder.",
+          "id": "ladder",
+          "objective": "Jump to the rope ladder and climb down.",
+          "completeWhen": {
+            "type": "trigger",
+            "trigger": "canopy.tier-b"
+          },
+          "then": []
+        },
+        {
+          "id": "back",
+          "objective": "Jump back to the ladder on the left.",
           "completeWhen": {
             "type": "trigger",
             "trigger": "canopy.tier-c"
@@ -33,26 +42,35 @@
           "then": []
         },
         {
-          "id": "down",
-          "objective": "To the broken lift: `t@` short of the thorns, `2j`, `;` again.",
+          "id": "thorns",
+          "objective": "Stop just short of the thorns, then climb down.",
           "completeWhen": {
             "type": "trigger",
-            "trigger": "canopy.knots"
+            "trigger": "canopy.tier-d"
           },
           "then": []
         },
         {
-          "id": "knots",
-          "objective": "Past the broken lift: down the ladder, `3f*` to the third knot, down again.",
+          "id": "again",
+          "objective": "Thorns again: repeat the same jump.",
           "completeWhen": {
             "type": "trigger",
-            "trigger": "canopy.knots-down"
+            "trigger": "canopy.tier-e"
+          },
+          "then": []
+        },
+        {
+          "id": "return",
+          "objective": "Repeat it the other way, and climb down.",
+          "completeWhen": {
+            "type": "trigger",
+            "trigger": "canopy.tier-f"
           },
           "then": []
         },
         {
           "id": "lift",
-          "objective": "Ride the lift: `t@` stops short of the thorns, then `Enter`.",
+          "objective": "Jump to the third knot and ride the ferry lift.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "canopy"
@@ -68,26 +86,11 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The Wordwood. You need the ferry, but the\nUnwriter cut every bridge in the canopy."
+          "text": "The Wordwood. The ferry is at the bottom, but\nthe Unwriter cut every bridge on the way."
         },
         {
           "speaker": "system",
-          "text": "Talk to Fern: stand next to her, press `Enter`.\nShe knows a way across."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "canopy.fern",
-      "lines": [
-        {
-          "speaker": "npc",
-          "text": "The Unwriter cut every bridge I ever built.\nDon't walk off the end. The ground's far down.",
-          "name": "Fern"
-        },
-        {
-          "speaker": "system",
-          "text": "On your row, press `fH`: land on the ladder.\nKnots work too: `f*`, then `;` for the next."
+          "text": "Press `f`, then a letter: you jump to it on your\nrow. The ladder is an H, so press `fH`."
         }
       ],
       "then": [
@@ -99,12 +102,12 @@
       ]
     },
     {
-      "id": "canopy.fern-again",
+      "id": "canopy.fern",
       "lines": [
         {
           "speaker": "npc",
-          "text": "It cut every bridge and never looked down.\nKeep your eyes up here, child.",
-          "name": "Fern"
+          "name": "Fern",
+          "text": "The Unwriter cut every bridge I ever built.\nIt never looked down. You'll have to."
         }
       ],
       "then": []
@@ -114,12 +117,12 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "Back! ...back.",
-          "name": "Dot"
+          "name": "Dot",
+          "text": "Back! ...back."
         },
         {
           "speaker": "system",
-          "text": "Overshot a jump? Press `,`: it repeats your\nlast `f` backward. `;` repeats it forward."
+          "text": "The next ladder is behind you. Press `,`: it\nrepeats your last jump the other way."
         }
       ],
       "then": [
@@ -131,29 +134,11 @@
       ]
     },
     {
-      "id": "canopy.crack",
+      "id": "canopy.tier-c",
       "lines": [
         {
           "speaker": "system",
-          "text": "Through a knothole: the same wood, but saplings.\nNo canopy. No bridges to cut."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "canopy.note",
-      "lines": [
-        {
-          "speaker": "scribe",
-          "text": "Thorns past the gap: press `t@` to stop one\ntile short. `f@` is blocked."
-        },
-        {
-          "speaker": "system",
-          "text": "Thorns past the lift on the next branch. `;`\nrepeats your `t@`: it stops you at the ladder."
-        },
-        {
-          "speaker": "system",
-          "text": "A blot hunts the broken lift's branch. Quick:\n`2j` down the ladder, then `;` at once."
+          "text": "Thorns, at the end of this branch. `f@` would\nland on them. `t@` stops one tile short."
         }
       ],
       "then": [
@@ -163,6 +148,46 @@
           "value": true
         }
       ]
+    },
+    {
+      "id": "canopy.tier-d",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "Thorns again. `;` repeats your last jump: after\na `t@`, it stops one tile short again."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "canopy.tier-e",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "A blot, and it moves. After a `t@`, press `,`:\nthe same jump the other way, right over it."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "canopy.tier-f",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The ferry lift is beside the third knot. A knot\nis a `*`. Skip two of them with `3f*`."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "canopy.crack",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "Through a knothole: the same wood, but saplings.\nNo canopy. No bridges to cut."
+        }
+      ],
+      "then": []
     },
     {
       "id": "canopy.lift",
@@ -179,27 +204,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "Don't walk the gaps. `fH` jumps to the ladder.\n`t@` stops one tile before the thorns."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "canopy.old-lift",
-      "lines": [
-        {
-          "speaker": "system",
-          "text": "This lift's rope is cut. A ladder goes on\ndown past it, to the knots."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "canopy.knots",
-      "lines": [
-        {
-          "speaker": "system",
-          "text": "The way down is under the third knot. A count\nbefore `f` skips the first two: `3f*`."
+          "text": "Don't stay on the blot's branch. `,` jumps right\nover it, to the ladder."
         }
       ],
       "then": []
@@ -236,65 +241,6 @@
       ]
     },
     {
-      "id": "canopy.edge",
-      "when": {
-        "type": "trigger",
-        "trigger": "canopy.edge"
-      },
-      "once": false,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "canopy.fern"
-        }
-      ],
-      "unless": "canopy.knows-f"
-    },
-    {
-      "id": "canopy.fern",
-      "when": {
-        "type": "trigger",
-        "trigger": "canopy.talk-fern"
-      },
-      "once": false,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "canopy.fern"
-        }
-      ],
-      "unless": "canopy.knows-f"
-    },
-    {
-      "id": "canopy.fern-again",
-      "when": {
-        "type": "trigger",
-        "trigger": "canopy.talk-fern"
-      },
-      "once": false,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "canopy.fern-again"
-        }
-      ],
-      "onlyIf": "canopy.knows-f"
-    },
-    {
-      "id": "canopy.tier-b",
-      "when": {
-        "type": "trigger",
-        "trigger": "canopy.tier-b"
-      },
-      "once": true,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "canopy.tier-b"
-        }
-      ]
-    },
-    {
       "id": "canopy.crack",
       "when": {
         "type": "trigger",
@@ -305,34 +251,6 @@
         {
           "type": "dialogue",
           "dialogue": "canopy.crack"
-        }
-      ]
-    },
-    {
-      "id": "canopy.tier-c",
-      "when": {
-        "type": "trigger",
-        "trigger": "canopy.tier-c"
-      },
-      "once": false,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "canopy.note"
-        }
-      ]
-    },
-    {
-      "id": "canopy.note",
-      "when": {
-        "type": "trigger",
-        "trigger": "canopy.talk-note"
-      },
-      "once": false,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "canopy.note"
         }
       ]
     },
@@ -370,30 +288,86 @@
       ]
     },
     {
-      "id": "canopy.old-lift",
+      "id": "canopy.fern",
       "when": {
         "type": "trigger",
-        "trigger": "canopy.talk-old-lift"
+        "trigger": "canopy.talk-fern"
       },
       "once": false,
       "then": [
         {
           "type": "dialogue",
-          "dialogue": "canopy.old-lift"
+          "dialogue": "canopy.fern"
         }
       ]
     },
     {
-      "id": "canopy.knots",
+      "id": "canopy.tier-b",
       "when": {
         "type": "trigger",
-        "trigger": "canopy.knots"
+        "trigger": "canopy.tier-b"
       },
       "once": true,
       "then": [
         {
           "type": "dialogue",
-          "dialogue": "canopy.knots"
+          "dialogue": "canopy.tier-b"
+        }
+      ]
+    },
+    {
+      "id": "canopy.tier-c",
+      "when": {
+        "type": "trigger",
+        "trigger": "canopy.tier-c"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "canopy.tier-c"
+        }
+      ]
+    },
+    {
+      "id": "canopy.tier-d",
+      "when": {
+        "type": "trigger",
+        "trigger": "canopy.tier-d"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "canopy.tier-d"
+        }
+      ]
+    },
+    {
+      "id": "canopy.tier-e",
+      "when": {
+        "type": "trigger",
+        "trigger": "canopy.tier-e"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "canopy.tier-e"
+        }
+      ]
+    },
+    {
+      "id": "canopy.tier-f",
+      "when": {
+        "type": "trigger",
+        "trigger": "canopy.tier-f"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "canopy.tier-f"
         }
       ]
     }

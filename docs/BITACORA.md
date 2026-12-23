@@ -3,6 +3,23 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-23 · The Canopy and the Glades fit the screen
+**Who:** Opus (design, code, tests); Codex (review). Renzo: "fix Glades and Canopy too".
+
+- **Canopy** (53x13 to 26x13, par 11): six branches, one jump each, and a ladder down from where it lands: `fH`, `,`, `t@`,
+  `;`, `,`, `3f*`. A label names the letter to jump to ("ladder: H", "thorns: @"). Gone: the broken lift, the note, the
+  decoy knots and two of the three blots.
+- **Glades** (16x18 to 26x14, par 6): bramble now stops every step, so an empty row can only be reached by a jump. It is
+  drawn as grass across the map; only its first cell can be stood on. Three lamps, Pilcrow, the rope, the gate: `}`, `2}`, `G`,
+  `{`, `gg`, `5}`. The gate is a real gate that opens when the rope is pulled.
+- `woodGuides.ts` works out the note from where the player is. The wandering test covers both stages, and following only
+  the note scores three stars in both.
+- `G` and `gg` keep the column in this engine: on the far side of the floor the note repeated `G` for ever. It now goes
+  back by the glade beside it.
+- Codex found a dead spot past the ferry lift where the note repeated `Enter`, and lines that promised `;` would stop at
+  the thorns after any jump. Its trace also showed the last-lamp line playing twice. All three fixed and tested.
+- Both pars are proven by a full search (opt-in, 2 to 3 minutes each).
+
 ## 2026-12-23 · The caves have light, and notes name one move
 **Who:** Opus (design, code, tests); Codex (review). Renzo: "fix all the next stages".
 
