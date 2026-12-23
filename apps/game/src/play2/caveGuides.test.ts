@@ -10,7 +10,7 @@ import { signsFor } from './stageGuides.js';
 const sim = createWorldSim(createEngine());
 const storyEngine = createStoryEngine();
 const MAX_NOTES = 60;
-const CAVES = [['mouth', 'caves.mouth'], ['gallery', 'caves.gallery'], ['marked', 'caves.marked'], ['labyrinth', 'caves.labyrinth']] as const;
+const WANDERED = [['canopy', 'wordwood.ferry'], ['glades', 'wordwood.glades'], ['mouth', 'caves.mouth'], ['gallery', 'caves.gallery'], ['marked', 'caves.marked'], ['labyrinth', 'caves.labyrinth']] as const;
 
 function open(stageId: string, questId: string) {
   const entry = stages.find(item => item.stage.id === stageId);
@@ -31,13 +31,15 @@ function sequence(seed: number): () => number {
   return () => { state = (state * 1103515245 + 12345) % 2147483648; return state / 2147483648; };
 }
 const WANDER: Readonly<Record<string, readonly (readonly string[])[]>> = {
+  canopy: [['h'], ['l'], ['w'], ['b'], ['e'], ['$'], ['0'], ['f', 'H'], ['f', '='], ['t', 'H'], ['t', '@'], [';'], [','], ['2', 'j'], ['j'], ['k'], ['2', 'k'], ['3', 'f', '=']],
+  glades: [['h'], ['l'], ['j'], ['k'], ['$'], ['0'], ['}'], ['{'], ['2', '}'], ['2', '{'], ['4', '}'], ['5', '}'], ['g', 'g'], ['G'], ['<CR>'], ['w']],
   mouth: [['h'], ['j'], ['k'], ['l'], ['n'], ['N'], ['/', 'x', '<CR>'], ['?', 'o', '<CR>'], ['/', 'o', '<CR>'], ['<CR>']],
   gallery: [['h'], ['l'], ['w'], ['3', 'w'], ['5', 'w'], ['b'], ['e'], ['$'], ['0'], ['*'], ['#'], ['n'], ['N']],
   marked: [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['m', 'a'], ['m', 'b'], ['`', 'a'], ["'", 'a'], ['$']],
   labyrinth: [['h'], ['j'], ['k'], ['l'], ['m', 'a'], ['`', 'a'], ['n'], ['/', 'x', '<CR>'], ['?', 'y', '<CR>'], ['/', 'u', '<CR>']],
 };
 
-it.each(CAVES)('%s: after any wandering, the note still leads out', (stageId, questId) => {
+it.each(WANDERED)('%s: after any wandering, the note still leads out', (stageId, questId) => {
   const { start, press } = open(stageId, questId);
   let cleared = 0;
   for (let seed = 1; seed <= 60; seed += 1) {
@@ -65,9 +67,11 @@ it.each(CAVES)('%s: after any wandering, the note still leads out', (stageId, qu
 }, 30_000);
 
 it.each([
+  ['glades', 'wordwood.glades', ['}', '2', '}', '2', '}'], '{'],
+  ['canopy', 'wordwood.ferry', ['3', 'f', '=', 'f', 'v', 'l'], 'fH'],
   ['gallery', 'caves.gallery', ['*', '3', 'w', '*'], ':e!<CR>'],
   ['labyrinth', 'caves.labyrinth', ['?', 'x', '<CR>', 'm', 'a'], ':e!<CR>'],
-] as const)('%s: names a way out of a closed room, not a wall', (stageId, questId, route, keys) => {
+] as const)('%s: names a way on, not a wall', (stageId, questId, route, keys) => {
   const { start, press } = open(stageId, questId);
   const session = route.reduce(press, start);
   expect(activeGuide(content, session.story, session.world)?.keys.join('')).toBe(keys);

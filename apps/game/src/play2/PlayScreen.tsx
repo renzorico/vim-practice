@@ -225,7 +225,7 @@ export function learnedKeycaps(flags: Readonly<Record<string, boolean>>, textSta
     ...(flags['canopy.knows-t'] ? ['t', 't@'] : []),
     ...(['glades', 'gates'].includes(stageId) ? ['}', '{'] : []),
     ...(flags['glades.lamp'] ? ['gg'] : []),
-    ...(flags['glades.rope'] ? ['G'] : []),
+    ...(flags['glades.lamp-mid'] ? ['G'] : []),
     ...(flags['gates.met-shut'] ? ['%'] : []),
     ...(flags['gates.asked'] ? ['Ctrl-d', 'Ctrl-u'] : []),
     ...(flags['jetty.asked'] ? ['d', 'db'] : []),

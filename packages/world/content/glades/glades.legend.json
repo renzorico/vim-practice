@@ -44,10 +44,10 @@
     {
       "char": "=",
       "kind": "barrier",
-      "sprite": "gate-open",
+      "sprite": "road",
       "walkable": true,
       "fixed": true,
-      "label": "gate"
+      "label": "way out"
     }
   ]
 }

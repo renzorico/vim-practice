@@ -44,65 +44,65 @@ it('enters Canopy after ledger.end, keeping story and starting the main quest', 
   expect(screen(entered)).not.toContain('To be continued.');
   expect(screen(entered)).not.toContain('>o</kbd>');
   const finished = keys(entered, canopy.solution.join(''));
-  expect(finished.story.quests['wordwood.ferry']).toEqual({ step: 4, done: true });
+  expect(finished.story.quests['wordwood.ferry']).toEqual({ step: 6, done: true });
 });
-it('Fern teaches once at the edge and later tells the Unwriter story', () => {
-  const edge = keys(start(), 'l');
-  expect(edge.queue[0]).toMatchObject({ dialogue: 'canopy.fern' });
-  const taught = dismiss(edge);
-  expect(taught.story.flags['canopy.knows-f']).toBe(true);
-  expect(keys(taught, 'hl').queue).toEqual([]);
-  const talked = keys(taught, 'h<CR>');
-  expect(talked.queue[0]).toMatchObject({ dialogue: 'canopy.fern-again' });
-  expect(learnedKeycaps(taught.story.flags)).toEqual(expect.arrayContaining(['f', 'fH']));
+it('teaches `f` in the opening lines; Fern only has a story to tell', () => {
+  const begun = start();
+  expect(begun.story.flags['canopy.knows-f']).toBe(true);
+  expect(learnedKeycaps(begun.story.flags)).toEqual(expect.arrayContaining(['f', 'fH']));
+  expect(keys(begun, 'l').queue).toEqual([]);
+  expect(keys(begun, '<CR>').queue[0]).toMatchObject({ dialogue: 'canopy.fern' });
 });
 it('walking into the first gap bumps without a turn or heart cost', () => {
-  const edge = dismiss(keys(start(), '5l'));
-  expect(edge.world.engine.cursor).toEqual({ line: 1, col: 7 });
+  const edge = keys(start(), '6l');
+  expect(edge.world.engine.cursor).toEqual({ line: 1, col: 8 });
   const bumped = keys(edge, 'l');
   expect(bumped.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump', reason: 'wall' }));
   expect(bumped.world.turn).toBe(edge.world.turn);
   expect(bumped.world.hearts).toBe(3);
 });
-it('fH arcs to the far ladder and comma returns across tier B', () => {
+it('fH arcs to the far ladder, and a comma goes back along the branch below', () => {
   const jumped = keys(start(), 'fH');
-  expect(jumped.world.engine.cursor).toEqual({ line: 1, col: 30 });
+  expect(jumped.world.engine.cursor).toEqual({ line: 1, col: 24 });
   expect(animationSteps(jumped.lastEvents)).toContainEqual(expect.objectContaining({ type: 'jump' }));
-  const tierB = dismiss(keys(jumped, '2j'));
-  expect(tierB.story.flags['canopy.knows-repeat']).toBe(true);
-  const backwards = keys(tierB, ',');
-  expect(backwards.world.engine.cursor).toEqual({ line: 3, col: 1 });
-  expect(keys(backwards, ';').world.engine.cursor).toEqual({ line: 3, col: 30 });
-  expect(learnedKeycaps(tierB.story.flags)).toEqual(expect.arrayContaining([';', ',']));
+  const second = dismiss(keys(jumped, '2j'));
+  expect(second.story.flags['canopy.knows-repeat']).toBe(true);
+  expect(learnedKeycaps(second.story.flags)).toEqual(expect.arrayContaining([';', ',']));
+  const back = keys(second, ',');
+  expect(back.world.engine.cursor).toEqual({ line: 3, col: 1 });
+  expect(keys(back, ';').world.engine.cursor).toEqual({ line: 3, col: 24 });
 });
-it('f@ bumps on thorns, t@ stops on the branch at (5,10)', () => {
-  const tierC = dismiss(keys(start(), 'fH2j,2j'));
-  expect(tierC.story.flags['canopy.knows-t']).toBe(true);
-  expect(learnedKeycaps(tierC.story.flags)).toEqual(expect.arrayContaining(['t', 't@']));
-  expect(screen(keys(tierC, 't'))).toContain('>t</output>');
-  const bumped = keys(tierC, 'f@');
+it('f@ bumps on the thorns; t@, `;` and `,` each stop on a ladder', () => {
+  const third = dismiss(keys(start(), 'fH2j,2j'));
+  expect(third.story.flags['canopy.knows-t']).toBe(true);
+  expect(learnedKeycaps(third.story.flags)).toEqual(expect.arrayContaining(['t', 't@']));
+  expect(screen(keys(third, 't'))).toContain('>t</output>');
+  const bumped = keys(third, 'f@');
   expect(bumped.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump' }));
-  expect(bumped.world.turn).toBe(tierC.world.turn);
-  expect(keys(tierC, 't@').world.engine.cursor).toEqual({ line: 5, col: 10 });
+  expect(bumped.world.turn).toBe(third.world.turn);
+  expect(keys(third, 't@').world.engine.cursor).toEqual({ line: 5, col: 12 });
+  expect(keys(third, 't@2j;').world.engine.cursor).toEqual({ line: 7, col: 23 });
+  expect(keys(third, 't@2j;2j,').world.engine.cursor).toEqual({ line: 9, col: 2 });
 });
-it('the broken lift sends you down; 3f* reaches the ladder under the third knot', () => {
-  const atOldLift = keys(start(), 'fH2j,2jt@2j;');
-  expect(atOldLift.world.engine.cursor).toEqual({ line: 7, col: 27 });
-  expect(atOldLift.world.status).toBe('playing');
-  const knots = keys(atOldLift, '2j3f*');
-  expect(knots.world.engine.cursor).toEqual({ line: 9, col: 36 });
-  // The first two knots have no ladder under them.
-  for (const input of ['2jf*', '2jf*;']) expect(keys(keys(atOldLift, input), 'j').world.engine.cursor.line, input).toBe(9);
-  expect(keys(knots, '2j').world.engine.cursor).toEqual({ line: 11, col: 36 });
+it('only the third knot is beside the lift', () => {
+  const last = keys(start(), 'fH2j,2jt@2j;2j,2j');
+  for (const [route, status] of [['f*<CR>', 'playing'], ['f*;<CR>', 'playing'], ['3f*<CR>', 'cleared']] as const) {
+    expect(keys(last, route).world.status, route).toBe(status);
+  }
 });
-it('moves the quest step, and so the guide, with the branch you are on', () => {
+it('the blot catches whoever waits on its branch, not whoever jumps', () => {
+  const branch = keys(start(), 'fH2j,2jt@2j;2j');
+  expect(keys(branch, ',2j').world.hearts).toBe(3);
+  let waiting = branch;
+  for (let count = 0; count < 30 && waiting.world.hearts === 3; count += 1) waiting = keys(waiting, count % 2 ? 'l' : 'h');
+  // The gap holds it back: whoever walks to the near edge is still safe from it, so waiting is never fatal.
+  expect(waiting.world.status).toBe('playing');
+});
+it('moves the quest step with the branch you are on', () => {
   const steps = content.quests.find(quest => quest.id === 'wordwood.ferry')!.steps.map(step => step.id);
   const story = { ...storyEngine.init(content), quests: { 'wordwood.ferry': { step: 0, done: false } } };
-  const begin = () => dismiss(controller.resume({ stage: canopy.id, story }));
-  const stepAt = (input: string) => steps[keys(begin(), input).story.quests['wordwood.ferry']?.step ?? -1];
-  expect(stepAt('fH2j,2j')).toBe('down');
-  expect(stepAt('fH2j,2jt@2j;2j')).toBe('knots');
-  expect(stepAt('fH2j,2jt@2j;2j3f*2j')).toBe('lift');
+  const stepAt = (input: string) => steps[dismiss(keys(dismiss(controller.resume({ stage: canopy.id, story })), input)).story.quests['wordwood.ferry']?.step ?? -1];
+  expect(['fH', 'fH2j', 'fH2j,2j', 'fH2j,2jt@2j', 'fH2j,2jt@2j;2j', 'fH2j,2jt@2j;2j,2j'].map(stepAt)).toEqual(steps);
 });
 it('shows engine pending f and failed finds cost no turn', () => {
   const initial = start();
@@ -117,9 +117,9 @@ it('shows engine pending f and failed finds cost no turn', () => {
 });
 it('the learner route clears with all hearts, lift dialogue then canopy.end then Glades', () => {
   // Without counts: f* ; ; to the third knot where 3f* takes one turn.
-  const cleared = keys(start(), 'f*;fH2j,2jt@2jfH2jf*;;2jt@<CR>');
+  const cleared = keys(start(), 'fH2j,2jt@2jt@2j,2jf*;;<CR>');
   expect(cleared.world.status).toBe('cleared');
-  expect(cleared.world.turn).toBe(15);
+  expect(cleared.world.turn).toBe(13);
   expect(cleared.world.hearts).toBe(3);
   expect(cleared.story.flags['canopy.down']).toBe(true);
   expect(cleared.queue.map(item => item.type)).toEqual(['dialogue', 'cutscene']);
@@ -148,7 +148,7 @@ it.each(['i', 'o'])('rejects %s in the field, even after learning ledger insert 
   expect(rejected.world.turn).toBe(0);
   expect(rejected.lastEvents).toContainEqual(expect.objectContaining({ type: 'engine-error' }));
 });
-it('Canopy lints with zero issues and the supplied solution replays in seven turns', () => {
+it('Canopy lints with zero issues and the supplied solution replays', () => {
   expect(lintStage(canopy, canopyLegend)).toEqual([]);
   const replay = sessionSolver(dependencies);
   expect(stageReplayIssue(replay, canopy, canopyLegend, { learnedCommands: WORDWOOD_COMMANDS, flags: {} })).toBeNull();
@@ -164,11 +164,11 @@ it('stageReplayIssue passes for every bundled stage with its own command set', (
 });
 
 it('edits cannot change the canopy: every Wordwood tile is fixed', () => {
-  const atLift = keys(start(), 'fH2j,2jt@2jf*5l');
+  const atLift = keys(start(), 'fH2j,2jt@2j;2j,2j3f*');
   for (const input of ['x', '3x', 'rH', 'dd']) {
     const edited = keys(atLift, input);
     expect(edited.world.engine.lines, input).toEqual(canopy.map);
-    expect(edited.world.entities.map(entity => entity.id), input).toEqual(expect.arrayContaining(['crack', 'lift', 'scribe-note']));
+    expect(edited.world.entities.map(entity => entity.id), input).toEqual(expect.arrayContaining(['crack', 'lift']));
   }
-  expect(keys(start(), 'xfH2j').world.engine.cursor).toEqual({ line: 3, col: 30 });
+  expect(keys(start(), 'xfH2j').world.engine.cursor).toEqual({ line: 3, col: 24 });
 });

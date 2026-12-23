@@ -31,7 +31,7 @@ function at(route: string, flags: Readonly<Record<string, boolean>> = {}) {
 export const LEARNER = 'h<CR>%<CR>3l<C-d><C-d><C-u><C-d><C-d>3h<CR>%<CR>';
 it('enters gates after glades.end and starts the quest', () => {
   const previous = dismiss(controller.resume({ stage: 'glades', story: storyEngine.init(content) }));
-  const clear = parseKeys('G<CR>{2{gg<CR>G<CR>}').reduce((session, key) => controller.reduce(dismiss(session), key), previous);
+  const clear = parseKeys('}2}G<CR>{gg<CR>5}').reduce((session, key) => controller.reduce(dismiss(session), key), previous);
   expect(clear.world.stage).toBe('glades');
   let ending = clear;
   for (let line = 0; line < 20 && !ending.queue.some(item => item.type === 'cutscene'); line++) ending = controller.reduce(ending, '<CR>');

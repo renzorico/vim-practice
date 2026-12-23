@@ -80,6 +80,7 @@ const ORIGINAL_COUNTS: Readonly<Record<string, number>> = {
   "misfiled-shelf": 1,
   "archive-aisle": 1,
   "aisle-bare": 1,
+  "glade-bare": 2,
   "archive-rail": 1,
   "archive-post": 1,
   "catalogue": 1,

@@ -3,31 +3,27 @@
   "world": "wordwood",
   "type": "field",
   "title": "The Glades",
-  "goalText": "Light the two dark lamps, pull the rope at the lookout, and leave through the gate on the forest floor.",
+  "goalText": "Light the three dark lamps, pull the rope at the lookout, and leave through the gate on the forest floor.",
   "map": [
-    "...",
-    ".m.m.####",
-    "####.####",
-    ".m.m.####",
+    "..m....m......m....m....m.",
+    "##########################",
     "",
-    ".m.m.m.##",
-    "######.##",
-    ".m.m.m.##",
+    "##########################",
+    "##########################",
     "",
-    ".m.######",
-    "##.m.m.##",
-    "##.######",
-    ".m.######",
+    "##########################",
+    "##########################",
     "",
-    ".m.m.####",
-    "####.####",
-    ".m.m.####",
-    "...#.m.m.m.m.m.="
+    "##########################",
+    "##########################",
+    "",
+    "##########################",
+    "..m....m......m....m.....="
   ],
   "legend": "glades",
   "start": {
     "line": 0,
-    "col": 0
+    "col": 4
   },
   "hearts": 3,
   "entities": [
@@ -51,7 +47,7 @@
       "kind": "npc",
       "sprite": "pilcrow",
       "at": {
-        "line": 17,
+        "line": 13,
         "col": 1
       },
       "behaviour": {
@@ -66,8 +62,8 @@
       "kind": "prop",
       "sprite": "stump",
       "at": {
-        "line": 10,
-        "col": 6
+        "line": 13,
+        "col": 20
       },
       "behaviour": {
         "type": "still"
@@ -77,42 +73,12 @@
       "solid": true
     },
     {
-      "id": "blot-a",
-      "kind": "blot",
-      "sprite": "blot",
-      "at": {
-        "line": 6,
-        "col": 6
-      },
-      "behaviour": {
-        "type": "chase"
-      },
-      "every": 2,
-      "damage": 1,
-      "solid": false
-    },
-    {
-      "id": "blot-b",
-      "kind": "blot",
-      "sprite": "blot",
-      "at": {
-        "line": 11,
-        "col": 2
-      },
-      "behaviour": {
-        "type": "chase"
-      },
-      "every": 2,
-      "damage": 1,
-      "solid": false
-    },
-    {
-      "id": "lamp-1",
+      "id": "gate",
       "kind": "prop",
-      "sprite": "lamp-out",
+      "sprite": "gate",
       "at": {
-        "line": 4,
-        "col": 0
+        "line": 13,
+        "col": 25
       },
       "behaviour": {
         "type": "still"
@@ -122,11 +88,26 @@
       "solid": false
     },
     {
-      "id": "lamp-2",
-      "kind": "prop",
-      "sprite": "lamp-lit",
+      "id": "blot",
+      "kind": "blot",
+      "sprite": "blot",
       "at": {
-        "line": 8,
+        "line": 5,
+        "col": 0
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
+      "id": "lamp-1",
+      "kind": "prop",
+      "sprite": "lamp-out",
+      "at": {
+        "line": 2,
         "col": 0
       },
       "behaviour": {
@@ -141,7 +122,7 @@
       "kind": "prop",
       "sprite": "lamp-out",
       "at": {
-        "line": 13,
+        "line": 8,
         "col": 0
       },
       "behaviour": {
@@ -152,18 +133,18 @@
       "solid": false
     },
     {
-      "id": "blot-c",
-      "kind": "blot",
-      "sprite": "blot",
+      "id": "lamp-4",
+      "kind": "prop",
+      "sprite": "lamp-out",
       "at": {
-        "line": 8,
+        "line": 11,
         "col": 0
       },
       "behaviour": {
         "type": "still"
       },
       "every": 1,
-      "damage": 1,
+      "damage": 0,
       "solid": false
     }
   ],
@@ -196,36 +177,65 @@
       }
     },
     {
+      "id": "glades.lamp-top",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 2,
+          "col": 0
+        },
+        "to": {
+          "line": 2,
+          "col": 0
+        }
+      }
+    },
+    {
+      "id": "glades.lamp-mid",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 8,
+          "col": 0
+        },
+        "to": {
+          "line": 8,
+          "col": 0
+        }
+      }
+    },
+    {
       "id": "glades.lamp-low",
       "once": true,
       "on": "enter",
       "area": {
         "from": {
-          "line": 13,
+          "line": 11,
           "col": 0
         },
         "to": {
-          "line": 13,
+          "line": 11,
           "col": 0
         }
       },
       "onlyIf": "glades.asked"
     },
     {
-      "id": "glades.lamp-top",
-      "once": true,
+      "id": "glades.gate-shut",
+      "once": false,
       "on": "enter",
       "area": {
         "from": {
-          "line": 4,
-          "col": 0
+          "line": 13,
+          "col": 25
         },
         "to": {
-          "line": 4,
-          "col": 0
+          "line": 13,
+          "col": 25
         }
-      },
-      "onlyIf": "glades.asked"
+      }
     },
     {
       "id": "glades.gate",
@@ -233,15 +243,15 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 17,
-          "col": 15
+          "line": 13,
+          "col": 25
         },
         "to": {
-          "line": 17,
-          "col": 15
+          "line": 13,
+          "col": 25
         }
       },
-      "onlyIf": "glades.told"
+      "onlyIf": "glades.rope"
     }
   ],
   "scripts": [],
@@ -255,22 +265,22 @@
   "requires": [],
   "parTurns": 6,
   "solution": [
-    "G",
-    "<CR>",
-    "{",
+    "}",
     "2",
+    "}",
+    "G",
+    "<CR>",
     "{",
     "g",
     "g",
     "<CR>",
-    "G",
-    "<CR>",
+    "5",
     "}"
   ],
   "hints": [
-    "`}` drops to the next clearing, `{` climbs one. A count jumps several: `2{` skips the glade between.",
-    "`gg` jumps to the top row, `G` to the last. No walking through thickets.",
-    "On the floor, bramble blocks the path: `}` runs to the gate at the far end (so does `f=`)."
+    "Bramble stops every step. `}` jumps to the next empty row below, `{` to the one above. Those rows are the glades.",
+    "A number skips glades: `2}` jumps past one and lands on the next.",
+    "`gg` jumps to the top row, `G` to the last. With no empty row left below, `}` runs to the very end: the gate."
   ],
   "allowedCommands": [
     "h",

@@ -4,12 +4,32 @@
     {
       "id": "wordwood.glades",
       "world": "wordwood",
-      "title": "Count the glades with Pilcrow",
+      "title": "Light the glades",
       "kind": "main",
       "steps": [
         {
+          "id": "first",
+          "objective": "Light the lamp in the first glade.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "glades.lamp-top",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "skip",
+          "objective": "Jump past the blot and light the next lamp.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "glades.lamp-mid",
+            "value": true
+          },
+          "then": []
+        },
+        {
           "id": "floor",
-          "objective": "Get down to Pilcrow on the floor: `G`.",
+          "objective": "Drop to the forest floor and talk to Pilcrow.",
           "completeWhen": {
             "type": "flag",
             "flag": "glades.asked",
@@ -18,8 +38,8 @@
           "then": []
         },
         {
-          "id": "lamp",
-          "objective": "Light the two dark lamps: `{`, then `2{` past the blot.",
+          "id": "low",
+          "objective": "Light the last lamp, in the glade above Pilcrow.",
           "completeWhen": {
             "type": "flag",
             "flag": "glades.lamp",
@@ -29,7 +49,7 @@
         },
         {
           "id": "rope",
-          "objective": "Pull the rope at the lookout: `gg` jumps there.",
+          "objective": "Climb to the lookout and pull the rope.",
           "completeWhen": {
             "type": "flag",
             "flag": "glades.rope",
@@ -39,7 +59,7 @@
         },
         {
           "id": "gate",
-          "objective": "Back down to Pilcrow: `G`, talk with `Enter`, then `}` to the gate.",
+          "objective": "The gate is open: jump to the far end of the floor.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "glades"
@@ -55,205 +75,21 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The glades. You need Pilcrow, at the bottom,\nto open the gate. Thickets in the way."
+          "text": "The glades. The way out is a gate at the bottom.\nBramble blocks the way, so you can't walk."
         },
         {
           "speaker": "system",
-          "text": "Thickets are slow. Press `}`: you jump to the\nnext clearing (an empty row). `{` goes back."
+          "text": "Press `}`: you jump to the next empty row below.\nHere, every empty row is a glade."
         }
       ],
       "then": []
-    },
-    {
-      "id": "glades.pilcrow-ask",
-      "lines": [
-        {
-          "speaker": "npc",
-          "name": "Pilcrow",
-          "text": "Three glades, four thickets, one child. I count\neverything that comes down. The gate's shut."
-        },
-        {
-          "speaker": "npc",
-          "name": "Pilcrow",
-          "text": "Its rope is up at the lookout. But two lamps are\ndark: the next glade up, and the top glade."
-        },
-        {
-          "speaker": "npc",
-          "name": "Pilcrow",
-          "text": "A blot sits in the middle glade. Press `{` once,\nthen `2{`: the count jumps right past it."
-        }
-      ],
-      "then": [
-        {
-          "type": "set-flag",
-          "flag": "glades.asked",
-          "value": true
-        }
-      ]
-    },
-    {
-      "id": "glades.pilcrow-lamp",
-      "lines": [
-        {
-          "speaker": "npc",
-          "name": "Pilcrow",
-          "text": "Two lamps dark. One glade up, then the top one."
-        },
-        {
-          "speaker": "npc",
-          "name": "Pilcrow",
-          "text": "`{`, then `2{` past the blot."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "glades.pilcrow-rope",
-      "lines": [
-        {
-          "speaker": "npc",
-          "text": "Lamp's lit. One counted. Now the rope,\nup at the lookout.",
-          "name": "Pilcrow"
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "glades.rope-slack",
-      "lines": [
-        {
-          "speaker": "system",
-          "text": "A rope, tied off at the rail. Light both lamps\nbelow first, then come back to pull it."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "glades.rope-pull",
-      "lines": [
-        {
-          "speaker": "system",
-          "text": "You haul the rope. Far below,\na gate groans open."
-        },
-        {
-          "speaker": "npc",
-          "text": "Down! ...down.",
-          "name": "Dot"
-        },
-        {
-          "speaker": "system",
-          "text": "Press `G`: you drop to the last row, the forest\nfloor, where Pilcrow waits."
-        }
-      ],
-      "then": [
-        {
-          "type": "set-flag",
-          "flag": "glades.rope",
-          "value": true
-        }
-      ]
-    },
-    {
-      "id": "glades.rope-done",
-      "lines": [
-        {
-          "speaker": "system",
-          "text": "The rope hangs loose. The gate is open."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "glades.pilcrow-through",
-      "lines": [
-        {
-          "speaker": "npc",
-          "name": "Pilcrow",
-          "text": "One child: down, up, down again. Counted twice."
-        },
-        {
-          "speaker": "npc",
-          "name": "Pilcrow",
-          "text": "The gate is at the far end of the floor. `}`\nruns to the end of the last glade."
-        }
-      ],
-      "then": [
-        {
-          "type": "set-flag",
-          "flag": "glades.told",
-          "value": true
-        }
-      ]
-    },
-    {
-      "id": "glades.stump",
-      "lines": [
-        {
-          "speaker": "system",
-          "text": "Rings in the stump, one for every year\nup to the Last Saving. Then they stop."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "glades.death-hint",
-      "lines": [
-        {
-          "speaker": "system",
-          "text": "Skip the thickets: `}` drops a glade, `{` climbs\none. `gg` jumps to the top, `G` to the floor."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "glades.lamp-low",
-      "lines": [
-        {
-          "speaker": "system",
-          "text": "You trim the wick. The glade lamp burns."
-        }
-      ],
-      "then": [
-        {
-          "type": "world",
-          "effects": [
-            {
-              "type": "remove-entity",
-              "entity": "lamp-3"
-            },
-            {
-              "type": "spawn",
-              "entity": {
-                "id": "lamp-3",
-                "kind": "prop",
-                "sprite": "lamp-lit",
-                "at": {
-                  "line": 13,
-                  "col": 0
-                },
-                "behaviour": {
-                  "type": "still"
-                },
-                "every": 1,
-                "damage": 0,
-                "solid": false
-              }
-            }
-          ]
-        },
-        {
-          "type": "set-flag",
-          "flag": "glades.lamp-low",
-          "value": true
-        }
-      ]
     },
     {
       "id": "glades.lamp-top",
       "lines": [
         {
           "speaker": "system",
-          "text": "The top glade lamp catches."
+          "text": "The first lamp burns. A blot sits in the next\nglade. A number jumps past it: `2}`."
         }
       ],
       "then": [
@@ -271,7 +107,7 @@
                 "kind": "prop",
                 "sprite": "lamp-lit",
                 "at": {
-                  "line": 4,
+                  "line": 2,
                   "col": 0
                 },
                 "behaviour": {
@@ -292,6 +128,245 @@
       ]
     },
     {
+      "id": "glades.lamp-mid",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The lamp catches. Someone is counting, down on\nthe floor. Press `G`: you jump to the last row."
+        }
+      ],
+      "then": [
+        {
+          "type": "world",
+          "effects": [
+            {
+              "type": "remove-entity",
+              "entity": "lamp-3"
+            },
+            {
+              "type": "spawn",
+              "entity": {
+                "id": "lamp-3",
+                "kind": "prop",
+                "sprite": "lamp-lit",
+                "at": {
+                  "line": 8,
+                  "col": 0
+                },
+                "behaviour": {
+                  "type": "still"
+                },
+                "every": 1,
+                "damage": 0,
+                "solid": false
+              }
+            }
+          ]
+        },
+        {
+          "type": "set-flag",
+          "flag": "glades.lamp-mid",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "glades.pilcrow-ask",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "Pilcrow",
+          "text": "Four glades, one child. I count everything that\ncomes down. The gate's shut."
+        },
+        {
+          "speaker": "npc",
+          "name": "Pilcrow",
+          "text": "Its rope is up at the lookout. It won't give\nwhile a lamp is dark."
+        },
+        {
+          "speaker": "npc",
+          "name": "Pilcrow",
+          "text": "The glade just above me is dark. Press `{`: it\njumps up to the empty row above."
+        }
+      ],
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "glades.asked",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "glades.pilcrow-lamp",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "Pilcrow",
+          "text": "I still count a dark lamp. Light it first.\nThen the rope."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "glades.pilcrow-rope",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "Pilcrow",
+          "text": "Every lamp lit. Counted. Now the rope,\nup at the lookout."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "glades.pilcrow-through",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "Pilcrow",
+          "text": "One child: down, up, down again. Counted twice.\nThe gate is at the far end. `}` runs there."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "glades.lamp-low",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "You trim the wick. The lamp burns."
+        }
+      ],
+      "then": [
+        {
+          "type": "world",
+          "effects": [
+            {
+              "type": "remove-entity",
+              "entity": "lamp-4"
+            },
+            {
+              "type": "spawn",
+              "entity": {
+                "id": "lamp-4",
+                "kind": "prop",
+                "sprite": "lamp-lit",
+                "at": {
+                  "line": 11,
+                  "col": 0
+                },
+                "behaviour": {
+                  "type": "still"
+                },
+                "every": 1,
+                "damage": 0,
+                "solid": false
+              }
+            }
+          ]
+        },
+        {
+          "type": "set-flag",
+          "flag": "glades.lamp-low",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "glades.lamps-lit",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "Every lamp burns."
+        },
+        {
+          "speaker": "npc",
+          "name": "Dot",
+          "text": "Top! ...top."
+        },
+        {
+          "speaker": "system",
+          "text": "Press `gg`: you jump to the top row,\nthe lookout."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "glades.rope-slack",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The gate's rope. It won't give while a lamp\nbelow is dark."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "glades.rope-pull",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "You haul the rope. Far below,\na gate groans open."
+        },
+        {
+          "speaker": "npc",
+          "name": "Dot",
+          "text": "Down! ...down."
+        },
+        {
+          "speaker": "system",
+          "text": "Four empty rows below you. `5}` runs past them\nall, to the very end: the gate."
+        }
+      ],
+      "then": [
+        {
+          "type": "world",
+          "effects": [
+            {
+              "type": "remove-entity",
+              "entity": "gate"
+            }
+          ]
+        },
+        {
+          "type": "set-flag",
+          "flag": "glades.rope",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "glades.rope-done",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The rope hangs loose. The gate is open."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "glades.stump",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "Rings in the stump, one for every year\nup to the Last Saving. Then they stop."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "glades.gate-shut",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "Shut. Its rope is up at the lookout,\nthe top row."
+        }
+      ],
+      "then": []
+    },
+    {
       "id": "glades.gate",
       "lines": [
         {
@@ -308,20 +383,11 @@
       ]
     },
     {
-      "id": "glades.lamps-lit",
+      "id": "glades.death-hint",
       "lines": [
         {
           "speaker": "system",
-          "text": "Both lamps burn."
-        },
-        {
-          "speaker": "npc",
-          "name": "Dot",
-          "text": "Top! ...top."
-        },
-        {
-          "speaker": "system",
-          "text": "Press `gg` to jump to the lookout, the top row."
+          "text": "Jump past the blot: a number before `}` or `{`\nskips glades. `2}` skips one."
         }
       ],
       "then": []
@@ -343,6 +409,48 @@
     }
   ],
   "reactions": [
+    {
+      "id": "glades.start",
+      "when": {
+        "type": "stage-cleared",
+        "stage": "canopy"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "start-quest",
+          "quest": "wordwood.glades"
+        }
+      ]
+    },
+    {
+      "id": "glades.end",
+      "when": {
+        "type": "stage-cleared",
+        "stage": "glades"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "cutscene",
+          "cutscene": "glades.end"
+        }
+      ]
+    },
+    {
+      "id": "glades.stump",
+      "when": {
+        "type": "trigger",
+        "trigger": "glades.talk-stump"
+      },
+      "once": false,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "glades.stump"
+        }
+      ]
+    },
     {
       "id": "glades.pilcrow-ask",
       "when": {
@@ -391,6 +499,21 @@
       "unless": "glades.rope"
     },
     {
+      "id": "glades.pilcrow-through",
+      "when": {
+        "type": "trigger",
+        "trigger": "glades.talk-pilcrow"
+      },
+      "once": false,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "glades.pilcrow-through"
+        }
+      ],
+      "onlyIf": "glades.rope"
+    },
+    {
       "id": "glades.rope-slack",
       "when": {
         "type": "trigger",
@@ -437,59 +560,30 @@
       "onlyIf": "glades.rope"
     },
     {
-      "id": "glades.pilcrow-through",
+      "id": "glades.lamp-top",
       "when": {
         "type": "trigger",
-        "trigger": "glades.talk-pilcrow"
-      },
-      "once": false,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "glades.pilcrow-through"
-        }
-      ],
-      "onlyIf": "glades.rope"
-    },
-    {
-      "id": "glades.stump",
-      "when": {
-        "type": "trigger",
-        "trigger": "glades.talk-stump"
-      },
-      "once": false,
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "glades.stump"
-        }
-      ]
-    },
-    {
-      "id": "glades.start",
-      "when": {
-        "type": "stage-cleared",
-        "stage": "canopy"
+        "trigger": "glades.lamp-top"
       },
       "once": true,
       "then": [
         {
-          "type": "start-quest",
-          "quest": "wordwood.glades"
+          "type": "dialogue",
+          "dialogue": "glades.lamp-top"
         }
       ]
     },
     {
-      "id": "glades.end",
+      "id": "glades.lamp-mid",
       "when": {
-        "type": "stage-cleared",
-        "stage": "glades"
+        "type": "trigger",
+        "trigger": "glades.lamp-mid"
       },
       "once": true,
       "then": [
         {
-          "type": "cutscene",
-          "cutscene": "glades.end"
+          "type": "dialogue",
+          "dialogue": "glades.lamp-mid"
         }
       ]
     },
@@ -508,41 +602,47 @@
       ]
     },
     {
-      "id": "glades.lamp-top",
+      "id": "glades.upper-top",
       "when": {
-        "type": "trigger",
-        "trigger": "glades.lamp-top"
+        "type": "flag",
+        "flag": "glades.lamp-top",
+        "value": true
       },
+      "onlyIf": "glades.lamp-mid",
       "once": true,
       "then": [
         {
-          "type": "dialogue",
-          "dialogue": "glades.lamp-top"
+          "type": "set-flag",
+          "flag": "glades.lamps-upper",
+          "value": true
         }
       ]
     },
     {
-      "id": "glades.gate",
+      "id": "glades.upper-mid",
       "when": {
-        "type": "trigger",
-        "trigger": "glades.gate"
+        "type": "flag",
+        "flag": "glades.lamp-mid",
+        "value": true
       },
+      "onlyIf": "glades.lamp-top",
       "once": true,
       "then": [
         {
-          "type": "dialogue",
-          "dialogue": "glades.gate"
+          "type": "set-flag",
+          "flag": "glades.lamps-upper",
+          "value": true
         }
       ]
     },
     {
-      "id": "glades.lamp-low-both",
+      "id": "glades.all-low",
       "when": {
         "type": "flag",
         "flag": "glades.lamp-low",
         "value": true
       },
-      "onlyIf": "glades.lamp-top",
+      "onlyIf": "glades.lamps-upper",
       "once": true,
       "then": [
         {
@@ -557,10 +657,10 @@
       ]
     },
     {
-      "id": "glades.lamp-top-both",
+      "id": "glades.all-upper",
       "when": {
         "type": "flag",
-        "flag": "glades.lamp-top",
+        "flag": "glades.lamps-upper",
         "value": true
       },
       "onlyIf": "glades.lamp-low",
@@ -574,6 +674,35 @@
         {
           "type": "dialogue",
           "dialogue": "glades.lamps-lit"
+        }
+      ]
+    },
+    {
+      "id": "glades.gate-shut",
+      "when": {
+        "type": "trigger",
+        "trigger": "glades.gate-shut"
+      },
+      "once": false,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "glades.gate-shut"
+        }
+      ],
+      "unless": "glades.rope"
+    },
+    {
+      "id": "glades.gate",
+      "when": {
+        "type": "trigger",
+        "trigger": "glades.gate"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "glades.gate"
         }
       ]
     }

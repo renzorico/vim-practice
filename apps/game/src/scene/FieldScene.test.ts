@@ -467,12 +467,12 @@ it('draws Canopy actors, hashed branch variants and an arc from the real fH even
   const player = fake.images.find(image => image.texture === 'field:player:7');
   expect(player?.y).toBeLessThan(24);
   scene.finish();
-  expect(player?.x).toBe(30 * 16 + 8);
-  const liftState = sim.apply(jumped.state, [{ type: 'move-player', to: { line: 7, col: 27 } }], canopy, canopyLegend);
+  expect(player?.x).toBe(24 * 16 + 8);
+  const liftState = sim.apply(jumped.state, [{ type: 'move-player', to: { line: 11, col: 19 } }], canopy, canopyLegend);
   scene.present({ ...initial, ...liftState });
 });
 
-it('renders Glades terrain and actors and follows G and gg over all eighteen rows', async () => {
+it('renders Glades terrain and actors and follows G and gg over the whole map', async () => {
   const { glades, gladesLegend } = await import('../play2/content.js');
   const { GLADES_COMMANDS } = await import('../play2/session.js');
   const sim = createWorldSim(createEngine());
@@ -481,7 +481,7 @@ it('renders Glades terrain and actors and follows G and gg over all eighteen row
   const initial = { state, stage: glades, legend: gladesLegend, events: [], showSource: false };
   fake.scale.height = 300;
   const scene = new FieldScene(initial, false); scene.create();
-  for (const sprite of ['pilcrow', 'rope', 'stump', 'glade-lamp-lit', 'lamp-out', 'fern-fronds', 'bramble']) {
+  for (const sprite of ['pilcrow', 'rope', 'stump', 'gate', 'lamp-out', 'fern-fronds', 'bramble', 'glade-bare']) {
     expect(fake.images.some(image => image.texture === `field:${sprite}`), sprite).toBe(true);
   }
   expect(fake.images.some(image => image.texture === 'field:clearing')).toBe(true);
@@ -496,12 +496,12 @@ it('renders Glades terrain and actors and follows G and gg over all eighteen row
     const playback = fake.tween.mock.calls.at(-1)?.[0];
     expect(playback.duration).toBeLessThanOrEqual(360);
     playback.targets.value = (playback.duration - 90) / (2 * playback.duration); playback.onUpdate();
-    // The floor row is 16 cells wide (the gate room), so the camera centres on x = 16 * 16 / 2.
-    expect(fake.centerOn).toHaveBeenLastCalledWith(128, keys[0] === 'G' ? 212 : 76);
-    expect(player?.y).toBeCloseTo(134); // long vertical jumps flatten the capped arc to ten pixels
+    // The view is narrower than the 26 columns and the jump keeps column 4, so the camera stays at the left edge.
+    expect(fake.centerOn).toHaveBeenLastCalledWith(150, keys[0] === 'G' ? 164 : 60);
+    expect(player?.y).toBeCloseTo(102); // long vertical jumps flatten the capped arc to ten pixels
     playback.targets.value = 1; playback.onUpdate(); scene.finish();
     expect(player?.y).toBe(jumped.state.engine.cursor.line * 16 + 8);
-    expect(fake.centerOn).toHaveBeenLastCalledWith(128, keys[0] === 'G' ? 238 + 40 / 3 : 50 - 72 / 3);
+    expect(fake.centerOn).toHaveBeenLastCalledWith(150, keys[0] === 'G' ? 174 + 40 / 3 : 50 - 72 / 3);
     state = jumped.state;
   }
 });

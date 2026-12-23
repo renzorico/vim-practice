@@ -13,7 +13,7 @@ import { WAREHOUSE_FLOOR, WAREHOUSE_WALL, SHELF_END, SHELF_LIP, OIL, CARGO_ROPE,
 import { BOARDS, PORT_WATER, PIER_POST, PORT_LADDER, WAREHOUSE, CRATES, NETS, CART, BITT, REAM, SPLASH } from './port.js';
 import { SEMI } from './manifest.js';
 import { HEARTWOOD, HOLLOW, GATE_OPEN, GATE_CLOSE, GATE_GLINT, OPE, SHUT } from './gates.js';
-import { MOSS, FERNS, BRAMBLE, CLEARING, PILCROW, ROPE, STUMP, GLADE_LAMP_LIT, GLADE_LAMP_OUT } from './glades.js';
+import { MOSS, FERNS, BRAMBLE, CLEARING, GLADE_GRASS, PILCROW, ROPE, STUMP, GLADE_LAMP_LIT, GLADE_LAMP_OUT } from './glades.js';
 import { BRANCH, KNOT, LEAVES, AIR, TRUNK, LADDER, THORNS, PLATFORM, FERN, KNOTHOLE, LIFT } from './canopy.js';
 import { MASON, MORTAR, SCAFFOLD, WET_SHEEN, WET_EDGE } from './shaft.js';
 import { LEDGE, CHASM, DOT, DOT_CAGE } from './cut.js';
@@ -99,7 +99,7 @@ const BASE_SPRITES: Readonly<Record<string, PixelSprite>> = {
   semi: SEMI, cleat: CLEAT,
   'gate-glint': GATE_GLINT, heartwood: HEARTWOOD, hollow: HOLLOW, 'gate-open': GATE_OPEN, 'gate-close': GATE_CLOSE, ope: OPE, shut: SHUT,
   moss: MOSS, 'fern-fronds': FERNS, bramble: BRAMBLE, clearing: CLEARING, pilcrow: PILCROW,
-  rope: ROPE, stump: STUMP, 'glade-lamp-lit': GLADE_LAMP_LIT, 'lamp-out': GLADE_LAMP_OUT,
+  'glade-bare': dimmed(GLADE_GRASS), rope: ROPE, stump: STUMP, 'glade-lamp-lit': GLADE_LAMP_LIT, 'lamp-out': GLADE_LAMP_OUT,
   branch: BRANCH, knot: KNOT, leaves: LEAVES, air: AIR, trunk: TRUNK, ladder: LADDER,
   thorns: THORNS, platform: PLATFORM, fern: FERN, knothole: KNOTHOLE, lift: LIFT,
   'wet-sheen': WET_SHEEN, 'wet-edge': WET_EDGE,
