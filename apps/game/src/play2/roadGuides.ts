@@ -44,9 +44,17 @@ function lowlands(step: string, world: WorldState): Guide | null {
   const { line, col } = world.engine.cursor;
   const words = stones(row(world, line));
   const ladder = LADDERS[line];
-  if (line < LOW.w) return along(line, LOW.w);
+  if (line < LOW.w) {
+    // Wren stands in the last column of the grass.
+    const below = world.entities.some(entity => entity.def.solid && entity.at.col === col && entity.at.line > line && entity.at.line <= LOW.w);
+    return below ? press('h') : along(line, LOW.w);
+  }
   // Wren calls from the end of the road; past it, the way back is stone by stone.
-  if (step === 'wren' && line > LOW.w) return backToWren(line, col, words);
+  if (step === 'wren' && line > LOW.w) {
+    // The Scribe's note blocks the jetty until it is read, from this side too.
+    const past = line === LOW.jetty && col >= NOTE_COLS[1]! && world.entities.some(entity => entity.id === 'scribe-note');
+    return !past ? backToWren(line, col, words) : col === NOTE_COLS[1] ? press('<CR>') : across(col, NOTE_COLS[1]!);
+  }
   if (step === 'wren') return col < ROAD_END ? press('e') : times(words.filter(word => word.from < col).length, 'b');
   if (line === LOW.jetty) {
     if (step === 'lighthouse') return press('$');
@@ -88,6 +96,11 @@ function quarry(world: WorldState, readNote: boolean): Guide | null {
   if (river.length !== QUARRY.width || slid > QUARRY.slide) return RETRY;
   if (col > QUARRY.bank || (line === QUARRY.river && col === QUARRY.bank)) {
     if (line === QUARRY.road) return across(col, QUARRY.bank);
+    // Over the bridge without the note: the gate stays shut until it is read, so back the same way.
+    if (!readNote && col > QUARRY.bank) {
+      if (line === QUARRY.river) return across(col, QUARRY.bank);
+      return col === QUARRY.stairs ? along(line, QUARRY.river) : across(col, QUARRY.stairs);
+    }
     if (line === QUARRY.river) {
       if (col === QUARRY.bank && !readNote) return press('<CR>');
       const water = river.lastIndexOf('~');

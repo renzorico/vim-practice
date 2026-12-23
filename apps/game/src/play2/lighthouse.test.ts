@@ -21,8 +21,8 @@ function start(): Session {
   const story = storyEngine.apply(storyEngine.init(content), [{ type: 'start-quest', quest: 'lowlands.lighthouse' }], content).state;
   return dismiss(controller.resume({ stage: 'lighthouse', story }));
 }
-const climb = [...'9h6k'];
-const learner = [...climb, 'k', ...'wwww', ...'3k', '0', ...'kk', '9', 'l', '<CR>'];
+const climb = [...'9h7k'];
+const learner = [...climb, ...'wwww', ...'3k', '0', ...'kk', '9', 'l', '<CR>'];
 
 it('lints the supplied 15 by 21 castle with zero errors', () => {
   expect(lighthouse.map).toHaveLength(15);
@@ -70,7 +70,7 @@ it('a learner hopping one stone at a time clears with every heart and lights R a
   const cleared = controller.reduce(first, '<CR>');
   expect(cleared.world.status).toBe('cleared');
   expect(cleared.world.hearts).toBe(3);
-  expect(cleared.world.turn).toBe(12);
+  expect(cleared.world.turn).toBe(11);
   expect(cleared.world.entities.some(entity => entity.id === 'unwriter')).toBe(false);
   expect(cleared.queue).toEqual([{ type: 'cutscene', cutscene: 'lighthouse.end', index: 0 }]);
   expect(cleared.story.statues).toEqual([]);
@@ -81,7 +81,7 @@ it('a learner hopping one stone at a time clears with every heart and lights R a
 });
 it('single steps get caught and die instead of reaching the keeper', () => {
   let next = keys(start(), climb);
-  const slow = [...'k', ...'wwww', ...'kkk', '0', ...'kk', ...'lllllllll'];
+  const slow = [...'wwww', ...'kkk', '0', ...'kk', ...'lllllllll'];
   for (const key of slow) {
     next = controller.reduce(dismiss(next), key);
     if (next.world.status === 'dead') break;

@@ -16,6 +16,8 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
 - `roadGuides.ts` works out the note for all five from where the player is, including `:e!` after a wrong cut and the way
   back to Wren for whoever ran past. Following only the note clears each stage with every heart (tested), and the
   wandering test covers all five.
+- Codex found three places where the note named a blocked move (above Wren, past an unread note, at the gate without the
+  river note) and a line about stones shown a row too early. All fixed and tested.
 - Pars: Margin, Lowlands and Lighthouse are proven by the solver in the normal test run. The Cut's proof is from the
   wider map and has not been run again (it needs about 9 GB).
 

@@ -78,6 +78,11 @@ it.each(WANDERED)('%s: after any wandering, the note still leads out', (stageId,
 }, 30_000);
 
 it.each([
+  ['lowlands', 'lowlands.lighthouse', ['2', 'l', '2', 'k', '2', 'l'], 'h'],
+  ['lowlands', 'lowlands.lighthouse', [...'3w2j2e2j2b2jw'], '13h'],
+  ['lowlands', 'lowlands.lighthouse', [...'3w2j2e2j2b2jw13h'], '<CR>'],
+  ['quarry-road', 'quarry.road', [...'3j4x7k5l7j5l3k5r=4l5k', '<CR>'], '5j'],
+  ['quarry-road', 'quarry.road', [...'3j4x7k5l7j5l3k5r=4l5k', '<CR>', ...'5j'], '8h'],
   ['glades', 'wordwood.glades', ['}', '2', '}', '2', '}'], '{'],
   ['canopy', 'wordwood.ferry', ['3', 'f', '=', 'f', 'v', 'l'], 'fH'],
   ['gallery', 'caves.gallery', ['*', '3', 'w', '*'], ':e!<CR>'],
@@ -86,6 +91,21 @@ it.each([
   const { start, press } = open(stageId, questId);
   const session = route.reduce(press, start);
   expect(activeGuide(content, session.story, session.world)?.keys.join('')).toBe(keys);
+});
+
+it.each([
+  ['lowlands', 'lowlands.lighthouse', '3w2j2e2j2b2jw'], ['lowlands', 'lowlands.lighthouse', '2l2k2l'],
+  ['quarry-road', 'quarry.road', '3j4x7k5l7j5l3k5r=4l5k\n'],
+] as const)('%s: whoever skipped a lesson is led back to it, and out', (stageId, questId, route) => {
+  const { start, press, put } = open(stageId, questId);
+  let session = [...route].map(key => key === '\n' ? '<CR>' : key).reduce(press, start);
+  for (let count = 0; count < 30 && session.world.status === 'playing'; count += 1) {
+    const guide = activeGuide(content, session.story, session.world);
+    const at = guide?.standAt?.[0];
+    if (at) session = put(session, at);
+    session = (guide?.keys ?? []).flatMap(keysOf).reduce(press, session);
+  }
+  expect(session.world.status).toBe('cleared');
 });
 
 it('labels what a search can find, and what the lamp needs', () => {
