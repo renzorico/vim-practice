@@ -3,18 +3,21 @@
   "world": "library",
   "type": "field",
   "title": "The Reading Room",
-  "goalText": "Lift the chains off the floor and open Folio's shackle.",
+  "goalText": "Take the four chains away, empty Folio's, then talk to Folio.",
   "map": [
-    "#########################################",
-    "|..(=)(cccc)..(=)((cc)ccc)..(=)(ccccc)..|",
-    "|########################################",
-    "|..(=)(((cc)c)c)..|",
-    "###################"
+    "##############",
+    "|............|",
+    "|......(ccc).|",
+    "|....(ccccc).|",
+    "|..((ccc)cc).|",
+    "|(((ccc)c)c).|",
+    "|(ccccc).....|",
+    "##.###########"
   ],
   "legend": "reading",
   "start": {
     "line": 1,
-    "col": 1
+    "col": 7
   },
   "hearts": 3,
   "entities": [
@@ -23,8 +26,8 @@
       "kind": "npc",
       "sprite": "folio",
       "at": {
-        "line": 1,
-        "col": 38
+        "line": 7,
+        "col": 2
       },
       "behaviour": {
         "type": "still"
@@ -34,7 +37,7 @@
       "solid": true
     },
     {
-      "id": "door-post",
+      "id": "door",
       "kind": "prop",
       "sprite": "reading-door",
       "at": {
@@ -49,22 +52,22 @@
       "solid": false
     },
     {
-      "id": "blot-gap",
-      "kind": "blot",
-      "sprite": "blot",
+      "id": "chain-1",
+      "kind": "prop",
+      "sprite": "reading-post",
       "at": {
-        "line": 1,
-        "col": 13
+        "line": 2,
+        "col": 0
       },
       "behaviour": {
         "type": "still"
       },
       "every": 1,
-      "damage": 1,
+      "damage": 0,
       "solid": false
     },
     {
-      "id": "deep-post",
+      "id": "chain-2",
       "kind": "prop",
       "sprite": "reading-post",
       "at": {
@@ -79,33 +82,48 @@
       "solid": false
     },
     {
-      "id": "blot-old",
-      "kind": "blot",
-      "sprite": "blot",
+      "id": "chain-3",
+      "kind": "prop",
+      "sprite": "reading-post",
       "at": {
-        "line": 3,
-        "col": 6
+        "line": 4,
+        "col": 0
       },
       "behaviour": {
         "type": "still"
       },
       "every": 1,
-      "damage": 1,
+      "damage": 0,
       "solid": false
     },
     {
-      "id": "blot-old-2",
-      "kind": "blot",
-      "sprite": "blot",
+      "id": "chain-4",
+      "kind": "prop",
+      "sprite": "reading-post",
       "at": {
-        "line": 3,
-        "col": 15
+        "line": 5,
+        "col": 0
       },
       "behaviour": {
         "type": "still"
       },
       "every": 1,
-      "damage": 1,
+      "damage": 0,
+      "solid": false
+    },
+    {
+      "id": "chain-5",
+      "kind": "prop",
+      "sprite": "reading-post",
+      "at": {
+        "line": 6,
+        "col": 0
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 0,
       "solid": false
     }
   ],
@@ -120,25 +138,46 @@
       }
     },
     {
-      "id": "reading.first-gone",
+      "id": "reading.chain-1",
       "once": true,
       "on": "text",
-      "anchor": "door-post",
-      "text": "..(=)..(=)((cc)ccc)..(=)(ccccc)..|"
+      "anchor": "chain-1",
+      "text": ".......|"
     },
     {
-      "id": "reading.chains-gone",
+      "id": "reading.chain-2",
       "once": true,
       "on": "text",
-      "anchor": "door-post",
-      "text": "..(=)..(=)..(=)()..|"
+      "anchor": "chain-2",
+      "text": ".....|"
     },
     {
-      "id": "reading.deep",
+      "id": "reading.chain-3",
       "once": true,
       "on": "text",
-      "anchor": "deep-post",
-      "text": "..(=)..|"
+      "anchor": "chain-3",
+      "text": "...|"
+    },
+    {
+      "id": "reading.chain-4",
+      "once": true,
+      "on": "text",
+      "anchor": "chain-4",
+      "text": ".|"
+    },
+    {
+      "id": "reading.own",
+      "once": true,
+      "on": "text",
+      "anchor": "chain-5",
+      "text": "().....|"
+    },
+    {
+      "id": "reading.own-taken",
+      "once": false,
+      "on": "text",
+      "anchor": "chain-5",
+      "text": ".....|"
     }
   ],
   "scripts": [],
@@ -146,44 +185,39 @@
     {
       "type": "flag",
       "flag": "reading.through"
-    },
-    {
-      "type": "flag",
-      "flag": "reading.deep"
     }
   ],
   "teaches": [],
   "requires": [],
-  "parTurns": 9,
+  "parTurns": 10,
   "solution": [
-    "w",
+    "j",
     "d",
     "a",
     "(",
-    "w",
+    "j",
+    ".",
+    "j",
     "d",
     "2",
     "a",
     "(",
-    "w",
-    "d",
-    "i",
-    "(",
-    "<CR>",
-    "2",
-    "w",
-    "w",
+    "j",
     "d",
     "3",
     "a",
-    "("
+    "(",
+    "j",
+    "d",
+    "i",
+    "(",
+    "<CR>"
   ],
   "hints": [
-    "`da(` deletes the chain and both its shackles, from anywhere inside them.",
-    "Before each chain sits a sealed shackle, `(=)`. Stand inside the chain itself: from outside, `da(` reaches for the seal and bounces.",
-    "A chain inside a chain: `d2a(` takes both. `di(` takes the chain and leaves the shackle.",
-    "A blot sits on the floor between the first two chains. `w` jumps from chain to chain over it; walking onto it costs a heart.",
-    "Below the wall, the oldest chain is three deep, with a blot on each outer shackle. `2w` hops down to it (words run on past the end of a row); `w` lands in the innermost link; `d3a(` takes all three."
+    "A block is a ( , its ) and all between them. Stand anywhere in it and press `da(`: the whole block goes.",
+    "`.` repeats your last change: after the first `da(`, step down with `j` and press `.`.",
+    "A block inside a block: a number says how many pairs to take, counting from where you stand. `d2a(` takes two, `d3a(` three. Took only one? Press `da(` again for the next.",
+    "Folio's chain must keep its brackets: `di(` deletes only what is inside. Took them too? `u` undoes it."
   ],
   "allowedCommands": [
     "h",
@@ -198,6 +232,8 @@
     "%",
     "d",
     ".",
+    "u",
+    "<C-r>",
     "i(",
     "a(",
     "ib",

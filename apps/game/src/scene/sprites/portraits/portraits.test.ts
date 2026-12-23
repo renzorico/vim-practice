@@ -103,6 +103,7 @@ const ORIGINAL_COUNTS: Readonly<Record<string, number>> = {
   "library-dust-middle": 1,
   "library-dust-right": 1,
   "shelf-empty": 1,
+  "reading-bare": 2,
   "dust-puff": 1,
   "quire": 1,
   "counter-floor": 2,

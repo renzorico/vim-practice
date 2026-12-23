@@ -767,6 +767,33 @@ it.each([false, true])('renders shelf spaces, posts and Quire; puffs dust before
   expect(fake.centerOn).toHaveBeenLastCalledWith(154, 48);
 });
 
+it('keeps the Reading Room floor and pillar still while a shorter row slides', async () => {
+  const { reading, readingLegend } = await import('../play2/content.js');
+  const { READING_COMMANDS } = await import('../play2/session.js');
+  const sim = createWorldSim(createEngine());
+  const options = { learnedCommands: READING_COMMANDS, flags: {} };
+  // Down to the double chain, inside its inner pair.
+  const before = playKeys(sim, reading, readingLegend, options, ['j', 'j', 'j']).state;
+  const initial = { state: before, stage: reading, legend: readingLegend, events: [], showSource: false };
+  const scene = new FieldScene(initial, false); scene.create();
+  const row = 4 * 16 + 8;
+  const placed = (texture: string) => fake.images.filter(image => image.texture === texture && image.y === row && !image.destroy.mock.calls.length).map(image => image.x);
+  let state = before;
+  for (const key of ['d', 'a', '(']) {
+    const result = sim.step(state, key, reading, readingLegend, options);
+    state = result.state;
+    scene.present({ ...initial, ...result });
+  }
+  expect(state.engine.lines[4]).toBe('|..(cc).|');
+  const clock = fake.tween.mock.calls.at(-1)?.[0];
+  clock.targets.value = 0.5; clock.onUpdate();
+  const during = { bare: placed('field:reading-bare'), post: placed('field:reading-post') };
+  scene.finish();
+  expect(during.bare).toHaveLength(5);
+  expect(during.bare).toEqual(placed('field:reading-bare'));
+  expect(during.post).toEqual(placed('field:reading-post'));
+});
+
 it.each([false, true])('folds Archive rows before sliding, unfolds puts and cleans up on rapid input (reduced=%s)', async reducedMotion => {
   const { archive, archiveLegend } = await import('../play2/content.js');
   const { ARCHIVE_COMMANDS } = await import('../play2/session.js');
@@ -1701,8 +1728,8 @@ it('bounds Margin texture creation, reuses all walking shapes, and restores sour
   const initial = { state, stage, legend, events: [], showSource: false };
   const scene = new FieldScene(initial, false); scene.create();
   // Includes glyphs, finite terrain masks, ten player frames/outlines, glows and surroundings.
-  // 612 today; a texture per cell would add hundreds.
-  expect(fake.textures.size).toBeLessThanOrEqual(620);
+  // 621 today, one per registered sprite frame among them; a texture per cell would add hundreds.
+  expect(fake.textures.size).toBeLessThanOrEqual(630);
   const textures = new Set(fake.textures);
   const erased = fake.images.find(image => image.texture === 'village:erased:0');
   expect(erased).toBeDefined();
