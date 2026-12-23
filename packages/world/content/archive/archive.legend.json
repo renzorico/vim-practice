@@ -34,14 +34,6 @@
       "label": "post"
     },
     {
-      "char": "#",
-      "kind": "barrier",
-      "sprite": "library-wall",
-      "walkable": false,
-      "fixed": true,
-      "label": "wall"
-    },
-    {
       "char": "a",
       "kind": "object",
       "sprite": "atlas-shelf",
@@ -64,14 +56,6 @@
       "walkable": true,
       "fixed": false,
       "label": "misfiled"
-    },
-    {
-      "char": "B",
-      "kind": "object",
-      "sprite": "bible-shelf",
-      "walkable": false,
-      "fixed": true,
-      "label": "chained bibles"
     }
   ]
 }

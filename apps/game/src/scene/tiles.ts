@@ -9,10 +9,10 @@ export function tileGrid(lines: WorldState['engine']['lines'], legend: Legend): 
   if (legend.id === 'stacks') return lines.map(row => Array.from({ length: width }, (_, col) => stacksSprite(row, col, width, sprites) ?? legend.fallback.sprite));
   if (legend.id === 'reading') return lines.map(row => Array.from({ length: width }, (_, col) => readingSprite(row, col, width, sprites) ?? legend.fallback.sprite));
   if (legend.id === 'port') return lines.map(row => Array.from({ length: width }, (_, col) => jettySprite(row, col, width, sprites) ?? legend.fallback.sprite));
+  if (legend.id === 'archive') return lines.map(row => Array.from({ length: width }, (_, col) => archiveSprite(row, col, sprites) ?? legend.fallback.sprite));
+  if (legend.id === 'notary') return lines.map(row => Array.from({ length: width }, (_, col) => notarySprite(row, col, sprites) ?? legend.fallback.sprite));
   return lines.map((row, line) => Array.from({ length: width }, (_, col) =>
     row === '' && col === 0 && legend.emptyRow !== undefined ? legend.emptyRow.sprite : col >= row.length ? (legend.id === 'last-page' ? 'page-paper' : 'blank')
-      : legend.id === 'notary' && row[col] === 'w' && row.lastIndexOf('<', col) > row.lastIndexOf('>', col) ? 'tag-label'
-      : legend.id === 'notary' && row[col] === 'k' && row.lastIndexOf('{', col) > row.lastIndexOf('}', col) ? 'seal-ribbon'
       : legend.id === 'labyrinth' && sprites.get(row.charAt(col)) === 'rune-lever' ? `rune-lever-${row.charAt(col)}`
       : legend.id === 'gallery' && sprites.get(row.charAt(col)) === 'echo-rune' ? `echo-rune-${row.charAt(col)}`
       : sprites.get(row.charAt(col)) ?? legend.fallback.sprite));
@@ -37,6 +37,24 @@ function readingSprite(row: string, col: number, width: number, sprites: Readonl
   if (col === width - 1) return 'reading-post';
   if (col >= row.length) return 'reading-bare';
   return char === '|' && col > 0 ? 'reading-floor' : sprites.get(char);
+}
+
+/** The Archive: an empty row is a carpet across the room; only its first cell can be stood on, the rest is dark. */
+function archiveSprite(row: string, col: number, sprites: ReadonlyMap<string, string>): string | undefined {
+  if (col >= row.length) return col === 0 ? 'archive-aisle' : 'aisle-bare';
+  return sprites.get(row.charAt(col));
+}
+
+const VAULT_WIDTH = 26;
+/** The vault keeps its shape: floor past a short row is dark, and the wall closes every row. Clauses may run past it. */
+function notarySprite(row: string, col: number, sprites: ReadonlyMap<string, string>): string | undefined {
+  const char = row.charAt(col);
+  if (col >= VAULT_WIDTH && char === '') return 'blank';
+  if (col === VAULT_WIDTH - 1 && char === '') return 'vault-wall';
+  if (char === '') return 'vault-bare';
+  if (char === 'w' && row.lastIndexOf('<', col) > row.lastIndexOf('>', col)) return 'tag-label';
+  if (char === 'k' && row.lastIndexOf('{', col) > row.lastIndexOf('}', col)) return 'seal-ribbon';
+  return sprites.get(char);
 }
 
 /** The Jetty keeps its planks: the dock past a short row is dark boards, and the end post stays where it was. */

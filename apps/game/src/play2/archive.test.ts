@@ -3,13 +3,16 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createEngine, parseKeys } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
-import { createWorldSim, stageReplayIssue, solveStage } from '@escape/world';
+import { createWorldSim, stageReplayIssue } from '@escape/world';
 import { lintStage } from '../../../../tools/maps/lint.js';
 import { archive, archiveLegend, content, reading, readingLegend, stages } from './content.js';
-import { ARCHIVE_COMMANDS, READING_COMMANDS, createSession, stageCommands, type Session } from './session.js';
+import { ARCHIVE_COMMANDS, createSession, stageCommands, type Session } from './session.js';
 import { sessionSolver } from './solver.js';
 import { learnedKeycaps, PlayScreen } from './PlayScreen.js';
 import { readProgress, saveProgress } from './progress.js';
+import { activeGuide } from './guides.js';
+import { signsFor } from './stageGuides.js';
+import { tileGrid } from '../scene/tiles.js';
 import { bufferSize, cameraTarget } from '../scene/camera.js';
 import { plainText, visibleText } from '../test-utils/visibleText';
 
@@ -17,7 +20,6 @@ vi.mock('../scene/FieldView.js', () => ({ FieldView: () => null }));
 const sim = createWorldSim(createEngine());
 const storyEngine = createStoryEngine();
 const controller = createSession({ sim, storyEngine, content, stages: stages.slice(0, stages.findIndex(entry => entry.stage.id === 'archive') + 1), stage: archive, legend: archiveLegend });
-const oldCommands = [...READING_COMMANDS, 'P', 'yy'];
 function dismiss(session: Session): Session {
   let next = session;
   for (let count = 0; (next.queue.length || next.clearCard); count++) {
@@ -26,7 +28,10 @@ function dismiss(session: Session): Session {
   }
   return next;
 }
-const start = () => dismiss(controller.init());
+const start = () => {
+  const story = storyEngine.init(content);
+  return dismiss(controller.resume({ stage: 'archive', story: { ...story, quests: { 'library.archive': { step: 0, done: false } } } }));
+};
 const keys = (session: Session, input: string) => parseKeys(input).reduce(controller.reduce, session);
 const route = (session: Session, input: readonly string[]) => input.reduce((current, key) => controller.reduce(dismiss(current), key), session);
 const markup = (session: Session) => renderToStaticMarkup(createElement(PlayScreen, {
@@ -48,91 +53,60 @@ it('enters archive only after reading.end, preserving story and starting its que
   expect(session.story.quests['library.archive']).toEqual({ step: 0, done: false });
   expect(content.worlds.find(world => world.id === 'library')?.stages).toEqual(['stacks', 'reading', 'archive', 'notary', 'contract']);
 });
-it('lifts the misfiled paragraph from its middle, files it and copies atlases into the gap', () => {
-  const lifted = keys(start(), 'dap');
-  expect(lifted.world.engine.lines).toEqual([...archive.map.slice(0, 5), ...archive.map.slice(9)]);
-  expect(lifted.world.engine.registers['"']).toEqual({ text: 'xxxxxxxx\nxxxxxxxx\nxxxxxxxx\n\n', linewise: true });
-  const filed = keys(lifted, '}p');
-  expect(filed.world.engine.lines.slice(5, 12)).toEqual(['bbbbbbbb', 'bbbbbbbb', '', 'xxxxxxxx', 'xxxxxxxx', 'xxxxxxxx', '']);
-  const copied = keys(filed, '6kyip');
-  expect(copied.world.engine.registers['"']).toEqual({ text: 'aaaaaaaa\naaaaaaaa\n', linewise: true });
-  const end = keys(copied, '13GP');
-  expect(end.world.engine.lines).toHaveLength(25);
-  expect(end.world.engine.lines.slice(12, 16)).toEqual(['aaaaaaaa', 'aaaaaaaa', '', '|========|']);
-  expect(end.world.firedTriggers).toContain('archive.filed');
-  expect(end.world.status).toBe('playing');
+const letters = (session: Session) => session.world.engine.lines.map(line => line.charAt(0) || '.').join('');
+const guideNow = (session: Session) => activeGuide(content, session.story, session.world);
+const settled = (input: string) => route(start(), parseKeys(input));
+
+it('fits one screen, with one shelf per paragraph', () => {
+  expect(letters(start())).toBe('|.xx.aa.bb..|');
+  expect(new Set(archive.map.filter(line => line !== '').map(line => line.length))).toEqual(new Set([26]));
 });
-it('files both strays past the rail above the chained bibles with one counted d2ap', () => {
-  const lifted = keys(start(), '18Gd2ap');
-  expect(lifted.world.engine.registers['"']).toEqual({ text: 'xxxxxxxx\n\nxxxxxxxx\n\n', linewise: true });
-  const filed = keys(lifted, '15Gp');
-  expect(filed.world.engine.lines.slice(13)).toEqual(['|========|', '', 'xxxxxxxx', '', 'xxxxxxxx', '', 'BBBBBBBB', '', '|========|', '##########']);
-  expect(filed.world.firedTriggers).toContain('archive.low');
-  expect(filed.world.firedTriggers).not.toContain('archive.filed');
-  expect(filed.world.status).toBe('playing');
-  // The chains stop j and k: a walk onto them is refused, so the lower room is reached by jumps only.
-  const walked = keys(start(), '13G3j');
-  expect(walked.world.engine.cursor.line).toBe(12);
+it('moves the shelf, then copies the blue one: the goal, the keys and the label agree at every stop', () => {
+  const stops = [['', ['d', 'a', 'p'], 2, 'one paragraph'], ['dap', ['p'], 7, 'it goes here'],
+    ['dap2}p', ['y', 'i', 'p'], 2, 'copy this one'], ['dap2}p3Gyip', ['p'], 10, 'the copy goes here']] as const;
+  for (const [input, keycaps, line, text] of stops) {
+    const session = settled(input);
+    expect(guideNow(session)?.keys, input).toEqual(keycaps);
+    expect(guideNow(session)?.standAt?.[0]?.line, input).toBe(line);
+    expect(signsFor(session.world), input).toEqual([{ line, from: 0, to: 25, text }]);
+  }
+  expect(settled('dap2}p').story.quests['library.archive']).toEqual({ step: 1, done: false });
 });
 it.each([
-  // The old-commands route starts with `{`, which lands on the blot in the empty row under the atlases.
-  ['paragraph objects', archive.solution, 11, 3, ARCHIVE_COMMANDS],
-  ['old commands', parseKeys('{j4dd}pgg2j2yy13GP20G4dd17Gp'), 14, 2, oldCommands],
-] as const)('replays %s', (_label, input, turns, hearts, commands) => {
-  const session = route(start(), input);
+  ['the authored route', 'dap2}p3Gyip11Gp', 7],
+  ['the shelf put with P', 'dap9GP3Gyip12GP', 7],
+  ['the copy made first', '6Gyip11Gp3Gdap2}p', 8],
+  ['the keys from before', '3G3ddjjj2jp3G2yy11Gp', 11],
+] as const)('clears by %s', (_label, input, turns) => {
+  const session = settled(input);
+  expect(letters(session)).toBe('|.aa.bb.xx.aa.|');
   expect(session.world.status).toBe('cleared');
   expect(session.world.turn).toBe(turns);
-  expect(session.world.hearts).toBe(hearts);
-  // A star per heart lost: the old-commands route is within 1.5 par (2 stars) but loses a heart on the blot.
-  expect(session.stageEntry.best?.archive?.stars).toBe(hearts === 3 ? 3 : 1);
   expect(session.queue.map(item => item.type === 'dialogue' ? item.dialogue : item.type === 'cutscene' ? item.cutscene : item.type))
-    .toEqual(['archive.low', 'archive.end']);
-  expect(markup(dismiss(session))).toContain('To be continued.');
-  const solver = sessionSolver({ sim, storyEngine, content, stage: archive, legend: archiveLegend });
-  const options = { learnedCommands: commands, flags: {} };
-  let state = solver.init(archive, archiveLegend, options);
-  for (const key of input) state = solver.step(state, key, archive, archiveLegend, options).state;
-  expect(state.status).toBe('cleared');
-  expect(state.turn).toBe(turns);
+    .toEqual(['archive.done', 'archive.end']);
+  expect(session.story.quests['library.archive']?.done).toBe(true);
 });
 it.each([
-  // A room filed and then broken does not count: the clear reads the whole buffer on the turn it is right.
-  'dap}p6kyip13GPdd19Gd2ap16Gp',
-  // The chained bibles are fixed: `dap` from the empty row above them is refused, so they cannot be moved up.
-  'dap}p6kyip13GP17Gdap21GP',
-])('does not clear from %s', input => {
-  const session = route(start(), parseKeys(input));
-  expect(session.world.status).toBe('playing');
-  expect(session.world.firedTriggers).toContain('archive.filed');
-  expect(session.world.firedTriggers).not.toContain('archive.done');
-  if (input.includes('dd')) expect(session.world.firedTriggers).toContain('archive.low');
-  else expect(session.world.engine.lines).toContain('BBBBBBBB');
+  // `dip` leaves the empty row behind, `yap` brings one too many, and a put in the wrong gap: `u` is the way back.
+  // `dl` thins a shelf, and three `dd` leave nothing worth putting back.
+  'dip', 'dap2}p3Gyap11Gp', 'dap}p', 'dd', 'dldap2}p', '3Gddkdddd',
+])('asks for undo after %s, and undo brings the guide back', input => {
+  const wrong = settled(input);
+  expect(wrong.world.status).toBe('playing');
+  expect(guideNow(wrong)?.keys).toEqual(['u']);
+  expect(signsFor(wrong.world)).toEqual([]);
+  let back = wrong;
+  for (let count = 0; count < 4 && guideNow(back)?.keys[0] === 'u'; count++) back = route(back, ['u']);
+  expect(guideNow(back)?.keys).not.toEqual(['u']);
 });
-it('refuses dap from the empty row above the chained bibles', () => {
-  const before = route(start(), archive.solution.slice(0, 14));
-  const refused = route(before, parseKeys('17Gdap'));
-  expect(refused.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump' }));
-  expect(refused.world.engine.lines).toEqual(route(before, parseKeys('17G')).world.engine.lines);
+it('asks for the copy again when something else was copied', () => {
+  expect(guideNow(settled('dap2}p3Gyy'))?.keys).toEqual(['y', 'i', 'p']);
+  expect(guideNow(settled('dap3Gyip'))?.keys).toEqual(['u']);
 });
-it('clears with the lower room filed first', () => {
-  const session = route(start(), parseKeys('18Gd2ap15Gp7Gdap}p6kyip13GP'));
-  expect(session.world.status).toBe('cleared');
-  expect(session.world.turn).toBe(12);
-});
-it(':e! rewinds a lost heart with its turns: the run you finish is the one scored', () => {
-  // `{` lands on the blot in the empty row under the atlases.
-  const hurt = route(start(), parseKeys('{'));
-  expect(hurt.world.hearts).toBe(archive.hearts - 1);
-  const restarted = dismiss(keys(hurt, ':e!<CR>'));
-  expect(restarted.world.hearts).toBe(archive.hearts);
-  const cleared = route(restarted, archive.solution);
-  expect(cleared.world.status).toBe('cleared');
-  expect(cleared.stageEntry.best?.archive).toEqual({ turns: archive.parTurns, stars: 3 });
-});
-it.each(['dip}pgg2jyap14GP', 'dap}p6kyap13GP', 'dap}p6kyip14GP'])('rejects a wrong layout from %s', input => {
-  const session = keys(start(), input);
-  expect(session.world.status).toBe('playing');
-  expect(session.world.firedTriggers).not.toContain('archive.filed');
+it('draws an empty row across the whole room: the first cell to stand on, the rest dark', () => {
+  const grid = tileGrid(archive.map, archiveLegend);
+  expect(grid[1]).toEqual(['archive-aisle', ...Array<string>(25).fill('aisle-bare')]);
+  expect(grid[2]).toEqual(Array<string>(26).fill('misfiled-shelf'));
 });
 it('plays the exact intro, filed dialogue and ending in order', () => {
   let session = controller.init();
@@ -140,10 +114,8 @@ it('plays the exact intro, filed dialogue and ending in order', () => {
     expect(visibleText(markup(session))).toContain(plainText(line.text));
     session = controller.reduce(session, '<CR>');
   }
-  // The upper room is filed on the 14th key (`P`); the strays below on the last.
-  const upper = archive.solution.slice(0, 14);
-  for (const [keys, id] of [[upper, 'archive.filed'], [archive.solution.slice(14), 'archive.low']] as const) {
-    session = route(session, keys);
+  for (const [keys, id] of [['dap', 'archive.lifted'], ['2}p', 'archive.moved'], ['3Gyip11Gp', 'archive.done']] as const) {
+    session = route(session, parseKeys(keys));
     for (const line of content.dialogues.find(item => item.id === id)!.lines) {
       expect(visibleText(markup(session))).toContain(plainText(line.text));
       session = controller.reduce(session, '<CR>');
@@ -174,8 +146,8 @@ it('gates paragraph objects, exposes the keycaps and restores Archive through Co
   expect(controller.resume(progress).world.engine.lines).toEqual(archive.map);
   expect(controller.resume(progress).world.stage).toBe('archive');
 });
-it('keeps the cursor visible after }, gg and G as the buffer grows from 23 to 25 rows', () => {
-  for (const session of [keys(start(), '}'), keys(start(), 'gg'), keys(start(), 'G'), keys(start(), 'dap}p6kyip13GP')]) {
+it('keeps the cursor visible after }, gg and G as the buffer grows from 13 to 15 rows', () => {
+  for (const session of [keys(start(), '}'), keys(start(), 'gg'), keys(start(), 'G'), keys(start(), 'dap}}p')]) {
     const cursor = session.world.engine.cursor;
     const target = cameraTarget(bufferSize(session.world.engine.lines), { width: 480, height: 192 }, cursor, 3);
     expect((cursor.line + 0.5) * 16).toBeGreaterThanOrEqual(target.y - 32);
@@ -188,20 +160,3 @@ it('lints Archive and passes every stage replay', () => {
     sessionSolver({ sim, storyEngine, content, stage, legend }), stage, legend,
     { learnedCommands: stageCommands(stage), flags: {} }), stage.id).toBeNull();
 });
-it('finds no old-command route within 3 turns / 50 expansions in under 3 seconds', () => {
-  const solver = sessionSolver({ sim, storyEngine, content, stage: archive, legend: archiveLegend });
-  let steps = 0;
-  const observed = { ...solver, step: (...args: Parameters<typeof solver.step>) => {
-    steps++;
-    return solver.step(...args);
-  } };
-  const before = performance.now();
-  expect(solveStage(observed, archive, archiveLegend, { learnedCommands: oldCommands, flags: {} },
-    { maxTurns: 3, maxExpanded: 50 })).toBeNull();
-  const elapsed = performance.now() - before;
-  expect(steps).toBeGreaterThan(0);
-  console.info(`Archive old-command bound: ${steps} steps, ${elapsed.toFixed(0)} ms`);
-});
-// Par 7 is the best known over the stage's set (allowedCommands: motions, { } gg G, d dd y yy p P ., undo, ip, ap).
-// A full search over it ran out of a 12 GB heap after 21 min (2026-11-30); a search under par capped at 20,000
-// states found no clear. Unlike the Stacks and the Notary, the puts move whole paragraphs, so no short count argument.

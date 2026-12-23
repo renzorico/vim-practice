@@ -100,23 +100,31 @@ function counter(world: WorldState): Guide | null {
 }
 
 // The Twin Gates: two brackets under Shut. The left one pairs with the nook, the right one with the top.
-export const GATES = { foot: 36, left: cell(36, 2), right: cell(36, 3), nook: cell(32, 2), top: cell(0, 3), hollow: 5 } as const;
-const LANDINGS = [0, 6, 12, 18, 24, 30] as const;
-const landings = (...lines: readonly number[]): readonly Position[] => lines.map(line => cell(line, GATES.hollow));
+export const GATES = { foot: 18, left: cell(18, 3), right: cell(18, 4), nook: cell(14, 3), top: cell(0, 4), hollow: 7 } as const;
+const LAMP_ROWS: Readonly<Record<string, number>> = { 'lamp-a': 12, 'lamp-b': 6 };
+/** The scroll that lands on a lamp, counted from the row the player is on; first, a place over the hole in the trunk. */
+function toLamp(at: Position, lamp: number): Guide {
+  const inNook = at.line === GATES.nook.line && at.col < GATES.hollow - 1;
+  if (inNook) return guide(['%'], GATES.nook);
+  const onLanding = at.line !== lamp && at.line > 1 && at.line < GATES.foot - 1;
+  const from = onLanding ? at.line : at.line <= 1 ? 0 : at.line === lamp ? lamp : GATES.foot;
+  // Beside the lamp already: one step into the middle lights it.
+  if (from === lamp) return guide([at.col < GATES.hollow ? 'l' : 'h'], at);
+  return guide([...String(Math.abs(lamp - from)), lamp > from ? '<C-d>' : '<C-u>'], cell(from, GATES.hollow));
+}
 
 function gates(step: string, world: WorldState): Guide | null {
   const at = world.engine.cursor;
-  const atTop = at.line <= 1; const atFoot = at.line >= 34;
-  const byShut = [cell(35, 2), cell(35, 4), GATES.right];
-  const byOpe = [cell(1, 2), cell(1, 4), GATES.top];
+  const atTop = at.line <= 1; const atFoot = at.line >= GATES.foot - 1;
+  const byShut = [cell(17, 3), cell(17, 5), GATES.right];
+  const byOpe = [cell(1, 3), cell(1, 5), GATES.top];
   const inNook = at.line === GATES.nook.line && at.col < GATES.hollow - 1;
   switch (step) {
     case 'shut': return guide(['<CR>'], ...byShut);
     case 'note': return inNook ? guide(['<CR>'], GATES.nook) : guide(['%'], GATES.left);
     case 'ope': case 'open':
       return atTop ? guide(['<CR>'], ...byOpe) : inNook ? guide(['%'], GATES.nook) : guide(['%'], GATES.right);
-    case 'lamp-a': return guide(['<C-d>'], ...landings(...LANDINGS.filter(line => line < 24)));
-    case 'lamp-b': return guide(['<C-u>'], ...landings(18, 24));
+    case 'lamp-a': case 'lamp-b': return toLamp(at, LAMP_ROWS[step] ?? 0);
     case 'tell': return atFoot ? guide(['<CR>'], ...byShut) : guide(['G'], at);
     default: return null;
   }
@@ -188,6 +196,116 @@ function readingSign(step: string | undefined, world: WorldState): readonly Fiel
     text: line === FOLIO_ROW ? 'keep the ( )' : block.pairs === 1 ? 'one block' : `${block.pairs} pairs of ( )` }];
 }
 
+// The Archive: shelves are paragraphs. One letter per whole row, a dot for an empty one, says which shelf is where.
+const ARCHIVE_ROOMS = { start: '|.xx.aa.bb..|', lifted: '|.aa.bb..|', moved: '|.aa.bb.xx..|', copiedFirst: '|.xx.aa.bb.aa.|', liftedLast: '|.aa.bb.aa.|', done: '|.aa.bb.xx.aa.|' } as const;
+const ARCHIVE_WIDTH = 26;
+const ARCHIVE_ROWS: Readonly<Record<string, string>> = { '': '.', [`|${'='.repeat(ARCHIVE_WIDTH - 2)}|`]: '|',
+  ...Object.fromEntries(['a', 'b', 'x'].map(letter => [letter.repeat(ARCHIVE_WIDTH), letter])) };
+/** A row that lost a book is no shelf of the plan. */
+const lettersOf = (lines: readonly string[]): string => lines.map(text => ARCHIVE_ROWS[text] ?? '?').join('');
+const shelfLetters = (world: WorldState): string => lettersOf(world.engine.lines);
+/** The rows of the first shelf with this letter. */
+const shelfRows = (letters: string, letter: string): readonly number[] => {
+  const from = letters.indexOf(letter);
+  return from < 0 ? [] : [from, from + 1];
+};
+const shelfCells = (world: WorldState, letters: string, letter: string): readonly Position[] =>
+  shelfRows(letters, letter).flatMap(line => [...row(world, line)].map((_, col) => cell(line, col)));
+/** The empty row right after a shelf: `p` there puts the next shelf under it. */
+const gapAfter = (letters: string, letter: string): number => letters.indexOf(letter) + 2;
+const heldShelf = (world: WorldState): string => lettersOf(register(world, '"').split('\n'));
+const HELD_WITH_GAP = 'xx..';
+const HELD_COPY = 'aa.';
+
+function archive(world: WorldState): Guide | null {
+  const letters = shelfLetters(world);
+  switch (letters) {
+    case ARCHIVE_ROOMS.start: case ARCHIVE_ROOMS.copiedFirst: return guide(['d', 'a', 'p'], ...shelfCells(world, letters, 'x'));
+    case ARCHIVE_ROOMS.lifted: case ARCHIVE_ROOMS.liftedLast:
+      return heldShelf(world) === HELD_WITH_GAP ? guide(['p'], cell(gapAfter(letters, 'b'), 0)) : undo(world);
+    case ARCHIVE_ROOMS.moved:
+      return heldShelf(world) === HELD_COPY ? guide(['p'], cell(gapAfter(letters, 'x'), 0)) : guide(['y', 'i', 'p'], ...shelfCells(world, letters, 'a'));
+    case ARCHIVE_ROOMS.done: return null;
+    default: return undo(world);
+  }
+}
+function archiveSign(world: WorldState): readonly FieldSign[] {
+  const letters = shelfLetters(world);
+  const shelf = (letter: string, text: string): readonly FieldSign[] => {
+    const line = letters.indexOf(letter);
+    return [{ line, from: 0, to: row(world, line).length - 1, text }];
+  };
+  const gap = (letter: string, text: string): readonly FieldSign[] => [{ line: gapAfter(letters, letter), from: 0, to: ARCHIVE_WIDTH - 1, text }];
+  switch (letters) {
+    case ARCHIVE_ROOMS.start: case ARCHIVE_ROOMS.copiedFirst: return shelf('x', 'one paragraph');
+    case ARCHIVE_ROOMS.lifted: case ARCHIVE_ROOMS.liftedLast: 
+      return heldShelf(world) === HELD_WITH_GAP ? gap('b', 'it goes here') : [];
+    case ARCHIVE_ROOMS.moved: return heldShelf(world) === HELD_COPY ? gap('x', 'the copy goes here') : shelf('a', 'copy this one');
+    default: return [];
+  }
+}
+
+// The Shaft: a floor is its boards and the rows of wall under them. The next one down is always the first left.
+const FLOOR_STEPS: ReadonlySet<string> = new Set(['first', 'second', 'thin']);
+interface Floor { readonly line: number; readonly from: number; readonly to: number; readonly rows: number }
+function nextFloor(world: WorldState): Floor | null {
+  const lines = world.engine.lines;
+  const line = lines.findIndex(text => text.includes('-'));
+  if (line < 0) return null;
+  const text = row(world, line);
+  const below = lines.slice(line + 1).findIndex(under => !/^\.+$/.test(under));
+  return { line, from: text.indexOf('-'), to: lastOf(text, '-'), rows: 1 + Math.max(0, below) };
+}
+/** Undo can put a floor back over someone the quest already sends the player to: the Mason stands on the last floor, the door below it. */
+function needsFloors(step: string | undefined, world: WorldState): boolean {
+  if (FLOOR_STEPS.has(step ?? '')) return true;
+  const floors = world.engine.lines.filter(text => text.includes('-')).length;
+  return step === 'mason' ? floors > 1 : step === 'door' && floors > 0;
+}
+function shaft(world: WorldState): Guide | null {
+  const floor = nextFloor(world);
+  if (!floor) return null;
+  const boards = Array.from({ length: floor.to - floor.from + 1 }, (_, offset) => cell(floor.line, floor.from + offset));
+  const last = world.engine.lastChange?.join('') ?? '';
+  const count = String(floor.rows);
+  if (last === `${count}dd`) return guide(['.'], ...boards);
+  return guide(last.endsWith('dd') ? [count, '.'] : [count, 'd', 'd'], ...boards);
+}
+function shaftSign(step: string | undefined, world: WorldState): readonly FieldSign[] {
+  const floor = needsFloors(step, world) ? nextFloor(world) : null;
+  return floor ? [{ line: floor.line, from: floor.from, to: floor.to, text: `${floor.rows} rows` }] : [];
+}
+
+// The Notary: one lock per row. The first three go whole, the last three keep their brackets.
+const KEYS_IN_LOCK = 'k'.repeat(12);
+const WAX_IN_TAG = 'w'.repeat(12);
+const LOCKS = [
+  { line: 2, lock: `[${KEYS_IN_LOCK}]`, open: '', object: '[' }, { line: 4, lock: `{${KEYS_IN_LOCK}}`, open: '', object: '{' },
+  { line: 6, lock: `<w>${WAX_IN_TAG}</w>`, open: '', object: 't' }, { line: 8, lock: `[${KEYS_IN_LOCK}]`, open: '[]', object: '[' },
+  { line: 10, lock: `{${KEYS_IN_LOCK}}`, open: '{}', object: '{' }, { line: 12, lock: `<w>${WAX_IN_TAG}</w>`, open: '<w></w>', object: 't' },
+] as const;
+type Lock = (typeof LOCKS)[number];
+/** What is left of a row between the stairs and the floor behind it. */
+const lockText = (world: WorldState, lock: Lock): string => row(world, lock.line).slice(1).replace(/\.*$/, '');
+const nextLock = (world: WorldState): Lock | undefined => LOCKS.find(lock => lockText(world, lock) !== lock.open);
+
+function notary(world: WorldState): Guide | null {
+  const lock = nextLock(world);
+  if (!lock) return null;
+  const left = lockText(world, lock);
+  const whole = lock.open === '';
+  // A lock that has to go whole can still go once it is empty; anything else is a slip.
+  if (left !== lock.lock && !(whole && left === LOCKS.find(other => other.object === lock.object && other.open !== '')?.open)) return undo(world);
+  // Vim looks ahead on the row for a bracket, but a tag only counts from inside it.
+  const from = lock.object === 't' ? 1 : 0;
+  return guide(['d', whole ? 'a' : 'i', lock.object], ...Array.from({ length: left.length + 1 - from }, (_, offset) => cell(lock.line, from + offset)));
+}
+function notarySign(world: WorldState): readonly FieldSign[] {
+  const lock = nextLock(world);
+  if (!lock || lockText(world, lock) === '') return [];
+  return [{ line: lock.line, from: 1, to: lockText(world, lock).length, text: lock.open === '' ? 'all of it' : 'only the inside' }];
+}
+
 /** Guides that depend on the field: what is yanked, what is stocked, where the player is. Undefined: not one of these steps. */
 export function stageGuide(questId: string, step: string, world: WorldState): Guide | null | undefined {
   if (questId === 'port.jetty' && step !== 'ream') return jetty(step, world);
@@ -196,6 +314,9 @@ export function stageGuide(questId: string, step: string, world: WorldState): Gu
   if (questId === 'port.counterfeiter' && step === 'crates') return counter(world);
   if (questId === 'library.stacks' && step !== 'quire') return stacks(world);
   if (questId === 'library.reading' && step !== 'folio') return reading(step, world);
+  if (questId === 'quarry.mason' && needsFloors(step, world)) return shaft(world);
+  if (questId === 'library.notary') return notary(world);
+  if (questId === 'library.archive') return archive(world);
   return questId === 'wordwood.gates' ? gates(step, world) : undefined;
 }
 
@@ -213,6 +334,7 @@ const rackSign = (world: WorldState, line: number, text: string, done: boolean):
 /** Labels for what the tiles cannot say. The text they stand for is in the buffer, so they follow it. `step` is the main quest's. */
 export function signsFor(world: WorldState, step?: string): readonly FieldSign[] {
   switch (world.stage) {
+    case 'shaft': return shaftSign(step, world);
     case 'jetty': return jettySign(step, world);
     case 'warehouse': return [
       ...pileSign(world, 1, 'o', 'oil'), ...pileSign(world, 5, 'r', 'rope'),
@@ -226,6 +348,8 @@ export function signsFor(world: WorldState, step?: string): readonly FieldSign[]
     // One at a time: the shelf to clean now shows what counts as a word.
     case 'stacks': return pileSign(world, nextDust(world)?.line ?? -1, 'd', nextDust(world)?.line === KEEPS_GAP ? 'one word: keep the gap' : 'one word');
     case 'reading': return readingSign(step, world);
+    case 'archive': return archiveSign(world);
+    case 'notary': return notarySign(world);
     default: return [];
   }
 }

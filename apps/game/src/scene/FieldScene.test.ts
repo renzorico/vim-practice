@@ -432,17 +432,17 @@ it('shades hazard cells, adds sheen only on existing walkable cells and marks th
   const sim = createWorldSim(createEngine());
   const state = sim.init(shaft, shaftLegend, { learnedCommands: QUARRY_COMMANDS, flags: {} });
   const scene = new FieldScene({ ...frame, stage: shaft, legend: shaftLegend, state,
-    hazards: [{ from: { line: 3, col: 0 }, to: { line: 8, col: 8 } }] }, true);
+    hazards: [{ from: { line: 2, col: 0 }, to: { line: 6, col: 25 } }] }, true);
   scene.create();
-  // Rows 3-8: top boards (9), mortar (not walkable, no sheen), a beam cell (1), the next boards (9).
+  // Rows 2-6: the boards (22), two rows of wall (not walkable, no sheen), the beam (26), the next boards (22).
   const sheen = fake.images.filter(image => image.texture === 'field:wet-sheen');
   const edges = fake.images.filter(image => image.texture === 'field:wet-edge');
-  expect(sheen).toHaveLength(19);
+  expect(sheen).toHaveLength(70);
   expect(sheen.every(image => image.alpha === 0.6)).toBe(true);
-  expect(fake.images.filter(image => image.texture === 'rectangle')).toHaveLength(19);
-  expect(edges).toHaveLength(9);
-  expect(edges.every(image => image.y === 3 * 16 + 8)).toBe(true);
-  expect(sheen.every(image => image.y >= 3 * 16 + 8 && image.y <= 8 * 16 + 8)).toBe(true);
+  expect(fake.images.filter(image => image.texture === 'rectangle')).toHaveLength(70);
+  expect(edges).toHaveLength(22);
+  expect(edges.every(image => image.y === 2 * 16 + 8)).toBe(true);
+  expect(sheen.every(image => image.y >= 2 * 16 + 8 && image.y <= 6 * 16 + 8)).toBe(true);
 });
 
 it('draws Canopy actors, hashed branch variants and an arc from the real fH event', async () => {
@@ -519,24 +519,24 @@ it('blinks between real bracket partners, cuts the camera and settles on interru
   const playback = fake.tween.mock.calls.at(-1)?.[0];
   expect(playback.duration).toBe(360);
   playback.targets.value = 0.25; playback.onUpdate();
-  expect(player?.y).toBe(36 * 16 + 8);
+  expect(player?.y).toBe(18 * 16 + 8);
   expect(player?.alpha).toBe(0.5);
   playback.targets.value = 0.5; playback.onUpdate();
   expect(player?.alpha).toBe(0);
   expect(player?.y).toBe(8);
-  expect(fake.centerOn).toHaveBeenLastCalledWith(72, 12 * 16);
+  expect(fake.centerOn).toHaveBeenLastCalledWith(88, 6 * 16);
   playback.targets.value = 0.75; playback.onUpdate();
   expect(player?.alpha).toBe(0.5);
   scene.finish();
   expect(player?.alpha).toBe(1);
   expect(player?.y).toBe(8);
 });
-it.each([false, true])('scrolls exactly half the 24-row window with no arc (reduced motion: %s)', async reducedMotion => {
+it.each([false, true])('scrolls exactly half the 12-row window with no arc (reduced motion: %s)', async reducedMotion => {
   const { gates, gatesLegend } = await import('../play2/content.js');
   const { GATES_COMMANDS } = await import('../play2/session.js');
   const sim = createWorldSim(createEngine());
   const options = { learnedCommands: GATES_COMMANDS, flags: {} };
-  const state = playKeys(sim, gates, gatesLegend, options, ['h', '%', '2', 'l']).state;
+  const state = playKeys(sim, gates, gatesLegend, options, ['h', '%', '3', 'l']).state;
   const initial = { state, stage: gates, legend: gatesLegend, events: [], showSource: false };
   const scene = new FieldScene(initial, reducedMotion); scene.create();
   const player = fake.images.find(image => image.texture === 'field:player');
@@ -545,12 +545,12 @@ it.each([false, true])('scrolls exactly half the 24-row window with no arc (redu
   if (!reducedMotion) {
     const playback = fake.tween.mock.calls.at(-1)?.[0];
     playback.targets.value = 0.5; playback.onUpdate();
-    expect(player?.y).toBe(6 * 16 + 8);
-    expect(fake.centerOn).toHaveBeenLastCalledWith(72, 18 * 16);
+    expect(player?.y).toBe(3 * 16 + 8);
+    expect(fake.centerOn).toHaveBeenLastCalledWith(88, 9 * 16);
     playback.targets.value = 1; playback.onUpdate(); scene.finish();
   }
-  expect(player?.y).toBe(12 * 16 + 8);
-  expect(fake.centerOn).toHaveBeenLastCalledWith(72, 24 * 16);
+  expect(player?.y).toBe(6 * 16 + 8);
+  expect(fake.centerOn).toHaveBeenLastCalledWith(88, 12 * 16);
 });
 
 it.each([false, true])('tips Jetty junk, splashes, and leaves the planks and the end post where they were (reduced motion: %s)', async reducedMotion => {
@@ -805,22 +805,22 @@ it.each([false, true])('folds Archive rows before sliding, unfolds puts and clea
     scene.present({ ...initial, ...result });
   }
   const ghosts = fake.images.slice(firstGhost).filter(image => image.depth === 1 && image.texture === 'field:misfiled-shelf');
-  expect(ghosts).toHaveLength(reducedMotion ? 0 : 24);
+  expect(ghosts).toHaveLength(reducedMotion ? 0 : 52);
   const bible = fake.images.find(image => image.texture === 'field:bible-shelf' && !image.destroy.mock.calls.length);
   if (!reducedMotion) {
     const clock = fake.tween.mock.calls.at(-1)?.[0];
     expect(clock.duration).toBeLessThanOrEqual(180);
-    expect(bible?.y).toBe(9 * 16 + 8);
+    expect(bible?.y).toBe(8 * 16 + 8);
     clock.targets.value = 0.2; clock.onUpdate();
     expect(ghosts[0]?.alpha).toBeLessThan(1);
-    expect(bible?.y).toBe(9 * 16 + 8);
+    expect(bible?.y).toBe(8 * 16 + 8);
     clock.targets.value = 0.8; clock.onUpdate();
-    expect(bible?.y).toBeLessThan(9 * 16 + 8);
+    expect(bible?.y).toBeLessThan(8 * 16 + 8);
   }
   scene.finish();
   for (const ghost of ghosts) expect(ghost.destroy).toHaveBeenCalledOnce();
   expect(bible?.y).toBe(5 * 16 + 8);
-  for (const key of ['}', 'p']) {
+  for (const key of ['2', '}', 'p']) {
     const result = sim.step(state, key, archive, archiveLegend, options);
     state = result.state;
     scene.present({ ...initial, ...result });
@@ -849,7 +849,7 @@ it.each([false, true])('renders Notary signing, lock shards and wax melting, wit
   for (const sprite of ['vault-door', 'notary', 'vault-floor', 'vault-wall', 'notary-desk', 'lock-left', 'seal-left', 'tag-open', 'keys', 'wax']) {
     expect(fake.images.some(image => image.texture === 'field:' + sprite), sprite).toBe(true);
   }
-  for (const key of parseKeys('jw')) {
+  for (const key of parseKeys('jwbw')) {
     const result = sim.step(state, key, notary, notaryLegend, options);
     state = result.state;
     scene.present({ ...initial, ...result });
@@ -889,7 +889,7 @@ it.each([false, true])('renders Notary signing, lock shards and wax melting, wit
     expect(wax?.setScale).toHaveBeenCalled();
   }
   scene.finish();
-  expect(state.engine.lines[6]).toBe('.<w></w>.#');
+  expect(state.engine.lines[6]).toBe('.<w></w>.....');
   expect(fake.images.some(image => image.texture === 'field:unknown')).toBe(false);
 });
 

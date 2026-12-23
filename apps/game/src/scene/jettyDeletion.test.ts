@@ -48,7 +48,8 @@ it.each(['u', 'u<C-r>'])('blocks %s when the Vim undo cursor would land on crate
 });
 
 it.each([
-  ['3Gda[', '[kkk]'], ['5Gda{', '{kkk}'], ['7G0ldit', 'wwww'], ['9Gdi[', 'kkk'], ['11Gdi{', 'kkk'], ['13G0ldat', '<w>wwww</w>'],
+  ['3Gda[', `[${'k'.repeat(12)}]`], ['5Gda{', `{${'k'.repeat(12)}}`], ['7G0ldit', 'w'.repeat(12)],
+  ['9Gdi[', 'k'.repeat(12)], ['11Gdi{', 'k'.repeat(12)], ['13G0ldat', `<w>${'w'.repeat(12)}</w>`],
 ] as const)('splashes every Notary deletion, the whole tag pair included: %s', async (keys, junk) => {
   const { notary, notaryLegend } = await import('../play2/content.js');
   const { NOTARY_COMMANDS } = await import('../play2/session.js');

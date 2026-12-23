@@ -57,14 +57,14 @@ it('limits objectives and hints to two and excludes keys already named by dialog
   expect(objectiveOnlyKeys(content, 'quarry-road', ['x', 'r'])).toEqual([]);
   expect(objectiveOnlyKeys({ ...content, dialogues: [], quests: [] }, 'margin', ['w', 'b', 'e'], ['Use `w`, `b`, `e`.'])).toEqual(['w', 'b']);
 });
-it('teaches the Shaft dot after the lip, with previously introduced dd omitted', () => {
+it('teaches the Shaft dot after the first floor, with previously introduced dd omitted', () => {
   const shaft = stages.find(item => item.stage.id === 'shaft');
   if (!shaft) throw new Error('Missing Shaft');
   const game = createSession({ sim: createWorldSim(createEngine()), storyEngine: createStoryEngine(), ...shaft, content, stages });
   let session = game.init();
   const context = { ...shaft, content, candidates: ['.'], seen: new Set<string>() };
   let tracker = track(null, session, context);
-  for (const key of ['<CR>', '2', 'j']) { session = game.reduce(session, key); tracker = track(tracker, session, context); }
+  for (const key of ['<CR>', '<CR>', 'j', '<CR>', '<CR>', '<CR>', '3', 'd', 'd']) { session = game.reduce(session, key); tracker = track(tracker, session, context); }
   while (session.queue.length) { session = game.reduce(session, '<CR>'); tracker = track(tracker, session, context); }
   expect(tracker.queue.group).toEqual(['.']);
 });

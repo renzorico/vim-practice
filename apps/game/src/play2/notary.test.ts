@@ -15,6 +15,8 @@ import { bufferSize, cameraTarget } from '../scene/camera.js';
 import { counterStamp } from '../scene/counterStamp.js';
 import { jettyDeletion } from '../scene/jettyDeletion.js';
 import { SPRITES } from '../scene/sprites/index.js';
+import { activeGuide } from './guides.js';
+import { signsFor } from './stageGuides.js';
 import { plainText, visibleText } from '../test-utils/visibleText';
 
 vi.mock('../scene/FieldView.js', () => ({ FieldView: () => null }));
@@ -38,16 +40,21 @@ const markup = (session: Session) => renderToStaticMarkup(createElement(PlayScre
   session, stage: notary, legend: notaryLegend, content, objectives: [], showSource: false, onAdvance: () => {},
 }));
 
-it('opens the six locks in 12 turns with 3 hearts and 6 clauses', () => {
+const KEYS = 'k'.repeat(12);
+const WAX = 'w'.repeat(12);
+const floor = (length: number) => '.'.repeat(length);
+const CLAUSE_TURNS = 4;
+const LAST_TURN = CLAUSE_TURNS * 7;
+
+it('opens the six locks in 12 turns with 3 hearts, long before the vault shuts', () => {
   const session = route(start(), notary.solution);
   expect(session.world.status).toBe('cleared');
   expect(session.world.turn).toBe(12);
   expect(notary.parTurns).toBe(12);
   expect(session.world.hearts).toBe(3);
-  expect(notaryClauses(session.world)).toBe(6);
-  expect(session.world.engine.lines.slice(2, 13)).toEqual([
-    '.......#', '.############', '.......#', '.############', '.<w></w>.#', '.############',
-    '.[]......#', '.############', '.{}......#', '.############', '..#',
+  expect(notaryClauses(session.world)).toBe(3);
+  expect(session.world.engine.lines.filter((_, line) => line >= 2 && line % 2 === 0)).toEqual([
+    '.' + floor(10), '.' + floor(10), '.' + floor(5), '.[]' + floor(10), '.{}' + floor(10), '.<w></w>' + floor(5),
   ]);
   expect(session.queue).toEqual([
     { type: 'dialogue', dialogue: 'notary.open', index: 0 },
@@ -60,43 +67,39 @@ it('opens the six locks in 12 turns with 3 hearts and 6 clauses', () => {
   expect(end.world.script?.id).toBe('contract.book');
 });
 
-it('reaches each lock row by count-G; deletes around brackets, inside tags, but leaves [] with di[', () => {
-  // The fuse fires on even turns, so a splash plan needs the player's edit on an odd turn: `2G` on the start row shifts the parity.
-  const stair = keys(start(), '2G3G');
-  expect(stair.world.engine.cursor).toEqual({ line: 2, col: 0 });
-  const lock = keys(stair, 'da[');
-  expect(lock.world.engine.lines[2]).toBe('.......#');
-  expect(jettyDeletion(lock.world, lock.lastEvents)).toMatchObject({ line: 2, col: 1, junk: '[kkk]' });
-  const seal = keys(lock, '5Gda{');
-  expect(seal.world.engine.lines[4]).toBe('.......#');
-  expect(jettyDeletion(seal.world, seal.lastEvents)?.junk).toBe('{kkk}');
-  const tag = keys(seal, '7Gdit');
-  expect(tag.world.engine.lines[6]).toBe('.<w></w>.#');
-  expect(jettyDeletion(tag.world, tag.lastEvents)?.junk).toBe('wwww');
-  const inner = route(start(), parseKeys('3Gdi[5Gda{7Gdit'));
-  expect(inner.world.engine.lines[2]).toBe('.[]......#');
-  expect(inner.world.status).toBe('playing');
+it('time allows walking: down the stairs one row at a time still clears', () => {
+  const session = route(start(), parseKeys('jda[hjjda{hjjldathjjdi[0jjdi{0jjldit'));
+  expect(session.world.status).toBe('cleared');
+  expect(session.world.turn).toBeLessThan(LAST_TURN);
 });
 
-it('keeps the lock and seal with di[ / di{, removes the whole tag with dat, and splashes each', () => {
-  const before = keys(start(), '3Gda[5Gda{7Gdit9G');
-  const lock = keys(before, 'di[');
-  expect(lock.world.engine.lines[8]).toBe('.[]......#');
-  // On the par route di[ lands on turn 8, a fuse turn: the Notary's put comes after it, and it still splashes.
-  expect(lock.world.turn % 2).toBe(0);
-  expect(jettyDeletion(lock.world, lock.lastEvents)?.junk).toBe('kkk');
-  const unfused = keys(keys(before, 'h'), 'di[');
-  expect(jettyDeletion(unfused.world, unfused.lastEvents)?.junk).toBe('kkk');
-  const seal = keys(lock, '11Gdi{');
-  expect(seal.world.engine.lines[10]).toBe('.{}......#');
-  const tag = keys(seal, '13Gdat');
-  expect(tag.world.engine.lines[12]).toBe('..#');
-  expect(tag.world.status).toBe('cleared');
-  // dat splashes the whole tag pair, on a fuse turn and off one.
-  expect(jettyDeletion(tag.world, tag.lastEvents)?.junk).toBe('<w>wwww</w>');
-  const shifted = keys(keys(unfused, '11Gdi{'), '13Gdat');
-  expect(shifted.world.turn % 2).toBe(1);
-  expect(jettyDeletion(shifted.world, shifted.lastEvents)?.junk).toBe('<w>wwww</w>');
+it('splashes what each command takes: the whole lock with a, the inside with i, on a clause turn or off one', () => {
+  for (const wait of ['', 'jk', 'jkj']) {
+    let session = keys(start(), wait);
+    for (const [input, junk] of [['3Gda[', `[${KEYS}]`], ['5Gda{', `{${KEYS}}`], ['7Gdat', `<w>${WAX}</w>`],
+      ['9Gdi[', KEYS], ['11Gdi{', KEYS], ['13Gdit', WAX]] as const) {
+      session = keys(session, input);
+      expect(jettyDeletion(session.world, session.lastEvents)?.junk, wait + input).toBe(junk);
+    }
+    expect(session.world.status).toBe('cleared');
+  }
+});
+
+it('says which part to take, and offers undo after the wrong one', () => {
+  const guideOf = (session: Session) => activeGuide(content, session.story, session.world)?.keys.join('');
+  const enter = start();
+  const session = { ...enter, story: { ...enter.story, quests: { 'library.notary': { step: 0, done: false } } } };
+  expect(guideOf(session)).toBe('da[');
+  expect(signsFor(session.world)).toEqual([{ line: 2, from: 1, to: 14, text: 'all of it' }]);
+  // Emptied first, a lock can still go whole. Half of it gone is a slip.
+  expect(guideOf(keys(session, '3Gdi['))).toBe('da[');
+  expect(guideOf(keys(session, '3Gldl'))).toBe('u');
+  const inner = keys(session, '3Gda[5Gda{7Gdat');
+  expect(guideOf(inner)).toBe('di[');
+  expect(signsFor(inner.world)).toEqual([{ line: 8, from: 1, to: 14, text: 'only the inside' }]);
+  expect(guideOf(keys(inner, '9Gda['))).toBe('u');
+  // The first u takes back the clause signed on that turn, the second the lock.
+  expect(guideOf(keys(inner, '9Gda[uu'))).toBe('di[');
 });
 
 it.each(['k', 'gg'])('cannot reach the Notary with %s', input => {
@@ -113,18 +116,18 @@ it('2G stays on the supplied walkable start row rather than reaching the desk', 
   expect(session.world.hearts).toBe(3);
 });
 
-it('a stalled run loses on turn 14, repeats its fuse line, and retries cleanly', () => {
-  const stall = parseKeys('jk'.repeat(14));
+it('a stalled run loses when the seventh clause lands, repeats its fuse line, and retries cleanly', () => {
+  const stall = parseKeys('jk'.repeat(LAST_TURN));
   let attempt = start();
   for (let index = 0; index < 2; index++) {
     const fused = route(attempt, stall);
-    expect(fused.world.turn).toBe(14);
+    expect(fused.world.turn).toBe(LAST_TURN);
     expect(fused.queue[0]).toMatchObject({ dialogue: 'notary.fuse' });
     expect(markup(fused)).toContain('Seven. Signed and sealed.');
     const dead = dismiss(fused);
     expect(dead.world.hearts).toBe(0);
     expect(dead.world.status).toBe('dead');
-    expect(visibleText(markup(dead))).toContain(plainText('Each row: `0` `2j` `w`, then the edit.'));
+    expect(visibleText(markup(dead))).toContain(plainText('`5G` goes straight to row 5'));
     attempt = controller.reduce(dead, 'j');
     expect(attempt.world.engine.lines).toEqual(notary.map);
     expect(attempt.world.turn).toBe(0);
@@ -133,14 +136,14 @@ it('a stalled run loses on turn 14, repeats its fuse line, and retries cleanly',
   }
 });
 
-it('idle turns fill the gauge and fuse at 14; signing slides one whole clause', () => {
+it('idle turns fill the gauge, a clause every four; signing slides one whole clause', () => {
   let session = start();
-  for (let turn = 1; turn <= 14; turn++) {
+  for (let turn = 1; turn <= LAST_TURN; turn++) {
     const before = session;
     session = keys(session, turn % 2 ? 'j' : 'k');
-    expect(notaryClauses(session.world)).toBe(Math.floor(turn / 2));
-    expect(markup(session)).toContain('Clauses ' + Math.floor(turn / 2) + '/7');
-    expect(counterStamp(before.world, session.world, session.lastEvents)).toEqual(turn % 2 ? null
+    expect(notaryClauses(session.world)).toBe(Math.floor(turn / CLAUSE_TURNS));
+    expect(markup(session)).toContain('Clauses ' + Math.floor(turn / CLAUSE_TURNS) + '/7');
+    expect(counterStamp(before.world, session.world, session.lastEvents)).toEqual(turn % CLAUSE_TURNS ? null
       : { entity: 'notary', line: 0, col: 2, length: 4 });
   }
   expect(markup(session)).toContain('data-full="true"');
@@ -148,9 +151,9 @@ it('idle turns fill the gauge and fuse at 14; signing slides one whole clause', 
 });
 
 it('clear wins on clause seven: no fuse line or damage; Q lights only after the ending', () => {
-  // Two safe turns (one stair trip) delay the 12-turn route until turn 14.
-  const session = route(keys(start(), 'jk'), notary.solution);
-  expect(session.world.turn).toBe(14);
+  // Sixteen safe turns on the stairs put the last lock on the turn of the last clause.
+  const session = route(keys(start(), 'jk'.repeat((LAST_TURN - notary.parTurns) / 2)), notary.solution);
+  expect(session.world.turn).toBe(LAST_TURN);
   expect(notaryClauses(session.world)).toBe(7);
   expect(session.world.status).toBe('cleared');
   expect(session.queue.some(item => item.type === 'dialogue' && item.dialogue === 'notary.fuse')).toBe(false);
@@ -159,14 +162,10 @@ it('clear wins on clause seven: no fuse line or damage; Q lights only after the 
   expect(dismiss(session).world.hearts).toBe(3);
 });
 
-it('a route that avoids the new objects (counted dl, lining up first) dies to the fuse at turn 14', () => {
-  const avoiding = parseKeys('3Gld5l5Gd5l7G3ld4l9G2hd3l11Gd3l13Ghd11l');
-  const fused = route(start(), avoiding);
-  expect(fused.world.turn).toBe(14);
-  expect(fused.queue[0]).toMatchObject({ dialogue: 'notary.fuse' });
-  const dead = dismiss(fused);
-  expect(dead.world.status).toBe('dead');
-  expect(dead.world.hearts).toBe(0);
+it('counting letters instead works, but costs more than par', () => {
+  const session = route(start(), parseKeys('3Gl14dl5G14dl7G19dl9Gl12dl11G12dl13G2l12dl'));
+  expect(session.world.status).toBe('cleared');
+  expect(session.world.turn).toBe(15);
 });
 
 it('archive ending enters Notary with story and quest; Continue restores the castle', () => {

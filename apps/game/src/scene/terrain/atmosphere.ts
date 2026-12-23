@@ -104,6 +104,14 @@ export function mapExtent(authored: readonly string[], live: readonly string[], 
     ' '.repeat(Math.max(emptyRow ? 1 : 0, authored[line]?.length ?? 0, live[line]?.length ?? 0)));
 }
 
+/** Rooms that close up when rows go: the walls follow the last row, and nothing is left of the rows below it. */
+const CLOSING_ROOMS: ReadonlySet<string> = new Set(['archive', 'shaft']);
+export function roomExtent(stage: string, authored: readonly string[], live: readonly string[], emptyRow = false): readonly string[] {
+  if (!CLOSING_ROOMS.has(stage)) return mapExtent(authored, live, emptyRow);
+  const width = Math.max(0, ...live.map(row => row.length));
+  return live.map(() => ' '.repeat(width));
+}
+
 /** Project the wiped strip beyond tree borders, with four finite fade levels into paper. */
 export function meadowFades(authored: readonly string[]): readonly number[] {
   const width = Math.max(0, ...authored.map(row => row.length));

@@ -26,15 +26,17 @@ function playAsTold(stageId: string, questId: string): { readonly session: Sessi
   for (let count = 0; session.world.status === 'playing' && count < MAX_STEPS; count += 1) {
     const guide = activeGuide(content, session.story, session.world);
     // Beside a person the marker is theirs to give: the arrow points at them.
-    const person = session.world.entities.find(entity => ['ream', 'tare', 'shut', 'ope', 'quire', 'folio'].includes(entity.id));
+    const goal = session.story.flags['shaft.mason-cured'] ? 'door' : 'mason';
+    const person = session.world.entities.find(entity => ['ream', 'tare', 'shut', 'ope', 'quire', 'folio', goal].includes(entity.id));
     const here = session.world.engine.cursor;
     const stands: readonly Position[] = guide?.standAt ?? [];
-    const walkable = (cell: Position): boolean => Boolean(entry.legend.tiles.find(item =>
+    const walkable = (cell: Position): boolean => session.world.engine.lines[cell.line] === '' && cell.col === 0
+      ? Boolean(entry.legend.emptyRow?.walkable) : Boolean(entry.legend.tiles.find(item =>
       item.char === session.world.engine.lines[cell.line]?.[cell.col])?.walkable);
     const beside = (at: Position): number => Math.abs(at.line - here.line) + Math.abs(at.col - here.col);
     const at = [...stands].sort((left, right) => beside(left) - beside(right))[0]
       ?? (person ? [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([line, col]) => ({ line: person.at.line + line!, col: person.at.col + col! }))
-        .find(walkable) : undefined);
+        .find(cell => walkable(cell) && !session.world.entities.some(entity => entity.at.line === cell.line && entity.at.col === cell.col)) : undefined);
     if (!guide || !at) throw new Error(`${stageId}: nothing to do after ${told.join(' ')}\n${session.world.engine.lines.join('\n')}`);
     for (const stand of stands) {
       expect(walkable(stand), `${stageId}: stand at ${stand.line}:${stand.col}`).toBe(true);
@@ -47,7 +49,7 @@ function playAsTold(stageId: string, questId: string): { readonly session: Sessi
   return { session, told };
 }
 
-for (const [stage, quest] of [['warehouse', 'port.warehouse'], ['customs', 'port.customs'], ['counter', 'port.counterfeiter'], ['gates', 'wordwood.gates'], ['jetty', 'port.jetty'], ['stacks', 'library.stacks'], ['reading', 'library.reading']] as const) {
+for (const [stage, quest] of [['warehouse', 'port.warehouse'], ['customs', 'port.customs'], ['counter', 'port.counterfeiter'], ['gates', 'wordwood.gates'], ['jetty', 'port.jetty'], ['stacks', 'library.stacks'], ['reading', 'library.reading'], ['archive', 'library.archive'], ['shaft', 'quarry.mason'], ['notary', 'library.notary']] as const) {
   it(`${stage}: doing only what the screen says clears it`, () => {
     const { session, told } = playAsTold(stage, quest);
     expect(session.world.status, told.join('\n')).toBe('cleared');
@@ -84,8 +86,9 @@ it('every key a dynamic guide can show is one its stage accepts', async () => {
   // The key sequences stageGuides.ts can return, per stage (Enter is the world's interact, not a Vim command).
   const shown: Readonly<Record<string, readonly string[]>> = {
     jetty: ['db', '.', '2db', '3db'], warehouse: ['yw', 'p', 'u'], customs: ['db', 'yw', '"0p', '"byw', '"bp', 'u'],
-    counter: ['"ayl', '"byl', '"a8p', '"b8p', '"a4p', '"b4p', 'u'], gates: ['%', '<C-d>', '<C-u>', 'G'],
+    counter: ['"ayl', '"byl', '"a8p', '"b8p', '"a4p', '"b4p', 'u'], gates: ['%', '12<C-d>', '6<C-u>'],
     stacks: ['daw', '.', 'diw', 'u'], reading: ['da(', '.', 'd2a(', 'd3a(', 'di(', 'u'],
+    archive: ['dap', 'p', 'yip', 'u'], shaft: ['3dd', '2dd', '.', '2.'],
   };
   const engine = createEngine();
   for (const [id, sequences] of Object.entries(shown)) {

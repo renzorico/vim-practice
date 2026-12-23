@@ -28,7 +28,7 @@ const start = () => dismiss(controller.init());
 function at(route: string, flags: Readonly<Record<string, boolean>> = {}) {
   return keys(dismiss(controller.resume({ stage: 'gates', story: { ...storyEngine.init(content), flags } })), route);
 }
-export const LEARNER = 'h<CR>%<CR>2l<C-d><C-d><C-u><C-d><C-d>2h<CR>%<CR>';
+export const LEARNER = 'h<CR>%<CR>3l<C-d><C-d><C-u><C-d><C-d>3h<CR>%<CR>';
 it('enters gates after glades.end and starts the quest', () => {
   const previous = dismiss(controller.resume({ stage: 'glades', story: storyEngine.init(content) }));
   const clear = parseKeys('G<CR>{2{gg<CR>G<CR>}').reduce((session, key) => controller.reduce(dismiss(session), key), previous);
@@ -39,7 +39,7 @@ it('enters gates after glades.end and starts the quest', () => {
   expect(ending.story.quests['wordwood.gates']).toEqual({ step: 0, done: false });
   expect(dismiss(clear).world.stage).toBe('gates');
 });
-it.each([['h', 0, 3], ['2h', 32, 2]] as const)('matches the bracket reached by %s', (route, line, col) => {
+it.each([['h', 0, 4], ['2h', 14, 3]] as const)('matches the bracket reached by %s', (route, line, col) => {
   const before = keys(start(), route);
   const jumped = keys(before, '%');
   expect(jumped.world.engine.cursor).toEqual({ line, col });
@@ -51,26 +51,26 @@ it('failed percent bumps and spends no turn', () => {
   expect(after.world.turn).toBe(before.world.turn);
   expect(after.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump' }));
 });
-it('walks bump on air, scroll lands every twelve (a 24-row window), and a rejected count rolls back scroll', () => {
-  const top = keys(start(), 'h%2l');
-  expect(top.world.engine.cursor).toEqual({ line: 0, col: 5 });
-  expect(keys(top, '6j').world.turn).toBe(top.world.turn);
-  const rejected = keys(top, '3<C-d>');
+it('walks bump on air, scroll lands every six (a 12-row window), and a rejected count rolls back scroll', () => {
+  const top = keys(start(), 'h%3l');
+  expect(top.world.engine.cursor).toEqual({ line: 0, col: 7 });
+  expect(keys(top, '3j').world.turn).toBe(top.world.turn);
+  const rejected = keys(top, '2<C-d>');
   expect(rejected.world.turn).toBe(top.world.turn);
-  expect(keys(rejected, '<C-d>').world.engine.cursor).toEqual({ line: 12, col: 5 });
+  expect(keys(rejected, '<C-d>').world.engine.cursor).toEqual({ line: 6, col: 7 });
 });
 it('successful scroll count persists until :e! resets it even after a lamp checkpoint', () => {
-  const counted = keys(start(), 'h%2l12<C-d>');
-  expect(counted.world.engine.scroll).toBe(12);
-  expect(keys(counted, '<C-d>').world.engine.cursor).toEqual({ line: 24, col: 5 });
-  const lit = dismiss(keys(at('h%<CR>2l'), '12<C-d><C-d>'));
-  expect(lit.world.engine.scroll).toBe(12);
+  const counted = keys(start(), 'h%3l6<C-d>');
+  expect(counted.world.engine.scroll).toBe(6);
+  expect(keys(counted, '<C-d>').world.engine.cursor).toEqual({ line: 12, col: 7 });
+  const lit = dismiss(keys(at('h%<CR>3l'), '6<C-d><C-d>'));
+  expect(lit.world.engine.scroll).toBe(6);
   const reset = keys(lit, ':e!<CR>');
   expect(reset.world.engine.scroll).toBe(0);
-  expect(keys(reset, '<C-u>').world.engine.cursor).toEqual({ line: 12, col: 5 });
+  expect(keys(reset, '<C-u>').world.engine.cursor).toEqual({ line: 6, col: 7 });
 });
 it('upper lamp ignores an early visit without consuming its trigger', () => {
-  const early = dismiss(keys(start(), 'h%<CR>2l12<C-d>'));
+  const early = dismiss(keys(start(), 'h%<CR>3l6<C-d>'));
   expect(early.story.flags['gates.lamp-b']).toBeUndefined();
   expect(early.world.firedTriggers).not.toContain('gates.lamp-b');
   const lower = dismiss(keys(early, '<C-d>'));
@@ -98,7 +98,7 @@ it.each([
     next = controller.reduce(next, '<CR>');
   }
 });
-it.each([LEARNER, LEARNER.replace('2l<C-d>', '2l<C-d><C-u><C-d>')])('learner and wait-a-beat routes clear alive: %s', route => {
+it.each([LEARNER, LEARNER.replace('3l<C-d>', '3l<C-d><C-u><C-d>')])('learner and wait-a-beat routes clear alive: %s', route => {
   let clear = keys(start(), route);
   while (clear.queue[0]?.type === 'dialogue') clear = controller.reduce(clear, '<CR>');
   expect(clear.world.status).toBe('cleared');
@@ -125,7 +125,7 @@ it.each(['%', '<C-d>', '<C-u>'])('Glades rejects %s', key => {
   expect(keys(before, key).lastEvents).toContainEqual(expect.objectContaining({ type: 'engine-error' }));
 });
 it('edits cannot change any floor, bracket, landing or sealed room', () => {
-  for (const route of ['', 'h', '2h%', 'h%2l', 'h%2l<C-d>']) {
+  for (const route of ['', 'h', '2h%', 'h%3l', 'h%3l<C-d>']) {
     const before = keys(start(), route);
     for (const edit of ['x', '3x', 'dd', 'r.']) expect(keys(before, edit).world.engine.lines, `${route} ${edit}`).toEqual(gates.map);
   }
@@ -142,15 +142,15 @@ it('teaches keys by flags and validates, lints and replays the content', () => {
   expect(playKeys(replay, gates, gatesLegend, { learnedCommands: GATES_COMMANDS, flags: {} }, gates.solution).state.status).toBe('cleared');
 });
 it('a counted scroll that fails at the top leaves Ctrl-d working', () => {
-  const top = keys(start(), 'h%2l5<C-u>');
+  const top = keys(start(), 'h%3l5<C-u>');
   expect(top.world.engine.scroll).toBe(0);
-  expect(keys(top, '<C-d>').world.engine.cursor).toEqual({ line: 12, col: 5 });
+  expect(keys(top, '<C-d>').world.engine.cursor).toEqual({ line: 6, col: 7 });
 });
 it('Shut sees the lamps without overlapping his introduction when the player skipped him', () => {
-  const lit = dismiss(keys(start(), 'h%<CR>2l25G13G'));
+  const lit = dismiss(keys(start(), 'h%<CR>3l13G7G'));
   // Ope's errand counts as having met Shut, so the objective moves on to what Ope asked for.
   expect(lit.story.flags['gates.met-shut']).toBe(true);
-  expect(keys(lit, 'G2h<CR>').queue).toEqual([{ type: 'dialogue', dialogue: 'gates.shut-sees', index: 0 }]);
+  expect(keys(lit, 'G3h<CR>').queue).toEqual([{ type: 'dialogue', dialogue: 'gates.shut-sees', index: 0 }]);
 });
 it('every bundled stage solution replays with only that stage\'s own commands', () => {
   for (const { stage, legend } of stages) {

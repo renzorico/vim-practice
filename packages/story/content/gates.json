@@ -9,7 +9,7 @@
       "steps": [
         {
           "id": "shut",
-          "objective": "Talk to Shut at the foot of the tree: `Enter`.",
+          "objective": "Talk to Shut, the keeper asleep by the gate.",
           "completeWhen": {
             "type": "flag",
             "flag": "gates.met-shut",
@@ -19,7 +19,7 @@
         },
         {
           "id": "note",
-          "objective": "Try the left ) under Shut: press `%`.",
+          "objective": "Jump from the left ) to its partner.",
           "completeWhen": {
             "type": "flag",
             "flag": "gates.knows-pair",
@@ -29,7 +29,7 @@
         },
         {
           "id": "ope",
-          "objective": "Find Ope: `%` back down, then `%` on the right ).",
+          "objective": "Follow the right ) up to its partner. Talk to Ope.",
           "completeWhen": {
             "type": "flag",
             "flag": "gates.asked",
@@ -39,7 +39,7 @@
         },
         {
           "id": "lamp-a",
-          "objective": "Light the lower lamp in the trunk: `24 Ctrl-d`.",
+          "objective": "Light the lower lamp in the trunk.",
           "completeWhen": {
             "type": "flag",
             "flag": "gates.lamp-a",
@@ -49,7 +49,7 @@
         },
         {
           "id": "lamp-b",
-          "objective": "Light the upper lamp: `12 Ctrl-u`.",
+          "objective": "Light the upper lamp.",
           "completeWhen": {
             "type": "flag",
             "flag": "gates.lamp-b",
@@ -59,7 +59,7 @@
         },
         {
           "id": "tell",
-          "objective": "Tell Shut: `G`, walk next to him, `Enter`.",
+          "objective": "Go back down and tell Shut.",
           "completeWhen": {
             "type": "flag",
             "flag": "gates.shut-ready",
@@ -69,7 +69,7 @@
         },
         {
           "id": "open",
-          "objective": "Go back up to Ope: on the right ), press `%`.",
+          "objective": "Go back up to Ope, the same way.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "gates"
@@ -152,7 +152,7 @@
         },
         {
           "speaker": "system",
-          "text": "Stand over the hollow, top of the trunk.\n`24 Ctrl-d` drops straight to the lower lamp."
+          "text": "Walk right, over the hole in the trunk.\n`12 Ctrl-d` drops 12 rows, to the lower lamp."
         },
         {
           "speaker": "system",
@@ -197,7 +197,7 @@
         },
         {
           "speaker": "system",
-          "text": "Now the upper lamp, 12 lines up: `12 Ctrl-u`.\nA count sets how far a scroll goes."
+          "text": "`Ctrl-u` scrolls up, and a count sets how far.\nThe upper lamp is 6 rows up: `6 Ctrl-u`."
         }
       ],
       "then": [
@@ -215,8 +215,8 @@
                 "kind": "prop",
                 "sprite": "lamp-lit",
                 "at": {
-                  "line": 24,
-                  "col": 4
+                  "line": 12,
+                  "col": 6
                 },
                 "behaviour": {
                   "type": "still"
@@ -258,8 +258,8 @@
                 "kind": "prop",
                 "sprite": "lamp-lit",
                 "at": {
-                  "line": 12,
-                  "col": 4
+                  "line": 6,
+                  "col": 6
                 },
                 "behaviour": {
                   "type": "still"

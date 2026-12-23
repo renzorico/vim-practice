@@ -10,8 +10,8 @@ export const MORTAR: PixelSprite = { palette: PALETTE, frames: [pixels((x, y) =>
   return (x * 3 + y * 7) % 23 === 0 ? 'c' : 'b';
 })] };
 export const SCAFFOLD: PixelSprite = { palette: PALETTE, frames: [pixels((x, y) => {
-  if (y < 10) return y % 4 === 0 || x === 1 || x === 14 ? 'T' : 't';
-  return y === 10 || (x + y) % 11 === 0 ? 'k' : 'b';
+  // One long timber, no joints: the loose boards are the ones with gaps between them.
+  return y < 2 || y > 13 ? 'k' : y === 2 ? 'T' : (y === 7 || y === 11) && (x + y) % 16 > 3 ? 'k' : 't';
 })] };
 export const MASON: PixelSprite = CHARACTER_FIELDS.mason;
 
