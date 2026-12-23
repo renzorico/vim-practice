@@ -72,8 +72,9 @@ it('drops into the middle of dust, then daw and dot align the first three shelve
   session = keys(session, 'j.');
   expect(session.world.engine.cursor).toEqual({ line: 3, col: 7 });
   expect(session.world.firedTriggers).toContain('stacks.shelf-3');
-  expect(queued(session)).toEqual([]);
+  expect(queued(session)).toEqual(['stacks.last']);
   expect(session.world.turn).toBe(6);
+  session = dismiss(session);
   session = keys(session, 'j');
   expect(session.world.engine.cursor).toEqual({ line: 4, col: 7 });
   session = keys(session, 'diw');
@@ -88,11 +89,26 @@ it('daw on shelf 4 closes the gap and does not fire its trigger; diw does', () =
   expect(session.world.firedTriggers).not.toContain('stacks.shelf-4');
   expect(keys(move(start(), 4, 7), 'diw').world.firedTriggers).toContain('stacks.shelf-4');
 });
-it('diw leaves two spaces; x removes the extra space and fires shelf 1', () => {
-  const session = keys(start(), 'jdiw');
-  expect(session.world.engine.lines[1]).toBe('|bbb bbbb  bb|');
-  expect(session.world.firedTriggers).not.toContain('stacks.shelf-1');
-  expect(keys(session, 'x').world.firedTriggers).toContain('stacks.shelf-1');
+it('explains a closed gap on the last shelf, and u then diw recovers', () => {
+  let session = keys(move(start(), 4, 7), 'daw');
+  expect(queued(session)).toEqual(['stacks.closed']);
+  session = keys(dismiss(session), 'udiw');
+  expect(session.world.engine.lines[4]).toBe('|bb  bbb bbbbb|');
+  expect(session.world.firedTriggers).toContain('stacks.shelf-4');
+});
+it.each([[1, 12], [2, 10], [3, 8]])('explains an extra gap on shelf %i; u then daw, or x, cleans it', (line, col) => {
+  const wide = keys(move(start(), line, col), 'diw');
+  expect(queued(wide)).toEqual(['stacks.wide']);
+  expect(wide.world.firedTriggers).not.toContain(`stacks.shelf-${line}`);
+  expect(keys(dismiss(wide), 'udaw').world.firedTriggers).toContain(`stacks.shelf-${line}`);
+  expect(keys(dismiss(wide), 'x').world.firedTriggers).toContain(`stacks.shelf-${line}`);
+});
+it('says each correction once', () => {
+  const wide = dismiss(keys(start(), 'jdiw'));
+  expect(queued(keys(wide, 'j'))).toEqual([]);
+  expect(queued(keys(wide, 'udiw'))).toEqual([]);
+  const closed = dismiss(keys(move(start(), 4, 7), 'daw'));
+  expect(queued(keys(closed, 'udaw'))).toEqual([]);
 });
 it('replays the stored text-object route with 3 hearts at par', () => {
   const session = dismiss(route(start(), stacks.solution));
@@ -189,19 +205,4 @@ it('finds no COUNTER_COMMANDS route within 3 turns / 50 expansions in under 3 se
   const elapsed = performance.now() - before;
   expect(steps).toBeGreaterThan(0);
   console.info(`Stacks old-command bound: ${steps} steps, ${elapsed.toFixed(0)} ms`);
-});
-
-it('a blot sleeps on the first dust word: j b lands on it, daw from mid-word deletes it', () => {
-  const below = keys(start(), 'j');
-  expect(keys(below, 'b').world.hearts).toBe(stacks.hearts - 1);
-  const swept = keys(below, 'daw');
-  expect(swept.world.hearts).toBe(stacks.hearts);
-  expect(swept.world.entities.some(entity => entity.id === 'blot-dust')).toBe(false);
-  const par = dismiss(route(start(), stacks.solution));
-  expect(par.world.status).toBe('cleared');
-  expect(par.world.hearts).toBe(stacks.hearts);
-  const slow = dismiss(route(start(), parseKeys('jbdawj.j.jdiw<CR>')));
-  expect(slow.world.status).toBe('cleared');
-  expect(slow.world.hearts).toBe(stacks.hearts - 1);
-  expect(slow.stageEntry.best?.stacks).toEqual({ turns: stacks.parTurns + 1, stars: 1 });
 });

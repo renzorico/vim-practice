@@ -70,19 +70,19 @@ export function surroundingArt(kind: Surrounding, world: WorldId, variant: numbe
     const shelfWidth = 2 + arrangement % 3;
     const gap = xCell >= shelfWidth;
     if (!gap) {
-      rect(0, 0, 16, 16, palette.face, 0.32);
-      rect(0, 14, 16, 2, palette.road, 0.65);
-      if (xCell === 0 || xCell === shelfWidth - 1) rect(xCell === 0 ? 0 : 15, 0, 1, 16, palette.ink, 0.6);
+      rect(0, 0, 16, 16, palette.face, 0.12);
+      rect(0, 14, 16, 2, palette.road, 0.2);
+      if (xCell === 0 || xCell === shelfWidth - 1) rect(xCell === 0 ? 0 : 15, 0, 1, 16, palette.ink, 0.25);
       for (let x = 2; x < 15; x += 3) {
         const height = 6 + (x + yCell * 3 + arrangement) % 6;
-        rect(x, 14 - height, 2, height, (x + yCell) % 2 ? palette.wall : palette.road, 0.38);
+        rect(x, 14 - height, 2, height, (x + yCell) % 2 ? palette.wall : palette.road, 0.1);
       }
       if (arrangement === 2 && xCell === 1) {
-        rect(4, 0, 1, 16, palette.wall, 0.55); rect(11, 0, 1, 16, palette.wall, 0.55);
-        for (let y = 3; y < 16; y += 5) rect(5, y, 6, 1, palette.wall, 0.55);
+        rect(4, 0, 1, 16, palette.wall, 0.15); rect(11, 0, 1, 16, palette.wall, 0.15);
+        for (let y = 3; y < 16; y += 5) rect(5, y, 6, 1, palette.wall, 0.15);
       }
     } else if (arrangement === 1 && yCell === 1) {
-      rect(7, 5, 1, 11, palette.road, 0.5); rect(4, 3, 7, 4, palette.light, 0.25);
+      rect(7, 5, 1, 11, palette.road, 0.15); rect(4, 3, 7, 4, palette.light, 0.08);
     }
   }
   return rects;

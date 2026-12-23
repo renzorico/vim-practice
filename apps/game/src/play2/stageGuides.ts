@@ -109,12 +109,34 @@ function gates(step: string, world: WorldState): Guide | null {
   }
 }
 
+// The Stacks: one dust word per shelf. Three close up behind it; the last must keep both its gaps.
+const DUST_SHELVES = [
+  { line: 1, dusty: /^\|bbb bbbb d+ bb\|$/, clean: '|bbb bbbb bb|' },
+  { line: 2, dusty: /^\|bb bbb d+ bbbbb\|$/, clean: '|bb bbb bbbbb|' },
+  { line: 3, dusty: /^\|b bbb d+ bbbb\|$/, clean: '|b bbb bbbb|' },
+  { line: 4, dusty: /^\|bb d+ bbb bbbbb\|$/, clean: '|bb  bbb bbbbb|' },
+] as const;
+const KEEPS_GAP = 4;
+const AROUND_WORD = 'daw';
+const nextDust = (world: WorldState) => DUST_SHELVES.find(shelf => shelf.dusty.test(row(world, shelf.line)));
+
+function stacks(world: WorldState): Guide | null {
+  if (DUST_SHELVES.some(shelf => row(world, shelf.line) !== shelf.clean && !shelf.dusty.test(row(world, shelf.line)))) return undo(world);
+  const shelf = nextDust(world);
+  if (!shelf) return null;
+  const cells = [...row(world, shelf.line)].flatMap((char, col) => char === 'd' ? [cell(shelf.line, col)] : []);
+  const keys = shelf.line === KEEPS_GAP ? ['d', 'i', 'w']
+    : world.engine.lastChange?.join('') === AROUND_WORD ? ['.'] : [...AROUND_WORD];
+  return guide(keys, ...cells);
+}
+
 /** Guides that depend on the field: what is yanked, what is stocked, where the player is. Undefined: not one of these steps. */
 export function stageGuide(questId: string, step: string, world: WorldState): Guide | null | undefined {
   if (questId === 'port.jetty' && (step === 'clear' || step === 'quay')) return jetty(world);
   if (questId === 'port.warehouse' && (step === 'oil' || step === 'rope')) return warehouse(world);
   if (questId === 'port.customs' && (step === 'oil' || step === 'mixed')) return customs(step, world);
   if (questId === 'port.counterfeiter' && step === 'crates') return counter(world);
+  if (questId === 'library.stacks' && step !== 'quire') return stacks(world);
   return questId === 'wordwood.gates' ? gates(step, world) : undefined;
 }
 
@@ -142,6 +164,8 @@ export function signsFor(world: WorldState): readonly FieldSign[] {
       ...rackSign(world, 3, 'crate 2: oil, rope', rack(world, 3)?.holds === OIL + ROPE)];
     case 'counter': return [{ line: 3, from: 1, to: 1, text: 'oil' }, { line: 5, from: 1, to: 1, text: 'rope' },
       ...counterCrates(world).map(crate => ({ line: 7, from: crate.at.col, to: crate.at.col + crate.holds.length + 1, text: crate.text, done: crate.holds === crate.wants }))];
+    // One at a time: the shelf to clean now shows what counts as a word.
+    case 'stacks': return pileSign(world, nextDust(world)?.line ?? -1, 'd', nextDust(world)?.line === KEEPS_GAP ? 'one word: keep the gap' : 'one word');
     default: return [];
   }
 }

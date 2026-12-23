@@ -3,6 +3,20 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-23 · The Stacks, rewritten for someone who does not know it
+**Who:** Opus (diagnosis, design, build). Renzo, after playing: "super stuck... what is a dust word?"
+
+- One idea at a time: `daw` on the first shelf, `.` on the next two, `diw` only on the last. Before, `diw` came first
+  and nobody said which shelf needed it. "Dust word" is now defined: dust with no gap in it is one word.
+- A word looks like one word: one drift of dust in one frame with a "one word" label. Gaps are empty.
+- Wrong moves are explained: closing the last shelf's gap, or leaving an extra gap, says why and how to undo it.
+  Before, `.` on the last shelf left the player stuck in silence.
+- A shelf keeps its size when its books close up (it used to tear into white paper). Dimmer Library backdrop.
+- Removed the blot on the first shelf: it hid the word's first letter and added a second idea. Par 8 is unchanged.
+- In every stage, neighbouring places to stand share one frame, and the strip says "Press" once you stand there.
+- Agentic lesson: the audits proved shortest routes and that the hints clear the stage, never that a newcomer
+  understands the words. Play the wrong move too.
+
 ## 2026-12-07 · Audit closed: side characters stay optional
 **Who:** Opus (check). Renzo: "Close as by design".
 

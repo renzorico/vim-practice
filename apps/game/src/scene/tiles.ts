@@ -4,8 +4,9 @@ import type { Legend, WorldState } from '@escape/world';
  * Index by UTF-16 code unit, matching Engine.Position columns.
  */
 export function tileGrid(lines: WorldState['engine']['lines'], legend: Legend): string[][] {
-  const sprites = new Map(legend.tiles.map(tile => [tile.char, legend.id === 'reading' && tile.sprite === 'library-wall' ? 'reading-wall' : legend.id === 'stacks' && tile.sprite === 'dust' ? 'library-dust' : ['warehouse', 'customs', 'counter'].includes(legend.id) && tile.sprite === 'rope' ? 'cargo-rope' : legend.id === 'port' && ['water', 'ladder'].includes(tile.sprite) ? `port-${tile.sprite}` : legend.id === 'glades' && tile.sprite === 'fern' ? 'fern-fronds' : tile.sprite]));
+  const sprites = new Map(legend.tiles.map(tile => [tile.char, legend.id === 'reading' && tile.sprite === 'library-wall' ? 'reading-wall' : ['warehouse', 'customs', 'counter'].includes(legend.id) && tile.sprite === 'rope' ? 'cargo-rope' : legend.id === 'port' && ['water', 'ladder'].includes(tile.sprite) ? `port-${tile.sprite}` : legend.id === 'glades' && tile.sprite === 'fern' ? 'fern-fronds' : tile.sprite]));
   const width = Math.max(legend.emptyRow === undefined ? 0 : 1, ...lines.map(row => row.length));
+  if (legend.id === 'stacks') return lines.map(row => Array.from({ length: width }, (_, col) => stacksSprite(row, col, width, sprites) ?? legend.fallback.sprite));
   return lines.map((row, line) => Array.from({ length: width }, (_, col) =>
     row === '' && col === 0 && legend.emptyRow !== undefined ? legend.emptyRow.sprite : col >= row.length ? (legend.id === 'last-page' ? 'page-paper' : 'blank')
       : legend.id === 'notary' && row[col] === 'w' && row.lastIndexOf('<', col) > row.lastIndexOf('>', col) ? 'tag-label'
@@ -13,6 +14,18 @@ export function tileGrid(lines: WorldState['engine']['lines'], legend: Legend): 
       : legend.id === 'labyrinth' && sprites.get(row.charAt(col)) === 'rune-lever' ? `rune-lever-${row.charAt(col)}`
       : legend.id === 'gallery' && sprites.get(row.charAt(col)) === 'echo-rune' ? `echo-rune-${row.charAt(col)}`
       : sprites.get(row.charAt(col)) ?? legend.fallback.sprite));
+}
+
+/**
+ * The Stacks: a shelf keeps its size when books slide left, so the room past a short row is empty shelf, not torn paper.
+ * A run of dust is one drift, so one word looks like one thing.
+ */
+function stacksSprite(row: string, col: number, width: number, sprites: ReadonlyMap<string, string>): string | undefined {
+  if (col === 0 || col === width - 1) return row.charAt(col) === '#' ? 'library-wall' : 'shelf-post';
+  if (col >= row.length) return 'shelf-empty';
+  if (row[col] !== 'd') return sprites.get(row.charAt(col));
+  const before = row[col - 1] === 'd'; const after = row[col + 1] === 'd';
+  return before && after ? 'library-dust-middle' : before ? 'library-dust-right' : after ? 'library-dust-left' : 'library-dust';
 }
 
 /** Top, right, bottom, left. A ragged row's missing cells never become land. */

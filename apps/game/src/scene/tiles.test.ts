@@ -35,11 +35,11 @@ it('draws one clearing cell, with unwritten paper filling the rest of the empty 
   expect(tileGrid([''], legend)).toEqual([['grass']]);
 });
 
-it('draws actual shelf spaces as gaps and only missing columns as unwritten paper', async () => {
+it('keeps the shelf standing past a short row, and draws a run of dust as one drift', async () => {
   const { stacksLegend } = await import('../play2/content.js');
-  expect(tileGrid(['b d ', 'b'], stacksLegend)).toEqual([
-    ['book', 'shelf-gap', 'library-dust', 'shelf-gap'],
-    ['book', 'blank', 'blank', 'blank'],
+  expect(tileGrid(['|b ddd d|', '|b|'], stacksLegend)).toEqual([
+    ['shelf-post', 'book', 'shelf-gap', 'library-dust-left', 'library-dust-middle', 'library-dust-right', 'shelf-gap', 'library-dust', 'shelf-post'],
+    ['shelf-post', 'book', 'bookend', 'shelf-empty', 'shelf-empty', 'shelf-empty', 'shelf-empty', 'shelf-empty', 'shelf-post'],
   ]);
 });
 
