@@ -16,6 +16,7 @@ import { StatusLine } from './frame/StatusLine.js';
 import { ActionToast } from './frame/ActionToast.js';
 import { DialoguePlacement } from './frame/DialoguePlacement.js';
 import { TitleScene } from '../title/TitleScene.js';
+import { useHeartNote } from './hearts/heartNote.js';
 import { HintSlip } from './hints/HintSlip.js';
 import { useHints } from './hints/useHints.js';
 import { CutsceneView } from './CutsceneView.js';
@@ -105,6 +106,7 @@ export function PlayScreen({ onOpenHelp, hintRequests = 0, onAskHint, helpComman
   const quiet = session.queue.length > 0 || Boolean(session.clearCard) || showKeyCard || scriptStamp || world.status !== 'playing';
   const hints = useHints({ session, hints: script ? NO_HINTS : stage.hints, objective: objectives[0] ?? '', guideKeys: guide?.keys ?? [],
     requests: hintRequests, quiet, scriptId: script?.id ?? '' });
+  const heartNote = useHeartNote(session, stage, quiet);
   // While somebody speaks or a card is open, only they do. Clearing a stage also begins the next quest at once.
   const shownObjectives = quiet ? [] : objectives;
   const prompt = session.queue.length || session.clearCard || showKeyCard || scriptStamp ? null : pendingPrompt(activeEngine, stageCommands(stage));
@@ -116,14 +118,14 @@ export function PlayScreen({ onOpenHelp, hintRequests = 0, onAskHint, helpComman
         {stage.id === 'counter' && <CounterGauge world={world} />}
         {stage.id === 'notary' && <NotaryGauge world={world} />}
         {stage.id === 'labyrinth' && <HoofprintGauge world={world} />}
-      </>} guide={visibleGuide} positioned={positioned} objectives={shownObjectives} hearts={world.hearts} maxHearts={stage.hearts} />
+      </>} guide={visibleGuide} positioned={positioned} objectives={shownObjectives} hearts={world.hearts} maxHearts={stage.type === 'text' ? 0 : stage.hearts} heartNote={heartNote} />
     </header>
     <div className="play-field" ref={field}>
       {script && scriptEngine ? <ScriptPanel script={script} engine={scriptEngine} solved={scriptStamp} /> : stage.type === 'text' ? null : <FieldView {...(darkness ? { darkness } : {})} state={world} events={session.lastEvents} stage={stage}
       objectiveTarget={showKeyCard ? null : nearestStand ?? target} {...(targetEntity && !showKeyCard ? { objectiveEntity: targetEntity } : {})} standAt={mapGuide?.standAt ?? []} signs={signsFor(world)} hideCursor={presentation?.type === 'cutscene'}
       hideObjective={showKeyCard || session.queue.length > 0 || session.clearCard || world.status !== 'playing'}
       markers={markers} legend={legend} showSource={showSource} hazards={throwbackAreas(stage, content, world.flags)} />}
-      <HintSlip hint={quiet ? null : hints.hint}
+      <HintSlip hint={quiet || heartNote ? null : hints.hint}
         place={(note, key) => <DialoguePlacement key={key} field={field} world={world} stage={stage} follow>{note}</DialoguePlacement>} />
       <ActionToast events={session.lastEvents} stage={stage} world={world} legend={legend}
         hidden={Boolean(presentation || session.clearCard || showKeyCard || scriptStamp || world.status !== 'playing')} />
@@ -137,7 +139,7 @@ export function PlayScreen({ onOpenHelp, hintRequests = 0, onAskHint, helpComman
     {session.clearCard && !scriptStamp && <StageClearCard session={session} stage={stage} onContinue={onAdvance} onReplay={onReplay ?? (() => {})}
       {...(onPractise && practiseKeys.length > 0 ? { practise: { keys: practiseKeys, onPractise } } : {})} />}
     {world.status === 'dead' ? <section className="play-panel play-card play-card--death" role="dialog" aria-label="You were unwritten">
-      <h2>You were unwritten.</h2><p><KeyText text={deathHint(content, world.stage)} /></p>
+      <h2>You were unwritten.</h2><p>No hearts left. You go back to where the game last saved.</p><p><KeyText text={deathHint(content, world.stage)} /></p>
       <button onClick={onAdvance}>Press any key to return</button>
     </section> : scriptStamp ? null : <>
       {cutscene && presentation && <CutsceneView id={cutscene.id} index={presentation.index} beat={cutscene.beats[presentation.index]} stage={stage} legend={legend} onAdvance={onAdvance} />}

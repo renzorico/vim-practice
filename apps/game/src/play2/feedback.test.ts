@@ -71,10 +71,10 @@ it('the clear card takes a star per lost heart and says so', () => {
   const card = (hearts: number) => renderToStaticMarkup(createElement(StageClearCard, {
     session: { ...session, world: { ...session.world, turn: lowlands.parTurns, hearts } }, stage: lowlands, onContinue: () => {}, onReplay: () => {} }));
   expect(card(lowlands.hearts)).toContain('3 of 3 stars');
-  expect(card(lowlands.hearts)).not.toContain('Lost hearts');
+  expect(card(lowlands.hearts)).not.toContain('You lost');
   expect(card(lowlands.hearts - 1)).toContain('2 of 3 stars');
-  expect(card(lowlands.hearts - 1)).toContain('Lost hearts cost a star.');
-  expect(card(lowlands.hearts - 2)).toContain('Lost hearts cost 2 stars.');
+  expect(card(lowlands.hearts - 1)).toContain('You lost a heart: one star less.');
+  expect(card(lowlands.hearts - 2)).toContain('You lost 2 hearts: two stars less.');
 });
 it('rounds the two-star boundary upward for odd pars', () => {
   expect(starsFor(7, 5)).toBe(2);

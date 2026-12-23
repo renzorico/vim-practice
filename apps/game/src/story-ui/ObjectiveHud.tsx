@@ -10,7 +10,10 @@ interface ObjectiveHudProps {
   /** From `StoryEngine.objectives`, main quests first. */
   readonly objectives: readonly string[];
   readonly hearts: number;
+  /** 0 where nothing can hurt the player: no hearts are drawn. */
   readonly maxHearts: number;
+  /** Said under the hearts right after losing one. */
+  readonly heartNote?: readonly string[] | null;
   readonly guide?: Guide | null;
   readonly positioned?: boolean;
 }
@@ -21,16 +24,17 @@ function plainText(objective: string): string {
 }
 
 /** Three things over the field: hearts, the pinned note with what to do now, and the stage's own gauge if it has one. */
-export function ObjectiveHud({ objectives, hearts, maxHearts, guide, positioned, title, gauges }: ObjectiveHudProps) {
+export function ObjectiveHud({ objectives, hearts, maxHearts, guide, positioned, title, gauges, heartNote }: ObjectiveHudProps) {
   // With no tile to stand on, a guide would only repeat the keycaps already in the objective.
   const named = !guide?.standAt && keyParts(objectives[0] ?? '').some(part => part.keycap);
   return (
     <aside className="objective-hud" aria-label="Objectives">
       <div className="objective-hud__place">
         {title && <h1 className="frame-accessible">{title}</h1>}
-        <span className="objective-hud__hearts" aria-label={`${hearts} of ${maxHearts} hearts`}>
+        {maxHearts > 0 && <span className="objective-hud__hearts" aria-label={`${hearts} of ${maxHearts} hearts`}>
           {heartsText(hearts, maxHearts)}
-        </span>
+        </span>}
+        <div role="status">{heartNote && <div className="heart-note">{heartNote.map(line => <p key={line}>{line}</p>)}</div>}</div>
       </div>
       <div className="objective-hud__strip" data-empty={objectives.length === 0}>
         <div className="objective-hud__main" key={objectives[0] ?? ''}>

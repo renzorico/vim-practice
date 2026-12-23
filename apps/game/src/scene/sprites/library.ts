@@ -18,8 +18,8 @@ export const SHELF_POST = art((x, y) => x >= 4 && x <= 11
 const shelfBack = (y: number): string => y === 14 ? 'F' : y === 15 ? 'O' : 'K';
 export const SHELF_GAP = art((_, y) => shelfBack(y));
 export const SHELF_EMPTY = SHELF_GAP;
-// Holds the last book of a row upright, and slides left with it.
-export const BOOKEND = art((x, y) => (x >= 1 && x <= 3 && y > 2 && y < 14) || (x >= 1 && x <= 9 && (y === 12 || y === 13)) ? 'D' : shelfBack(y));
+// Holds the last book of a row upright, and slides left with it. Brass: in grey it passed for dust left behind.
+export const BOOKEND = art((x, y) => (x >= 1 && x <= 3 && y > 2 && y < 14) || (x >= 1 && x <= 9 && (y === 12 || y === 13)) ? 'F' : shelfBack(y));
 export const BOOK: PixelSprite = { palette, frames: ['A', 'B', 'C'].map(colour => surface((x, y) =>
   y >= 1 && y <= 13 && x >= 1 && x <= 14
     ? x === 1 || x === 14 ? 'K' : y === 3 || y === 10 ? 'F' : x === 4 ? 'H' : colour : shelf(x, y))) };
