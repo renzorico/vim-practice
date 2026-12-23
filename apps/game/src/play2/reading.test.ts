@@ -160,7 +160,7 @@ it('Folio waits until every row is done', () => {
 });
 it('the floor and the last post stay put when a row gets shorter', () => {
   const grid = tileGrid(['##############', '|.......|', '|()', '##.###########'], readingLegend);
-  expect(grid[1]?.slice(8)).toEqual([...Array<string>(5).fill('reading-bare'), 'reading-post']);
+  expect(grid[1]?.slice(8)).toEqual(['reading-floor', ...Array<string>(4).fill('reading-bare'), 'reading-post']);
   expect(grid[2]).toEqual(['reading-post', 'shackle-open-left', 'shackle-open-right', ...Array<string>(10).fill('reading-bare'), 'reading-post']);
 });
 // Par 10 is the least. Every row holds floor and posts that cannot be deleted, so no delete spans two rows: five rows

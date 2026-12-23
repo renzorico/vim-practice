@@ -37,16 +37,29 @@ function warehouse(world: WorldState): Guide | null {
   return guide(['p'], ...same.flatMap(shelf => rack(world, shelf.line)?.at ?? []));
 }
 
-function jetty(world: WorldState): Guide | null {
-  const pier = row(world, 3);
-  const pile = Math.max(lastOf(pier, 'n'), lastOf(pier, 'c'));
-  if (pile >= 0) return guide(['d', 'b'], cell(3, pile + 1));
-  // The quay by Ream: five words of nets, rope and crates, taken from the plank just past them.
-  const quay = row(world, 1);
-  const end = Math.max(lastOf(quay, 'n'), lastOf(quay, 'c'), lastOf(quay, ','));
-  if (end < 0) return null;
-  const words = quay.slice(0, end + 1).match(/[nc]+|,+/g)?.length ?? 1;
-  return guide([...String(words), 'd', 'b'], cell(1, end + 1));
+// The Jetty: one pile per row, then three words in one row. The step names the row, as in the Reading Room.
+const JETTY_ROWS: Readonly<Record<string, number>> = { first: 2, second: 3, third: 4, row: 5 };
+const cargoWords = (text: string): readonly string[] => text.match(/[nc]+|,+/g) ?? [];
+const BACK_ONE_WORD = 'db';
+
+function jetty(step: string, world: WorldState): Guide | null {
+  const line = JETTY_ROWS[step];
+  if (line === undefined) return null;
+  const text = row(world, line);
+  const words = cargoWords(text).length;
+  if (words === 0) return null;
+  const past = cell(line, Math.max(...['n', 'c', ','].map(char => lastOf(text, char))) + 1);
+  if (words > 1) return guide([String(words), ...BACK_ONE_WORD], past);
+  return guide(world.engine.lastChange?.join('') === BACK_ONE_WORD ? ['.'] : [...BACK_ONE_WORD], past);
+}
+function jettySign(step: string | undefined, world: WorldState): readonly FieldSign[] {
+  const line = JETTY_ROWS[step ?? ''];
+  if (line === undefined) return [];
+  const text = row(world, line);
+  const words = cargoWords(text).length;
+  if (words === 0) return [];
+  const from = text.search(/[nc,]/);
+  return [{ line, from, to: text.search(/[nc,][.=]/), text: words === 1 ? 'one word' : `${words} words` }];
 }
 
 function customs(step: string, world: WorldState): Guide | null {
@@ -177,7 +190,7 @@ function readingSign(step: string | undefined, world: WorldState): readonly Fiel
 
 /** Guides that depend on the field: what is yanked, what is stocked, where the player is. Undefined: not one of these steps. */
 export function stageGuide(questId: string, step: string, world: WorldState): Guide | null | undefined {
-  if (questId === 'port.jetty' && (step === 'clear' || step === 'quay')) return jetty(world);
+  if (questId === 'port.jetty' && step !== 'ream') return jetty(step, world);
   if (questId === 'port.warehouse' && (step === 'oil' || step === 'rope')) return warehouse(world);
   if (questId === 'port.customs' && (step === 'oil' || step === 'mixed')) return customs(step, world);
   if (questId === 'port.counterfeiter' && step === 'crates') return counter(world);
@@ -200,7 +213,7 @@ const rackSign = (world: WorldState, line: number, text: string, done: boolean):
 /** Labels for what the tiles cannot say. The text they stand for is in the buffer, so they follow it. `step` is the main quest's. */
 export function signsFor(world: WorldState, step?: string): readonly FieldSign[] {
   switch (world.stage) {
-    case 'jetty': return [...pileSign(world, 3, 'c', 'crates'), ...pileSign(world, 3, 'n', 'nets')];
+    case 'jetty': return jettySign(step, world);
     case 'warehouse': return [
       ...pileSign(world, 1, 'o', 'oil'), ...pileSign(world, 5, 'r', 'rope'),
       ...SHELVES.flatMap((shelf, index) => rackSign(world, shelf.line, `shelf ${index + 1}: ${shelf.goods}`, stocked(world, shelf)))];

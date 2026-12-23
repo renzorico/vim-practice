@@ -82,7 +82,7 @@ const REQUIRED_TALKS: Readonly<Record<string, readonly string[]>> = {
   margin: ['margin.talk-elder', 'margin.talk-mira'], lowlands: ['lowlands.talk-wren', 'lowlands.talk-note'],
   lighthouse: ['lighthouse.talk-lamplighter'], 'quarry-road': [], cut: ['cut.talk-dot'], shaft: ['shaft.talk-mason'],
   canopy: ['canopy.talk-lift'], glades: ['glades.talk-pilcrow', 'glades.talk-rope'], gates: ['gates.talk-shut', 'gates.talk-ope'],
-  jetty: ['jetty.talk-bitt', 'jetty.talk-ream'], warehouse: ['warehouse.talk-ream'], customs: ['customs.talk-tare'], counter: [],
+  jetty: ['jetty.talk-ream'], warehouse: ['warehouse.talk-ream'], customs: ['customs.talk-tare'], counter: [],
   stacks: ['stacks.talk-quire'], reading: ['reading.talk-folio'], archive: [], notary: [], mouth: ['mouth.talk-echo'],
   gallery: [], marked: ['marked.talk-echo'], labyrinth: [], 'last-page': [],
 };

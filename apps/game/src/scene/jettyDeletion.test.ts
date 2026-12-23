@@ -8,15 +8,16 @@ import { jettyDeletion } from './jettyDeletion.js';
 const sim = createWorldSim(createEngine());
 const options = { learnedCommands: PORT_COMMANDS, flags: {} };
 it.each([
-  { keys: 'bdb', col: 14, junk: 'nnnnnn' },
-  { keys: 'bdbb.', col: 6, junk: 'ccccc' },
-  { keys: 'db', col: 0, junk: null },
-  { keys: 'b', col: 0, junk: null },
-])('uses exact engine edits for $keys', ({ keys, col, junk }) => {
+  { keys: 'jdb', line: 2, col: 14, junk: 'nnn' },
+  { keys: 'jdbj.', line: 3, col: 11, junk: 'ccc' },
+  { keys: 'jdbj.j.j3db', line: 5, col: 1, junk: 'nn,,ccc' },
+  { keys: 'db', line: 0, col: 0, junk: null },
+  { keys: 'j', line: 0, col: 0, junk: null },
+])('uses exact engine edits for $keys', ({ keys, line, col, junk }) => {
   const result = playKeys(sim, jetty, portLegend, options, parseKeys(keys));
   const plan = jettyDeletion(result.state, result.events);
   if (junk === null) expect(plan).toBeNull();
-  else expect(plan).toEqual({ line: 3, col, junk });
+  else expect(plan).toEqual({ line, col, junk });
 });
 
 it.each([
@@ -30,7 +31,7 @@ it.each([
 
 
 it.each(['u', 'u<C-r>'])('blocks %s when the Vim undo cursor would land on crates', (keys) => {
-  const deleted = playKeys(sim, jetty, portLegend, options, parseKeys('bdbb.'));
+  const deleted = playKeys(sim, jetty, portLegend, options, parseKeys('jdbj.'));
   let state = deleted.state;
   const events = [...deleted.events];
   for (const key of parseKeys(keys)) {
@@ -38,12 +39,12 @@ it.each(['u', 'u<C-r>'])('blocks %s when the Vim undo cursor would land on crate
     events.push(...result.events);
     state = result.state;
   }
-  // Backward-delete undo now returns to the deleted range start (crate column 6),
+  // Backward-delete undo now returns to the deleted range start (crate column 11),
   // rather than the original cursor on ground. The field rejects that landing.
-  expect(events).toContainEqual({ type: 'bump', reason: 'wall', at: { line: 3, col: 6 } });
+  expect(events).toContainEqual({ type: 'bump', reason: 'wall', at: { line: 3, col: 11 } });
   expect(state.engine).toEqual(deleted.state.engine);
   expect(state.turn).toBe(deleted.state.turn);
-  expect(jettyDeletion(state, events)).toEqual({ line: 3, col: 6, junk: 'ccccc' });
+  expect(jettyDeletion(state, events)).toEqual({ line: 3, col: 11, junk: 'ccc' });
 });
 
 it.each([

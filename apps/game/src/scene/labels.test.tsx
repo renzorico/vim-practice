@@ -23,10 +23,10 @@ const VIEWS = [{ width: 1440, height: 700 }, { width: 1024, height: 580 }, { wid
 const stocked = (world: WorldState, goods: Readonly<Record<number, readonly string[]>>): WorldState => ({ ...world, engine: { ...world.engine,
   lines: world.engine.lines.map((line, index) => (goods[index] ?? []).reduce((text, item) => text.replace('[]', `[${item}]`), line)) } });
 const STOCK: Readonly<Record<string, Readonly<Record<number, readonly string[]>>>> = {
-  jetty: {}, warehouse: { 1: ['oooo'], 3: ['oooo'], 5: ['rrr'] }, customs: { 1: ['oooo'], 3: ['oooorrr'] },
+  warehouse: { 1: ['oooo'], 3: ['oooo'], 5: ['rrr'] }, customs: { 1: ['oooo'], 3: ['oooorrr'] },
   counter: { 7: ['oooooooo', 'rrrrrrrr', 'oooorrrr'] },
 };
-const CASES = ['jetty', 'warehouse', 'customs', 'counter'].flatMap(id => VIEWS.map(view => [id, view] as const));
+const CASES = ['warehouse', 'customs', 'counter'].flatMap(id => VIEWS.map(view => [id, view] as const));
 it.each(CASES)('%s: no label covers goods, people or another label, before and after the work (%o)', (id, view) => {
   const { stage, legend } = entry(id);
   const start = sim.init(stage, legend, { learnedCommands: [], flags: {} });

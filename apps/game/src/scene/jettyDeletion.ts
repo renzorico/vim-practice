@@ -21,7 +21,7 @@ export function jettyDeletion(state: WorldState, events: readonly WorldEvent[]):
   if (!snapshot || snapshot.edits.length !== 1 || !edit || edit.inserted !== '' || edit.removed === 0) return null;
   const text = snapshot.lines.join('\n');
   const junk = text.slice(edit.start, edit.start + edit.removed);
-  if (!(state.stage === 'notary' ? /^(\[k+\]|\{k+\}|k+|w+|<w>w+<\/w>)$/ : state.stage === 'reading' ? /^[()c]+$/ : state.stage === 'stacks' ? /^ *d+ *$/ : /^[cn]+$/).test(junk)) return null;
+  if (!(state.stage === 'notary' ? /^(\[k+\]|\{k+\}|k+|w+|<w>w+<\/w>)$/ : state.stage === 'reading' ? /^[()c]+$/ : state.stage === 'stacks' ? /^ *d+ *$/ : state.stage === 'jetty' ? /^[cn,]+$/ : /^[cn]+$/).test(junk)) return null;
   const prefix = text.slice(0, edit.start).split('\n');
   return { line: prefix.length - 1, col: prefix.at(-1)?.length ?? 0, junk };
 }

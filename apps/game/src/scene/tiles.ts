@@ -4,10 +4,11 @@ import type { Legend, WorldState } from '@escape/world';
  * Index by UTF-16 code unit, matching Engine.Position columns.
  */
 export function tileGrid(lines: WorldState['engine']['lines'], legend: Legend): string[][] {
-  const sprites = new Map(legend.tiles.map(tile => [tile.char, ['warehouse', 'customs', 'counter'].includes(legend.id) && tile.sprite === 'rope' ? 'cargo-rope' : legend.id === 'port' && ['water', 'ladder'].includes(tile.sprite) ? `port-${tile.sprite}` : legend.id === 'glades' && tile.sprite === 'fern' ? 'fern-fronds' : tile.sprite]));
+  const sprites = new Map(legend.tiles.map(tile => [tile.char, ['warehouse', 'customs', 'counter'].includes(legend.id) && tile.sprite === 'rope' ? 'cargo-rope' : legend.id === 'port' && tile.sprite === 'water' ? 'port-water' : legend.id === 'glades' && tile.sprite === 'fern' ? 'fern-fronds' : tile.sprite]));
   const width = Math.max(legend.emptyRow === undefined ? 0 : 1, ...lines.map(row => row.length));
   if (legend.id === 'stacks') return lines.map(row => Array.from({ length: width }, (_, col) => stacksSprite(row, col, width, sprites) ?? legend.fallback.sprite));
   if (legend.id === 'reading') return lines.map(row => Array.from({ length: width }, (_, col) => readingSprite(row, col, width, sprites) ?? legend.fallback.sprite));
+  if (legend.id === 'port') return lines.map(row => Array.from({ length: width }, (_, col) => jettySprite(row, col, width, sprites) ?? legend.fallback.sprite));
   return lines.map((row, line) => Array.from({ length: width }, (_, col) =>
     row === '' && col === 0 && legend.emptyRow !== undefined ? legend.emptyRow.sprite : col >= row.length ? (legend.id === 'last-page' ? 'page-paper' : 'blank')
       : legend.id === 'notary' && row[col] === 'w' && row.lastIndexOf('<', col) > row.lastIndexOf('>', col) ? 'tag-label'
@@ -29,12 +30,21 @@ function stacksSprite(row: string, col: number, width: number, sprites: Readonly
   return before && after ? 'library-dust-middle' : before ? 'library-dust-right' : after ? 'library-dust-left' : 'library-dust';
 }
 
-/** The Reading Room keeps its shape too: the room past a short row is bare floor, and the last post stays where it was. */
+/** The Reading Room keeps its shape too: the room past a short row is dark floor, and the last post stays where it was. */
 function readingSprite(row: string, col: number, width: number, sprites: ReadonlyMap<string, string>): string | undefined {
   const char = row.charAt(col);
   if (char === '#') return 'reading-wall';
   if (col === width - 1) return 'reading-post';
-  return col >= row.length || (char === '|' && col > 0) ? 'reading-bare' : sprites.get(char);
+  if (col >= row.length) return 'reading-bare';
+  return char === '|' && col > 0 ? 'reading-floor' : sprites.get(char);
+}
+
+/** The Jetty keeps its planks: the dock past a short row is dark boards, and the end post stays where it was. */
+function jettySprite(row: string, col: number, width: number, sprites: ReadonlyMap<string, string>): string | undefined {
+  const char = row.charAt(col);
+  if (col === width - 1 && char !== '#' && char !== '~') return 'pier-post';
+  if (col >= row.length) return 'boards-bare';
+  return char === '=' && col > 0 ? 'boards' : sprites.get(char);
 }
 
 /** Top, right, bottom, left. A ragged row's missing cells never become land. */
