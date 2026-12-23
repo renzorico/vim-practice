@@ -5,51 +5,33 @@
   "title": "The Twin Gates",
   "goalText": "Open the Twin Gates.",
   "map": [
-    "#..(..###",
-    "#...._###",
-    "#####_###",
-    "#####_###",
-    "#####_###",
-    "#####_###",
-    "####...##",
-    "#####_###",
-    "#####_###",
-    "#####_###",
-    "#####_###",
-    "#####_###",
-    "####...##",
-    "#####_###",
-    "#####_###",
-    "#####_###",
-    "#####_###",
-    "#####_###",
-    "####...##",
-    "#####_###",
-    "#####_###",
-    "#####_###",
-    "#####_###",
-    "#####_###",
-    "####...##",
-    "#####_###",
-    "#####_###",
-    "#####_###",
-    "#####_###",
-    "#####_###",
-    "####...##",
-    "#####_###",
-    "#.(.#_###",
-    "#####_###",
-    "#####_###",
-    "#...._###",
-    "#.))..###"
+    "#...(...###",
+    "#......_###",
+    "#######_###",
+    "######...##",
+    "#######_###",
+    "#######_###",
+    "######...##",
+    "#######_###",
+    "#######_###",
+    "######...##",
+    "#######_###",
+    "#######_###",
+    "######...##",
+    "#######_###",
+    "#..(.##_###",
+    "######...##",
+    "#######_###",
+    "#......_###",
+    "#..))...###"
   ],
   "legend": "gates",
   "start": {
-    "line": 36,
-    "col": 4
+    "line": 18,
+    "col": 5
   },
   "hearts": 3,
-  "windowHeight": 24,
+  "windowHeight": 12,
   "entities": [
     {
       "id": "ope",
@@ -57,7 +39,7 @@
       "sprite": "ope",
       "at": {
         "line": 1,
-        "col": 3
+        "col": 4
       },
       "behaviour": {
         "type": "still"
@@ -71,8 +53,8 @@
       "kind": "keeper",
       "sprite": "shut",
       "at": {
-        "line": 35,
-        "col": 3
+        "line": 17,
+        "col": 4
       },
       "behaviour": {
         "type": "still"
@@ -86,7 +68,7 @@
       "kind": "prop",
       "sprite": "note",
       "at": {
-        "line": 32,
+        "line": 14,
         "col": 1
       },
       "behaviour": {
@@ -101,8 +83,8 @@
       "kind": "prop",
       "sprite": "knothole",
       "at": {
-        "line": 32,
-        "col": 3
+        "line": 14,
+        "col": 4
       },
       "behaviour": {
         "type": "still"
@@ -116,8 +98,8 @@
       "kind": "prop",
       "sprite": "lamp-out",
       "at": {
-        "line": 24,
-        "col": 4
+        "line": 12,
+        "col": 6
       },
       "behaviour": {
         "type": "still"
@@ -131,8 +113,8 @@
       "kind": "prop",
       "sprite": "lamp-out",
       "at": {
-        "line": 12,
-        "col": 4
+        "line": 6,
+        "col": 6
       },
       "behaviour": {
         "type": "still"
@@ -146,35 +128,35 @@
       "kind": "blot",
       "sprite": "blot",
       "at": {
-        "line": 6,
-        "col": 4
+        "line": 3,
+        "col": 6
       },
       "behaviour": {
         "type": "patrol",
         "path": [
           {
-            "line": 6,
-            "col": 4
-          },
-          {
-            "line": 6,
-            "col": 4
-          },
-          {
-            "line": 6,
-            "col": 5
-          },
-          {
-            "line": 6,
+            "line": 3,
             "col": 6
           },
           {
-            "line": 6,
+            "line": 3,
             "col": 6
           },
           {
-            "line": 6,
-            "col": 5
+            "line": 3,
+            "col": 7
+          },
+          {
+            "line": 3,
+            "col": 8
+          },
+          {
+            "line": 3,
+            "col": 8
+          },
+          {
+            "line": 3,
+            "col": 7
           }
         ]
       },
@@ -187,35 +169,35 @@
       "kind": "blot",
       "sprite": "blot",
       "at": {
-        "line": 24,
-        "col": 6
+        "line": 12,
+        "col": 8
       },
       "behaviour": {
         "type": "patrol",
         "path": [
           {
-            "line": 24,
-            "col": 6
+            "line": 12,
+            "col": 8
           },
           {
-            "line": 24,
-            "col": 6
+            "line": 12,
+            "col": 8
           },
           {
-            "line": 24,
-            "col": 6
+            "line": 12,
+            "col": 8
           },
           {
-            "line": 24,
-            "col": 6
+            "line": 12,
+            "col": 8
           },
           {
-            "line": 24,
-            "col": 5
+            "line": 12,
+            "col": 7
           },
           {
-            "line": 24,
-            "col": 6
+            "line": 12,
+            "col": 8
           }
         ]
       },
@@ -267,12 +249,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 24,
-          "col": 5
+          "line": 12,
+          "col": 7
         },
         "to": {
-          "line": 24,
-          "col": 5
+          "line": 12,
+          "col": 7
         }
       },
       "onlyIf": "gates.asked"
@@ -283,12 +265,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 12,
-          "col": 5
+          "line": 6,
+          "col": 7
         },
         "to": {
-          "line": 12,
-          "col": 5
+          "line": 6,
+          "col": 7
         }
       },
       "onlyIf": "gates.lamp-a"
@@ -299,12 +281,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 32,
-          "col": 2
+          "line": 14,
+          "col": 3
         },
         "to": {
-          "line": 32,
-          "col": 2
+          "line": 14,
+          "col": 3
         }
       }
     },
@@ -319,7 +301,7 @@
         },
         "to": {
           "line": 0,
-          "col": 5
+          "col": 7
         }
       }
     }
@@ -338,16 +320,15 @@
     "h",
     "%",
     "<CR>",
-    "2",
+    "3",
     "l",
-    "2",
-    "4",
-    "<C-d>",
     "1",
     "2",
+    "<C-d>",
+    "6",
     "<C-u>",
     "G",
-    "2",
+    "3",
     "h",
     "<CR>",
     "%",
@@ -355,8 +336,8 @@
   ],
   "hints": [
     "Stand on a gate mark and press `%`: you land on its partner.",
-    "`Ctrl-d` drops half a screen, `Ctrl-u` climbs half a screen. A count sets how far: `12 Ctrl-u`.",
-    "A blot lunges at the lower lamp. `24 Ctrl-d` lands there in one turn and leaves before it strikes; `Ctrl-d` twice is a turn too slow."
+    "`Ctrl-d` drops half a screen, `Ctrl-u` climbs half a screen. A count before it sets how many rows: `6 Ctrl-u`.",
+    "A blot lunges at the lower lamp. `12 Ctrl-d` lands there in one turn and leaves before it strikes; `Ctrl-d` twice is a turn too slow."
   ],
   "allowedCommands": [
     "h",

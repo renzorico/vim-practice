@@ -15,7 +15,7 @@
       "sprite": "mortar",
       "walkable": false,
       "fixed": false,
-      "label": "wet mortar"
+      "label": "wall"
     },
     {
       "char": "#",

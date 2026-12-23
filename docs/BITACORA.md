@@ -3,6 +3,18 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-23 · The Shaft and the Gates stop being corridors
+**Who:** Opus (design, code, tests); Codex (review). Renzo: "fix all the next stages".
+
+- **Shaft** (9x30 to 26x14, par 10 to 6): two floors of three rows, the Mason, then a floor of two. `3dd`, `.`, `2.`. The
+  whole shaft is on one screen, and it closes up as the floors go. Gone: the two blots, the wet mortar, the odd depths.
+- **Gates** (9x37 to 11x19, window 24 to 12 rows, par 8): the same tree at twice the size. Half a window is now 6 rows,
+  so the lamps are `12 Ctrl-d` and `6 Ctrl-u` away. The note says the count from wherever the player hangs.
+- Plain words: "wall rows" for mortar, "the hole in the trunk" for the hollow.
+- The played-as-told test now covers the Archive and the Shaft: following only the note clears them.
+- Known limit: a text trigger cannot see the end of the buffer, so an extra shelf put below the Archive's bottom rail
+  does not stop the clear. The trigger contract is frozen.
+
 ## 2026-12-23 · The Archive is one room that fits the screen
 **Who:** Opus (design, code, tests); Codex (review). Renzo: "fix all the next stages".
 

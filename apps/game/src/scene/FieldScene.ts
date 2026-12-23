@@ -1123,7 +1123,7 @@ export class FieldScene extends Phaser.Scene {
     for (const [key, cell] of this.cells) {
       if (cell.char !== '(' && cell.char !== ')') continue;
       const column = Number(key.split(':')[1]);
-      const outer = cell.line === 0 || cell.line === engine.lines.length - 1 && column === 3;
+      const outer = cell.line === 0 || cell.line === engine.lines.length - 1 && column === engine.lines[cell.line]?.lastIndexOf(')');
       const pulse = partner?.line === cell.line && partner.col === column;
       if (outer || pulse) this.gateMarks?.add(this.add.image(center(column), center(cell.line), this.texture('gate-glint'))
         .setAlpha(pulse ? (this.reducedMotion ? 0.6 : this.idleFrame ? 0.85 : 0.35) : 0.2));
@@ -1145,7 +1145,7 @@ export class FieldScene extends Phaser.Scene {
     this.threads?.removeAll(true);
     for (const pair of pairs) {
       // Beside the bracket's column, so Shut and the nook's knothole do not cover it.
-      const x = center(pair.col) + (pair.col === 3 ? 7 : -7);
+      const x = center(pair.col) + (pair.start === 0 ? 7 : -7);
       for (let y = center(pair.start) + 6; y < center(pair.end) - 4; y += 6) {
         this.threads?.add(this.add.rectangle(x, y, 1, 3, pair.held ? 0xfabd2f : 0xe9d9a8, pair.held ? 0.95 : 0.45));
       }

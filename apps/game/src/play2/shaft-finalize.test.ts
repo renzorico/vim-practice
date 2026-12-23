@@ -12,9 +12,9 @@ const solver = () => sessionSolver({ sim: createWorldSim(createEngine()), storyE
 it('replays the stored route at par', () => {
   expect(stageReplayIssue(solver(), shaft, shaftLegend, options)).toBeNull();
 });
-// Full search over the Shaft's set (allowedCommands) but undo: u only puts back a change that must be redone, and
-// <C-r> needs a u first. The solver tries counts on . (3., 5.), which the lower floors need. Uniform-cost: the first
-// clear is the shortest. About 8 s (2026-12-01).
+// Par 6: three floors need three deletes, and a step onto the boards before each. Full search over the Shaft's set (allowedCommands) but undo: u only puts back a change that must be redone, and
+// <C-r> needs a u first. The solver tries counts on . (2.), which the last floor needs. Uniform-cost: the first
+// clear is the shortest.
 it('proves the Shaft over every allowed command but undo', () => {
   const commands = (shaft.allowedCommands ?? []).filter(command => command !== 'u' && command !== '<C-r>');
   const found = solveStage(solver(), shaft, shaftLegend, { learnedCommands: commands, flags: {} }, { maxTurns: shaft.parTurns, maxExpanded: 100_000 });

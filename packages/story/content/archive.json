@@ -61,11 +61,11 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The shelf is out, but not lost: Vim keeps the\nlast thing you deleted. `p` puts it back."
+          "text": "Vim keeps the last thing you deleted, and `p`\nputs it back. After `dap`, that's a whole shelf."
         },
         {
           "speaker": "system",
-          "text": "`}` jumps down to the next empty row. Go to the\none under the bibles and press `p`."
+          "text": "Go to the empty row under the bibles and press\n`p`. `}` jumps down to the next empty row."
         }
       ],
       "then": []

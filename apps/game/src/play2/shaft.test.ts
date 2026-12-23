@@ -5,6 +5,8 @@ import { createWorldSim, playKeys } from '@escape/world';
 import { lintStage } from '../../../../tools/maps/lint.js';
 import { content, stages, shaft, shaftLegend, cut } from './content.js';
 import { createSession, QUARRY_COMMANDS, type Session } from './session.js';
+import { activeGuide } from './guides.js';
+import { signsFor } from './stageGuides.js';
 import { sessionSolver } from './solver.js';
 import { learnedKeycaps } from './PlayScreen.js';
 
@@ -26,7 +28,9 @@ function keys(session: Session, route: string): Session {
   return parseKeys(route).reduce((next, key) => controller.reduce(dismiss(next), key), session);
 }
 const start = () => dismiss(controller.init());
-const lip = () => dismiss(keys(start(), '2j'));
+const questStart = () => dismiss(controller.resume({ stage: 'shaft',
+  story: { ...storyEngine.init(content), quests: { 'quarry.mason': { step: 0, done: false } } } }));
+const onBoards = () => dismiss(keys(start(), 'j'));
 
 it('chains the Cut clear into the shaft with story and the main quest', () => {
   const before = controller.resume({ stage: cut.id, story: storyEngine.init(content) });
@@ -36,96 +40,93 @@ it('chains the Cut clear into the shaft with story and the main quest', () => {
   expect(entered.story.flags['cut.dot-free']).toBe(true);
   expect(entered.story.quests['quarry.mason']).toEqual({ step: 0, done: false });
 });
-it('spawns the Mason and two Blots once and teaches the dot keycap', () => {
-  const ready = lip();
-  expect(ready.world.entities.map(e => e.id)).toEqual(['dot', 'door', 'mason', 'shaft.blot-0', 'shaft.blot-1']);
-  expect(learnedKeycaps(ready.story.flags)).toContain('.');
-  expect(keys(ready, 'kj').world.entities).toHaveLength(5);
-  expect(ready.story.firedReactions.filter(id => id === 'shaft.lip')).toHaveLength(1);
+it('fits one screen: two floors of three rows, then one of two', () => {
+  expect(shaft.map).toHaveLength(14);
+  expect(new Set(shaft.map.map(line => line.length))).toEqual(new Set([26]));
+  expect(shaft.map.map(line => line.charAt(10)).join('')).toBe('#,-..=-..=-.,#');
 });
-it('mortar cannot be walked, and a fixed beam stops one long dd', () => {
-  const ready = lip();
+it('teaches 3dd at the first boards and the dot once the first floor is gone', () => {
+  const ready = onBoards();
+  expect(ready.story.firedReactions).toContain('shaft.lip');
+  expect(learnedKeycaps(ready.story.flags)).not.toContain('.');
+  const below = dismiss(keys(ready, '3dd'));
+  expect(learnedKeycaps(below.story.flags)).toContain('.');
+  expect(below.world.engine.cursor).toEqual({ line: 2, col: 23 });
+  expect(below.world.entities.map(entity => entity.id)).toEqual(['lantern', 'mason', 'dot', 'door']);
+});
+it('names the same floor in the goal, the keys and the label, all the way down', () => {
+  const stops = [['', 0, ['3', 'd', 'd'], 2, '3 rows'], ['j3dd', 1, ['.'], 3, '3 rows'], ['j3ddj.', 2, ['<CR>'], null, null],
+    ['j3ddj.<CR>', 3, ['2', '.'], 4, '2 rows'], ['j3ddj.<CR>j2.', 4, ['<CR>'], null, null]] as const;
+  for (const [route, step, keycaps, line, text] of stops) {
+    const session = dismiss(keys(questStart(), route));
+    expect(session.story.quests['quarry.mason']?.step, route).toBe(step);
+    expect(activeGuide(content, session.story, session.world)?.keys, route).toEqual(keycaps);
+    const id = content.quests.find(quest => quest.id === 'quarry.mason')?.steps[step]?.id;
+    expect(signsFor(session.world, id), route).toEqual(line === null ? [] : [{ line, from: 2, to: 23, text }]);
+  }
+});
+it('spells the whole command when there is nothing to repeat, and a new count when the last one was different', () => {
+  const undone = dismiss(keys(questStart(), 'j3ddu'));
+  expect(activeGuide(content, undone.story, undone.world)?.keys).toEqual(['.']);
+  const typed = dismiss(keys(questStart(), 'j3ddj3dd<CR>j'));
+  expect(activeGuide(content, typed.story, typed.world)?.keys).toEqual(['2', '.']);
+});
+it('wall rows cannot be walked, and a beam stops a delete that is too long', () => {
+  const ready = onBoards();
   expect(keys(ready, 'j').world.engine.cursor).toEqual(ready.world.engine.cursor);
-  const overshot = keys(ready, '5dd');
-  expect(overshot.world.turn).toBe(ready.world.turn);
-  expect(overshot.world.engine.lines).toEqual(shaft.map);
-  expect(overshot.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump', reason: 'fixed' }));
-});
-it.each(['2j4ddj.j.<CR>', '2j4ddj4ddj4dd<CR>', '2j4ddj.j4dd<CR>'])('cures the Mason alive: %s, then the floors under him lead out', route => {
-  const cured = dismiss(keys(start(), route));
-  expect(cured.world.status).toBe('playing');
-  expect(cured.world.turn).toBe(6);
-  expect(cured.world.hearts).toBe(3);
-  expect(cured.story.flags['shaft.mason-cured']).toBe(true);
-  const out = keys(cured, 'j3.j5.<CR>');
-  expect(out.world.turn).toBe(shaft.parTurns);
-  expect(out.world.hearts).toBe(3);
-  expect(out.queue[0]).toMatchObject({ dialogue: 'shaft.door' });
-  expect(dismiss(out).story.statues).toContain('E');
-});
-it('a plain . under the Mason repeats 4dd: one row too many bumps on the beam, one too few leaves you on mortar', () => {
-  const cured = dismiss(keys(start(), '2j4ddj.j.<CR>j'));
-  const thin = keys(cured, '.');
-  expect(thin.world.turn).toBe(cured.world.turn);
-  expect(thin.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump' }));
-  const thick = keys(keys(cured, '3.j'), '.');
-  expect(thick.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump' }));
-});
-it('the door waits for the Mason', () => {
-  expect(content.dialogues.find(dialogue => dialogue.id === 'shaft.door-wait')).toBeDefined();
-  expect(content.reactions.find(reaction => reaction.id === 'shaft.door-wait')?.unless).toBe('shaft.mason-cured');
-});
-it('a short dd bumps: it would leave you standing on wet mortar', () => {
-  const ready = lip();
-  for (const count of ['dd', '2dd', '3dd']) {
+  for (const count of ['dd', '2dd', '4dd', '5dd']) {
     const bumped = keys(ready, count);
     expect(bumped.world.engine.lines, count).toEqual(shaft.map);
     expect(bumped.world.turn, count).toBe(ready.world.turn);
+    expect(bumped.lastEvents, count).toContainEqual(expect.objectContaining({ type: 'bump' }));
   }
+});
+it.each(['j3ddj.<CR>j2.<CR>', 'j3ddj3dd<CR>j2dd<CR>', 'j3ddj.j2.k<CR>j<CR>'])('leads out by %s', route => {
+  const out = keys(start(), route);
+  expect(out.queue[0]).toMatchObject({ dialogue: 'shaft.door' });
+  const spoken = controller.reduce(out, '<CR>');
+  expect(spoken.world.status).toBe('cleared');
+  expect(spoken.world.hearts).toBe(3);
+  expect(dismiss(out).story.statues).toContain('E');
+});
+it('a plain . on the thin floor takes one row too many and bumps', () => {
+  const cured = dismiss(keys(start(), 'j3ddj.<CR>j'));
+  const bumped = keys(cured, '.');
+  expect(bumped.world.turn).toBe(cured.world.turn);
+  expect(bumped.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump' }));
+});
+it('the door waits for the Mason', () => {
+  const early = keys(start(), 'j3ddj.j2.<CR>');
+  expect(early.queue[0]).toMatchObject({ dialogue: 'shaft.door-wait' });
+  expect(early.world.status).toBe('playing');
 });
 it('the chamber floor will not delete', () => {
   const chamber = keys(start(), 'dd');
   expect(chamber.world.engine.lines).toEqual(shaft.map);
   expect(chamber.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump', reason: 'fixed' }));
 });
-it(':e! restores the lip spawn checkpoint, and Continue restores stage entry', () => {
-  const ready = lip();
-  const edited = keys(ready, '4dd');
-  const restored = keys(edited, ':e!<CR>');
-  expect(restored.world.engine.lines).toEqual(shaft.map);
-  expect(restored.world.entities).toEqual(ready.world.entities);
-  expect(restored.world.turn).toBe(ready.world.turn);
-  expect(restored.world.firedTriggers).toContain('shaft.lip');
+it('any place on the boards works: the landing is always clear', () => {
+  for (const steps of [1, 9, 21]) {
+    const session = keys(onBoards(), `${steps}h3ddj.`);
+    expect(session.world.engine.cursor, String(steps)).toEqual({ line: 3, col: 23 - steps });
+  }
+});
+it(':e! and Continue restore the shaft', () => {
+  const edited = keys(onBoards(), '3dd');
+  expect(dismiss(keys(edited, ':e!<CR>')).world.engine.lines).toEqual(shaft.map);
   const continued = controller.resume(edited.stageEntry);
   expect(continued.world.stage).toBe('shaft');
   expect(continued.world.engine.cursor).toEqual(shaft.start);
-  expect(continued.world.entities[0]?.id).toBe('mason-idle');
 });
-it('validates story and the map with its story-spawned build entities', () => {
-  const spawns = content.dialogues.find(d => d.id === 'shaft.lip')?.then.flatMap(effect =>
-    effect.type === 'world' ? effect.effects.flatMap(inner => inner.type === 'spawn' ? [inner.entity] : []) : []) ?? [];
-  expect(lintStage(shaft, shaftLegend, spawns)).toEqual([]);
+it('validates story and the map', () => {
+  expect(lintStage(shaft, shaftLegend)).toEqual([]);
   expect(validateContent(content, { worldFlags: [] })).toEqual([]);
   const replay = sessionSolver(dependencies);
   const result = playKeys(replay, shaft, shaftLegend, options, shaft.solution);
   expect(result.state.status).toBe('cleared');
   expect(result.state.turn).toBe(shaft.parTurns);
 });
-it.each(['12j<CR>', '20w<CR>', '20e<CR>', '20$<CR>', '2j9x<CR>'])('cannot skip the shaft without deleting rows: %s', route => {
+it.each(['12j<CR>', '20w<CR>', '20e<CR>', '20$<CR>', 'j9x<CR>'])('cannot skip the shaft without deleting rows: %s', route => {
   const result = keys(start(), route);
   expect(result.story.flags['shaft.mason-cured']).not.toBe(true);
-});
-it('Dot follows without blocking a player landing', () => {
-  const ready = lip();
-  const dot = ready.world.entities.find(entity => entity.id === 'dot');
-  expect(dot).toMatchObject({ def: { solid: false, damage: 0, behaviour: { type: 'follow' } } });
-  expect(dot?.at).not.toEqual({ line: 1, col: 5 });
-  if (!dot) throw new Error('Missing Dot');
-  const together: Session = { ...ready, world: { ...ready.world, entities: [
-    ...ready.world.entities.filter(entity => entity.id !== 'dot'), { ...dot, at: { line: 4, col: 4 } },
-  ] } };
-  const landed = keys(together, '4dd');
-  expect(landed.world.engine.cursor).toEqual({ line: 3, col: 4 });
-  expect(landed.world.hearts).toBe(3);
-  expect(landed.lastEvents.some(event => event.type === 'bump')).toBe(false);
 });

@@ -105,7 +105,7 @@ export function mapExtent(authored: readonly string[], live: readonly string[], 
 }
 
 /** Rooms that close up when rows go: the walls follow the last row, and nothing is left of the rows below it. */
-const CLOSING_ROOMS: ReadonlySet<string> = new Set(['archive']);
+const CLOSING_ROOMS: ReadonlySet<string> = new Set(['archive', 'shaft']);
 export function roomExtent(stage: string, authored: readonly string[], live: readonly string[], emptyRow = false): readonly string[] {
   if (!CLOSING_ROOMS.has(stage)) return mapExtent(authored, live, emptyRow);
   const width = Math.max(0, ...live.map(row => row.length));

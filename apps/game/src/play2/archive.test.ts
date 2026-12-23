@@ -88,13 +88,16 @@ it.each([
 });
 it.each([
   // `dip` leaves the empty row behind, `yap` brings one too many, and a put in the wrong gap: `u` is the way back.
-  'dip', 'dap2}p3Gyap11Gp', 'dap}p', 'dd',
+  // `dl` thins a shelf, and three `dd` leave nothing worth putting back.
+  'dip', 'dap2}p3Gyap11Gp', 'dap}p', 'dd', 'dldap2}p', '3Gddkdddd',
 ])('asks for undo after %s, and undo brings the guide back', input => {
   const wrong = settled(input);
   expect(wrong.world.status).toBe('playing');
   expect(guideNow(wrong)?.keys).toEqual(['u']);
   expect(signsFor(wrong.world)).toEqual([]);
-  expect(guideNow(route(wrong, ['u']))?.keys).not.toEqual(['u']);
+  let back = wrong;
+  for (let count = 0; count < 4 && guideNow(back)?.keys[0] === 'u'; count++) back = route(back, ['u']);
+  expect(guideNow(back)?.keys).not.toEqual(['u']);
 });
 it('asks for the copy again when something else was copied', () => {
   expect(guideNow(settled('dap2}p3Gyy'))?.keys).toEqual(['y', 'i', 'p']);
