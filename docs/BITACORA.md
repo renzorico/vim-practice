@@ -7,7 +7,7 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
 **Who:** Opus (play, art, text, tests).
 
 - Every line, goal and hint of the Port, Library and Caves field stages was recorded in the browser and read in order.
-- Customs asked for `"byw` without ever saying what `"b` is. Tare's first crate now explains why a second copy needs its own place. The Counterfeiter's opening says what places a and b are.
+- Customs asked for `"byw` without ever saying what `"b` is. Tare's first crate now explains why a second copy needs its own place. The Counterfeiter's opening says what places a and b are. The written exercise called them pockets; it says places too, and the word register is given once.
 - One place, one name: a shelf's "marker", a crate's "end" and its "post" are all "left edge" now. The labyrinth's levers are never "runes".
 - The counting house wall was hundreds of copper pegs that looked like things to pick up. It is plain panelling now.
 - The backdrop behind the Port and Quarry rooms had heavy black seams. They are faint now, and the Shaft's rock lost its white glints.

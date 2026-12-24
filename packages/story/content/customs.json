@@ -70,7 +70,7 @@
         },
         {
           "speaker": "scribe",
-          "text": "Deletes and copies share one pocket. I once\npasted my shopping list into a letter. Twice."
+          "text": "Deletes and copies go to the same place. I once\npasted my shopping list into a letter. Twice."
         },
         {
           "speaker": "system",
@@ -94,6 +94,10 @@
         {
           "speaker": "system",
           "text": "On the rope, `\"byw` copies it into place b.\nThen `\"0p` puts the oil, and `\"bp` the rope."
+        },
+        {
+          "speaker": "system",
+          "text": "Vim calls a place like that a register."
         }
       ],
       "then": []

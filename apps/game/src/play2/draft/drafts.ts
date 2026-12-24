@@ -146,14 +146,14 @@ export const DRAFTS: readonly Draft[] = [
     ],
   },
   {
-    stage: 'customs', title: 'Two pockets', cursor: start,
+    stage: 'customs', title: 'Two places', cursor: start,
     lines: ['Sender: Ream', 'Cargo: rope', 'Paid by: ', 'Carried: '],
     target: ['Sender: Ream', 'Cargo: rope', 'Paid by: Ream', 'Carried: rope'],
     tasks: [
-      hold('Ream in pocket a', 'Cursor on Ream. `"ayw` copies it into pocket a.', '$b"ayw', 'a', 'Ream', [0, 'Ream']),
-      hold('Rope in pocket b', 'Cursor on rope. `"byw` copies it into pocket b.', 'j$b"byw', 'b', 'rope', [1, 'rope']),
-      edit('Carried, from b', 'At the end of Carried (`$`), `"bp` puts pocket b.', '2j$"bp', lacks('Carried: rope')),
-      edit('Pay from pocket a', 'At the end of Paid by, `"ap`: pocket a still holds Ream.', 'k$"ap', lacks('Paid by: Ream')),
+      hold('Ream in place a', 'Cursor on Ream. `"ayw` copies it into place a.', '$b"ayw', 'a', 'Ream', [0, 'Ream']),
+      hold('Rope in place b', 'Cursor on rope. `"byw` copies it into place b.', 'j$b"byw', 'b', 'rope', [1, 'rope']),
+      edit('Carried, from b', 'At the end of Carried (`$`), `"bp` puts what is in place b.', '2j$"bp', lacks('Carried: rope')),
+      edit('Pay from place a', 'At the end of Paid by, `"ap`: place a still holds Ream.', 'k$"ap', lacks('Paid by: Ream')),
     ],
   },
   {
