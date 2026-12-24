@@ -33,7 +33,7 @@ it('previews Lowlands w and e with real world steps and leaves the session untou
   expect(landingMarkers({ ...session, queue: [{ type: 'dialogue', dialogue: 'lowlands.intro', index: 0 }] }, lowlands, lowlandsLegend, stages)).toEqual([]);
 });
 it('pins every bump reason and preserves Vim search text', () => {
-  expect(BUMP_LINES).toEqual({ wall: 'Blocked: a wall.', 'solid-entity': 'Blocked: someone is here.', fixed: 'It is fixed in place.', edge: 'The edge of the world.' });
+  expect(BUMP_LINES).toEqual({ wall: 'Blocked: a wall.', 'solid-entity': 'Blocked: someone is here.', fixed: 'It is fixed in place.', edge: 'Nothing further that way.' });
   for (const [reason, line] of Object.entries(BUMP_LINES)) expect(typeof line === 'string' && reason.length > 0).toBe(true);
   const engine = createEngine();
   let state = engine.init(['stone']);
@@ -222,6 +222,16 @@ it('shows only a clear and hearts on the Margin card', () => {
   expect(html).toContain('cleared');
   expect(html).toContain('hearts left');
   expect(html).not.toMatch(/par|stars|Turns:/);
+});
+
+it('says why a row that lost text ends early', () => {
+  const world = sim.init(stage, legend, { learnedCommands: [], flags: {} });
+  const row = stage.map[1] ?? '';
+  const bump = (col: number) => [{ type: 'bump' as const, reason: 'edge' as const, at: { line: 1, col } }];
+  const cut = { ...world, engine: { ...world.engine, lines: world.engine.lines.map((text, line) => line === 1 ? row.slice(0, -2) : text) } };
+  expect(blockedReason(bump(row.length - 3), stage, cut)).toBe('Deleting made this row shorter. It ends here now.');
+  expect(blockedReason(bump(0), stage, cut)).toBe(BUMP_LINES.edge);
+  expect(blockedReason(bump(row.length - 1), stage, world)).toBe(BUMP_LINES.edge);
 });
 
 it.each(['note', 'sign', 'book', 'plaque', 'ash'])('names the interaction when bumping %s', sprite => {

@@ -45,7 +45,7 @@ afterEach(() => {
 });
 it('appears, is replaced immediately, expires at 2.5s, and clears on a successful turn', () => {
   vi.useFakeTimers(); vi.stubGlobal('window', globalThis);
-  expect(show(bump)).toContain('The edge of the world.');
+  expect(show(bump)).toContain('Nothing further that way.');
   vi.advanceTimersByTime(1000);
   const next: readonly WorldEvent[] = [{ type: 'bump', reason: 'fixed', at: { line: 0, col: 0 } }];
   expect(show(next)).toContain('It is fixed in place.');
@@ -53,14 +53,14 @@ it('appears, is replaced immediately, expires at 2.5s, and clears on a successfu
   expect(show(next)).toContain('It is fixed in place.');
   vi.advanceTimersByTime(1);
   expect(show(next)).not.toContain('It is fixed in place.');
-  expect(show([...bump])).toContain('The edge of the world.');
-  expect(show([])).toContain('The edge of the world.');
+  expect(show([...bump])).toContain('Nothing further that way.');
+  expect(show([])).toContain('Nothing further that way.');
   expect(show([{ type: 'turn-ended', turn: 1 }])).toContain('data-visible="false"');
 });
 it('never shows under dialogue and does not resurrect after closing it', () => {
   vi.useFakeTimers(); vi.stubGlobal('window', globalThis);
   show(bump);
-  expect(show(bump, true)).not.toContain('The edge of the world.');
-  expect(show(bump)).not.toContain('The edge of the world.');
-  expect(show([...bump])).toContain('The edge of the world.');
+  expect(show(bump, true)).not.toContain('Nothing further that way.');
+  expect(show(bump)).not.toContain('Nothing further that way.');
+  expect(show([...bump])).toContain('Nothing further that way.');
 });

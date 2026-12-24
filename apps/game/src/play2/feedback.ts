@@ -12,7 +12,7 @@ export const BUMP_LINES: Readonly<Record<BumpReason, string>> = {
   wall: 'Blocked: a wall.',
   'solid-entity': 'Blocked: someone is here.',
   fixed: 'It is fixed in place.',
-  edge: 'The edge of the world.',
+  edge: 'Nothing further that way.',
 };
 /** Enter with nobody in reach: the engine has no such motion on an empty spot. */
 const UNKNOWN_ENTER = 'Unknown command: <CR>';
@@ -22,6 +22,13 @@ function obstacle(at: Position, world?: WorldState, legend?: Legend): string | n
   const char = world?.engine.lines[at.line]?.[at.col];
   return char === undefined ? null : legend?.tiles.find(tile => tile.char === char)?.label ?? null;
 }
+const ROW_CUT = 'Deleting made this row shorter. It ends here now.';
+/** Standing on the last cell of a row that has lost text: the floor past it is drawn dark. */
+function endsEarly(at: Position, stage: Stage, world: WorldState): boolean {
+  const live = world.engine.lines[at.line]?.length ?? 0;
+  return at.col >= live - 1 && live < (stage.map[at.line]?.length ?? 0);
+}
+
 export function blockedReason(events: readonly WorldEvent[], stage?: Stage, world?: WorldState, legend?: Legend): string | null {
   for (const event of events) {
     if (event.type === 'bump') {
@@ -32,6 +39,7 @@ export function blockedReason(events: readonly WorldEvent[], stage?: Stage, worl
         && (!trigger.onlyIf || world?.flags[trigger.onlyIf]) && (!trigger.unless || !world?.flags[trigger.unless]));
       if (interact && entity) return entity.def.kind === 'prop' && ['note', 'sign', 'book', 'plaque'].includes(entity.def.sprite)
         ? 'Press Enter to read.' : entity.def.kind === 'npc' ? 'Press Enter to talk.' : 'Press Enter here.';
+      if (event.reason === 'edge' && stage && world && endsEarly(event.at, stage, world)) return ROW_CUT;
       const label = event.reason === 'wall' ? obstacle(event.at, world, legend) : null;
       return label ? `Blocked: ${label}.` : BUMP_LINES[event.reason];
     }

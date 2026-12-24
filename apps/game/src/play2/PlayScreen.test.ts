@@ -109,7 +109,7 @@ it('hides HUD par for text stages and announces only blocked reasons', () => {
   expect(render(false)).not.toContain('par 0');
   expect(render(false)).toContain('aria-live="off"');
   expect(render(true)).toContain('aria-live="polite"');
-  expect(render(true)).toContain('The edge of the world.');
+  expect(render(true)).toContain('Nothing further that way.');
 });
 
 
