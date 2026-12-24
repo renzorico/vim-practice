@@ -61,7 +61,7 @@
         },
         {
           "id": "folio",
-          "objective": "Talk to Folio: next to Folio, `Enter`.",
+          "objective": "Stand next to Folio and press `Enter`.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "reading"

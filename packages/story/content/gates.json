@@ -19,7 +19,7 @@
         },
         {
           "id": "note",
-          "objective": "Jump from the left ) to its partner.",
+          "objective": "Jump from the left bracket to its partner.",
           "completeWhen": {
             "type": "flag",
             "flag": "gates.knows-pair",
@@ -29,7 +29,7 @@
         },
         {
           "id": "ope",
-          "objective": "Follow the right ) up to its partner. Talk to Ope.",
+          "objective": "Follow the right bracket up to its partner. Talk to Ope.",
           "completeWhen": {
             "type": "flag",
             "flag": "gates.asked",

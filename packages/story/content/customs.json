@@ -31,7 +31,7 @@
         },
         {
           "id": "tare",
-          "objective": "Talk to Tare: next to Tare, `Enter`.",
+          "objective": "Stand next to Tare and press `Enter`.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "customs"
