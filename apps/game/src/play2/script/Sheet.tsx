@@ -88,7 +88,7 @@ export function Sheet({ id, title, className = '', goal, tasks, engine, target, 
       && <p key="else"><b>Look</b><span><HowText text="Something else changed too: see what is underlined. `u` takes back your last change." /></span></p>}
     {note !== null && <p key={note}><b>Look</b><span><HowText text={note} /></span></p>}
   </>;
-  return <section className={`script-panel${className}`} style={{ '--text-columns': columns } as CSSProperties} aria-label={title}>
+  return <section className={`script-panel${className}`} style={{ '--text-columns': columns, '--tasks': tasks.length } as CSSProperties} aria-label={title}>
     <header className="script-heading">
       <h2>{title}</h2>
       {aside}

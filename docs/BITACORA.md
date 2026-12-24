@@ -8,7 +8,7 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
 
 - **Text stages:** rows were matched by their first and last letters, so a row changed at both ends counted as unrelated.
   The Scribe's index struck through all eight entries, which reads as "delete these". Rows are now matched by their words
-  and only the words that differ are marked. The desk is as wide as its text; the Contract keeps the whole width.
+  and only the words that differ are marked. The desk is as wide as its text and its row of tasks need.
 - The Study's draft row is "draft: tear this row out". It was one word away from the final line, so the marks said to keep
   the draft and drop the final line, the reverse of the tasks.
 - **Copied text:** "yanked empty" and a bare quote mark are now "p puts nothing" and "0p puts" with the cargo.
