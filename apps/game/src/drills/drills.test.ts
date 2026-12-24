@@ -45,7 +45,7 @@ describe('copybookSkills', () => {
     expect(copybookSkills([])).toEqual([]);
     const strong = applySetResult(applySetResult(undefined, 'motion.hjkl', true, NOW), 'motion.hjkl', true, NOW);
     const progress = { mastery: { 'motion.hjkl': strong }, seeds: {} };
-    const skills = copybookSkills(['margin', 'lowlands']);
+    const skills = copybookSkills(['margin', 'lowlands', 'lighthouse']);
     expect(skills.map(skill => skill.id)).toEqual(['motion.hjkl', 'motion.count', 'motion.word', 'motion.line']);
     expect(nextSkill(skills, progress, NOW)?.id).toBe('motion.count');
     expect(skillStatus(skills[0]!, progress, NOW)).toBe('');

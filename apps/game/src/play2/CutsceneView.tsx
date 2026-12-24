@@ -1,5 +1,5 @@
 import type { Beat } from '@escape/story';
-import type { Legend, Stage } from '@escape/world';
+import type { Legend, Stage, WorldState } from '@escape/world';
 import { StagePicture } from '../scene/StagePicture.js';
 import { DialogueBox } from '../story-ui/DialogueBox.js';
 import { KeyText } from './KeyText.js';
@@ -17,13 +17,13 @@ function Advance({ onAdvance }: { readonly onAdvance: () => void }) {
 }
 
 /** A story beat over the place it happens in: speech as dialogue, carvings as stone, the end of a world as a page. */
-export function CutsceneView({ id, index, beat, stage, legend, onAdvance }: {
+export function CutsceneView({ id, index, beat, stage, legend, world, onAdvance }: {
   readonly id: string; readonly index: number; readonly beat: Beat | undefined;
-  readonly stage: Stage; readonly legend: Legend; readonly onAdvance: () => void;
+  readonly stage: Stage; readonly legend: Legend; readonly world: WorldState; readonly onAdvance: () => void;
 }) {
   if (!beat) return null;
   const chapter = beat.type === 'line' && CHAPTER.test(beat.line.text);
-  const picture = stage.type !== 'text' && <StagePicture stage={stage} legend={legend} rows={PICTURE_ROWS} cols={PICTURE_COLS} className="story-scene__picture" />;
+  const picture = stage.type !== 'text' && <StagePicture stage={stage} legend={legend} world={world} rows={PICTURE_ROWS} cols={PICTURE_COLS} className="story-scene__picture" />;
   // The dialogue box is the dialog for a spoken line; every other beat is one itself.
   if (beat.type === 'line' && !chapter) return <div className="story-scene">
     {picture}

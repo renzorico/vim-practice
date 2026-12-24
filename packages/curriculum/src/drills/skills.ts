@@ -6,8 +6,9 @@ import type { DrillSkill } from './types.js';
  * (apps/game/src/play2/introducedAt.ts) one stage at a time, so a rep never needs a key the player has not met.
  */
 const MARGIN = ['h', 'j', 'k', 'l'] as const;
-const LOWLANDS = [...MARGIN, 'w', 'b', 'e', '0', '$'] as const;
-const QUARRY_ROAD = [...LOWLANDS, 'x', 'r'] as const;
+const LOWLANDS = [...MARGIN, 'w', 'b', 'e', '$'] as const;
+const LIGHTHOUSE = [...LOWLANDS, '0'] as const;
+const QUARRY_ROAD = [...LIGHTHOUSE, 'x', 'r'] as const;
 const CUT = [...QUARRY_ROAD, 'dd', 'u', '<C-r>'] as const;
 const SHAFT = [...CUT, '.'] as const;
 const LEDGER = [...SHAFT, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>'] as const;
@@ -36,7 +37,7 @@ export const DRILL_SKILLS: readonly DrillSkill[] = [
   { id: 'motion.hjkl', name: 'Steps', keys: ['h', 'j', 'k', 'l'], stage: 'margin', allowed: MARGIN },
   { id: 'motion.count', name: 'Counts', keys: ['5j', '3l'], stage: 'margin', allowed: MARGIN },
   { id: 'motion.word', name: 'Words', keys: ['w', 'b', 'e'], stage: 'lowlands', allowed: LOWLANDS },
-  { id: 'motion.line', name: 'Line ends', keys: ['0', '$'], stage: 'lowlands', allowed: LOWLANDS },
+  { id: 'motion.line', name: 'Line ends', keys: ['0', '$'], stage: 'lighthouse', allowed: LIGHTHOUSE },
   { id: 'edit.x', name: 'Delete a character', keys: ['x'], stage: 'quarry-road', allowed: QUARRY_ROAD },
   { id: 'edit.r', name: 'Replace a character', keys: ['r'], stage: 'quarry-road', allowed: QUARRY_ROAD },
   { id: 'edit.dd', name: 'Delete a line', keys: ['dd'], stage: 'cut', allowed: CUT },

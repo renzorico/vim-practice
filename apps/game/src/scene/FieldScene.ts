@@ -15,7 +15,7 @@ import { decorationAt, groundVariant, particleCount, particleInside, particleX, 
 import { WORLD_PALETTES } from './palette.js';
 import { rangePreview } from '../play2/showcmd.js';
 import type { LandingMarker } from '../play2/feedback.js';
-import { drawnAlpha, stageLights, DARK_STAGES, type Darkness } from './darkness.js';
+import { drawnAlpha, litSprite, stageLights, DARK_STAGES, type Darkness } from './darkness.js';
 import { archiveRows, archiveRowPose, type ArchiveRows } from './archiveRows.js';
 import { counterStamp, type CounterStamp } from './counterStamp.js';
 import { warehouseTransfer, type WarehouseTransfer } from './warehouseTransfer.js';
@@ -785,9 +785,7 @@ export class FieldScene extends Phaser.Scene {
           && trigger.area.from.line === line && trigger.area.from.col === col);
       if (door) sprite = 'page-door';
       const glyphChar = page && line === 0 && !this.frame.showSource ? ' ' : char || ' ';
-      if (sprite === 'crystal-dark' && stageLights(this.frame.stage).some(crystal => crystal.at.line === line && crystal.at.col === col && this.frame.state.flags[crystal.flag])) sprite = 'crystal-lit';
-      if (sprite.startsWith('rune-lever-') && stageLights(this.frame.stage).some(lever => lever.at.line === line && lever.at.col === col && this.frame.state.flags[lever.flag])) sprite += '-lit';
-      if (sprite === 'lamp' && this.frame.state.flags['lighthouse.lit']) sprite = 'lamp-lit';
+      sprite = litSprite(sprite, this.frame.stage, this.frame.state.flags, line, col);
       if (!this.frame.showSource && stairsAt(this.frame.stage.id, this.frame.state.engine.lines, this.frame.legend, line, col)) sprite = 'stairs';
       if (sprite === 'house-wall' && char === 'H' && this.frame.state.engine.lines[line - 1]?.charAt(col) !== 'H') sprite = 'house-roof';
       const variant = sprite === 'blank' ? blankEdges(this.frame.state.engine.lines, line, col)

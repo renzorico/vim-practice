@@ -18,6 +18,14 @@ export function stageLights(stage: Stage): readonly { readonly flag: string; rea
     ? [{ flag: trigger.id, at: trigger.area.from }] : []);
 }
 
+/** A lamp, crystal or lever that the story has lit is drawn lit. */
+export function litSprite(sprite: string, stage: Stage, flags: Readonly<Record<string, boolean>>, line: number, col: number): string {
+  if (sprite === 'lamp') return flags['lighthouse.lit'] ? 'lamp-lit' : sprite;
+  if (sprite !== 'crystal-dark' && !sprite.startsWith('rune-lever-')) return sprite;
+  if (!stageLights(stage).some(light => light.at.line === line && light.at.col === col && flags[light.flag])) return sprite;
+  return sprite === 'crystal-dark' ? 'crystal-lit' : `${sprite}-lit`;
+}
+
 /** The darkness to draw for a stage and the current flags, or undefined for a lit stage. */
 export function darknessFor(stage: Stage, flags: Readonly<Record<string, boolean>>): Darkness | undefined {
   const radius = DARK_STAGES[stage.id];

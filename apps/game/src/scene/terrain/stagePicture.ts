@@ -1,8 +1,8 @@
-import type { Legend, Stage } from '@escape/world';
+import type { Legend, Stage, WorldState } from '@escape/world';
 import { SPRITES } from '../sprites/index.js';
 import { blankEdges, tileGrid } from '../tiles.js';
 import { overhangArt, paletteColor, TALL_SPRITES } from '../sprites/tall.js';
-import { DARK_STAGES } from '../darkness.js';
+import { DARK_STAGES, litSprite } from '../darkness.js';
 import { WORLD_PALETTES } from '../palette.js';
 import { groundArt, terrainArt, type PixelRect } from './art.js';
 import { surroundingArt, surroundingFor, surroundingVariant } from './atmosphere.js';
@@ -17,6 +17,12 @@ import { stairsAt } from './stairs.js';
 import { replacesGround, substrate, surface } from './surfaces.js';
 import { paintPixels, TABLEAU_TILE, type Brush } from './tableau.js';
 
+/** The stage as the player left it: the rows, the people and the player where they are now. */
+export function stageNow(stage: Stage, world: WorldState): Stage {
+  return { ...stage, map: world.engine.lines, start: world.engine.cursor,
+    entities: world.entities.map(entity => ({ ...entity.def, at: entity.at })) };
+}
+
 /** A window of a map, in cells. */
 export interface PictureWindow { readonly line: number; readonly col: number; readonly rows: number; readonly cols: number }
 
@@ -26,6 +32,10 @@ export function pictureWindow(stage: Stage, rows: number, cols: number): Picture
   const clamp = (value: number, limit: number): number => limit < 0 ? Math.ceil(limit / 2) : Math.max(0, Math.min(limit, value));
   return { rows, cols, line: clamp(stage.start.line - Math.floor(rows / 2), stage.map.length - rows),
     col: clamp(stage.start.col - Math.floor(cols / 3), width - cols) };
+}
+/** The window around the player for a story scene. Words cover its foot, so the player is kept in its upper half, past the map's last row if need be. */
+export function sceneWindow(stage: Stage, rows: number, cols: number): PictureWindow {
+  return { ...pictureWindow(stage, rows, cols), line: Math.max(0, stage.start.line - Math.floor(rows / 2) + 1) };
 }
 function paintArt(brush: Brush, name: string, frame: number, x: number, y: number): void {
   const art = SPRITES[name];
@@ -37,8 +47,8 @@ function paintArt(brush: Brush, name: string, frame: number, x: number, y: numbe
     brush.fillRect(x + col, y + line, 1, 1);
   }));
 }
-/** A still of a stage as it begins, drawn with the field's art, for screens without Phaser. */
-export function paintStage(brush: Brush, stage: Stage, legend: Legend, view: PictureWindow): void {
+/** A still of a stage, drawn with the field's art, for screens without Phaser. `flags` light its lamps. */
+export function paintStage(brush: Brush, stage: Stage, legend: Legend, view: PictureWindow, flags: WorldState['flags'] = {}): void {
   const { world, map: rows } = stage;
   const palette = WORLD_PALETTES[world];
   const around = surroundingFor(world, stage.id);
@@ -68,7 +78,7 @@ export function paintStage(brush: Brush, stage: Stage, legend: Legend, view: Pic
       return;
     }
     const tile = tileAt(rows, at, legend);
-    const drawn = grid[line]?.[col] ?? 'blank';
+    const drawn = litSprite(grid[line]?.[col] ?? 'blank', stage, flags, line, col);
     if (!tile || col >= (rows[line]?.length ?? 0)) {
       paintPixels(brush, [fill(palette.shade)], x, y);
       if (drawn !== 'blank') paintArt(brush, drawn, 0, x, y);
@@ -92,7 +102,7 @@ export function paintStage(brush: Brush, stage: Stage, legend: Legend, view: Pic
       ...(group === 'object' ? outlineArt(SPRITES[name], palette.ink, 0) : [])], x, y);
   });
   eachCell((line, col) => {
-    const sprite = tileAt(rows, { line, col }, legend)?.sprite ?? '';
+    const sprite = litSprite(tileAt(rows, { line, col }, legend)?.sprite ?? '', stage, flags, line, col);
     const { x, y } = place(line, col);
     if (sprite === 'tree') paintPixels(brush, treeArt(world, treeMask(rows, line, col, legend, forest), treeVariant(line, col), true), x, y - TABLEAU_TILE / 2);
     else if (TALL_SPRITES.has(sprite)) paintPixels(brush, overhangArt(sprite), x, y - TABLEAU_TILE / 2);
