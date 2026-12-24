@@ -6,6 +6,7 @@ import { createStoryEngine } from '@escape/story';
 import { createWorldSim, stageReplayIssue } from '@escape/world';
 import { content, lastPage, lastPageLegend, stages, study } from './content.js';
 import { createSession, LAST_PAGE_COMMANDS, LABYRINTH_COMMANDS, stageCommands, type Session } from './session.js';
+import { activeGuide } from './guides.js';
 import { endingProgress, readProgress, saveProgress } from './progress.js';
 import { PlayScreen } from './PlayScreen.js';
 import { lintStage } from '../../../../tools/maps/lint.js';
@@ -127,6 +128,16 @@ it.each(['O', 'E', 'R', 'D', 'Q', 'A'])('door %s has no story effect before repa
   expect(chosen.story.ending).toBeNull();
   expect(chosen.story.flags['last.recover']).toBeUndefined();
 });
+it.each([['an extra blank row', '4jyyp'], ['a repair undone once the page was whole', `${REPAIR}u/R<CR>`], ['a letter cut once the page was whole', `${REPAIR}x`]])(
+  'the note leads out after %s', (_, route) => {
+    const opened = start();
+    let session = keys({ ...opened, story: { ...opened.story, quests: { 'last.page': { step: 0, done: false } } } }, route);
+    for (let count = 0; count < 40 && session.world.status === 'playing'; count++) {
+      session = dismiss(session);
+      session = keys(session, (activeGuide(content, session.story, session.world)?.keys ?? []).flatMap(cap => parseKeys(cap)));
+    }
+    expect(session.world.status).toBe('cleared');
+  });
 it('keeps the supplied map and legend free of lint errors', () => {
   expect(lintStage(lastPage, lastPageLegend)).toEqual([]);
 });

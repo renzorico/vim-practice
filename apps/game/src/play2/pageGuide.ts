@@ -19,14 +19,15 @@ const RECOVER = { line: 6, col: 17 } as const;
 const toRow = (from: number, to: number): Guide => times(Math.abs(to - from), to > from ? 'j' : 'k');
 const wordStarts = (text: string): readonly number[] => [...text.matchAll(/\w+|[^\w\s]+/g)].map(match => match.index);
 
+/** Under the two single rows: the crossed pair (or the one row left while the other is held), a blank row and the doors. */
+const RESTS = [[SECOND, FIRST], [FIRST], [FIRST, SECOND]].map(rows => [...rows, '', DOORS, BOTTOM].join('\n'));
+const WHOLE = [TITLE.whole, DOUBLE.whole, RESTS[2]].join('\n');
+
 /** Every row is as it was drawn, mended, or halfway through its repair. Anything else is a slip, and `u` goes back to before it. */
 function recognised(lines: readonly string[]): boolean {
   const [, title = '', double = '', ...rest] = lines;
-  const crossed = rest.slice(0, rest.indexOf('')).join('\n');
   return [TITLE.broken, TITLE.lifted, TITLE.whole].some(known => known === title)
-    && [DOUBLE.broken, DOUBLE.whole].some(known => known === double)
-    && [`${SECOND}\n${FIRST}`, FIRST, `${FIRST}\n${SECOND}`].includes(crossed)
-    && rest.at(-1) === BOTTOM && rest.at(-2) === DOORS;
+    && [DOUBLE.broken, DOUBLE.whole].some(known => known === double) && RESTS.includes(rest.join('\n'));
 }
 
 function repair(world: WorldState): Guide {
@@ -52,6 +53,8 @@ function repair(world: WorldState): Guide {
 export function pageGuide(step: string, world: WorldState): Guide {
   const { line, col } = world.engine.cursor;
   if (step === 'repair') return repair(world);
+  // Whoever undid a repair or edited on: the page was saved the moment it was whole.
+  if (world.engine.lines.slice(1).join('\n') !== WHOLE) return press(':e!', '<CR>');
   return line === RECOVER.line && col === RECOVER.col ? press(':w', '<CR>') : press('/', 'R', '<CR>');
 }
 
