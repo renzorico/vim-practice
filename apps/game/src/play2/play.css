@@ -80,6 +80,7 @@ kbd { font-family: var(--font-mono); color: var(--you); }
 
 .yanked-slot { display: flex; justify-content: flex-end; gap: 6px; }
 .register-row { display: flex; align-items: center; gap: 4px; height: 26px; padding: 0 5px; white-space: nowrap; color: var(--ink); background: var(--paper); box-shadow: 0 -2px 0 var(--paper-edge), 0 2px 0 var(--paper-edge), -2px 0 0 var(--paper-edge), 2px 0 0 var(--paper-edge); font: 15px/1 var(--font-ui); }
+.register-row kbd { padding: 0 5px; color: var(--ink); background: var(--paper-secondary); border: 1px solid var(--ink-muted); border-bottom-width: 2px; font-family: var(--font-mono); }
 .yanked-slot__cargo { position: relative; display: flex; align-items: center; min-width: 24px; height: 24px; }
 .yanked-slot__cargo svg { width: 24px; height: 24px; margin: 0; }
 .yanked-slot__empty { color: var(--ink-muted); }

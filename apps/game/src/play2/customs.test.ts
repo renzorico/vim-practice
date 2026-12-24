@@ -76,8 +76,8 @@ it('named yank preserves zero; deletion replaces unnamed, and plain p bumps free
   const filled = keys(before, '"0p');
   expect(filled.world.firedTriggers).toContain('customs.oil');
   expect(warehouseTransfer(before.world, filled.world, filled.lastEvents)).toMatchObject({ type: 'put', length: 4 });
-  expect(screen(deleted)).toContain('Register &quot;: nnn');
-  expect(screen(deleted)).toContain('Register &quot;0: oooo');
+  expect(screen(deleted)).toContain('p puts: nnn');
+  expect(screen(deleted)).toContain('&quot;0p puts: oooo');
 });
 it.each([false, true])('both put orders produce mixed cargo (rope first=%s)', reverse => {
   const session = fill(oil(), 'mixed', reverse);
