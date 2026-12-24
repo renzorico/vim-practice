@@ -31,7 +31,7 @@
         },
         {
           "id": "ream",
-          "objective": "Talk to Ream: next to Ream, `Enter`.",
+          "objective": "Stand next to Ream and press `Enter`.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "warehouse"

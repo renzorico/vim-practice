@@ -56,7 +56,7 @@
         },
         {
           "id": "quire",
-          "objective": "Talk to Quire: next to Quire, `Enter`.",
+          "objective": "Stand next to Quire and press `Enter`.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "stacks"

@@ -3,6 +3,14 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-24 · Plain objectives for talking and leaving
+**Who:** Opus (play, text); Codex (review).
+
+- Seven objectives read like notes, such as "Talk to Tare: next to Tare, Enter." They are now sentences: "Stand next to Tare and press Enter."
+- The Twin Gates say "the left bracket" instead of a loose ")", which looked like a typo.
+- Viewed as a new player: the Margin up to the Elder and Mira, the Shaft up to its last floor, and losing all three hearts in the Cut. The heart note and the death card say what happened and what to do.
+- **Agentic lesson:** one clumsy line on screen is a reason to list every line of its kind; six more had the same shape.
+
 ## 2026-12-24 · The ending and the early stages, played as a beginner
 **Who:** Opus (play, code, tests); Codex (review).
 

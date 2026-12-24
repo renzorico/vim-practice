@@ -29,7 +29,7 @@
         },
         {
           "id": "mason",
-          "objective": "Talk to the Mason: next to the Mason, `Enter`.",
+          "objective": "Stand next to the Mason and press `Enter`.",
           "completeWhen": {
             "type": "flag",
             "flag": "shaft.mason-cured",
@@ -49,7 +49,7 @@
         },
         {
           "id": "door",
-          "objective": "Go out: next to the door, `Enter`.",
+          "objective": "Go out: stand next to the door and press `Enter`.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "shaft"
