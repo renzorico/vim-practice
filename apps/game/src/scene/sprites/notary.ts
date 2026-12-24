@@ -37,14 +37,17 @@ export const KEYS = art((x, y) => {
   return ring >= 5 && ring <= 14 || x >= 6 && x <= 8 && y >= 8 && y <= 13
     || y === 11 && x >= 8 && x <= 11 ? 'F' : y === 7 || y === 8 ? 'H' : stone(x, y);
 });
+/** The pointed end of a paper tag, with its < or > in ink. */
 const tag = (right: boolean): PixelSprite => art((x, y) => {
-  const across = right ? 15 - x : x;
-  return y >= 3 && y <= 12 ? across === Math.abs(y - 7) + 2 ? 'H' : across > 6 ? 'V' : stone(x, y) : stone(x, y);
+  if (y < 3 || y > 12) return stone(x, y);
+  const past = (right ? 15 - x : x) - Math.floor(Math.abs(y - 7.5));
+  return past < 2 ? stone(x, y) : past === 4 || past === 5 ? 'K' : 'V';
 });
 export const TAG_OPEN = tag(false);
 export const TAG_CLOSE = tag(true);
-export const TAG_LABEL = art((x, y) => y >= 3 && y <= 12
-  ? y >= 6 && y <= 9 && (x === 4 || x === 7 || x === 10) || y === 10 && x >= 4 && x <= 10 ? 'K' : 'V' : stone(x, y));
+/** A "w" with pointed feet: with a flat bottom it reads as an E on its side. */
+const LETTER_W = ['K.....K', 'K.....K', 'K..K..K', 'K..K..K', 'K.K.K.K', '.K...K.'];
+export const TAG_LABEL = art((x, y) => y >= 3 && y <= 12 ? LETTER_W[y - 5]?.[x - 4] === 'K' ? 'K' : 'V' : stone(x, y));
 export const SEAL_RIBBON = art((x, y) => y >= 6 && y <= 9 ? x % 4 === 0 ? 'V' : 'F' : stone(x, y));
 export const TAG_SLASH = art((x, y) => y >= 3 && y <= 12 ? x === 13 - y ? 'K' : 'V' : stone(x, y));
 export const WAX = art((x, y) => (x - 7.5) ** 2 + (y - 8) ** 2 < 27 ? y < 7 ? 'r' : 'A'

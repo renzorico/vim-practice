@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import { stages } from '../content.js';
 import { ScriptPanel } from '../ScriptPanel.js';
-import { alignRows, differentPart, nearMiss } from './diff.js';
+import { alignRows, differentPart, differentParts, nearMiss } from './diff.js';
 import { tasksFor } from './tasks.js';
 
 const engine = createEngine();
@@ -57,6 +57,16 @@ it('pairs rows past one that is too many, and marks only what differs', () => {
   expect(differentPart('rope .. 4 coils', 'rope .. 2 coils')).toEqual({ from: 8, to: 9 });
   expect(differentPart('Wordwood', 'Wordwoood')).toEqual({ from: 7, to: 7 });
   expect(differentPart('Wordwoood', 'Wordwood')).toEqual({ from: 7, to: 8 });
+});
+
+it('pairs a row with what it becomes even when both its ends change', () => {
+  const start = ['key   | shelf 2 | lost', '', 'x-x-x']; const target = ['* key   | found', ''];
+  expect(alignRows(start, target)).toEqual([{ buffer: 0, target: 0 }, { buffer: 1, target: 1 }, { buffer: 2, target: null }]);
+  expect(differentParts(start[0]!, target[0]!)).toEqual([{ from: 8, to: 22 }]);
+  expect(differentParts(target[0]!, start[0]!)).toEqual([{ from: 0, to: 2 }, { from: 10, to: 15 }]);
+  expect(differentParts('rope .. 4 coils', 'rope .. 2 coils')).toEqual([{ from: 8, to: 9 }]);
+  // An emoji is two code units; half of one is never marked.
+  expect(differentParts('X a \u{1F600} b Y', 'A a \u{1F601} b B')).toEqual([{ from: 0, to: 1 }, { from: 4, to: 6 }, { from: 9, to: 10 }]);
 });
 
 it('tells the player to press Esc when only Insert mode is left, and shows trailing spaces', () => {

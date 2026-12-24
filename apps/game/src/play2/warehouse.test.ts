@@ -59,8 +59,8 @@ it('yw costs a turn, preserves the tally and copies only its four oil jars', () 
   expect(yanked.world.engine.lines).toEqual(initial.world.engine.lines);
   expect(yanked.world.engine.cursor).toEqual({ line: 1, col: 2 });
   expect(yanked.world.engine.registers['"']).toEqual({ text: 'oooo', linewise: false });
-  expect(screen(initial)).toContain('Yanked: empty');
-  expect(screen(yanked)).toContain('Yanked: oooo');
+  expect(screen(initial)).toContain('p puts: nothing');
+  expect(screen(yanked)).toContain('p puts: oooo');
   expect(learnedKeycaps({}, false, 'warehouse')).toEqual(expect.arrayContaining(['y', 'yw', 'p']));
   expect(keys(initial, 'y').world.engine.pendingKeys.join('')).toBe('y');
 });
@@ -99,7 +99,7 @@ it('4x on the tally hits its fixed lip; 3x is legal and updates the unnamed regi
   expect(rejected.lastEvents).toContainEqual(expect.objectContaining({ type: 'bump', reason: 'wall' }));
   const deleted = keys(initial, '3x');
   expect(deleted.world.engine.lines[1]).toBe('#[o]___[]#');
-  expect(screen(deleted)).toContain('Yanked: ooo');
+  expect(screen(deleted)).toContain('p puts: ooo');
 });
 const orders = [ ['top','middle','bottom'], ['top','bottom','middle'], ['middle','top','bottom'],
   ['middle','bottom','top'], ['bottom','top','middle'], ['bottom','middle','top'] ];

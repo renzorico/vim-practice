@@ -15,7 +15,7 @@ interface ScriptPanelProps {
 
 export function ScriptPanel({ script, engine, solved = false }: ScriptPanelProps) {
   const target = script.goals.find(goal => goal.type === 'transform');
-  return <Sheet id={script.id} title={script.title} className={script.id === 'contract.book' ? ' script-panel--contract' : ''}
+  return <Sheet key={script.id} id={script.id} title={script.title} className={script.id === 'contract.book' ? ' script-panel--contract' : ''}
     goal={script.goalText} tasks={tasksFor(script.id, engine.lines)} engine={engine}
     {...(target ? { target: { name: TARGET_NAMES[script.id] ?? 'ledger', lines: target.targetLines } } : {})}>
     {solved && <div className="script-stamp" role="status">Set right</div>}
