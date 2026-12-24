@@ -3,6 +3,14 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-24 · The Copybook speaks the game's language
+**Who:** Opus (text, code, tests).
+
+- The practice pages said "line", "register a", "blotted word" and "Paren objects" while the game says "row", "place a", "ink" and "brackets". Every goal and skill name was rewritten, and keys inside a goal are drawn as keycaps.
+- "Line 1 of 10" counted exercises above a text with numbered lines. It says "1 of 10".
+- A new test reads the goals of every skill and refuses the old words and bare key names.
+- **Agentic lesson:** filtering a slow test file by name can skip half of it without a word. Add up the counts of the parts and compare them with the whole.
+
 ## 2026-12-24 · The second half, read as a beginner
 **Who:** Opus (play, art, text, tests).
 

@@ -87,7 +87,7 @@ export function Copybook({ skills, progress, now, onPlay, onBack }: CopybookProp
     <article className="copybook-page">
       <header className="copybook-head">
         <h1>The Copybook</h1>
-        <p>Practise a key on ten short lines. Do them the shortest way to fill its dots.</p>
+        <p>Practise a key in ten short exercises. Do them the shortest way to fill its dots.</p>
       </header>
       {skills.length === 0
         ? <p className="copybook-empty">The pages are blank. Clear The Margin, and the keys it teaches are written here.</p>
