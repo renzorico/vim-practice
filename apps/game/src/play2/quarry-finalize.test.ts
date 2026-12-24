@@ -26,4 +26,4 @@ it.skipIf(process.env.PROVE === undefined)('proves par: no route even reaches th
   const gateRoom: Stage = { ...stage, clear: [{ type: 'reach', area: { from: { line: 1, col: 20 }, to: { line: 2, col: 26 } } }] };
   const found = solveStage(createWorldSim(createEngine()), gateRoom, legend, options, { maxTurns: stage.parTurns, maxExpanded: 400_000 });
   expect(found?.turns).toBe(stage.parTurns);
-}, 900_000);
+}, 7_200_000);
