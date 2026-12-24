@@ -130,7 +130,7 @@ const count: Design = (rng, difficulty) => {
   const startLine = down === 0 ? int(rng, 0, rows - 1) : goingDown ? int(rng, 0, rows - 1 - down) : int(rng, down, rows - 1);
   const startCol = goingRight ? int(rng, 2, 12) : int(rng, 14, 24);
   return {
-    goal: 'reach', goalText: 'Move to the dashed box: put a number before the key.', lines,
+    goal: 'reach', goalText: 'Move to the dashed box. Put a number before the key.', lines,
     cursor: { line: startLine, col: startCol },
     keys: [...repeat(goingDown ? 'j' : 'k', down), ...repeat(goingRight ? 'l' : 'h', across)],
   };
@@ -156,7 +156,7 @@ const word: Design = (rng, difficulty) => {
   const startStops = stops(text, 'w', 0);
   const from = difficulty === 3 ? (startStops[int(rng, 0, 1)] ?? 0) : 0;
   return {
-    goal: 'reach', goalText: variant === 'e' ? 'Jump to the marked word end.' : 'Jump to the marked word.',
+    goal: 'reach', goalText: variant === 'e' ? 'Jump to the end of the marked word.' : 'Jump to the marked word.',
     lines, cursor: { line: 1, col: from }, keys: repeat(variant, presses),
   };
 };
@@ -172,7 +172,7 @@ const line: Design = (rng, difficulty) => {
   const col = middle[int(rng, 1, Math.max(1, middle.length - 3))] ?? 4;
   const vertical = toEnd ? 'j' : 'k';
   return {
-    goal: 'reach', goalText: toEnd ? 'Jump to the end of the marked line.' : 'Jump to the start of the marked line.',
+    goal: 'reach', goalText: toEnd ? 'Jump to the end of the marked row.' : 'Jump to the start of the marked row.',
     lines, cursor: { line: startLine, col }, keys: [...repeat(vertical, distance), toEnd ? '$' : '0'],
   };
 };
@@ -193,13 +193,13 @@ const deleteChar: Design = (rng, difficulty) => {
     const ink = blot(rng, int(rng, 1, 3));
     lines[1] = `${text.slice(0, col)}${ink}${text.slice(col)}`;
     return {
-      goal: 'transform', goalText: 'Rub out the ink.', lines, cursor: { line: 1, col: 0 },
+      goal: 'transform', goalText: 'Delete the ink.', lines, cursor: { line: 1, col: 0 },
       keys: [...repeat('w', stops(lines[1], 'w', 0).indexOf(col) + 1), ...repeat('x', ink.length)],
     };
   }
   const col = int(rng, 2, text.length - 3);
   lines[1] = `${text.slice(0, col)}${blot(rng, length)}${text.slice(col)}`;
-  return { goal: 'transform', goalText: 'Rub out the ink.', lines, cursor: { line: 1, col }, keys: repeat('x', length) };
+  return { goal: 'transform', goalText: 'Delete the ink.', lines, cursor: { line: 1, col }, keys: repeat('x', length) };
 };
 
 const replaceChar: Design = (rng, difficulty) => {
@@ -237,7 +237,7 @@ const deleteLine: Design = (rng, difficulty) => {
   const lines = [...text.slice(0, at), ...Array.from({ length: blots }, () => blotLine(rng)), ...text.slice(at)];
   const startLine = difficulty === 3 ? 0 : at;
   return {
-    goal: 'transform', goalText: blots > 1 ? 'Delete the blotted lines.' : 'Delete the blotted line.',
+    goal: 'transform', goalText: blots > 1 ? 'Delete the rows of ink.' : 'Delete the row of ink.',
     lines, cursor: { line: startLine, col: 0 },
     keys: [...repeat('j', at - startLine), ...(blots > 1 ? [String(blots)] : []), 'd', 'd'],
   };
@@ -248,10 +248,10 @@ const undo: Design = (rng, difficulty) => {
   const row = int(rng, 0, 2);
   const cursor = { line: row, col: int(rng, 2, 12) };
   if (difficulty === 1) {
-    return { goal: 'transform', goalText: 'Oops. Bring the deleted line back.', lines, cursor, setup: ['d', 'd'], keys: ['u'] };
+    return { goal: 'transform', goalText: 'A row was deleted by mistake. Bring it back.', lines, cursor, setup: ['d', 'd'], keys: ['u'] };
   }
   if (difficulty === 2) {
-    return { goal: 'transform', goalText: 'Two slips. Bring both back.', lines, cursor, setup: ['x', 'j', 'd', 'd'], keys: ['u', 'u'] };
+    return { goal: 'transform', goalText: 'The last two changes were mistakes. Undo both.', lines, cursor, setup: ['x', 'j', 'd', 'd'], keys: ['u', 'u'] };
   }
   return { goal: 'transform', goalText: 'You undid one change too many. Redo it.', lines, cursor, setup: ['d', 'd', 'u'], keys: ['<C-r>'] };
 };
@@ -270,7 +270,7 @@ const dot: Design = (rng, difficulty) => {
   lines.push(text[3] ?? '');
   const keys: Key[] = difficulty === 1 ? ['.'] : difficulty === 2 ? ['j', '.'] : ['j', '.', 'j', '.'];
   return {
-    goal: 'transform', goalText: 'You deleted one blotted line. Repeat it on the others.',
+    goal: 'transform', goalText: 'You deleted one row of ink. Repeat it on the others.',
     lines, cursor: { line: blotRows[0] ?? 1, col: 0 }, setup: ['d', 'd'], keys,
   };
 };
@@ -300,7 +300,7 @@ const insert: Design = (rng, difficulty) => {
   lines[1] = gap.broken;
   const from = difficulty === 1 ? gap.col : difficulty === 2 ? 0 : gap.broken.length - 1;
   return {
-    goal: 'transform', goalText: `A word fell out: "${gap.word}". Put it back.`, lines, cursor: { line: 1, col: from },
+    goal: 'transform', goalText: `A word is missing: "${gap.word}". Put it back.`, lines, cursor: { line: 1, col: from },
     keys: [...(from === gap.col ? [] : moveTo(gap.broken, from, gap.col)), 'i', ...chars(`${gap.word} `), '<Esc>'],
   };
 };
@@ -341,20 +341,20 @@ const edges: Design = (rng, difficulty) => {
   if (difficulty === 1) {
     lines[0] = trimmed;
     return {
-      goal: 'transform', goalText: 'The line lost its full stop. Add it back.', lines, cursor: { line: 0, col: int(rng, 4, 16) },
+      goal: 'transform', goalText: 'Add the missing full stop at the end of the row.', lines, cursor: { line: 0, col: int(rng, 4, 16) },
       keys: ['A', '.', '<Esc>'],
     };
   }
   lines[1] = indentedBroken;
   if (difficulty === 2) {
     return {
-      goal: 'transform', goalText: `The indented line lost its first word: "${firstWord}".`, lines,
+      goal: 'transform', goalText: `Add the missing first word, "${firstWord}", to the indented row.`, lines,
       cursor: { line: 1, col: int(rng, 10, 20) }, keys: ['I', ...chars(`${firstWord} `), '<Esc>'],
     };
   }
   lines[0] = trimmed;
   return {
-    goal: 'transform', goalText: `Add the full stop, then the lost first word "${firstWord}".`, lines,
+    goal: 'transform', goalText: `Add the missing full stop, then the missing first word, "${firstWord}".`, lines,
     cursor: { line: 0, col: int(rng, 4, 16) }, keys: ['A', '.', '<Esc>', 'j', 'I', ...chars(`${firstWord} `), '<Esc>'],
   };
 };
@@ -367,13 +367,13 @@ const open: Design = (rng, difficulty) => {
   const second = pick(rng, SHORT_LINES.filter(entry => entry !== first));
   if (difficulty === 3) {
     return {
-      goal: 'transform', goalText: `Add "${first}" under line 1 and "${second}" under line 2.`, lines: text,
+      goal: 'transform', goalText: `Add the row "${first}" under row 1, and "${second}" under row 2.`, lines: text,
       cursor: { line: 0, col: int(rng, 2, 12) }, keys: ['o', ...chars(first), '<Esc>', 'j', 'o', ...chars(second), '<Esc>'],
     };
   }
   const below = difficulty === 1 ? 0 : int(rng, 2, 3);
   return {
-    goal: 'transform', goalText: `Add a new line "${first}" under line ${below + 1}.`, lines: text,
+    goal: 'transform', goalText: `Add the row "${first}" under row ${below + 1}.`, lines: text,
     cursor: { line: 0, col: int(rng, 2, 12) }, keys: [...repeat('j', below), 'o', ...chars(first), '<Esc>'],
   };
 };
@@ -392,14 +392,14 @@ const deleteToEnd: Design = (rng, difficulty) => {
   };
   if (difficulty === 1) {
     const col = inked(1);
-    return { goal: 'transform', goalText: 'Ink ran off the end of the line. Cut it off.', lines, cursor: { line: 1, col }, keys: ['D'] };
+    return { goal: 'transform', goalText: 'Delete the ink, up to the end of the row.', lines, cursor: { line: 1, col }, keys: ['D'] };
   }
   inked(1);
   if (difficulty === 2) {
-    return { goal: 'transform', goalText: 'Ink ran off the end of the line. Cut it off.', lines, cursor: { line: 1, col: 0 }, keys: ['$', 'b', 'D'] };
+    return { goal: 'transform', goalText: 'Delete the ink, up to the end of the row.', lines, cursor: { line: 1, col: 0 }, keys: ['$', 'b', 'D'] };
   }
   return {
-    goal: 'transform', goalText: 'Ink ran off the end of the line. Cut it off.', lines, cursor: { line: 0, col: int(rng, 2, 12) },
+    goal: 'transform', goalText: 'Delete the ink, up to the end of the row.', lines, cursor: { line: 0, col: int(rng, 2, 12) },
     keys: ['j', '$', 'b', 'D'],
   };
 };
@@ -445,7 +445,7 @@ const find: Design = (rng, difficulty) => {
   const target = pick(rng, firstFinds(text, from).filter(entry => key === 'f' || entry.col - from > MIN_FIND_DISTANCE));
   return {
     // The mark is where the cursor lands: on the letter for `f`, one short of the named letter for `t`.
-    goal: 'reach', goalText: key === 'f' ? 'Find the marked letter.' : `The mark is just before a "${target.char}". Land on it with t.`,
+    goal: 'reach', goalText: key === 'f' ? 'Jump to the marked letter.' : `Jump to the cell just before the "${target.char}", with \`t\`.`,
     lines, cursor: { line: 1, col: from }, keys: [...(row === 2 ? ['j'] : []), key, target.char],
   };
 };
@@ -464,7 +464,7 @@ const findRepeat: Design = (rng, difficulty) => {
     const choice = pick(rng, options);
     const from = int(rng, choice.before + BACK_FIND_DISTANCE, choice.after - 1);
     return {
-      goal: 'reach', goalText: `The marked "${choice.char}" is behind you. Find forward, then turn back with ,`,
+      goal: 'reach', goalText: `The marked "${choice.char}" is behind you. Find forward, then go back with \`,\`.`,
       lines, cursor: { line: 1, col: from }, keys: ['f', choice.char, ','],
     };
   }
@@ -477,7 +477,7 @@ const findRepeat: Design = (rng, difficulty) => {
   });
   const choice = pick(rng, options);
   return {
-    goal: 'reach', goalText: key === 'f' ? `Find the second "${choice.char}": find once, then ; to go on.` : `The mark is just before the second "${choice.char}". Land on it with t, then ;`,
+    goal: 'reach', goalText: key === 'f' ? `Jump to the second "${choice.char}": find the first, then \`;\`.` : `Jump to the cell just before the second "${choice.char}": \`t\` first, then \`;\`.`,
     lines, cursor: { line: 1, col: 0 }, keys: [key, choice.char, ';'],
   };
 };
@@ -505,7 +505,7 @@ const paragraph: Design = (rng, difficulty) => {
   const targetIndex = blanks.indexOf(target);
   const start = forward ? (blanks[targetIndex - hops] ?? -1) + 1 : (blanks[targetIndex + hops] ?? lines.length) - 1;
   return {
-    goal: 'reach', goalText: forward ? 'Jump down to the marked gap between paragraphs.' : 'Jump up to the marked gap between paragraphs.',
+    goal: 'reach', goalText: forward ? 'Jump down to the marked empty row.' : 'Jump up to the marked empty row.',
     lines, cursor: { line: start, col: int(rng, 2, 12) }, keys: repeat(forward ? '}' : '{', hops),
   };
 };
@@ -516,15 +516,15 @@ const file: Design = (rng, difficulty) => {
   const lines = corpusLines(rng, FILE_ROWS);
   const col = int(rng, 4, 16);
   if (difficulty === 1) {
-    return { goal: 'reach', goalText: 'Jump to the last line.', lines, cursor: { line: int(rng, 0, 4), col }, keys: ['G'] };
+    return { goal: 'reach', goalText: 'Jump to the last row.', lines, cursor: { line: int(rng, 0, 4), col }, keys: ['G'] };
   }
   if (difficulty === 2) {
-    return { goal: 'reach', goalText: 'Jump to the first line.', lines, cursor: { line: int(rng, FILE_ROWS - 5, FILE_ROWS - 1), col }, keys: ['g', 'g'] };
+    return { goal: 'reach', goalText: 'Jump to the first row.', lines, cursor: { line: int(rng, FILE_ROWS - 5, FILE_ROWS - 1), col }, keys: ['g', 'g'] };
   }
   // Too far for a count on j or k (the solver counts up to 9): only a line number gets there in two keys.
   const target = int(rng, 2, 5);
   return {
-    goal: 'reach', goalText: `Jump to line ${target}: type its number, then G.`, lines,
+    goal: 'reach', goalText: `Jump to row ${target}: type its number, then \`G\`.`, lines,
     cursor: { line: int(rng, target + 10, FILE_ROWS - 1), col }, keys: [String(target), 'G'],
   };
 };
@@ -552,7 +552,7 @@ const match: Design = (rng, difficulty) => {
   if (difficulty === 2) {
     // From the line start, % looks right for the first bracket, then jumps to its partner.
     const lines = corpusLines(rng, 3, entry => entry.kind === 'code' && leadingPair(entry.text) !== undefined);
-    return { goal: 'reach', goalText: 'From the start of the line, jump to the bracket that closes the first one.', lines, cursor: { line: 1, col: 0 }, keys: ['%'] };
+    return { goal: 'reach', goalText: 'Jump to the bracket that closes the first one in this row.', lines, cursor: { line: 1, col: 0 }, keys: ['%'] };
   }
   const lines = corpusLines(rng, 3, entry => entry.kind === 'code' && bracketPairs(entry.text, 4).length > 0);
   const pair = pick(rng, bracketPairs(lines[1] ?? '', 4));
@@ -586,20 +586,20 @@ const deleteMotion: Design = (rng, difficulty) => {
   if (difficulty === 1) {
     const inked = inkedWord(rng, text, blot(rng, INK_WORD + int(rng, 0, 3)));
     lines[1] = inked.line;
-    return { goal: 'transform', goalText: 'Delete the blotted word with d and a move, such as dw.', lines, cursor: { line: 1, col: inked.col }, keys: ['d', 'w'] };
+    return { goal: 'transform', goalText: 'Delete the ink with `d` and a move, such as `dw`.', lines, cursor: { line: 1, col: inked.col }, keys: ['d', 'w'] };
   }
   if (difficulty === 2) {
     const two = `${blot(rng, INK_WORD)} ${blot(rng, INK_WORD)}`;
     const inked = inkedWord(rng, text, two);
     lines[1] = inked.line;
-    return { goal: 'transform', goalText: 'Delete both blotted words at once, with a number inside: d2w.', lines, cursor: { line: 1, col: inked.col }, keys: ['d', '2', 'w'] };
+    return { goal: 'transform', goalText: 'Delete both words of ink at once, with a number inside: `d2w`.', lines, cursor: { line: 1, col: inked.col }, keys: ['d', '2', 'w'] };
   }
   // Find the ink from the line start, then delete it: the ink's first character occurs nowhere else.
   const ink = blot(rng, INK_WORD + int(rng, 0, 3));
   const inked = inkedWord(rng, text, ink, 2);
   lines[1] = inked.line;
   return {
-    goal: 'transform', goalText: 'Find the ink from the start of the line, then delete it.', lines, cursor: { line: 1, col: 0 },
+    goal: 'transform', goalText: 'Find the ink from the start of the row, then delete it.', lines, cursor: { line: 1, col: 0 },
     keys: ['f', ink[0] ?? '#', 'd', 'w'],
   };
 };
@@ -646,18 +646,18 @@ const yankPut: Design = (rng, difficulty) => {
   const cursor = { line: 0, col: pickWord.col - 1 };
   if (difficulty === 1) {
     return {
-      goal: 'transform', goalText: `Copy " ${pickWord.word}" (from the space, ye) and put it at the end of the line.`, lines,
+      goal: 'transform', goalText: `Copy " ${pickWord.word}" from the space with \`ye\`. Put it at the end of the row.`, lines,
       cursor, keys: ['y', 'e', '$', 'p'],
     };
   }
   if (difficulty === 2) {
     return {
-      goal: 'transform', goalText: `Copy " ${pickWord.word}" and put it at the end of the next line.`, lines,
+      goal: 'transform', goalText: `Copy " ${pickWord.word}" and put it at the end of the next row.`, lines,
       cursor, keys: ['y', 'e', 'j', '$', 'p'],
     };
   }
   return {
-    goal: 'transform', goalText: 'Copy the next two words (from the space, y2e), and put them at the end of the next line.', lines,
+    goal: 'transform', goalText: 'Copy the next two words from the space with `y2e`. Put them at the end of the next row.', lines,
     cursor, keys: ['y', '2', 'e', 'j', '$', 'p'],
   };
 };
@@ -673,20 +673,20 @@ const register: Design = (rng, difficulty) => {
   const clearInk: Key[] = [...repeat('j', blotRow), 'd', 'd', 'g', 'g'];
   if (difficulty === 1) {
     return {
-      goal: 'transform', goalText: `" ${first.word}" is saved in register a. Put it at the end of line 1 with "ap.`,
+      goal: 'transform', goalText: `Place a holds " ${first.word}". Put it at the end of row 1 with \`"ap\`.`,
       lines, cursor: { line: 0, col: first.col - 1 }, setup: ['"', 'a', 'y', 'e', ...clearInk, '$'],
       keys: ['"', 'a', 'p'],
     };
   }
   if (difficulty === 2) {
     return {
-      goal: 'transform', goalText: `" ${first.word}" is saved in register a. Put it at the end of line 2.`,
+      goal: 'transform', goalText: `Place a holds " ${first.word}". Put it at the end of row 2.`,
       lines, cursor: { line: 0, col: first.col - 1 }, setup: ['"', 'a', 'y', 'e', ...clearInk, 'j', '$'],
       keys: ['"', 'a', 'p'],
     };
   }
   return {
-    goal: 'transform', goalText: `Register a holds " ${first.word}", register b holds " ${other.word}". Put a, then b, at the end of line 1.`,
+    goal: 'transform', goalText: `Place a holds " ${first.word}", place b holds " ${other.word}". Put a, then b, at the end of row 1.`,
     lines, cursor: { line: 0, col: first.col - 1 },
     setup: ['"', 'a', 'y', 'e', ...moveTo(source, first.col - 1, other.col), 'h', '"', 'b', 'y', 'e', ...clearInk, '$'],
     keys: ['"', 'a', 'p', '"', 'b', 'p'],
@@ -709,7 +709,7 @@ const change: Design = (rng, difficulty) => {
     const typo = pick(rng, WORDS.filter(entry => entry !== bad));
     lines[1] = `${text.slice(0, col)}${typo} ${blot(rng, 4)}`;
     return {
-      goal: 'transform', goalText: `Everything from "${typo}" on is wrong. Rewrite it: "${tail}".`, lines,
+      goal: 'transform', goalText: `Everything from "${typo}" on is wrong. Change it to "${tail}".`, lines,
       cursor: { line: 1, col }, keys: ['C', ...chars(tail), '<Esc>'],
     };
   }
@@ -724,13 +724,13 @@ const lineCopy: Design = (rng, difficulty) => {
   const lines = corpusLines(rng, difficulty === 2 ? 6 : 4);
   if (difficulty === 1) {
     const row = int(rng, 0, 2);
-    return { goal: 'transform', goalText: 'Copy the cursor line and put the copy below it.', lines, cursor: { line: row, col: int(rng, 2, 12) }, keys: ['y', 'y', 'p'] };
+    return { goal: 'transform', goalText: 'Copy this row and put the copy below it.', lines, cursor: { line: row, col: int(rng, 2, 12) }, keys: ['y', 'y', 'p'] };
   }
   if (difficulty === 2) {
     // P puts above: one line up, then P, beats two lines up and p.
     const row = int(rng, 2, 4);
     return {
-      goal: 'transform', goalText: 'Copy the cursor line and put the copy above the line before it: P puts above.', lines,
+      goal: 'transform', goalText: 'Copy this row and put the copy above the row before it: `P` puts above.', lines,
       cursor: { line: row, col: int(rng, 2, 12) }, keys: ['y', 'y', 'k', 'P'],
     };
   }
@@ -738,7 +738,7 @@ const lineCopy: Design = (rng, difficulty) => {
   // Never the last line: dd there leaves the cursor a line up, and k P would land one line too high.
   const row = int(rng, 1, 2);
   return {
-    goal: 'transform', goalText: 'Swap the cursor line with the one above it: dd, k, P.', lines,
+    goal: 'transform', goalText: 'Swap this row with the one above it: `dd`, `k`, `P`.', lines,
     cursor: { line: row, col: int(rng, 2, 12) }, keys: ['d', 'd', 'k', 'P'],
   };
 };
@@ -820,7 +820,7 @@ const wordObject: Design = (rng, difficulty) => {
     const wrong = pick(rng, unlike(WORDS.filter(entry => entry.length >= 4), right.word));
     lines[1] = `${text.slice(0, right.col)}${wrong}${text.slice(right.col + right.word.length)}`;
     return {
-      goal: 'transform', goalText: `"${wrong}" should read "${right.word}". Change the whole word from where you stand: ciw.`, lines,
+      goal: 'transform', goalText: `"${wrong}" should read "${right.word}". Change the whole word with \`ciw\`.`, lines,
       cursor: { line: 1, col: right.col + int(rng, 1, wrong.length - 1) }, keys: ['c', 'i', 'w', ...chars(right.word), '<Esc>'],
     };
   }
@@ -828,7 +828,7 @@ const wordObject: Design = (rng, difficulty) => {
   const inked = inkedWord(rng, text, ink);
   lines[1] = inked.line;
   return {
-    goal: 'transform', goalText: difficulty === 1 ? 'Delete the blotted word and its space from inside it: daw.' : 'Delete both blotted words from inside the first: d2aw.',
+    goal: 'transform', goalText: difficulty === 1 ? 'Delete the word of ink and its space: `daw`.' : 'Delete both words of ink at once: `d2aw`.',
     lines, cursor: { line: 1, col: inked.col + int(rng, 2, INK_WORD - 2) },
     keys: difficulty === 1 ? ['d', 'a', 'w'] : ['d', '2', 'a', 'w'],
   };
@@ -840,13 +840,13 @@ const parenObject: Design = (rng, difficulty) => {
   if (difficulty === 2) {
     const value = pick(rng, unlike(['rows', 'page', 'path', 'name', 'data', 'list'], text.slice(span.open + 1, span.close)));
     return {
-      goal: 'transform', goalText: `Replace what is inside the brackets with "${value}": ci(.`, lines,
+      goal: 'transform', goalText: `Change what is inside the brackets to "${value}": \`ci(\`.`, lines,
       cursor: { line: 1, col }, keys: ['c', 'i', '(', ...chars(value), '<Esc>'],
     };
   }
   const inside = difficulty === 1;
   return {
-    goal: 'transform', goalText: inside ? `Empty the brackets: "${text.slice(span.open + 1, span.close)}" goes.` : 'Delete the brackets and everything in them: da(.',
+    goal: 'transform', goalText: inside ? `Delete what is inside the brackets: "${text.slice(span.open + 1, span.close)}".` : 'Delete the brackets and everything in them: `da(`.',
     lines, cursor: { line: 1, col }, keys: ['d', inside ? 'i' : 'a', '('],
   };
 };
@@ -864,7 +864,7 @@ const paragraphObject: Design = (rng, difficulty) => {
   }
   const first = starts[inkFirst] ?? 0;
   return {
-    goal: 'transform', goalText: count === 2 ? 'Delete both blotted paragraphs and their gaps: d2ap.' : 'Delete the blotted paragraph and its gap: dap.',
+    goal: 'transform', goalText: count === 2 ? 'Delete both paragraphs of ink and the empty rows next to them: `d2ap`.' : 'Delete the paragraph of ink and one empty row next to it: `dap`.',
     // Never the first ink line: from there a counted dd (7dd) deletes the same lines in fewer keys.
     lines, cursor: { line: first + int(rng, 1, (sizes[inkFirst] ?? 2) - 1), col: int(rng, 2, 8) },
     keys: count === 2 ? ['d', '2', 'a', 'p'] : ['d', 'a', 'p'],
@@ -876,7 +876,7 @@ const bracketObject: Design = (rng, difficulty) => {
   const spans = (text: string): Span[] => (kind === 't' ? tagSpans(text, 3) : spansOf(text, kind, 3));
   const { lines, col } = spanRep(rng, spans);
   return {
-    goal: 'transform', goalText: kind === 't' ? 'Empty the tag: its text goes, the tags stay. dit.' : `Empty the ${kind === '[' ? 'square' : 'curly'} brackets from inside: di${kind}.`,
+    goal: 'transform', goalText: kind === 't' ? 'Delete the text between the tags. The tags stay: `dit`.' : `Delete what is inside the ${kind === '[' ? 'square' : 'curly'} brackets: \`di${kind}\`.`,
     lines, cursor: { line: 1, col }, keys: ['d', 'i', kind],
   };
 };
@@ -886,13 +886,13 @@ const quoteObject: Design = (rng, difficulty) => {
   if (difficulty === 2) {
     const value = pick(rng, unlike(['done', 'saved', 'rows', 'none', 'empty'], (lines[1] ?? '').slice(span.open + 1, span.close)));
     return {
-      goal: 'transform', goalText: `Rewrite the string as "${value}": ci".`, lines,
+      goal: 'transform', goalText: `Change the text inside the quotes to "${value}": \`ci"\`.`, lines,
       cursor: { line: 1, col }, keys: ['c', 'i', '"', ...chars(value), '<Esc>'],
     };
   }
   const inside = difficulty === 1;
   return {
-    goal: 'transform', goalText: inside ? 'Empty the string: the quotes stay. di".' : 'Delete the string, quotes and all: da".',
+    goal: 'transform', goalText: inside ? 'Delete the text inside the quotes. The quotes stay: `di"`.' : 'Delete the quotes and everything in them: `da"`.',
     lines, cursor: { line: 1, col }, keys: ['d', inside ? 'i' : 'a', '"'],
   };
 };
@@ -998,8 +998,8 @@ function searchText(route: readonly Key[]): string {
   const close = route.indexOf('<CR>');
   const pattern = route.slice(1, close).join('');
   const again = route.slice(close + 1);
-  const repeat = again.length === 0 ? '' : `, then ${again.join(' ')}`;
-  return `Search ${route[0] === '?' ? 'back up ' : ''}for "${pattern}" with ${route[0]}${repeat}.`;
+  const repeat = again.length === 0 ? '' : `, then \`${again.join('')}\``;
+  return `Search ${route[0] === '?' ? 'back up ' : ''}for "${pattern}" with \`${route[0]}\`${repeat}.`;
 }
 
 const searchPattern: Design = (rng, difficulty) => {
@@ -1031,7 +1031,7 @@ function searchDraw(rng: Rng, difficulty: Difficulty): RepDesign | null {
     const second = matchesOf(lines, choice.pattern)[1]?.line ?? 0;
     if (second < Math.max(SEARCH_DISTANCE, FIRST_FAR_ROW) || second >= SEARCH_ROWS - SEARCH_BOTTOM_MARGIN) return null;
     return {
-      goal: 'reach', goalText: `Search for "${choice.pattern}", then n to the next one: land on the second.`, lines,
+      goal: 'reach', goalText: `Search for "${choice.pattern}", then \`n\`: stop on the second one.`, lines,
       cursor, keys: ['/', ...chars(choice.pattern), '<CR>', 'n'],
     };
   }
@@ -1044,7 +1044,7 @@ function searchDraw(rng: Rng, difficulty: Difficulty): RepDesign | null {
   if (found.length === 0) return null;
   const choice = pick(rng, found);
   return {
-    goal: 'reach', goalText: back ? `Search back up for "${choice.pattern}" with ?` : `Search for "${choice.pattern}" with /`, lines,
+    goal: 'reach', goalText: back ? `Search back up for "${choice.pattern}" with \`?\`.` : `Search for "${choice.pattern}" with \`/\`.`, lines,
     cursor, keys: [back ? '?' : '/', ...chars(choice.pattern), '<CR>'],
   };
 }
@@ -1068,12 +1068,12 @@ const searchWord: Design = (rng, difficulty) => {
   const lastRow = lines.length - 1 === 5 ? 4 : lines.length - 1;
   if (difficulty === 2) {
     return {
-      goal: 'reach', goalText: `Jump back to the "${word}" before this one: # searches for the word under the cursor, upward.`, lines,
+      goal: 'reach', goalText: `Jump back to the "${word}" before this one: \`#\`.`, lines,
       cursor: { line: lastRow, col: wholeWordCols(lines[lastRow] ?? '', word)[0] ?? 0 }, keys: ['#'],
     };
   }
   return {
-    goal: 'reach', goalText: difficulty === 3 ? `Jump two "${word}"s on: * once, then n.` : `Jump to the next "${word}": * searches for the word under the cursor.`, lines,
+    goal: 'reach', goalText: difficulty === 3 ? `Jump to the second "${word}" after this one: \`*\`, then \`n\`.` : `Jump to the next "${word}": \`*\`.`, lines,
     cursor: { line: firstRow, col: wholeWordCols(lines[firstRow] ?? '', word)[0] ?? 0 }, keys: difficulty === 3 ? ['*', 'n'] : ['*'],
   };
 };
@@ -1086,7 +1086,7 @@ const markJump: Design = (rng, difficulty) => {
     // Lines from the mark down to here: further than a count on k reaches in three keys.
     const top = int(rng, 1, 3);
     return {
-      goal: 'transform', goalText: "Delete every line from mark a down to this one: d'a.", lines,
+      goal: 'transform', goalText: "Delete every row from mark a down to this one: `d'a`.", lines,
       cursor: { line: top, col: int(rng, 2, 12) }, setup: ['m', 'a', '1', '1', 'j'], keys: ['d', "'", 'a'],
     };
   }
@@ -1095,7 +1095,7 @@ const markJump: Design = (rng, difficulty) => {
   const col = words[int(rng, 2, Math.max(2, words.length - 2))] ?? 6;
   const exact = difficulty === 1;
   return {
-    goal: 'reach', goalText: exact ? 'Jump back to exactly where mark a was set: `a.' : "Jump back to the line of mark a: 'a.", lines,
+    goal: 'reach', goalText: exact ? 'Jump back to the exact place of mark a: `` `a ``.' : "Jump back to the row of mark a: `'a`.", lines,
     cursor: { line: row, col }, setup: ['m', 'a', 'g', 'g'], keys: exact ? ['`', 'a'] : ["'", 'a'],
   };
 };
@@ -1107,20 +1107,20 @@ const visualSelect: Design = (rng, difficulty) => {
     // Part of one line and part of the next: no single operator and motion deletes that span.
     const lines = corpusLines(rng, 3, folio);
     return {
-      goal: 'transform', goalText: 'Select from here to the same place on the next line, then delete it: v, j, d.', lines,
+      goal: 'transform', goalText: 'Select from here to the same place on the next row, then delete it: `v`, `j`, `d`.', lines,
       cursor: { line: 0, col: int(rng, 6, 20) }, keys: ['v', 'j', 'd'],
     };
   }
   if (difficulty === 2) {
     const lines = corpusLines(rng, 5, entry => entry.kind === 'code');
     return {
-      goal: 'transform', goalText: 'Comment out the first three lines at once: Ctrl-v, jj, I, then // and a space.', lines,
+      goal: 'transform', goalText: 'Put // and a space before the first three rows at once: `Ctrl-v`, `jj`, `I`, type them, then `Esc`.', lines,
       cursor: { line: 0, col: 0 }, keys: ['<C-v>', 'j', 'j', 'I', '/', '/', ' ', '<Esc>'], keepEsc: true,
     };
   }
   const lines = corpusLines(rng, 5, folio).map((text, row) => (row < 4 ? `${BLOCK_PREFIX}${text}` : text));
   return {
-    goal: 'transform', goalText: `Remove the "${BLOCK_PREFIX.trim()} " from the first four lines as one block: Ctrl-v, 3j, l, d.`, lines,
+    goal: 'transform', goalText: `Remove the "${BLOCK_PREFIX.trim()} " from the first four rows as one block: \`Ctrl-v\`, \`3j\`, \`l\`, \`d\`.`, lines,
     cursor: { line: 0, col: 0 }, keys: ['<C-v>', '3', 'j', 'l', 'd'],
   };
 };

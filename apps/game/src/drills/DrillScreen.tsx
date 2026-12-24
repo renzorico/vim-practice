@@ -10,6 +10,7 @@ import { useKeyCapture } from '../input/useKeyCapture.js';
 import { nextSeed, type DrillProgress } from './store.js';
 import { focusedButton } from './focusedButton.js';
 import { keyLabel as printedKey } from '../play2/keyLabel.js';
+import { KeyText } from '../play2/KeyText.js';
 import './drills.css';
 
 const engine = createEngine();
@@ -53,7 +54,7 @@ function Target({ rep, engineState }: { readonly rep: DrillRep; readonly engineS
     <ol>{goal.targetLines.map((line, index) => {
       const matches = engineState.lines[index] === line;
       return <li key={index} data-matched={matches}>
-        <span className="script-tick" aria-label={matches ? 'Line matches' : 'Line needs editing'}>
+        <span className="script-tick" aria-label={matches ? 'Row matches' : 'Row needs editing'}>
           {matches && <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7" /></svg>}
         </span><span>{line === '' ? ' ' : line}</span>
       </li>;
@@ -184,12 +185,12 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
         {skill.keys.map(key => <kbd key={key}>{keyLabel(key)}</kbd>)}
       </span>
       <div className="drill-progress">
-        <span>{drill.phase === 'finished' ? 'All done' : `Line ${drill.index + 1} of ${drill.set.reps.length}`}</span>
-        <ol className="drill-results" aria-label="Lines">
+        <span>{drill.phase === 'finished' ? 'All done' : `${drill.index + 1} of ${drill.set.reps.length}`}</span>
+        <ol className="drill-results" aria-label="Exercises">
           {drill.set.reps.map((_, index) => {
             const result = drill.results[index];
             return <li key={index} data-result={result ?? (index === drill.index ? 'current' : 'todo')}
-              aria-label={result === undefined ? `Line ${index + 1}` : `Line ${index + 1}: ${RESULT_MARK[result]}`} />;
+              aria-label={result === undefined ? `Exercise ${index + 1}` : `Exercise ${index + 1}: ${RESULT_MARK[result]}`} />;
           })}
         </ol>
       </div>
@@ -201,13 +202,13 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
       <p>Mastery: <BoxDots box={box} /></p>
       <div className="drill-actions">
         <button autoFocus onClick={advance}><kbd>Enter</kbd> {nextSkill === undefined ? 'done' : `next: ${drillSkill(nextSkill)?.name ?? nextSkill}`}</button>
-        <button onClick={again}><kbd>r</kbd> ten more lines</button>
+        <button onClick={again}><kbd>r</kbd> ten more</button>
         <button onClick={onExit}><kbd>Esc</kbd> {exitLabel}</button>
       </div>
     </section> : drill.phase === 'replay' ? <Replay rep={rep} onContinue={retry} /> : <>
       <p className="script-goal">
         {rep.skill !== skill.id && repSkill && <span className="drill-recall">From before: {repSkill.name}. </span>}
-        {rep.level.goalText}
+        <KeyText text={rep.level.goalText ?? ''} />
         {drill.retry && <span className="drill-recall"> One more try.</span>}
       </p>
       <div className="script-columns">
@@ -229,7 +230,7 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
     </>}
 
     {drill.feedback && drill.phase !== 'replay' && <p className="drill-feedback" aria-live="polite">
-      <span>Last line, you typed:</span> <KeyRow keys={drill.feedback.keys} label="Your keys" />
+      <span>Last one, you typed:</span> <KeyRow keys={drill.feedback.keys} label="Your keys" />
       <span>shortest:</span> <KeyRow keys={drill.feedback.par} label="Shortest keys" />
     </p>}
     </article>
