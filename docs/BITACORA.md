@@ -3,6 +3,17 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-24 · The second half, read as a beginner
+**Who:** Opus (play, art, text, tests).
+
+- Every line, goal and hint of the Port, Library and Caves field stages was recorded in the browser and read in order.
+- Customs asked for `"byw` without ever saying what `"b` is. Tare's first crate now explains why a second copy needs its own place. The Counterfeiter's opening says what places a and b are.
+- One place, one name: a shelf's "marker", a crate's "end" and its "post" are all "left edge" now. The labyrinth's levers are never "runes".
+- The counting house wall was hundreds of copper pegs that looked like things to pick up. It is plain panelling now.
+- The backdrop behind the Port and Quarry rooms had heavy black seams. They are faint now, and the Shaft's rock lost its white glints.
+- The Echo Gallery's words, the whole point of the room, were 3 pixels wide and black on dark stone. They are twice the size and bright.
+- **Agentic lesson:** reading the text of a stage does not tell you what draws the eye. Look at each room and ask what a stranger would try to pick up.
+
 ## 2026-12-24 · New game to the credits on one save
 **Who:** Opus (run, code, tests).
 

@@ -27,11 +27,15 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The counting house. You need three crates filled\nbefore the clerk's fakes reach eight."
+          "text": "The counting house. Fill the three crates before\nthe clerk has made eight fakes."
         },
         {
           "speaker": "system",
-          "text": "On the way down: `\"ayl` on oil, `\"byl` on rope.\nOn a crate's post: `\"a8p` drops eight oil."
+          "text": "On the way down, `\"ayl` copies oil into place a,\nand `\"byl` copies rope into place b."
+        },
+        {
+          "speaker": "system",
+          "text": "On a crate's left edge, `\"a8p` puts down eight\noil, and `\"b8p` puts down eight rope."
         },
         {
           "speaker": "system",

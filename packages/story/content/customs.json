@@ -51,7 +51,7 @@
         },
         {
           "speaker": "system",
-          "text": "Nets first: stand just past them, press `db`.\nThen `yw` on oil, `\"0p` on the crate's end."
+          "text": "Nets first: stand just past them, press `db`.\nThen `yw` on oil, `\"0p` on crate 1's left edge."
         },
         {
           "speaker": "system",
@@ -74,7 +74,7 @@
         },
         {
           "speaker": "system",
-          "text": "Press `yw` on the oil. Then `\"0p` on the crate's\nend: plain `p` would put the nets back."
+          "text": "Press `yw` on the oil. Then `\"0p` on the crate's\nleft edge: plain `p` would put the nets back."
         }
       ],
       "then": []
@@ -86,6 +86,14 @@
           "speaker": "npc",
           "name": "Tare",
           "text": "Oil. Cleared."
+        },
+        {
+          "speaker": "system",
+          "text": "Crate 2 wants oil and rope. Another `yw` would\nreplace the oil you copied, so name a new place."
+        },
+        {
+          "speaker": "system",
+          "text": "On the rope, `\"byw` copies it into place b.\nThen `\"0p` puts the oil, and `\"bp` the rope."
         }
       ],
       "then": []

@@ -51,7 +51,7 @@
         },
         {
           "speaker": "system",
-          "text": "Stand on the first jar, press `yw`: all four are\ncopied. On a shelf's marker, `p` puts them down."
+          "text": "`yw` on the first jar copies all four jars. `p`\non a shelf's left edge puts them down."
         },
         {
           "speaker": "system",
@@ -70,7 +70,7 @@
         },
         {
           "speaker": "system",
-          "text": "On shelf 2's marker, press `p` again: a copy\ncan be put down as often as you like."
+          "text": "On shelf 2's left edge, press `p` again: a copy\ncan be put down as often as you like."
         }
       ],
       "then": [

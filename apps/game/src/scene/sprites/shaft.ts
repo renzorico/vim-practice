@@ -4,10 +4,11 @@ import { PALETTE, type PixelSprite } from './sprite.js';
 const pixels = (pixel: (x: number, y: number) => string): string[] =>
   Array.from({ length: 16 }, (_, y) => Array.from({ length: 16 }, (_, x) => pixel(x, y)).join(''));
 
-export const MORTAR: PixelSprite = { palette: PALETTE, frames: [pixels((x, y) => {
+/** Whole walls of it: the edge each block catches is soft, so the loose boards are what stands out. */
+export const MORTAR: PixelSprite = { palette: { ...PALETTE, e: '#7f90a8' }, frames: [pixels((x, y) => {
   if (y === 7 || y === 15 || (x + (y < 7 ? 0 : 8)) % 16 === 0) return 'k';
-  if (y === 1 && x > 2 && x < 7 || y === 9 && x > 10 && x < 14) return 'w';
-  return (x * 3 + y * 7) % 23 === 0 ? 'c' : 'b';
+  if (y === 1 && x > 2 && x < 7 || y === 9 && x > 10 && x < 14) return 'e';
+  return 'b';
 })] };
 export const SCAFFOLD: PixelSprite = { palette: PALETTE, frames: [pixels((x, y) => {
   // One long timber, no joints: the loose boards are the ones with gaps between them.
