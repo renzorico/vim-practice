@@ -8,6 +8,7 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
 
 - The practice pages said "line", "register a", "blotted word" and "Paren objects" while the game says "row", "place a", "ink" and "brackets". Every goal and skill name was rewritten, and keys inside a goal are drawn as keycaps.
 - "Line 1 of 10" counted exercises above a text with numbered lines. It says "1 of 10".
+- The Keys page, four lessons and the Marked Way said "line", "blank line" and "motion" too. They say row, empty row and move.
 - A new test reads the goals of every skill and refuses the old words and bare key names.
 - **Agentic lesson:** filtering a slow test file by name can skip half of it without a word. Add up the counts of the parts and compare them with the whole.
 

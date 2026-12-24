@@ -55,7 +55,7 @@
         },
         {
           "speaker": "system",
-          "text": "`'a` goes to the start of the marked line:\nthe oil is there. `` `a `` is the exact spot."
+          "text": "`'a` goes to the start of the marked row:\nthe oil is there. `` `a `` is the exact spot."
         },
         {
           "speaker": "system",
@@ -146,7 +146,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "A second fork. Glass down the tunnel, a wick\nbehind the rock on this line."
+          "text": "A second fork. Glass down the tunnel, a wick\nbehind the rock on this row."
         },
         {
           "speaker": "system",

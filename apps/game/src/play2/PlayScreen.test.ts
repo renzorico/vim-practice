@@ -156,7 +156,7 @@ it('keeps Quarry visible without pages before Ash or on a cleared replay', () =>
   expect(html).not.toContain("From the Scribe&#x27;s notebook");
   expect(html).not.toContain('Delete the character under you.');
   expect(html).not.toContain('Replace one character');
-  expect(html).not.toContain('Delete the whole line.');
+  expect(html).not.toContain('Delete the whole row.');
   expect(render({ ...session, queue: [{ type: 'dialogue', dialogue: 'quarry-road.intro', index: 0 }] })).not.toContain('Your new keys');
   expect(render({ ...session, story: { ...session.story, clearedStages: ['quarry-road'] } })).not.toContain('Your new keys');
   const replayed = renderToStaticMarkup(createElement(PlayScreen, {
