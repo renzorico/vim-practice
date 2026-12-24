@@ -864,7 +864,7 @@ const paragraphObject: Design = (rng, difficulty) => {
   }
   const first = starts[inkFirst] ?? 0;
   return {
-    goal: 'transform', goalText: count === 2 ? 'Delete both paragraphs of ink and the empty rows after them: `d2ap`.' : 'Delete the paragraph of ink and the empty row after it: `dap`.',
+    goal: 'transform', goalText: count === 2 ? 'Delete both paragraphs of ink and the empty rows next to them: `d2ap`.' : 'Delete the paragraph of ink and one empty row next to it: `dap`.',
     // Never the first ink line: from there a counted dd (7dd) deletes the same lines in fewer keys.
     lines, cursor: { line: first + int(rng, 1, (sizes[inkFirst] ?? 2) - 1), col: int(rng, 2, 8) },
     keys: count === 2 ? ['d', '2', 'a', 'p'] : ['d', 'a', 'p'],
