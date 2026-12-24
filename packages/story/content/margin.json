@@ -44,7 +44,7 @@
         },
         {
           "id": "cross",
-          "objective": "Cross the road to the east gate: `30l`.",
+          "objective": "Cross the road to the east gate in one move.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "margin"
@@ -281,12 +281,12 @@
         },
         {
           "speaker": "npc",
-          "text": "Blots take a step every time you do. So don't\ntake thirty steps. Take one move.",
+          "text": "Blots take a step every time you do. So don't\ntake twelve steps. Take one move.",
           "name": "Mira"
         },
         {
           "speaker": "system",
-          "text": "Stand on the road, past the wall.\nPress `30l`: you cross to the gate in one move."
+          "text": "A number before a key repeats it. The gate is\ntwelve tiles along the road: press `12l`."
         }
       ],
       "then": [
@@ -316,7 +316,7 @@
         },
         {
           "speaker": "system",
-          "text": "Stand on the road. Press `30l`:\nthe Blots can't keep up."
+          "text": "Stand on the road. Press `12l`:\nthe Blots can't keep up."
         }
       ],
       "then": []
@@ -362,7 +362,7 @@
         },
         {
           "speaker": "system",
-          "text": "Press `30l` on the road: one move, and you're\npast all of them."
+          "text": "Press `12l` on the road: one move, and you're\npast all of them."
         }
       ],
       "then": [
@@ -376,8 +376,8 @@
                 "kind": "blot",
                 "sprite": "blot",
                 "at": {
-                  "line": 4,
-                  "col": 23
+                  "line": 5,
+                  "col": 19
                 },
                 "behaviour": {
                   "type": "chase"
@@ -394,8 +394,8 @@
                 "kind": "blot",
                 "sprite": "blot",
                 "at": {
-                  "line": 10,
-                  "col": 26
+                  "line": 9,
+                  "col": 21
                 },
                 "behaviour": {
                   "type": "chase"
@@ -413,7 +413,7 @@
                 "sprite": "blot",
                 "at": {
                   "line": 4,
-                  "col": 30
+                  "col": 23
                 },
                 "behaviour": {
                   "type": "chase"
@@ -431,7 +431,7 @@
                 "sprite": "blot",
                 "at": {
                   "line": 10,
-                  "col": 32
+                  "col": 25
                 },
                 "behaviour": {
                   "type": "chase"
@@ -448,8 +448,8 @@
                 "kind": "blot",
                 "sprite": "blot",
                 "at": {
-                  "line": 5,
-                  "col": 36
+                  "line": 6,
+                  "col": 26
                 },
                 "behaviour": {
                   "type": "chase"
@@ -498,7 +498,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "Blots step when you step. On the road, press\n`30l`: one move, and they can't catch you."
+          "text": "Blots step when you step. On the road, press\n`12l`: one move, and they can't catch you."
         }
       ],
       "then": []

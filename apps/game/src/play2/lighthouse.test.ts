@@ -21,12 +21,11 @@ function start(): Session {
   const story = storyEngine.apply(storyEngine.init(content), [{ type: 'start-quest', quest: 'lowlands.lighthouse' }], content).state;
   return dismiss(controller.resume({ stage: 'lighthouse', story }));
 }
-const hall = ['9', 'h', '1', '2', 'k'];
-const climb = [...hall, 'k'];
-const learner = [...climb, ...'kkk', ...'wwww', ...'ll', ...'kkkk', '0', ...'kk', '9', 'l', 'k', '<CR>'];
+const climb = [...'9h7k'];
+const learner = [...climb, ...'wwww', ...'3k', '0', ...'kk', '9', 'l', '<CR>'];
 
-it('lints the supplied 26 by 21 castle with zero errors', () => {
-  expect(lighthouse.map).toHaveLength(26);
+it('lints the supplied 15 by 21 castle with zero errors', () => {
+  expect(lighthouse.map).toHaveLength(15);
   expect(lighthouse.map.every(row => row.length === 21)).toBe(true);
   expect(lintStage(lighthouse, lighthouseLegend)).toEqual([]);
 });
@@ -48,30 +47,30 @@ it('spawns the Unwriter after the climb dialogue, exactly once', () => {
   expect(climbing.world.entities.some(entity => entity.id === 'unwriter')).toBe(false);
   const spawned = dismiss(climbing);
   expect(spawned.world.entities.filter(entity => entity.id === 'unwriter')).toHaveLength(1);
-  expect(spawned.world.engine.lines).toHaveLength(26);
+  expect(spawned.world.engine.lines).toHaveLength(15);
   const returned = keys(spawned, ['j', 'k']);
   expect(returned.queue).toEqual([]);
   expect(returned.world.entities.filter(entity => entity.id === 'unwriter')).toHaveLength(1);
-  expect(returned.world.engine.lines).toHaveLength(24);
+  expect(returned.world.engine.lines).toHaveLength(13);
 });
 it('spawns the Unwriter when a count lands above the old climb cell', () => {
-  const climbing = keys(start(), ['9', 'h', '1', '4', 'k']);
-  expect(climbing.world.engine.cursor).toEqual({ line: 11, col: 1 });
+  const climbing = keys(start(), [...'9h7k']);
+  expect(climbing.world.engine.cursor).toEqual({ line: 7, col: 1 });
   expect(climbing.world.firedTriggers).toContain('lighthouse.climb');
   expect(climbing.queue[0]).toMatchObject({ dialogue: 'lighthouse.climb' });
   const spawned = dismiss(climbing);
   expect(spawned.world.entities.filter(entity => entity.id === 'unwriter')).toHaveLength(1);
 });
-it('a learner using counts and w clears (the chaser by the lamp takes a heart) and lights R after the ending once', () => {
+it('a learner hopping one stone at a time clears with every heart and lights R after the ending once', () => {
   const talking = keys(start(), learner);
   expect(talking.queue[0]).toMatchObject({ dialogue: 'lighthouse.lamplighter' });
-  expect(talking.world.engine.lines.length).toBeGreaterThanOrEqual(6);
+  expect(talking.world.engine.lines.length).toBeGreaterThanOrEqual(3);
   expect(talking.world.status).toBe('playing');
   const first = controller.reduce(talking, '<CR>');
   const cleared = controller.reduce(first, '<CR>');
   expect(cleared.world.status).toBe('cleared');
-  expect(cleared.world.hearts).toBe(2);
-  expect(cleared.world.turn).toBe(21);
+  expect(cleared.world.hearts).toBe(3);
+  expect(cleared.world.turn).toBe(11);
   expect(cleared.world.entities.some(entity => entity.id === 'unwriter')).toBe(false);
   expect(cleared.queue).toEqual([{ type: 'cutscene', cutscene: 'lighthouse.end', index: 0 }]);
   expect(cleared.story.statues).toEqual([]);
@@ -82,7 +81,7 @@ it('a learner using counts and w clears (the chaser by the lamp takes a heart) a
 });
 it('single steps get caught and die instead of reaching the keeper', () => {
   let next = keys(start(), climb);
-  const slow = [...'kkk', ...'wwww', ...'ll', ...'kkkk', '0', ...'kk', ...'lllllllll', 'k'];
+  const slow = [...'wwww', ...'kkk', '0', ...'kk', ...'lllllllll'];
   for (const key of slow) {
     next = controller.reduce(dismiss(next), key);
     if (next.world.status === 'dead') break;
@@ -117,16 +116,16 @@ it('completes the last quest step on the lit flag after the normal Lowlands rout
   expect(cleared.story.quests['lowlands.lighthouse']).toEqual({ step: 5, done: true });
 });
 
-it('a blot by the lamp chases every second turn: par keeps three hearts, one crawled step loses one', () => {
+it('a blot by the lamp chases every second turn: par keeps three hearts, crawling up to the lamp loses one', () => {
   const toClear = (session: Session): Session => { let next = session; for (let count = 0; next.queue.length && !next.clearCard && count < 200; count += 1) next = controller.reduce(next, '<CR>'); return next; };
   const play = (input: string) => toClear(keys(start(), parseKeys(input)));
-  const par = play('9h41b3k03k9l<CR>');
+  const par = play('9h7k4w3k02k9l<CR>');
   expect(par.world.status).toBe('cleared');
   expect(par.world.hearts).toBe(lighthouse.hearts);
-  for (const input of ['h8h41b3k03k9l<CR>', '9h41bk2k03k9l<CR>']) {
-    const slow = play(input);
-    expect(slow.world.status, input).toBe('cleared');
-    expect(slow.world.hearts, input).toBe(lighthouse.hearts - 1);
-    expect(slow.stageEntry.best?.lighthouse, input).toEqual({ turns: lighthouse.parTurns + 1, stars: 1 });
-  }
+  const extra = play('h8h7k4w3k02k9l<CR>');
+  expect(extra.world.hearts).toBe(lighthouse.hearts);
+  expect(extra.stageEntry.best?.lighthouse).toEqual({ turns: lighthouse.parTurns + 1, stars: 2 });
+  const crawl = play('9h7k4wkkk0kk9l<CR>');
+  expect(crawl.world.status).toBe('cleared');
+  expect(crawl.world.hearts).toBe(lighthouse.hearts - 1);
 });

@@ -27,7 +27,7 @@ it('a shortcut past an objective does not keep it on screen in later stages', ()
   // A save from before that fix still has the old quest open underneath.
   const story = { ...session.story, quests: { ...session.story.quests, 'lowlands.lighthouse': { step: 0, done: false } } };
   expect(currentQuest(content, story)?.quest.id).toBe('quarry.cut');
-  expect(currentObjectives(content, story)).toEqual(['Cross the ledge: `dd` wipes the Blots, `u` restores the ledge.']);
+  expect(currentObjectives(content, story)).toEqual(['Cross the ledge. Wipe the Blots off it first.']);
 });
 it('quests are listed in story order, which "latest" relies on', () => {
   const stageOrder = stages.map(item => item.stage.world);

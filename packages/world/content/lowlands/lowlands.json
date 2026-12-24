@@ -5,26 +5,22 @@
   "title": "Lowlands",
   "goalText": "Reach the Lighthouse at the end of the jetty.",
   "map": [
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "T            \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tT    T",
-    "T   T        \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tT    T",
-    "T        T   \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tT    T",
-    "T            \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tT    T",
-    "T     T      \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tT    T",
-    "T            \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tT    T",
-    ".............oo\too\too\t\t\t\t\t\t\t\t\t\t\t\t\tT    T",
-    "TTTTTTTTTTTTTTTTTTTHTTTTTTTTTTTTTTT    T",
-    "TTTTTTTTTTTTT\t\t\t\t\t\toooooo\t\tooooo\t\tT    T",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTHTTT    T",
-    "TTTTTTTTTTTTT\t\t\t\t\t\t\t\t\t\to\t\t\too\t\to\t\tT    T",
-    "TTTTTTTTTTTTTTTTTTTTTTTHTTTTTTTTTTT    T",
-    "TTTTTTTTTTTTT\t\t\t\t\t\t\t\t\t\to\t\to\t\to\t\too     T",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT    .===============L",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+    "TTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "T T   \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tT",
+    "T     \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\tT",
+    "......oo\too\too\t\t\t\t\t\t\t\t\t\t\tT",
+    "ThhhhhhhhhhhHhhhhhhhhhhhhT",
+    "T\t\t\t\t\t\t\t\t\t\t\toooo\t\toooooo\tT",
+    "ThhhhhhhhhhhhhhhhhhhhhhHhT",
+    "T\t\too\t\t\t\t\tooo\t\t\t\too\t\t\t\to\tT",
+    "ThhhhhhhhhHhhhhhhhhhhhhhhT",
+    "T        ================L",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~"
   ],
   "legend": "lowlands",
   "start": {
-    "line": 7,
+    "line": 3,
     "col": 1
   },
   "hearts": 3,
@@ -34,8 +30,8 @@
       "kind": "npc",
       "sprite": "wren",
       "at": {
-        "line": 6,
-        "col": 11
+        "line": 2,
+        "col": 5
       },
       "behaviour": {
         "type": "still"
@@ -50,7 +46,7 @@
       "sprite": "gull",
       "at": {
         "line": 9,
-        "col": 37
+        "col": 8
       },
       "behaviour": {
         "type": "still"
@@ -64,8 +60,8 @@
       "kind": "prop",
       "sprite": "note",
       "at": {
-        "line": 14,
-        "col": 39
+        "line": 9,
+        "col": 11
       },
       "behaviour": {
         "type": "still"
@@ -82,12 +78,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 6,
-          "col": 10
+          "line": 2,
+          "col": 4
         },
         "to": {
-          "line": 8,
-          "col": 12
+          "line": 4,
+          "col": 6
         }
       }
     },
@@ -124,12 +120,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 9,
-          "col": 19
+          "line": 5,
+          "col": 12
         },
         "to": {
-          "line": 9,
-          "col": 19
+          "line": 5,
+          "col": 12
         }
       }
     },
@@ -139,12 +135,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 11,
-          "col": 31
+          "line": 7,
+          "col": 23
         },
         "to": {
-          "line": 11,
-          "col": 31
+          "line": 7,
+          "col": 23
         }
       }
     },
@@ -154,12 +150,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 1,
-          "col": 34
+          "line": 9,
+          "col": 10
         },
         "to": {
-          "line": 14,
-          "col": 38
+          "line": 9,
+          "col": 10
         }
       }
     },
@@ -169,12 +165,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 14,
-          "col": 40
+          "line": 9,
+          "col": 12
         },
         "to": {
-          "line": 14,
-          "col": 40
+          "line": 9,
+          "col": 12
         }
       }
     }
@@ -185,12 +181,12 @@
       "type": "reach",
       "area": {
         "from": {
-          "line": 14,
-          "col": 55
+          "line": 9,
+          "col": 25
         },
         "to": {
-          "line": 14,
-          "col": 55
+          "line": 9,
+          "col": 25
         }
       }
     },
@@ -219,7 +215,7 @@
     "e",
     "$"
   ],
-  "parTurns": 11,
+  "parTurns": 8,
   "solution": [
     "e",
     "3",
@@ -233,11 +229,6 @@
     "2",
     "b",
     "2",
-    "j",
-    "3",
-    "e",
-    "5",
-    "l",
     "j",
     "<CR>",
     "$"

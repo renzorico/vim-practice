@@ -30,7 +30,7 @@ it('shows the authored death hint and any-key recovery', () => {
     stage, legend, content, showSource: false, objectives: [], onAdvance: () => {},
   }));
   expect(html).toContain('You were unwritten.');
-  expect(visibleText(html)).toContain(plainText('`30l`: one move'));
+  expect(visibleText(html)).toContain(plainText('`12l`: one move'));
   expect(html).toContain('Press any key to return');
 });
 it('shows keys and hearts on clear, with no unteachable best score', () => {
@@ -68,7 +68,7 @@ it('shows the Lighthouse death hint and Lamplighter portrait', () => {
     session: { ...session, world: { ...session.world, stage: 'lighthouse', status: 'dead', hearts: 0 } },
     stage: lighthouse, legend: lighthouseLegend, content, showSource: false, objectives: [], onAdvance: () => {},
   }));
-  expect(visibleText(dead)).toContain(plainText('Climb in big jumps: `8k` goes up eight rows.\n`w` and `0` jump along a row.'));
+  expect(visibleText(dead)).toContain(plainText('Climb in big jumps: `7k` goes up seven rows.\n`w` and `0` jump along a row.'));
   const talking = renderToStaticMarkup(createElement(PlayScreen, {
     session: { ...session, queue: [{ type: 'dialogue', dialogue: 'lighthouse.lamplighter', index: 0 }] },
     stage: lighthouse, legend: lighthouseLegend, content, showSource: false, objectives: [], onAdvance: () => {},

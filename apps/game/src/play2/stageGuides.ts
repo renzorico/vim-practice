@@ -1,6 +1,7 @@
 import type { Position } from '@escape/engine';
 import type { WorldState } from '@escape/world';
 import { caveSigns } from './caveGuides.js';
+import { roadGuide, roadSigns } from './roadGuides.js';
 import { woodGuide, woodSigns } from './woodGuides.js';
 import type { Guide } from './guides.js';
 import type { FieldSign } from '../scene/labelLayout.js';
@@ -319,7 +320,9 @@ export function stageGuide(questId: string, step: string, world: WorldState): Gu
   if (questId === 'quarry.mason' && needsFloors(step, world)) return shaft(world);
   if (questId === 'library.notary') return notary(world);
   if (questId === 'library.archive') return archive(world);
-  return questId === 'wordwood.gates' ? gates(step, world) : woodGuide(questId, step, world);
+  if (questId === 'wordwood.gates') return gates(step, world);
+  const wood = woodGuide(questId, step, world);
+  return wood === undefined ? roadGuide(questId, step, world) : wood;
 }
 
 const pileSign = (world: WorldState, line: number, char: string, text: string): readonly FieldSign[] => {
@@ -336,6 +339,7 @@ const rackSign = (world: WorldState, line: number, text: string, done: boolean):
 /** Labels for what the tiles cannot say. The text they stand for is in the buffer, so they follow it. `step` is the main quest's. */
 export function signsFor(world: WorldState, step?: string): readonly FieldSign[] {
   switch (world.stage) {
+    case 'margin': case 'lowlands': case 'quarry-road': case 'cut': return roadSigns(step, world);
     case 'canopy': case 'glades': return woodSigns(step, world);
     case 'shaft': return shaftSign(step, world);
     case 'jetty': return jettySign(step, world);

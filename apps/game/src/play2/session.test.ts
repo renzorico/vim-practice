@@ -42,15 +42,15 @@ describe('Margin session', () => {
   });
   it('takes counts from the engine as one turn', () => {
     const session = walk('5h');
-    expect(session.world.engine.cursor).toEqual({ line: 7, col: 7 });
+    expect(session.world.engine.cursor).toEqual({ line: 7, col: 6 });
     expect(session.world.turn).toBe(1);
     expect(resultData(session).keys).toBe(2);
   });
   it('rejects editing and blocks Bram before the lesson', () => {
     const edited = walk('x');
     expect(edited.world.engine.lines).toEqual(stage.map);
-    const blocked = walk('4l');
-    expect(blocked.world.engine.cursor).toEqual({ line: 7, col: 16 });
+    const blocked = walk('2l');
+    expect(blocked.world.engine.cursor).toEqual({ line: 7, col: 13 });
     expect(game.reduce(blocked, 'l').lastEvents).toContainEqual(expect.objectContaining({ type: 'bump', reason: 'solid-entity' }));
   });
   it('Mira asks for the Elder first', () => {
@@ -72,11 +72,11 @@ describe('Margin session', () => {
     session = dismiss(session);
     expect(session.story.flags['margin.knows-counts']).toBe(true);
     expect(session.world.entities.some(entity => entity.id === 'bram')).toBe(false);
-    session = walk('kkk8l', session);
+    session = walk('kkk5l', session);
     expect(dialogueId(session)).toBe('margin.road');
     session = dismiss(session);
     expect(session.world.entities.filter(entity => entity.def.kind === 'blot')).toHaveLength(5);
-    session = walk('30l', session);
+    session = walk('12l', session);
     expect(session.world.status).toBe('cleared');
     expect(session.world.hearts).toBe(3);
     expect(session.story.quests['margin.warning']?.done).toBe(true);
@@ -85,7 +85,7 @@ describe('Margin session', () => {
     expect(dialogueId(session)).toBe('margin.intro');
   });
   it('single steps on the road cost hearts and each Blot bursts once', () => {
-    let session = applyWorld(dismiss(game.init()), [{ type: 'remove-entity', entity: 'bram' }, { type: 'move-player', to: { line: 7, col: 18 } }]);
+    let session = applyWorld(dismiss(game.init()), [{ type: 'remove-entity', entity: 'bram' }, { type: 'move-player', to: { line: 7, col: 15 } }]);
     session = dismiss(game.reduce(session, 'l'));
     const hits: string[] = [];
     for (let index = 0; index < 20 && session.world.status === 'playing'; index += 1) {
