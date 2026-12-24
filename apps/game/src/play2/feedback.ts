@@ -23,10 +23,14 @@ function obstacle(at: Position, world?: WorldState, legend?: Legend): string | n
   return char === undefined ? null : legend?.tiles.find(tile => tile.char === char)?.label ?? null;
 }
 const ROW_CUT = 'Deleting made this row shorter. It ends here now.';
-/** Standing on the last cell of a row that has lost text: the floor past it is drawn dark. */
+/**
+ * Stopped at the end of a row that has lost text: the floor past it is drawn dark. The event does not say which way the
+ * player went, so only where it must have been right: not on the first or last row, nor on a row of one cell.
+ */
 function endsEarly(at: Position, stage: Stage, world: WorldState): boolean {
-  const live = world.engine.lines[at.line]?.length ?? 0;
-  return at.col >= live - 1 && live < (stage.map[at.line]?.length ?? 0);
+  const { lines } = world.engine;
+  const live = lines[at.line]?.length ?? 0;
+  return at.line > 0 && at.line < lines.length - 1 && live > 1 && at.col >= live - 1 && live < (stage.map[at.line]?.length ?? 0);
 }
 
 export function blockedReason(events: readonly WorldEvent[], stage?: Stage, world?: WorldState, legend?: Legend): string | null {

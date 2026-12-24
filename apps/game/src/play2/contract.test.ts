@@ -152,7 +152,7 @@ it('shows a Library parchment contract, target, existing portrait, and its lesso
   expect(html).toContain('The contract should read:');
   expect(html).toContain('aria-label="Target text"');
   expect(html).toContain('cell--cursor-block');
-  expect(html).toContain('Guardian of the caves: the Minotaur.');
+  expect(html.replace(/<[^>]+>/g, '')).toContain('Guardian of the caves: the Minotaur.');
   expect(learnedKeycaps({}, true, 'contract')).toEqual(expect.arrayContaining(['ci"', 'ci(', 'ci[', 'cit', 'cip', 'dap', '.']));
 });
 

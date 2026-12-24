@@ -12,7 +12,7 @@ function shared(left: string, right: string): { readonly head: number; readonly 
   return { head, tail };
 }
 
-const words = (row: string): readonly string[] => row.match(/\w+|\s+|[^\w\s]/g) ?? [];
+const words = (row: string): readonly string[] => row.match(/\w+|\s+|[^\w\s]/gu) ?? [];
 
 /** For each word of `left`, whether `right` has it too, in the same order: the longest such run of words, by letters. */
 function sharedWords(left: readonly string[], right: readonly string[]): readonly boolean[] {
@@ -75,7 +75,10 @@ export function differentPart(row: string, other: string): Span {
   return { from: head, to: row.length - tail };
 }
 
-/** The parts of `row` that `other` does not have: to the letter when it is one part, by whole words when there are more. */
+/**
+ * The parts of `row` that `other` does not have: to the letter when it is one part, by whole words when there are more.
+ * Changed words with only a space between them are one part.
+ */
 export function differentParts(row: string, other: string): readonly Span[] {
   const spansOf = (mine: string, theirs: string): readonly Span[] => {
     const parts = words(mine); const kept = sharedWords(parts, words(theirs));
@@ -83,7 +86,7 @@ export function differentParts(row: string, other: string): readonly Span[] {
     let from = 0;
     parts.forEach((word, index) => {
       const last = spans.at(-1);
-      if (!kept[index]) { if (last?.to === from) spans[spans.length - 1] = { from: last.from, to: from + word.length }; else spans.push({ from, to: from + word.length }); }
+      if (!kept[index]) { if (last && mine.slice(last.to, from).trim() === '') spans[spans.length - 1] = { from: last.from, to: from + word.length }; else spans.push({ from, to: from + word.length }); }
       from += word.length;
     });
     return spans;

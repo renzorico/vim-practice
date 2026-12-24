@@ -231,6 +231,8 @@ it('says why a row that lost text ends early', () => {
   const cut = { ...world, engine: { ...world.engine, lines: world.engine.lines.map((text, line) => line === 1 ? row.slice(0, -2) : text) } };
   expect(blockedReason(bump(row.length - 3), stage, cut)).toBe('Deleting made this row shorter. It ends here now.');
   expect(blockedReason(bump(0), stage, cut)).toBe(BUMP_LINES.edge);
+  const emptied = { ...cut, engine: { ...cut.engine, lines: cut.engine.lines.map((text, line) => line === 1 ? '' : text) } };
+  expect(blockedReason(bump(0), stage, emptied)).toBe(BUMP_LINES.edge);
   expect(blockedReason(bump(row.length - 1), stage, world)).toBe(BUMP_LINES.edge);
 });
 

@@ -65,6 +65,8 @@ it('pairs a row with what it becomes even when both its ends change', () => {
   expect(differentParts(start[0]!, target[0]!)).toEqual([{ from: 8, to: 22 }]);
   expect(differentParts(target[0]!, start[0]!)).toEqual([{ from: 0, to: 2 }, { from: 10, to: 15 }]);
   expect(differentParts('rope .. 4 coils', 'rope .. 2 coils')).toEqual([{ from: 8, to: 9 }]);
+  // An emoji is two code units; half of one is never marked.
+  expect(differentParts('X a \u{1F600} b Y', 'A a \u{1F601} b B')).toEqual([{ from: 0, to: 1 }, { from: 4, to: 6 }, { from: 9, to: 10 }]);
 });
 
 it('tells the player to press Esc when only Insert mode is left, and shows trailing spaces', () => {
