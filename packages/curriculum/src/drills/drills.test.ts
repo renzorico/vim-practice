@@ -46,8 +46,8 @@ describe('drill skills', () => {
     for (const skill of DRILL_SKILLS) expect(hasGenerator(skill.id), skill.id).toBe(true);
   });
   it('maps stages to the keys they introduce', () => {
-    expect(drillSkillsForStage('lowlands').map(skill => skill.id)).toEqual(['motion.word', 'motion.line']);
-    expect(drillSkillsForStage('lighthouse')).toEqual([]);
+    expect(drillSkillsForStage('lowlands').map(skill => skill.id)).toEqual(['motion.word']);
+    expect(drillSkillsForStage('lighthouse').map(skill => skill.id)).toEqual(['motion.line']);
   });
 });
 

@@ -3,6 +3,16 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-24 · The ending and the early stages, played as a beginner
+**Who:** Opus (play, code, tests); Codex (review).
+
+- **A finished game no longer invites its own loss:** the title used to select New game after the credits, and New game closed every reached stage. A finished game now opens on Stages, with New game last, and a new game keeps the reached stages open as it already kept the stars.
+- **Story scenes show where you are:** the picture behind an ending was always the stage's opening view, so "The lamp is lit" stood over an empty stair. It now paints the rows, the people and the lit lamps as they are, around the player, and keeps the player above the words.
+- **Practice after teaching:** the Lowlands card offered to practise `0`, which the Lighthouse teaches. Line ends moved to the Lighthouse, and a test checks every practice skill against the teaching order.
+- **Quarry Road:** the opening asks for the road first and the `7k` climb second, the order the hint bar gives.
+- Played from the hint bar alone: the Last Page to the credits, the Lowlands, the Lighthouse, the Cut, the Canopy and the Glades. Endings viewed after each stage's own solution: Lighthouse, Twin Gates, Shaft, Counterfeiter, Notary, Labyrinth.
+- **Agentic lesson:** a shell variable holding a command does not split into words in zsh, so two "parallel test runs" had run nothing and printed nothing. No output is not a pass; print the exit code.
+
 ## 2026-12-24 · Copper Port to the Study, played as a beginner
 **Who:** Opus (play, code, tests); Codex (review).
 

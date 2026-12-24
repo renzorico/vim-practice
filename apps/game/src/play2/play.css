@@ -292,7 +292,8 @@ kbd { font-family: var(--font-mono); color: var(--you); }
 /* Torn off the page: the bottom edge is where the row was. */
 .play-card--death { --tear: 10px; overflow-y: auto; border-bottom: 0; background: linear-gradient(135deg, transparent calc(var(--tear) * 0.7), var(--paper) 0) left bottom / calc(var(--tear) * 2) var(--tear) repeat-x, linear-gradient(var(--paper), var(--paper)) top / 100% calc(100% - var(--tear)) no-repeat; padding-bottom: 40px; }
 .story-scene { position: fixed; inset: 0; z-index: 30; overflow: hidden; background: var(--ink); }
-.story-scene__picture { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; opacity: 0.55; }
+/* Between the bars, and cut at the foot only, where the words are: the top row holds lamps. */
+.story-scene__picture { position: absolute; top: 9svh; left: 0; width: 100%; height: 82svh; object-fit: cover; object-position: center top; image-rendering: pixelated; opacity: 0.55; }
 /* Two bars, as in a film: this part is told, not played. */
 .story-scene::before, .story-scene::after { content: ''; position: absolute; z-index: 1; left: 0; right: 0; height: 9svh; background: var(--ink); }
 .story-scene::before { top: 0; }

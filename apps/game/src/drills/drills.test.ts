@@ -45,7 +45,7 @@ describe('copybookSkills', () => {
     expect(copybookSkills([])).toEqual([]);
     const strong = applySetResult(applySetResult(undefined, 'motion.hjkl', true, NOW), 'motion.hjkl', true, NOW);
     const progress = { mastery: { 'motion.hjkl': strong }, seeds: {} };
-    const skills = copybookSkills(['margin', 'lowlands']);
+    const skills = copybookSkills(['margin', 'lowlands', 'lighthouse']);
     expect(skills.map(skill => skill.id)).toEqual(['motion.hjkl', 'motion.count', 'motion.word', 'motion.line']);
     expect(nextSkill(skills, progress, NOW)?.id).toBe('motion.count');
     expect(skillStatus(skills[0]!, progress, NOW)).toBe('');
@@ -87,9 +87,9 @@ describe('stage clear card', () => {
     session, stage, onContinue: () => {}, onReplay: () => {}, ...(practise ? { practise } : {}),
   }));
   it('offers to practise the stage keys', () => {
-    const html = render({ keys: ['w', 'b'], onPractise: () => {} });
+    const html = render({ keys: ['w', '<C-r>'], onPractise: () => {} });
     expect(html).toContain('practise');
-    expect(html).toContain('>w</kbd>');
+    expect(html).toContain('>w</kbd>'); expect(html).toContain('>Ctrl-r</kbd>');
   });
   it('hides the button for stages with nothing to drill', () => {
     expect(render()).not.toContain('practise');

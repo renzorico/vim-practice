@@ -268,8 +268,13 @@ it('Continue restores a Lowlands save and j / Enter chooses New game and replace
   expect(savedProgress().story.ending).toBeNull();
   dismiss();
   expect(savedProgress().story.ending).toBe('recover');
-  key('Enter'); // title; New game is selected after recovery
+  key('Enter'); // title: Stages is selected after recovery, New game is last
+  expect(appHtml()).toMatch(/aria-current="true">Stages<\/button>.*New game<\/button>/);
+  const reached = Object.keys(savedProgress().entries ?? {});
+  expect(reached.length).toBeGreaterThan(1);
+  for (let step = 0; step < 4; step++) key('j');
   key('Enter');
+  expect(Object.keys(savedProgress().entries ?? {})).toEqual(expect.arrayContaining(reached));
   expect(session().world.stage).toBe('margin');
   expect(session().story.flags['lowlands.knows-w']).toBeUndefined();
   expect(readSeenKeys().size).toBe(0);
@@ -434,8 +439,9 @@ it('shows saved total stars on the title after a reload', () => {
   expect(html).toContain('Continue');
 });
 
-it('New game resets the story and preserves best records in the save', () => {
+it('New game resets the story and keeps best records and reached stages in the save', () => {
   const best = { lowlands: { turns: 1, stars: 3 } };
+  const { entries } = reachedSave();
   values.set(PROGRESS_KEY, JSON.stringify({ ...reachedSave(), best, previous: { stage: 'lowlands', story: createStoryEngine().init(content) } }));
   flush(); key('j'); key('j'); key('j'); key('j'); key('j'); key('Enter'); // Continue, Stages, Copybook, Keys, Intro, New game
   expect(session().world.stage).toBe('margin');
@@ -443,9 +449,9 @@ it('New game resets the story and preserves best records in the save', () => {
   expect(session().stageEntry.best).toEqual(best);
   expect(savedProgress().best).toEqual(best);
   expect(savedProgress()).toEqual({ stage: 'margin', story: session().stageEntry.story, best,
-    entries: { margin: session().stageEntry.story } });
+    entries: { margin: session().stageEntry.story, ...entries } });
   reload(); openStageMenu();
-  key('j'); expect(stageMenuProps(appTree)?.selected).toBe('margin');
+  key('j'); expect(stageMenuProps(appTree)?.selected).toBe('lowlands');
 });
 
 function soundProps(node: ReactNode): { enabled: boolean; onToggle: () => void; compact: boolean } | undefined {
@@ -596,7 +602,7 @@ it('replaying Last Page from a finished recover save preserves its ending throug
   flush(); key('Enter'); dismiss(); play(lastPage.solution); dismiss();
   expect(savedProgress().story.ending).toBe('recover');
   const finished = values.get(PROGRESS_KEY);
-  key('Enter'); key('j'); key('Enter'); // New game, Stages
+  key('Enter'); key('Enter'); // title, Stages
   stageMenuProps(appTree)?.onSelect('last-page'); flush();
   expect(session().world.stage).toBe('last-page');
   expect(session().story.ending).toBeNull();
@@ -604,7 +610,7 @@ it('replaying Last Page from a finished recover save preserves its ending throug
   expect(savedProgress().story.ending).toBe('recover');
   expect(values.get(PROGRESS_KEY)).toBe(finished);
   // Completing the replay also leaves the finished save untouched.
-  key('j'); key('Enter'); // New game, Stages
+  key('Enter'); // Stages
   expect(stageMenuProps(appTree)).toBeDefined();
   stageMenuProps(appTree)?.onSelect('last-page'); flush();
   dismiss(); play(lastPage.solution); dismiss();

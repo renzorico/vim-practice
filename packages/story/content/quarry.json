@@ -73,7 +73,7 @@
         },
         {
           "speaker": "system",
-          "text": "A blot sits in the west column. Climb past it\nwith a count, `7k`, not one `k` at a time."
+          "text": "Slide the road first. Then climb past the blot\nin one go, `7k`: one `k` at a time stops on it."
         }
       ],
       "then": []

@@ -2,10 +2,13 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import type { Beat } from '@escape/story';
+import { createEngine } from '@escape/engine';
+import { createWorldSim } from '@escape/world';
 import { content, legend, stage, stages } from './content.js';
 import { CutsceneView } from './CutsceneView.js';
 
-const render = (beat: Beat | undefined, on = stage): string => renderToStaticMarkup(createElement(CutsceneView, { id: 'test', index: 0, beat, stage: on, legend, onAdvance: () => {} }));
+const sim = createWorldSim(createEngine());
+const render = (beat: Beat | undefined, on = stage): string => renderToStaticMarkup(createElement(CutsceneView, { id: 'test', index: 0, beat, stage: on, legend, world: sim.init(on, legend, { learnedCommands: [], flags: {} }), onAdvance: () => {} }));
 it('names who speaks, in the dialogue box', () => {
   const html = render({ type: 'line', line: { speaker: 'npc', name: 'The Mason', text: 'It stood.' } });
   expect(html).toContain('class="dialogue__name"'); expect(html).toContain('The Mason');

@@ -45,9 +45,10 @@ const storage = () => window.localStorage;
 const nowIso = (): string => new Date().toISOString();
 /** Title menu: Continue (when there is a save), then these, in order, offset by one when Continue shows. */
 /** Grouped by what you came to do: play on (Stages, Copybook), learn (Keys, Intro), start over, then sound. */
-/** Top to bottom. New game leads until there is a game to continue; then it is last, away from a stray Enter. */
+/** Top to bottom. New game leads until there is a game to continue or one finished; then it is last, away from a stray Enter. */
 const FIRST_MENU = { newGame: 0, stages: 1, copybook: 2, keys: 3, intro: 4, sound: 5 } as const;
 const CONTINUE_MENU = { stages: 1, copybook: 2, keys: 3, intro: 4, newGame: 5, sound: 6 } as const;
+const FINISHED_MENU = { stages: 0, copybook: 1, keys: 2, intro: 3, newGame: 4, sound: 5 } as const;
 interface Practice { readonly skills: readonly SkillId[]; readonly from: 'clear' | 'copybook' }
 const scoredStages = stages.filter(({ stage }) => isScoredStage(stage));
 const stageIds = stages.map(item => item.stage.id);
@@ -99,7 +100,9 @@ export function App() {
     world: currentWorld, text: stages.find(item => item.stage.id === session.world.stage)?.stage.type === 'text',
     dead: session.world.status === 'dead', cleared: session.world.status === 'cleared', overlay: !!banner.visible || helpOpen || !!session.clearCard || !!session.queue.length || scriptStamp }, sound.mode);
   const canContinue = saved !== null && saved.story.ending !== 'recover';
-  const menu = canContinue ? CONTINUE_MENU : FIRST_MENU;
+  const finished = saved?.story.ending === 'recover';
+  const menu = canContinue ? CONTINUE_MENU : finished ? FINISHED_MENU : FIRST_MENU;
+  const newGameLast = canContinue || finished;
   const terminal = session.world.status === 'cleared' && !session.clearCard && session.queue.length === 0;
   const watchIntro = useCallback(() => { setIntroRun(value => value + 1); setIntro('title'); }, []);
   const choose = useCallback((continueGame: boolean) => {
@@ -116,7 +119,9 @@ export function App() {
     if (intro !== 'new') return;
     banner.reset();
     clearSeenKeys(); clearPractised(); setDraft(null); dispatch({ type: 'new', best: saved?.best });
-    setSaved(null); setClearedSince([]); setReplayStage(null); setShowSource(false); setStarted(true);
+    // The story starts over; the stages already reached stay open in the Stages menu, as the stars do.
+    setSaved(saved?.entries ? { stage: content.openingStage, story: controller.init().story, entries: saved.entries, ...(saved.best ? { best: saved.best } : {}) } : null);
+    setClearedSince([]); setReplayStage(null); setShowSource(false); setStarted(true);
   }, [intro, saved, banner.reset]);
   const openStages = useCallback(() => {
     setSelectedStage(content.openingStage);
@@ -277,7 +282,7 @@ export function App() {
     onPlay={skill => { setCopybookOpen(false); setPractice({ skills: [skill], from: 'copybook' }); }} onBack={() => setCopybookOpen(false)} />;
   if (practice?.from === 'copybook') return drillScreen;
   if (selecting) return withHelp(<StageSelect stages={stages} content={content} progress={saved} selected={selectedStage} onSelect={playStage} onChoose={setSelectedStage} onBack={backToTitle} />);
-  const newGameButton = <button className={canContinue ? 'play-menu__group' : ''} aria-current={choice === menu.newGame ? 'true' : undefined} onClick={() => choose(false)}>New game</button>;
+  const newGameButton = <button className={newGameLast ? 'play-menu__group' : ''} aria-current={choice === menu.newGame ? 'true' : undefined} onClick={() => choose(false)}>New game</button>;
   if (!started) return withHelp(<main className="play-title">
     <TitleScene saved={saved?.story.ending === 'recover'} />
     <div className="play-title__menu">
@@ -286,12 +291,12 @@ export function App() {
     <nav aria-label="Start game" className="play-menu">
       {canContinue && <button aria-current={choice === 0 ? 'true' : undefined} onClick={() => choose(true)}>Continue</button>}
       {saved?.best && scoredStages.some(({ stage }) => saved.best?.[stage.id]) && <p className="play-stars">Stars: {scoredStages.reduce((sum, { stage }) => sum + (saved.best?.[stage.id]?.stars ?? 0), 0)} / {scoredStages.length * 3}</p>}
-      {!canContinue && newGameButton}
+      {!newGameLast && newGameButton}
       <button aria-current={choice === menu.stages ? 'true' : undefined} onClick={openStages}>Stages</button>
       <button aria-current={choice === menu.copybook ? 'true' : undefined} onClick={() => setCopybookOpen(true)}>Copybook</button>
       <button className="play-menu__group" aria-current={choice === menu.keys ? 'true' : undefined} onClick={openHelp}>Keys</button>
       <button aria-current={choice === menu.intro ? 'true' : undefined} onClick={watchIntro}>Intro</button>
-      {canContinue && newGameButton}
+      {newGameLast && newGameButton}
       <div className="play-menu__sound">
         <SoundButton selected={choice === menu.sound} enabled={sound.enabled} onToggle={sound.toggle} />
       </div>
