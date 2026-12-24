@@ -3,6 +3,14 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-24 · Every note checked for dead ends
+**Who:** Opus (design, code, tests); Codex (review).
+
+- The test that wanders at random and then follows only the note now covers all 22 field stages, up from 12. The ten new
+  ones (Shaft, Gates, Jetty, Warehouse, Customs, Counter, Stacks, Reading Room, Archive, Notary) had no dead end.
+- The five text pages opened with a list of keys as their goal. The goal is now the goal ("Make the ledger read like the
+  copy beside it."); the task list under it already teaches one key at a time. The "Use:" kind of note is gone with it.
+
 ## 2026-12-24 · The Last Page fits the screen
 **Who:** Opus (design, code, tests); Codex (review). Renzo: "keep working on the next stages, no stopping".
 

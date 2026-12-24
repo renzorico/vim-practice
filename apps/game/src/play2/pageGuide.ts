@@ -3,7 +3,7 @@ import type { FieldSign } from '../scene/labelLayout.js';
 import type { Guide } from './guides.js';
 
 /** The Last Page: three repairs, top to bottom, while the bottom row keeps being torn off. */
-const press = (...keys: readonly string[]): Guide => ({ kind: 'do', keys });
+const press = (...keys: readonly string[]): Guide => ({ keys });
 const times = (count: number, ...keys: readonly string[]): Guide => count === 1 ? press(...keys) : press(...String(count), ...keys);
 const UNDO = press('u');
 

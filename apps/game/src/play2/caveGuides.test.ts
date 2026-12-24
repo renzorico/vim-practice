@@ -11,7 +11,10 @@ const sim = createWorldSim(createEngine());
 const storyEngine = createStoryEngine();
 const MAX_NOTES = 60;
 const WANDERED = [['margin', 'margin.warning'], ['lowlands', 'lowlands.lighthouse'], ['lighthouse', 'lowlands.lighthouse'], ['quarry-road', 'quarry.road'], ['cut', 'quarry.cut'], ['last-page', 'last.page'],
-  ['canopy', 'wordwood.ferry'], ['glades', 'wordwood.glades'], ['mouth', 'caves.mouth'], ['gallery', 'caves.gallery'], ['marked', 'caves.marked'], ['labyrinth', 'caves.labyrinth']] as const;
+  ['canopy', 'wordwood.ferry'], ['glades', 'wordwood.glades'], ['mouth', 'caves.mouth'], ['gallery', 'caves.gallery'], ['marked', 'caves.marked'], ['labyrinth', 'caves.labyrinth'],
+  ['shaft', 'quarry.mason'], ['gates', 'wordwood.gates'], ['jetty', 'port.jetty'], ['warehouse', 'port.warehouse'],
+  ['customs', 'port.customs'], ['counter', 'port.counterfeiter'], ['stacks', 'library.stacks'], ['reading', 'library.reading'],
+  ['archive', 'library.archive'], ['notary', 'library.notary']] as const;
 
 function open(stageId: string, questId: string) {
   const entry = stages.find(item => item.stage.id === stageId);
@@ -33,6 +36,16 @@ function sequence(seed: number): () => number {
   return () => { state = (state * 1103515245 + 12345) % 2147483648; return state / 2147483648; };
 }
 const WANDER: Readonly<Record<string, readonly (readonly string[])[]>> = {
+  shaft: [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['0'], ['$'], ['u'], ['<C-r>'], ['<CR>'], ['2', 'j'], ['2', 'k'], ['3', 'l'], ['x'], ['d', 'd'], ['d', 'w'], ['D']],
+  gates: [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['0'], ['$'], ['u'], ['<C-r>'], ['<CR>'], ['2', 'j'], ['2', 'k'], ['3', 'l'], ['%'], ['f', ')'], ['f', '('], [';'], [', ']],
+  jetty: [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['0'], ['$'], ['u'], ['<C-r>'], ['<CR>'], ['2', 'j'], ['2', 'k'], ['3', 'l'], ['x'], ['d', 'w'], ['d', '$'], ['d', 'd'], ['d', 'e'], ['D']],
+  warehouse: [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['0'], ['$'], ['u'], ['<C-r>'], ['<CR>'], ['2', 'j'], ['2', 'k'], ['3', 'l'], ['y', 'y'], ['y', 'w'], ['y', 'e'], ['p'], ['P'], ['d', 'w'], ['x']],
+  customs: [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['0'], ['$'], ['u'], ['<C-r>'], ['<CR>'], ['2', 'j'], ['2', 'k'], ['3', 'l'], ['y', 'w'], ['d', 'w'], ['d', 'e'], ['p'], ['P'], ['x'], ['d', 'd']],
+  counter: [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['0'], ['$'], ['u'], ['<C-r>'], ['<CR>'], ['2', 'j'], ['2', 'k'], ['3', 'l'], ['y', 'w'], ['y', 'i', 'w'], ['d', 'w'], ['p'], ['P'], ['x']],
+  stacks: [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['0'], ['$'], ['u'], ['<C-r>'], ['<CR>'], ['2', 'j'], ['2', 'k'], ['3', 'l'], ['d', 'i', 'w'], ['d', 'a', 'w'], ['.'], ['d', 'w'], ['x']],
+  reading: [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['0'], ['$'], ['u'], ['<C-r>'], ['<CR>'], ['2', 'j'], ['2', 'k'], ['3', 'l'], ['d', 'a', '('], ['d', 'i', '('], ['d', 'a', '['], ['.'], ['x']],
+  archive: [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['0'], ['$'], ['u'], ['<C-r>'], ['<CR>'], ['2', 'j'], ['2', 'k'], ['3', 'l'], ['d', 'd'], ['y', 'y'], ['p'], ['P'], ['d', 'a', 'p'], ['y', 'i', 'p'], ['d', 'i', 'p'], ['y', 'a', 'p'], ['}'], ['{']],
+  notary: [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['0'], ['$'], ['u'], ['<C-r>'], ['<CR>'], ['2', 'j'], ['2', 'k'], ['3', 'l'], ['c', 'i', 'w'], ['d', 'i', 'w'], ['x'], ['d', 'a', 'w'], ['<Esc>'], ['a']],
   margin: [['h'], ['j'], ['k'], ['l'], ['4', 'h'], ['3', 'j'], ['3', 'k'], ['<CR>']],
   lowlands: [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['e'], ['$'], ['2', 'j'], ['2', 'k'], ['2', 'e'], ['3', 'w'], ['2', 'b'], ['<CR>']],
   lighthouse: [['h'], ['j'], ['k'], ['l'], ['9', 'h'], ['7', 'k'], ['3', 'k'], ['w'], ['4', 'w'], ['b'], ['0'], ['$'], ['<CR>']],
@@ -67,6 +80,11 @@ it.each(WANDERED)('%s: after any wandering, the note still leads out', (stageId,
       // The marker on the map is the player's to walk to.
       const { cursor } = session.world.engine;
       const at = guide.standAt?.[0];
+      // Talking to somebody needs no place in the note: the arrow on the map marks them, and the step is named after them.
+      const step = Object.values(session.story.quests)[0]?.step ?? 0;
+      const person = session.world.entities.find(entity => entity.id === content.quests.find(quest => quest.id === questId)?.steps[step]?.id);
+      if (!at && person && guide.keys.join() === '<CR>' && Math.abs(person.at.line - cursor.line) + Math.abs(person.at.col - cursor.col) !== 1)
+        session = put(session, { line: person.at.line, col: person.at.col + (person.at.col > 1 ? -1 : 1) });
       if (at && !guide.standAt?.some(place => place.line === cursor.line && place.col === cursor.col)) session = put(session, at);
       for (const key of guide.keys.flatMap(keysOf)) session = press(session, key);
       pressed.push(...guide.keys, ' ');

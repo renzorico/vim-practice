@@ -9,7 +9,7 @@ import type { FieldSign } from '../scene/labelLayout.js';
 
 
 const cell = (line: number, col: number): Position => ({ line, col });
-const guide = (keys: readonly string[], ...standAt: readonly Position[]): Guide => ({ kind: 'do', keys, standAt });
+const guide = (keys: readonly string[], ...standAt: readonly Position[]): Guide => ({ keys, standAt });
 const row = (world: WorldState, line: number): string => world.engine.lines[line] ?? '';
 const register = (world: WorldState, name: string): string => world.engine.registers[name]?.text ?? '';
 const lastOf = (text: string, char: string): number => text.lastIndexOf(char);

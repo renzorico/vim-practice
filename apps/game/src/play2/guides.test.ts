@@ -77,18 +77,6 @@ describe('authored objective guides', () => {
       }
     }
   });
-  it('only shows tools the objective names, so a puzzle guide never spells out its solution', () => {
-    for (const [questId, steps] of Object.entries(GUIDES)) for (const [stepId, guide] of Object.entries(steps)) {
-      if (guide.kind !== 'use') continue;
-      const objective = content.quests.find(item => item.id === questId)?.steps.find(step => step.id === stepId)?.objective ?? '';
-      const plain = objective.replaceAll('`', '').replaceAll('`a', 'a');
-      for (const cap of guide.keys) {
-        const named = cap === '<CR>' ? /Enter/.test(objective) : cap.startsWith('<C-')
-          ? objective.toLowerCase().includes(`ctrl-${cap[3]}`) : plain.includes(cap.replaceAll('`', ''));
-        expect(named, `${questId}/${stepId}: ${cap}`).toBe(true);
-      }
-    }
-  });
   it('derives only the current unfinished main objective', () => {
     const story = storyEngine.init(content);
     const { world } = gameFor('margin').init();

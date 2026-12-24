@@ -55,7 +55,7 @@ it('enters study after the castle ending, keeping statue A, flags, and the new m
   expect(session.story.clearedStages).toContain('labyrinth');
   expect(session.story.unlockedStages).toContain('study');
   expect(session.story.quests['caves.study']).toEqual({ step: 0, done: false });
-  expect(storyEngine.objectives(session.story, content)).toContain('Fix the index: `Ctrl-v`, then `c` and `I`; `V` and `v`.');
+  expect(storyEngine.objectives(session.story, content)).toContain('Make the index read like the copy beside it.');
   expect(keys(session, SHORTER).story.quests['caves.study']).toEqual({ step: 1, done: true });
 });
 
