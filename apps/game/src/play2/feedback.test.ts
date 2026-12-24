@@ -40,7 +40,7 @@ it('pins every bump reason and preserves Vim search text', () => {
   for (const key of ['/', 'i', 'n', 'k']) state = engine.step(state, key).state;
   const error = engine.step(state, '<CR>').error;
   if (!error) throw new Error('Expected search error');
-  expect(blockedReason([{ type: 'engine-error', error }])).toBe('E486: Pattern not found: ink');
+  expect(blockedReason([{ type: 'engine-error', error }])).toBe('No ink to be found.');
   expect(blockedReason([{ type: 'engine-error', error: { code: 'nothing-to-undo', message: 'Already at oldest change' } }])).toBe('Nothing to undo.');
 });
 it.each([[6, 3], [7, 2], [8, 2], [9, 1]] as const)('awards %i turns against par 6: %i stars', (turns, stars) => {

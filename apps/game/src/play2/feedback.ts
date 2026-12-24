@@ -3,6 +3,7 @@ import { stages as storyStages } from './content.js';
 import { createEngine, type Key, type Position } from '@escape/engine';
 import { createWorldSim, type BumpReason, type Legend, type Stage, type WorldEvent, type WorldState } from '@escape/world';
 import { stageCommands, type Session, type SessionStage } from './session.js';
+import { plainError } from './plainError.js';
 import { darknessAlpha, darknessFor } from '../scene/darkness.js';
 
 export { UNSCORED_STAGES, isScoredStage } from './stageScoring.js';
@@ -35,7 +36,7 @@ export function blockedReason(events: readonly WorldEvent[], stage?: Stage, worl
       return label ? `Blocked: ${label}.` : BUMP_LINES[event.reason];
     }
     if (event.type === 'engine-error' && event.error.message === UNKNOWN_ENTER) return 'Nothing here to talk to or read.';
-    if (event.type === 'engine-error') return event.error.code === 'nothing-to-undo' ? 'Nothing to undo.' : event.error.message;
+    if (event.type === 'engine-error') return plainError(event.error);
   }
   return null;
 }

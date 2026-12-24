@@ -206,6 +206,7 @@ kbd { font-family: var(--font-mono); color: var(--you); }
 .help-reference dd p { margin: 0 0 8px; }
 .help-reference__new { padding: 1px 6px; font-size: 15px; color: var(--paper); background: var(--green-ink); }
 .help-reference__example { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.help-reference mark { color: var(--paper); background: var(--ink); }
 .help-reference pre { margin: 0; max-width: 100%; padding: 4px 8px; overflow-x: auto; font: 14px/1.6 var(--font-mono); background: var(--paper-secondary); scrollbar-color: var(--ink-muted) var(--paper); }
 @media (max-width: 540px) { .help-reference__entry { grid-template-columns: minmax(0, 1fr); gap: 8px; } .help-reference dt { flex-direction: row; } }
 
@@ -347,9 +348,10 @@ kbd { font-family: var(--font-mono); color: var(--you); }
 .draft-sheet__aside button { padding: 4px 12px; border: 1px solid var(--ink-muted); background: var(--paper-secondary); color: var(--ink); font: inherit; cursor: pointer; }
 .draft-sheet__note { min-height: 27px; margin: 16px 0 0; color: var(--paper); line-height: 27px; }
 .script-panel .cell--target { outline: 2px dashed var(--red-ink); outline-offset: -1px; }
-/* An exercise is short: larger letters, in the middle of the desk. */
-.draft-sheet .script-panel { --sheet-size: clamp(16px, 1.55vw, 26px); padding: clamp(24px, 8vh, 80px) 24px 24px; }
-.draft-sheet .script-heading, .draft-sheet .script-columns, .draft-sheet__note { width: 100%; max-width: 1280px; margin-inline: auto; box-sizing: border-box; }
+/* An exercise is short: larger letters, on a desk as wide as its text, in the middle of the screen. */
+.draft-sheet .script-panel { --sheet-size: clamp(16px, min(1.7vw, 3vh), 30px); --desk-width: max(760px, calc(var(--sheet-size) * (var(--text-columns) * 0.6 + 10))); display: flex; flex-direction: column; justify-content: safe center; padding: 24px; }
+.draft-sheet .script-panel > * { flex: none; }
+.draft-sheet .script-heading, .draft-sheet .script-columns, .draft-sheet__note { width: 100%; max-width: var(--desk-width); margin-inline: auto; box-sizing: border-box; }
 .draft-sheet .script-heading { position: static; }
 .script-columns:not(:has(> .script-target)) { grid-template-columns: minmax(0, 1fr); }
 /* Only there to be made inert under the exercise; it takes no part in the layout. */

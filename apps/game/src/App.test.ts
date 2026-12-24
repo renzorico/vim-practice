@@ -596,7 +596,7 @@ it('replaying Last Page from a finished recover save preserves its ending throug
   flush(); key('Enter'); dismiss(); play(lastPage.solution); dismiss();
   expect(savedProgress().story.ending).toBe('recover');
   const finished = values.get(PROGRESS_KEY);
-  key('Enter'); key('k'); key('k'); key('k'); key('k'); key('Enter'); // New game, Intro, Keys, Copybook, Stages
+  key('Enter'); key('j'); key('Enter'); // New game, Stages
   stageMenuProps(appTree)?.onSelect('last-page'); flush();
   expect(session().world.stage).toBe('last-page');
   expect(session().story.ending).toBeNull();
@@ -604,7 +604,8 @@ it('replaying Last Page from a finished recover save preserves its ending throug
   expect(savedProgress().story.ending).toBe('recover');
   expect(values.get(PROGRESS_KEY)).toBe(finished);
   // Completing the replay also leaves the finished save untouched.
-  key('k'); key('k'); key('k'); key('Enter');
+  key('j'); key('Enter'); // New game, Stages
+  expect(stageMenuProps(appTree)).toBeDefined();
   stageMenuProps(appTree)?.onSelect('last-page'); flush();
   dismiss(); play(lastPage.solution); dismiss();
   expect(values.get(PROGRESS_KEY)).toBe(finished);
@@ -783,11 +784,13 @@ it('renders the prologue and cleans up its canvas effect when no canvas exists',
   hooks.pending.splice(0).forEach(run => run());
 });
 it('keeps the new title menu indices correct with and without Continue', () => {
-  flush(); key('k'); expect(appHtml()).toMatch(/aria-current="true">Intro/);
-  key('k'); expect(appHtml()).toMatch(/aria-current="true">Keys/);
-  key('k'); expect(appHtml()).toMatch(/aria-current="true">Copybook/);
-  key('k'); key('Enter'); expect(stageMenuProps(appTree)).toBeDefined();
-  key('Escape'); key('j'); key('j'); key('j'); key('j'); key('j');
+  flush(); expect(appHtml()).toMatch(/aria-current="true">New game<\/button>.*Stages<\/button>/);
+  key('j'); key('j'); expect(appHtml()).toMatch(/aria-current="true">Copybook/);
+  key('j'); expect(appHtml()).toMatch(/aria-current="true">Keys/);
+  key('j'); expect(appHtml()).toMatch(/aria-current="true">Intro/);
+  key('k'); key('k'); key('k'); key('Enter'); expect(stageMenuProps(appTree)).toBeDefined();
+  key('Escape'); expect(appHtml()).toMatch(/aria-current="true">Stages/);
+  key('j'); key('j'); key('j'); key('j');
   expect(appHtml()).toContain('data-sound-toggle="true" aria-label="Sound: on" aria-current="true"');
 });
 it('uses quiet dialogue ticks, one low tone on beat four, and no cues when muted', () => {
@@ -830,13 +833,13 @@ it('completing Intro returns to the title, while Continue and Stages bypass it',
 it('mounts a fresh opening after closing on beat four, without replaying its tone', () => {
   autoSkipIntro = false;
   const sound = vi.spyOn(synth, 'play').mockReturnValue(() => {});
-  flush(); key('k'); key('Enter'); // New game, Intro
+  flush(); key('j'); key('j'); key('j'); key('j'); key('Enter'); // New game, Stages, Copybook, Keys, Intro
   for (let beat = 0; beat < 3; beat++) { key('Enter'); key('Enter'); }
   expect(introProps()?.beat).toBe(3);
   key('Escape'); sound.mockClear(); key('Enter');
   expect(introProps()).toMatchObject({ beat: 0, elapsed: 0, shown: 0 });
   expect(sound.mock.calls.flatMap(call => call[0]).filter(cue => cue.kind === 'fixed')).toHaveLength(0);
-  key('Escape'); key('j'); key('Enter'); // Intro, New game
+  key('Escape'); key('k'); key('k'); key('k'); key('k'); key('Enter'); // Intro back up to New game
   expect(introProps()).toMatchObject({ beat: 0, elapsed: 0, shown: 0 });
 });
 

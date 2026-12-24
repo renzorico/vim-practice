@@ -9,6 +9,7 @@ import { useReplay } from '../ui/useReplay.js';
 import { useKeyCapture } from '../input/useKeyCapture.js';
 import { nextSeed, type DrillProgress } from './store.js';
 import { focusedButton } from './focusedButton.js';
+import { keyLabel as printedKey } from '../play2/keyLabel.js';
 import './drills.css';
 
 const engine = createEngine();
@@ -16,9 +17,9 @@ const SHOWN_MODES: ReadonlySet<string> = new Set(['insert', 'visual', 'visual-li
 const RESULT_MARK: Readonly<Record<RepResult, string>> = { clean: 'clean', done: 'solved', missed: 'missed' };
 const MAX_BOX = 5;
 
-/** How a key reads on screen: a space is visible, everything else is Vim notation. */
+/** How a key reads on screen: as it is printed on the keyboard, with a space made visible. */
 export function keyLabel(key: Key): string {
-  return key === ' ' ? '␣' : key;
+  return key === ' ' ? '␣' : printedKey(key);
 }
 
 function solutionFrames(rep: DrillRep): EngineState[] {
@@ -183,24 +184,24 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
         {skill.keys.map(key => <kbd key={key}>{keyLabel(key)}</kbd>)}
       </span>
       <div className="drill-progress">
-        <span>{drill.phase === 'finished' ? 'Set done' : `Rep ${drill.index + 1} of ${drill.set.reps.length}`}</span>
-        <ol className="drill-results" aria-label="Reps">
+        <span>{drill.phase === 'finished' ? 'All done' : `Line ${drill.index + 1} of ${drill.set.reps.length}`}</span>
+        <ol className="drill-results" aria-label="Lines">
           {drill.set.reps.map((_, index) => {
             const result = drill.results[index];
             return <li key={index} data-result={result ?? (index === drill.index ? 'current' : 'todo')}
-              aria-label={result === undefined ? `Rep ${index + 1}` : `Rep ${index + 1}: ${RESULT_MARK[result]}`} />;
+              aria-label={result === undefined ? `Line ${index + 1}` : `Line ${index + 1}: ${RESULT_MARK[result]}`} />;
           })}
         </ol>
       </div>
     </header>
 
     {drill.phase === 'finished' ? <section className="drill-summary" role="status">
-      <h2>{score.passed ? 'Set passed.' : 'Not yet.'}</h2>
-      <p>{score.clean} clean · {score.done} solved · {score.missed} missed. A set passes with 8 done and 6 of them clean.</p>
+      <h2>{score.passed ? 'You know this one.' : 'Not yet.'}</h2>
+      <p>{score.clean + score.done} solved, {score.clean} of them the shortest way first time · {score.missed} missed. To pass, solve 8, with 6 the shortest way first time.</p>
       <p>Mastery: <BoxDots box={box} /></p>
       <div className="drill-actions">
         <button autoFocus onClick={advance}><kbd>Enter</kbd> {nextSkill === undefined ? 'done' : `next: ${drillSkill(nextSkill)?.name ?? nextSkill}`}</button>
-        <button onClick={again}><kbd>r</kbd> another set</button>
+        <button onClick={again}><kbd>r</kbd> ten more lines</button>
         <button onClick={onExit}><kbd>Esc</kbd> {exitLabel}</button>
       </div>
     </section> : drill.phase === 'replay' ? <Replay rep={rep} onContinue={retry} /> : <>
@@ -217,7 +218,7 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
           <output className="script-mode" aria-label="Vim mode">
             {SHOWN_MODES.has(drill.run.state.mode) ? `-- ${drill.run.state.mode.replaceAll('-', ' ').toUpperCase()} --` : ''}
           </output>
-          <p className="drill-count" data-over={drill.keys.length > rep.level.par}>{drill.keys.length} of {rep.level.par} keys</p>
+          <p className="drill-count" data-over={drill.keys.length > rep.level.par}>Keys: {drill.keys.length} · shortest way: {rep.level.par}</p>
         </div>
         <Target rep={rep} engineState={drill.run.state} />
       </div>
@@ -228,7 +229,7 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
     </>}
 
     {drill.feedback && drill.phase !== 'replay' && <p className="drill-feedback" aria-live="polite">
-      <span>Last rep, you:</span> <KeyRow keys={drill.feedback.keys} label="Your keys" />
+      <span>Last line, you typed:</span> <KeyRow keys={drill.feedback.keys} label="Your keys" />
       <span>shortest:</span> <KeyRow keys={drill.feedback.par} label="Shortest keys" />
     </p>}
     </article>

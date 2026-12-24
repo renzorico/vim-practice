@@ -115,7 +115,7 @@ const hjkl: Design = (rng, difficulty) => {
   const vertical = goingDown ? 'j' : 'k';
   const horizontal = goingRight ? 'l' : 'h';
   return {
-    goal: 'reach', goalText: 'Step onto the marked letter.', lines, cursor: { line: startLine, col: startCol },
+    goal: 'reach', goalText: 'Move to the dashed box.', lines, cursor: { line: startLine, col: startCol },
     keys: [...Array<Key>(down).fill(vertical), ...Array<Key>(across).fill(horizontal)],
   };
 };
@@ -130,7 +130,7 @@ const count: Design = (rng, difficulty) => {
   const startLine = down === 0 ? int(rng, 0, rows - 1) : goingDown ? int(rng, 0, rows - 1 - down) : int(rng, down, rows - 1);
   const startCol = goingRight ? int(rng, 2, 12) : int(rng, 14, 24);
   return {
-    goal: 'reach', goalText: 'Reach the marked letter: put a number before the move.', lines,
+    goal: 'reach', goalText: 'Move to the dashed box: put a number before the key.', lines,
     cursor: { line: startLine, col: startCol },
     keys: [...repeat(goingDown ? 'j' : 'k', down), ...repeat(goingRight ? 'l' : 'h', across)],
   };
@@ -237,7 +237,7 @@ const deleteLine: Design = (rng, difficulty) => {
   const lines = [...text.slice(0, at), ...Array.from({ length: blots }, () => blotLine(rng)), ...text.slice(at)];
   const startLine = difficulty === 3 ? 0 : at;
   return {
-    goal: 'transform', goalText: blots > 1 ? 'Delete the ink-blotted lines.' : 'Delete the ink-blotted line.',
+    goal: 'transform', goalText: blots > 1 ? 'Delete the blotted lines.' : 'Delete the blotted line.',
     lines, cursor: { line: startLine, col: 0 },
     keys: [...repeat('j', at - startLine), ...(blots > 1 ? [String(blots)] : []), 'd', 'd'],
   };
@@ -586,13 +586,13 @@ const deleteMotion: Design = (rng, difficulty) => {
   if (difficulty === 1) {
     const inked = inkedWord(rng, text, blot(rng, INK_WORD + int(rng, 0, 3)));
     lines[1] = inked.line;
-    return { goal: 'transform', goalText: 'Delete the ink word with one d and a motion.', lines, cursor: { line: 1, col: inked.col }, keys: ['d', 'w'] };
+    return { goal: 'transform', goalText: 'Delete the blotted word with d and a move, such as dw.', lines, cursor: { line: 1, col: inked.col }, keys: ['d', 'w'] };
   }
   if (difficulty === 2) {
     const two = `${blot(rng, INK_WORD)} ${blot(rng, INK_WORD)}`;
     const inked = inkedWord(rng, text, two);
     lines[1] = inked.line;
-    return { goal: 'transform', goalText: 'Delete both ink words at once: a count goes inside, d2w.', lines, cursor: { line: 1, col: inked.col }, keys: ['d', '2', 'w'] };
+    return { goal: 'transform', goalText: 'Delete both blotted words at once, with a number inside: d2w.', lines, cursor: { line: 1, col: inked.col }, keys: ['d', '2', 'w'] };
   }
   // Find the ink from the line start, then delete it: the ink's first character occurs nowhere else.
   const ink = blot(rng, INK_WORD + int(rng, 0, 3));
@@ -828,7 +828,7 @@ const wordObject: Design = (rng, difficulty) => {
   const inked = inkedWord(rng, text, ink);
   lines[1] = inked.line;
   return {
-    goal: 'transform', goalText: difficulty === 1 ? 'Delete the ink word and its space from inside it: daw.' : 'Delete both ink words from inside the first: d2aw.',
+    goal: 'transform', goalText: difficulty === 1 ? 'Delete the blotted word and its space from inside it: daw.' : 'Delete both blotted words from inside the first: d2aw.',
     lines, cursor: { line: 1, col: inked.col + int(rng, 2, INK_WORD - 2) },
     keys: difficulty === 1 ? ['d', 'a', 'w'] : ['d', '2', 'a', 'w'],
   };
@@ -864,7 +864,7 @@ const paragraphObject: Design = (rng, difficulty) => {
   }
   const first = starts[inkFirst] ?? 0;
   return {
-    goal: 'transform', goalText: count === 2 ? 'Delete both ink paragraphs and their gaps: d2ap.' : 'Delete the ink paragraph and its gap: dap.',
+    goal: 'transform', goalText: count === 2 ? 'Delete both blotted paragraphs and their gaps: d2ap.' : 'Delete the blotted paragraph and its gap: dap.',
     // Never the first ink line: from there a counted dd (7dd) deletes the same lines in fewer keys.
     lines, cursor: { line: first + int(rng, 1, (sizes[inkFirst] ?? 2) - 1), col: int(rng, 2, 8) },
     keys: count === 2 ? ['d', '2', 'a', 'p'] : ['d', 'a', 'p'],
@@ -1114,13 +1114,13 @@ const visualSelect: Design = (rng, difficulty) => {
   if (difficulty === 2) {
     const lines = corpusLines(rng, 5, entry => entry.kind === 'code');
     return {
-      goal: 'transform', goalText: 'Comment out the first three lines at once: <C-v>, jj, I, then // and a space.', lines,
+      goal: 'transform', goalText: 'Comment out the first three lines at once: Ctrl-v, jj, I, then // and a space.', lines,
       cursor: { line: 0, col: 0 }, keys: ['<C-v>', 'j', 'j', 'I', '/', '/', ' ', '<Esc>'], keepEsc: true,
     };
   }
   const lines = corpusLines(rng, 5, folio).map((text, row) => (row < 4 ? `${BLOCK_PREFIX}${text}` : text));
   return {
-    goal: 'transform', goalText: `Remove the "${BLOCK_PREFIX.trim()} " from the first four lines as one block: <C-v>, 3j, l, d.`, lines,
+    goal: 'transform', goalText: `Remove the "${BLOCK_PREFIX.trim()} " from the first four lines as one block: Ctrl-v, 3j, l, d.`, lines,
     cursor: { line: 0, col: 0 }, keys: ['<C-v>', '3', 'j', 'l', 'd'],
   };
 };

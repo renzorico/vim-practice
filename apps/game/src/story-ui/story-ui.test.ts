@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceSequence, isAdvanceKey, nextIndex, speakerName, startSequence, syncSequence } from './advance';
+import { advanceSequence, isAdvanceKey, nextIndex, speakerName, startSequence, syncSequence, isWaitingPress } from './advance';
 import { heartsText, turnText } from './hud';
 
 describe('isAdvanceKey', () => {
@@ -88,5 +88,14 @@ describe('hud text', () => {
   it('writes the turn', () => {
     expect(turnText(7)).toBe('Turn 7');
     expect(turnText(-2)).toBe('Turn 0');
+  });
+});
+
+describe('a key pressed while a line waits', () => {
+  const press = (key: string, extra = {}) => isWaitingPress({ key, repeat: false, metaKey: false, ctrlKey: false, altKey: false, ...extra });
+  it('counts game keys', () => { for (const key of ['h', 'l', '1', '$']) expect(press(key)).toBe(true); });
+  it('leaves out the keys that work, held keys and shortcuts', () => {
+    for (const key of ['Enter', ' ', '?', ':', 'Shift', 'Escape']) expect(press(key)).toBe(false);
+    expect(press('l', { repeat: true })).toBe(false); expect(press('r', { metaKey: true })).toBe(false);
   });
 });

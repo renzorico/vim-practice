@@ -77,7 +77,7 @@ describe('Enter on a focused button', () => {
 describe('drill screen', () => {
   it('shows a space as a visible key', () => {
     expect(keyLabel(' ')).toBe('␣');
-    expect(keyLabel('<C-r>')).toBe('<C-r>');
+    expect(keyLabel('<C-r>')).toBe('Ctrl-r');
   });
 });
 

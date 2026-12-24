@@ -88,6 +88,7 @@ export function NotebookPage({ entry: helpEntry, index, total, suspended = false
         return routed;
       }
       if (action.type === 'demo') setPage(previous => pressKey(previous, action.key));
+      if (action.type === 'practise') setPage(skipWatching);
       if (action.type === 'continue' || action.type === 'skip') {
         holdRepeats();
         if (action.type === 'continue') current.onNext(); else current.onSkip();
@@ -105,16 +106,17 @@ export function NotebookPage({ entry: helpEntry, index, total, suspended = false
   return <div className="notebook-shade" hidden={suspended}>
     <section ref={dialog} tabIndex={-1} className="notebook" role="dialog" aria-modal="true" aria-labelledby="notebook-title">
       <header className="notebook__header"><h2 id="notebook-title">From the Scribe's notebook</h2><Portrait sprite="scribe" /></header>
-      <div className="notebook__lesson"><LessonKeycaps lesson={entry} typed={typed} /><div><p className="notebook__instruction">{entry.instruction}</p><p className="notebook__description">{entry.description}</p></div></div>
+      <div className="notebook__lesson"><LessonKeycaps lesson={entry} typed={typed} /><div><p className="notebook__does">{entry.description}</p><p className="notebook__task">{entry.instruction}</p></div></div>
       <TileStrip state={shown} lesson={entry} typed={typed} />
       <div className="notebook__typed" aria-label="Example keys">{entry.example.keys.map((key, at) => <kbd key={at} data-typed={at < typed}>{keyLabel(key)}</kbd>)}</div>
       <p className="notebook__prompt" aria-live="polite"><span key={page.misses} className={page.expected ? 'notebook__prompt--miss' : undefined}>
-        {page.phase === 'watch' ? 'Watch Tilde try it.' : page.phase === 'done' ? <><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2 8 4 4 8-9" /></svg> That's it.</>
+        {page.phase === 'watch' ? 'Watch first, then try it.' : page.phase === 'done' ? <><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2 8 4 4 8-9" /></svg> That's it.</>
           : <>{page.expected ? 'Try again: press ' : 'Your turn: press '}<kbd>{keyLabel(expectedKey(page) ?? '')}</kbd>.</>}
       </span></p>
       <footer className="notebook__footer">
         {total > 1 && <span className="notebook__dots" aria-label={`Page ${index + 1} of ${total}`}>{Array.from({ length: total }, (_, dot) => <i key={dot} data-current={dot === index} />)}</span>}
-        <button data-complete={page.phase === 'done'} type="button" onClick={() => guarded(onNext)}>{!belongsToDemo(page, '<CR>') && <><kbd>Enter</kbd>: </>}{page.phase === 'done' ? 'on you go' : 'skip practice'}</button>
+        {page.phase === 'watch' && <button type="button" onClick={() => setPage(skipWatching)}><kbd>Enter</kbd>: try it now</button>}
+        {page.phase === 'done' && <button data-complete type="button" onClick={() => guarded(onNext)}><kbd>Enter</kbd>: on you go</button>}
         {(index + 1 < total || page.phase !== 'done') && <button type="button" onClick={() => guarded(onSkip)}>{!belongsToDemo(page, '<Esc>') && <><kbd>Esc</kbd>: </>}{index + 1 < total ? 'skip the rest' : 'skip'}</button>}
       </footer>
     </section>

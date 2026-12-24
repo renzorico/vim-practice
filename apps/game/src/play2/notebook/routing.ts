@@ -9,6 +9,8 @@ export type PageAction =
   | { readonly type: 'none' }
   /** A key for the demo; during auto-play it first hands the turn to the player. */
   | { readonly type: 'demo'; readonly key: Key }
+  /** Stop watching and let the player try. */
+  | { readonly type: 'practise' }
   | { readonly type: 'continue' }
   | { readonly type: 'skip' };
 
@@ -26,7 +28,8 @@ const PASS: Routed = { stop: false, preventDefault: false, action: { type: 'none
 /**
  * What one key press does while a page is open. F1 and browser shortcuts (Cmd chords, F-keys) are left
  * alone; every other key is held back from the game. Enter and Esc belong to the demo once an example that
- * types them has begun; otherwise Enter continues and Esc skips, once the guard has passed.
+ * types them has begun; otherwise, once the guard has passed, Esc skips. Enter closes every dialogue, so here it
+ * never skips a lesson: it ends the demonstration, counts as a wrong key while the player tries, then goes on.
  */
 export function routeKey(event: RouteEvent, page: PageModel, ready: boolean): Routed {
   if (event.metaKey || /^F\d+$/.test(event.key)) return PASS;
@@ -39,7 +42,7 @@ export function routeKey(event: RouteEvent, page: PageModel, ready: boolean): Ro
   const key = mapped.key;
   const finished = page.phase === 'done';
   if ((key === '<CR>' || key === '<Esc>') && belongsToDemo(page, key)) return { ...held, action: page.phase === 'try' ? { type: 'demo', key } : { type: 'none' } };
-  if (key === '<CR>') return { ...held, action: ready ? { type: 'continue' } : { type: 'none' } };
+  if (key === '<CR>') return { ...held, action: !ready ? NOTHING : finished ? { type: 'continue' } : page.phase === 'watch' ? { type: 'practise' } : { type: 'demo', key } };
   if (key === '<Esc>') return { ...held, action: ready ? { type: 'skip' } : { type: 'none' } };
   return { ...held, action: finished && key !== ':' ? { type: 'none' } : { type: 'demo', key } };
 }

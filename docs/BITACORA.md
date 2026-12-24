@@ -3,6 +3,23 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-24 · The first hour, played as a beginner
+**Who:** Opus (play, design, code, tests); Codex (review).
+
+- 45 of the key lessons opened with "Try iw on these letter tiles.", which never says what the key does. The headline of
+  every lesson is now what the key does, and the line under it is the task.
+- 32 lessons used letters such as "one two" on a strip of floor. They now use the dust, chains, locks, oil and crystals of
+  the stage that teaches the key. Pages of words keep letters, with a gold cursor in place of Tilde.
+- Enter closes every dialogue, and it also skipped the lesson that came right after one. It now ends the demonstration and
+  the player tries the key; only Esc skips. A game key pressed while somebody speaks points at Enter.
+- Refusals such as "Unknown command: <CR>" are in plain words. The Keys page draws the cursor instead of writing "[x]".
+- The exercise after a stage is a page as wide as its text, in the middle of the screen. All 18 fit from 1280x720.
+- New game is first on the title menu until there is a game to continue.
+- The Copybook says "Line 1 of 10" and "Keys: 0 · shortest way: 2" instead of "Rep" and "0 of 2 keys", prints keys as they
+  are on the keyboard, and its page is wide enough for its longest rows.
+- **Agentic lesson:** reading every line of story text missed this, because the lesson text was built by a template in the
+  code. Play the thing as well as reading it. A test that used `?.` on a missing menu had also been passing without testing.
+
 ## 2026-12-24 · Text pages fit a small laptop window
 **Who:** Opus (design, code); Codex (review).
 

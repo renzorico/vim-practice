@@ -54,6 +54,8 @@ button.dialogue__hint:focus-visible { outline: 2px solid var(--you); outline-off
 .dialogue button.dialogue__hint:focus-visible { outline-color: var(--ink); }
 .dialogue button.dialogue__hint:hover { color: var(--ink); }
 .dialogue__triangle { font-size: 18px; line-height: 1; animation: dialogue-next 1.2s step-end infinite; }
+.dialogue__nudge { background: var(--tab-gold); animation: dialogue-nudge 160ms ease-out; }
+@keyframes dialogue-nudge { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 @keyframes dialogue-next { 50% { opacity: 0; } }
 @keyframes ink-in { from { opacity: 0; } to { opacity: 1; } }
 /* No room beside it: the slip takes a row of its own. */
@@ -61,7 +63,7 @@ button.dialogue__hint:focus-visible { outline: 2px solid var(--you); outline-off
   .dialogue > .dialogue__portrait { width: 96px; height: 96px; margin-right: 12px; }
 }
 @media (max-width: 540px) { .dialogue { padding: 16px 12px 8px; } .dialogue > .dialogue__portrait { width: 64px; height: 64px; } .dialogue__text { font-size: 14px; } }
-@media (prefers-reduced-motion: reduce) { .dialogue__triangle, .objective-hud__main { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dialogue__triangle, .dialogue__nudge, .objective-hud__main { animation: none; } }
 
 /* No room beside the hearts: the note takes a row of its own. */
 @media (max-width: 899px) {

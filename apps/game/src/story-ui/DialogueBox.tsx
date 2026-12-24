@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Portrait } from '../scene/sprites/Portrait.js';
 import { portraitId } from '../scene/sprites/portraits/speakers.js';
 import type { Line } from '@escape/story';
-import { speakerName } from './advance';
+import { isWaitingPress, speakerName } from './advance';
 import { moodFor } from './mood.js';
 import { useSequence } from './useSequence';
 
@@ -73,11 +73,24 @@ function SequenceDialogueBox({ lines, onFinish, dialogueId }: DialogueBoxProps) 
     mood={moodForLine(line, dialogueId, item ?? 0)} onAdvance={advance} />;
 }
 
+/** Counts the game keys pressed while a line is open: they do nothing yet, so the box points at Enter. */
+function useNudges(open: boolean): number {
+  const [nudges, setNudges] = useState(0);
+  useEffect(() => {
+    if (!open) return undefined;
+    const pressed = (event: KeyboardEvent): void => { if (isWaitingPress(event)) setNudges(count => count + 1); };
+    window.addEventListener('keydown', pressed);
+    return () => window.removeEventListener('keydown', pressed);
+  }, [open]);
+  return nudges;
+}
+
 function DialogueLine({ line, mood, onAdvance }: {
   readonly line: Line | undefined;
   readonly mood: ReturnType<typeof moodFor>;
   readonly onAdvance?: () => void;
 }) {
+  const nudges = useNudges(line !== undefined);
   if (line === undefined) return null;
   const name = speakerName(line);
   const speaker = line.speaker === 'npc' ? line.name ?? '' : line.speaker;
@@ -88,7 +101,8 @@ function DialogueLine({ line, mood, onAdvance }: {
       {keyParts(line.text).some(part => part.keycap) && <div className="dialogue__try">Try this</div>}
       <p className="dialogue__text"><RevealedText text={line.text} speaker={speaker} /></p>
       <button type="button" className="dialogue__hint" aria-label="Enter to go on" onClick={onAdvance}>
-        <span className="dialogue__triangle" aria-hidden="true">▾</span> <kbd className="keycap">Enter</kbd>
+        {nudges === 0 ? <span className="dialogue__triangle" aria-hidden="true">▾</span> : 'First press'}
+        {' '}<kbd key={nudges} className={`keycap${nudges > 0 ? ' dialogue__nudge' : ''}`}>Enter</kbd>
       </button>
     </div>
   );

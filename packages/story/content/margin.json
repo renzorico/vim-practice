@@ -24,7 +24,7 @@
       "steps": [
         {
           "id": "meet-elder",
-          "objective": "Meet the Elder: walk `h` `j` `k` `l`, talk `Enter`.",
+          "objective": "Walk to the Elder: `h` `j` `k` `l`.",
           "completeWhen": {
             "type": "flag",
             "flag": "margin.met-elder",
@@ -34,7 +34,7 @@
         },
         {
           "id": "see-mira",
-          "objective": "Talk to Mira at the well: next to her, `Enter`.",
+          "objective": "Talk to Mira at the well.",
           "completeWhen": {
             "type": "flag",
             "flag": "margin.knows-counts",
@@ -217,7 +217,7 @@
         },
         {
           "speaker": "system",
-          "text": "The Elder is shouting for you.\nWalk to him: `h` `j` `k` `l`, then `Enter`."
+          "text": "The Elder is shouting for you, up at\nthe big house. Go and see what's wrong."
         }
       ],
       "then": []

@@ -21,7 +21,7 @@ it('renders the story objective rather than the stage goal', () => {
     session, stage, legend, content, showSource: false,
     objectives: storyEngine.objectives(session.story, content), onAdvance: () => {},
   }));
-  expect(visibleText(html)).toContain(plainText('Meet the Elder: walk `h` `j` `k` `l`, talk `Enter`.'));
+  expect(visibleText(html)).toContain(plainText('Walk to the Elder: `h` `j` `k` `l`.'));
 });
 it('shows the authored death hint and any-key recovery', () => {
   const session = controller.init(false);
