@@ -279,7 +279,7 @@ it('keeps the supplied dialogue and ending wording, including line breaks', () =
     ['lever-x', 'The first lever drops. Far off, a grind.'],
     ['lever-y', 'The second lever. The grind gets louder.'],
     ['lever-z', 'The third. Now home, before he finds you.'],
-    ['home', 'The stair shudders. A way down opens: three\nmore runes, ahead of you this time. Hooves.'],
+    ['home', 'The stair shudders. A way down opens: three\nmore levers, ahead of you this time. Hooves.'],
     ['death-hint', '`ma`, `?x` `?y` `?z`, home `` `a ``.\nThen ahead: `/u` `/v` `/w`, home `` `a ``.'],
     ['out', 'The stair sinks all the way, and the hooves stop.'],
   ] as const) expect(lines(id)).toEqual([{ speaker: 'system', text }]);

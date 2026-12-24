@@ -102,15 +102,17 @@ const LETTERS: Readonly<Record<string, readonly string[]>> = {
   ]
 };
 
-/** Recessed violet strokes, with a lit lower edge, cut into the cave stone. */
+/** The words are what this room is about: letters twice their drawn size, bright on the dark stone. */
+const SCALE = 2;
+const TOP = 1;
 export const ECHO_RUNES: Readonly<Record<string, PixelSprite>> = Object.fromEntries(
   Object.entries(LETTERS).map(([letter, strokes]) => {
-    const left = Math.floor((16 - (strokes[0]?.length ?? 3)) / 2);
-    const carved = (x: number, y: number): boolean => strokes[y - 4]?.[x - left] === '1';
+    const left = Math.floor((16 - (strokes[0]?.length ?? 3) * SCALE) / 2);
+    const carved = (x: number, y: number): boolean => strokes[Math.floor((y - TOP) / SCALE)]?.[Math.floor((x - left) / SCALE)] === '1';
     return [`echo-rune-${letter}`, {
-      palette: { d: '#4a4562', s: '#39354e', k: '#12101d', v: '#c79bf5' },
+      palette: { d: '#4a4562', s: '#39354e', k: '#12101d', v: '#dcc3fb' },
       frames: [Array.from({ length: 16 }, (_, y) => Array.from({ length: 16 }, (_, x) =>
-        carved(x, y) ? 'k' : carved(x, y - 1) ? 'v' : y === 2 || x === 1 ? 's' : 'd').join(''))],
+        carved(x, y) ? 'v' : carved(x, y - 1) ? 'k' : x === 0 ? 's' : 'd').join(''))],
     }];
   }),
 );

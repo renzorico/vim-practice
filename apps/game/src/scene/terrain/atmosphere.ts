@@ -53,8 +53,8 @@ export function surroundingArt(kind: Surrounding, world: WorldId, variant: numbe
   rect(0, 0, 16, 16, kind === 'sea' ? palette.water : palette.shade);
   if (kind === 'sea' && variant === 0) { rect(2 + phase * 2, 7, 5, 1, palette.foam, 0.22); rect(6 + phase * 2, 6, 3, 1, palette.foam, 0.14); }
   if (kind === 'strata' || kind === 'cave') {
-    rect(0, 3 + variant, 16, 3, palette.face); rect(0, 10, 16, 1, palette.ink);
-    rect(3 + variant * 3, 6, 2, 4, palette.ink, 0.4);
+    rect(0, 3 + variant, 16, 3, palette.face, 0.35); rect(0, 10, 16, 1, palette.ink, 0.3);
+    rect(3 + variant * 3, 6, 2, 4, palette.ink, 0.12);
   }
   if (kind === 'forest') {
     // Joined crowns fill every seam. Three leaf patterns, three distance steps.
@@ -62,8 +62,9 @@ export function surroundingArt(kind: Surrounding, world: WorldId, variant: numbe
     rect(0, 0, 16, 16, palette.ink, 0.3 + fade * 0.14);
   }
   if (kind === 'brick') {
-    rect(0, 7, 16, 1, palette.ink); rect(7 + variant, 0, 1, 7, palette.ink);
-    rect(0, 14, 16, 2, palette.face); if (variant === 0) rect(1, 0, 3, 16, palette.ink);
+    // Faint courses only: the room in front has the lines that matter.
+    rect(0, 7, 16, 1, palette.ink, 0.3); rect(7 + variant, 0, 1, 7, palette.ink, 0.3);
+    rect(0, 15, 16, 1, palette.ink, 0.3);
   }
   if (kind === 'books') {
     const arrangement = Math.floor(variant / 16); const xCell = variant % 4; const yCell = Math.floor(variant / 4) % 4;
