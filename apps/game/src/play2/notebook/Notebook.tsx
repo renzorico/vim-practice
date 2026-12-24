@@ -110,7 +110,7 @@ export function NotebookPage({ entry: helpEntry, index, total, suspended = false
       <TileStrip state={shown} lesson={entry} typed={typed} />
       <div className="notebook__typed" aria-label="Example keys">{entry.example.keys.map((key, at) => <kbd key={at} data-typed={at < typed}>{keyLabel(key)}</kbd>)}</div>
       <p className="notebook__prompt" aria-live="polite"><span key={page.misses} className={page.expected ? 'notebook__prompt--miss' : undefined}>
-        {page.phase === 'watch' ? 'Watch Tilde try it.' : page.phase === 'done' ? <><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2 8 4 4 8-9" /></svg> That's it.</>
+        {page.phase === 'watch' ? 'Watch first, then try it.' : page.phase === 'done' ? <><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2 8 4 4 8-9" /></svg> That's it.</>
           : <>{page.expected ? 'Try again: press ' : 'Your turn: press '}<kbd>{keyLabel(expectedKey(page) ?? '')}</kbd>.</>}
       </span></p>
       <footer className="notebook__footer">

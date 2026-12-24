@@ -75,7 +75,7 @@ it('shows one grouped movement page, a tile canvas, the Scribe and two page dots
 it('guards Enter and Escape, never skips a lesson with Enter, and skips all remaining pages with Escape', () => {
   key('Enter'); key('Escape'); expect(next).not.toHaveBeenCalled(); expect(skip).not.toHaveBeenCalled();
   vi.advanceTimersByTime(PAGE_GUARD_MS);
-  key('Enter', true); expect(html).toContain('Watch Tilde try it.');
+  key('Enter', true); expect(html).toContain('Watch first, then try it.');
   expect(html).toContain('try it now');
   key('Enter'); expect(html).toContain('Your turn: press');
   key('Enter'); expect(html).toContain('Try again: press');
@@ -105,14 +105,14 @@ it('lets F1 and shortcuts through, and suspends both input and playback under he
 it('routes Escape to insertion practice until the example is finished', () => {
   entry = HELP_KEYS.find(item => item.key === 'i')!; hooks.effects.forEach(effect => effect.cleanup?.()); hooks.effects.clear(); hooks.values.clear(); render();
   vi.advanceTimersByTime(EXAMPLE_KEY_MS * 8); render();
-  key('i'); key('x'); key('Escape');
+  key('i'); key('d'); key('Escape');
   expect(skip).not.toHaveBeenCalled(); expect(html).toContain("That&#x27;s it.");
   key('Enter'); expect(next).toHaveBeenCalledOnce();
 });
 it('routes Enter to search practice until the example is finished', () => {
   entry = HELP_KEYS.find(item => item.key === '/')!; hooks.effects.forEach(effect => effect.cleanup?.()); hooks.effects.clear(); hooks.values.clear(); render();
   vi.advanceTimersByTime(EXAMPLE_KEY_MS * 10); render();
-  for (const name of ['/', 't', 'w', 'o', 'Enter']) key(name);
+  for (const name of ['/', 'x', 'Enter']) key(name);
   expect(next).not.toHaveBeenCalled(); expect(html).toContain("That&#x27;s it.");
   key('Enter'); expect(next).toHaveBeenCalledOnce();
 });
