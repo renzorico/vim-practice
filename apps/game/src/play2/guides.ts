@@ -34,7 +34,6 @@ export const GUIDES: Readonly<Record<string, Readonly<Record<string, Guide>>>> =
   'library.reading': { folio: guide(['<CR>']) },
   'library.contract': { contract: use('ci"', 'ci(', 'da"', 'dap', 'cit') },
   'caves.study': { index: use('<C-v>', 'V', 'v') },
-  'last.page': { write: guide([':w', '<CR>']) },
 };
 
 export function guideFor(questId: string, stepId: string): Guide | null {

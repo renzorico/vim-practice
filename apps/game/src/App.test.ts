@@ -404,7 +404,7 @@ it('delete waits for the real cutscene and Continue restores study even after re
   expect(savedProgress().stage).toBe('last-page');
   reload(); key('Enter'); dismiss();
   play(lastPage.solution.slice(0, 18));
-  play(['6', 'j', '0', 'f', 'D']);
+  play([...'7k7j0fD']);
   expect(session().queue[0]).toMatchObject({ cutscene: 'last.delete', index: 0 });
   expect(savedProgress().stage).toBe('last-page');
   key('Enter');

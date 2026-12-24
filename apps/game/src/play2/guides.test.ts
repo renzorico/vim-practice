@@ -129,7 +129,7 @@ describe('authored objective guides', () => {
   });
   it.each([
     ['margin', 'margin.warning'], ['lowlands', 'lowlands.lighthouse'], ['lighthouse', 'lowlands.lighthouse'],
-    ['quarry-road', 'quarry.road'], ['cut', 'quarry.cut'],
+    ['quarry-road', 'quarry.road'], ['cut', 'quarry.cut'], ['last-page', 'last.page'],
   ])('%s: following the note from the start clears it with every heart', (stageId, questId) => {
     const { game, session: initial } = start(stageId, questId);
     const { stage } = entryFor(stageId);

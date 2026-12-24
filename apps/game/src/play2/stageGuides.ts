@@ -1,6 +1,7 @@
 import type { Position } from '@escape/engine';
 import type { WorldState } from '@escape/world';
 import { caveSigns } from './caveGuides.js';
+import { pageGuide, pageSigns } from './pageGuide.js';
 import { roadGuide, roadSigns } from './roadGuides.js';
 import { woodGuide, woodSigns } from './woodGuides.js';
 import type { Guide } from './guides.js';
@@ -320,6 +321,7 @@ export function stageGuide(questId: string, step: string, world: WorldState): Gu
   if (questId === 'quarry.mason' && needsFloors(step, world)) return shaft(world);
   if (questId === 'library.notary') return notary(world);
   if (questId === 'library.archive') return archive(world);
+  if (questId === 'last.page') return pageGuide(step, world);
   if (questId === 'wordwood.gates') return gates(step, world);
   const wood = woodGuide(questId, step, world);
   return wood === undefined ? roadGuide(questId, step, world) : wood;
@@ -340,6 +342,7 @@ const rackSign = (world: WorldState, line: number, text: string, done: boolean):
 export function signsFor(world: WorldState, step?: string): readonly FieldSign[] {
   switch (world.stage) {
     case 'margin': case 'lowlands': case 'quarry-road': case 'cut': return roadSigns(step, world);
+    case 'last-page': return pageSigns(step, world);
     case 'canopy': case 'glades': return woodSigns(step, world);
     case 'shaft': return shaftSign(step, world);
     case 'jetty': return jettySign(step, world);

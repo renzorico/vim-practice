@@ -25,16 +25,18 @@ function dismiss(session: Session): Session {
 function keys(session: Session, route: string | readonly string[]): Session {
   return (typeof route === 'string' ? parseKeys(route) : route).reduce((next, key) => controller.reduce(dismiss(next), key), session);
 }
+/** Every repair and every tear undone, up to the moment the page is whole. The third tear misses: `dd` has just moved the bottom row up. */
+const REPAIR = 'fOxpu/the<CR>dawujddp';
 const start = () => dismiss(controller.init());
-const whole = () => keys(start(), 'fOxpujfhu dawjuddpu'.replaceAll(' ', ''));
+const whole = () => keys(start(), REPAIR);
 function screen(session: Session): string {
   return renderToStaticMarkup(createElement(PlayScreen, { session, stage: lastPage, legend: lastPageLegend,
     content, objectives: [], showSource: false, onAdvance: () => {} }));
 }
-it('replays the provided solution in 15 turns with three hearts and delays recover until dismissal', () => {
+it('replays the provided solution in 12 turns with three hearts and delays recover until dismissal', () => {
   const solved = keys(start(), lastPage.solution);
   expect(solved.world.status).toBe('cleared');
-  expect(solved.world.turn).toBe(15);
+  expect(solved.world.turn).toBe(12);
   expect(solved.world.hearts).toBe(3);
   expect(solved.queue[0]).toMatchObject({ type: 'cutscene', cutscene: 'last.recover' });
   expect(solved.story.ending).toBeNull();
@@ -54,9 +56,9 @@ it('replays the provided solution in 15 turns with three hearts and delays recov
 });
 it('undo immediately restores torn doors; late undo restores the player’s doubled word', () => {
   const torn = keys(start(), 'fOxp');
-  expect(torn.world.engine.lines).toHaveLength(6);
-  expect(keys(torn, 'u').world.engine.lines[6]).toBe(lastPage.map[6]);
-  const late = keys(start(), 'fOxpujfhdawu');
+  expect(torn.world.engine.lines).toHaveLength(7);
+  expect(keys(torn, 'u').world.engine.lines[7]).toBe(lastPage.map[7]);
+  const late = keys(start(), 'fOxpu/the<CR>dawuu');
   expect(late.world.engine.lines[2]).toBe(lastPage.map[2]);
 });
 it('locks doors until whole, then removes the Unwriter and allows R followed by write', () => {
@@ -67,7 +69,7 @@ it('locks doors until whole, then removes the Unwriter and allows R followed by 
   expect(early.world.status).toBe('playing');
   expect(early.story.flags['last.recover']).toBeUndefined();
   const repaired = whole();
-  expect(repaired.world.turn).toBe(13);
+  expect(repaired.world.turn).toBe(10);
   expect(repaired.story.flags['last.whole']).toBe(true);
   expect(repaired.world.entities.some(entity => entity.id === 'unwriter')).toBe(false);
   expect(keys(repaired, ':w<CR>').world.status).toBe('playing');
@@ -76,7 +78,7 @@ it('locks doors until whole, then removes the Unwriter and allows R followed by 
   expect(keys(recovered, ':w<CR>').world.status).toBe('cleared');
 });
 it.each(['Q', 'A', 'O', 'E'])('door %s returns its repeatable dialogue', letter => {
-  const chosen = keys(whole(), `6j0f${letter}`);
+  const chosen = keys(whole(), `7k${'DQA'.includes(letter) ? 7 : 6}j0f${letter}`);
   expect(chosen.queue[0]).toMatchObject({ dialogue: 'QA'.includes(letter) ? 'last.dialog-returns' : 'last.not-yet' });
   expect(chosen.story.ending).toBeNull();
   const again = keys(chosen, `h l`.replaceAll(' ', ''));
@@ -91,7 +93,7 @@ it('enters the Last Page after study.end, keeping story, quest and a persisted s
   expect(entered.story.statues).toContain('A');
   expect(entered.story.quests['last.page']).toEqual({ step: 0, done: false });
   expect(entered.stageEntry.previous?.stage).toBe('study');
-  const chosen = keys(entered, [...lastPage.solution.slice(0, 18), ...parseKeys('6j0fD')]);
+  const chosen = keys(entered, [...lastPage.solution.slice(0, 18), ...parseKeys('7k7j0fD')]);
   expect(chosen.queue[0]).toMatchObject({ cutscene: 'last.delete' });
   expect(chosen.story.ending).toBeNull();
   expect(endingProgress(chosen.stageEntry, chosen.story).stage).toBe('last-page');
@@ -120,7 +122,7 @@ it('passes stageReplayIssue for every stage with real story content', () => {
 });
 
 it.each(['O', 'E', 'R', 'D', 'Q', 'A'])('door %s has no story effect before repair', letter => {
-  const chosen = keys(start(), `6jf${letter}`);
+  const chosen = keys(start(), `${'DQA'.includes(letter) ? 6 : 5}jf${letter}`);
   expect(chosen.queue).toEqual([]);
   expect(chosen.story.ending).toBeNull();
   expect(chosen.story.flags['last.recover']).toBeUndefined();
@@ -131,7 +133,7 @@ it('keeps the supplied map and legend free of lint errors', () => {
 
 it(':e! after the page is whole keeps it whole: the repair was saved when the Unwriter was removed (S-1)', () => {
   // The whole-page batch removes the Unwriter, which stores a checkpoint; story and world restore together.
-  const whole = dismiss(keys(start(), 'fOxpujfhudawjuddpu'));
+  const whole = dismiss(keys(start(), REPAIR));
   expect(whole.story.flags['last.whole']).toBe(true);
   expect(whole.world.entities.some(entity => entity.id === 'unwriter')).toBe(false);
   const restored = dismiss(keys(whole, ':e!<CR>'));

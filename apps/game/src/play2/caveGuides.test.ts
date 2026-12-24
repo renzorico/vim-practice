@@ -10,7 +10,7 @@ import { signsFor } from './stageGuides.js';
 const sim = createWorldSim(createEngine());
 const storyEngine = createStoryEngine();
 const MAX_NOTES = 60;
-const WANDERED = [['margin', 'margin.warning'], ['lowlands', 'lowlands.lighthouse'], ['lighthouse', 'lowlands.lighthouse'], ['quarry-road', 'quarry.road'], ['cut', 'quarry.cut'],
+const WANDERED = [['margin', 'margin.warning'], ['lowlands', 'lowlands.lighthouse'], ['lighthouse', 'lowlands.lighthouse'], ['quarry-road', 'quarry.road'], ['cut', 'quarry.cut'], ['last-page', 'last.page'],
   ['canopy', 'wordwood.ferry'], ['glades', 'wordwood.glades'], ['mouth', 'caves.mouth'], ['gallery', 'caves.gallery'], ['marked', 'caves.marked'], ['labyrinth', 'caves.labyrinth']] as const;
 
 function open(stageId: string, questId: string) {
@@ -38,6 +38,7 @@ const WANDER: Readonly<Record<string, readonly (readonly string[])[]>> = {
   lighthouse: [['h'], ['j'], ['k'], ['l'], ['9', 'h'], ['7', 'k'], ['3', 'k'], ['w'], ['4', 'w'], ['b'], ['0'], ['$'], ['<CR>']],
   'quarry-road': [['h'], ['l'], ['3', 'j'], ['7', 'k'], ['5', 'l'], ['7', 'j'], ['x'], ['4', 'x'], ['w'], ['b'], ['$'], ['0'], ['<CR>']],
   cut: [['h'], ['l'], ['3', 'j'], ['k'], ['3', 'k'], ['d', 'd'], ['2', 'd', 'd'], ['u'], ['<C-r>'], ['0'], ['2', '0', 'l'], ['j'], ['<CR>']],
+  'last-page': [['h'], ['j'], ['k'], ['l'], ['w'], ['b'], ['f', 'O'], ['x'], ['p'], ['u'], ['<C-r>'], ['d', 'd'], ['d', 'a', 'w'], ['3', 'j']],
   canopy: [['h'], ['l'], ['w'], ['b'], ['e'], ['$'], ['0'], ['f', 'H'], ['f', '='], ['t', 'H'], ['t', '@'], [';'], [','], ['2', 'j'], ['j'], ['k'], ['2', 'k'], ['3', 'f', '=']],
   glades: [['h'], ['l'], ['j'], ['k'], ['$'], ['0'], ['}'], ['{'], ['2', '}'], ['2', '{'], ['4', '}'], ['5', '}'], ['g', 'g'], ['G'], ['<CR>'], ['w']],
   mouth: [['h'], ['j'], ['k'], ['l'], ['n'], ['N'], ['/', 'x', '<CR>'], ['?', 'o', '<CR>'], ['/', 'o', '<CR>'], ['<CR>']],

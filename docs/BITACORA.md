@@ -3,6 +3,16 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-24 · The Last Page fits the screen
+**Who:** Opus (design, code, tests); Codex (review). Renzo: "keep working on the next stages, no stopping".
+
+- **Last Page** (53x7 to 25x8, par 15 to 12): half of every row was off the screen, and the goal was one line for the whole
+  finale. The rows are shorter, and the six doors sit on two rows. A label at the end of a row says what is wrong with it.
+- The goal is now two steps: repair the page, then choose Recover and write. `pageGuide.ts` names one repair at a time and
+  asks for `u` after a tear or a stray edit. The wandering test covers the stage.
+- `/the` reaches the doubled word in one turn, and a `dd` on the turn of a tear makes the tear miss, so it needs no `u`.
+  Par 12 is the best route known; it is not proven.
+
 ## 2026-12-24 · The first five stages fit the screen
 **Who:** Opus (design, code, tests); Codex (review). Renzo: "keep working on the next stages, no stopping".
 
