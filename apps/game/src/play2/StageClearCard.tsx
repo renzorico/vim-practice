@@ -44,7 +44,7 @@ export function StageClearCard({ session, stage, onContinue, onReplay, practise 
     <div className="stage-clear__actions">
       <button autoFocus onClick={onContinue}><kbd>Enter</kbd> continue</button>
       {practise && <button onClick={practise.onPractise}><kbd>p</kbd> practise {practise.keys.map(key =>
-        <kbd className="learned-key" key={key}>{key}</kbd>)}</button>}
+        <kbd className="learned-key" key={key}>{keyLabel(key)}</kbd>)}</button>}
       <button onClick={onReplay}><kbd>r</kbd> replay this stage</button>
     </div>
   </section>;

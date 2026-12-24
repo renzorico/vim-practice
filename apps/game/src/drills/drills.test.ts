@@ -87,9 +87,9 @@ describe('stage clear card', () => {
     session, stage, onContinue: () => {}, onReplay: () => {}, ...(practise ? { practise } : {}),
   }));
   it('offers to practise the stage keys', () => {
-    const html = render({ keys: ['w', 'b'], onPractise: () => {} });
+    const html = render({ keys: ['w', '<C-r>'], onPractise: () => {} });
     expect(html).toContain('practise');
-    expect(html).toContain('>w</kbd>');
+    expect(html).toContain('>w</kbd>'); expect(html).toContain('>Ctrl-r</kbd>');
   });
   it('hides the button for stages with nothing to drill', () => {
     expect(render()).not.toContain('practise');
