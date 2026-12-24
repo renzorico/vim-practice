@@ -3,6 +3,13 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-24 · New game to the credits on one save
+**Who:** Opus (run, code, tests).
+
+- Every stage's own solution, played in the browser from New game to the credits on a single save: all stages clear, 74 of 78 stars, and the title opens on Stages.
+- The run logged a React warning: two signs with the same text on one row shared an id, so both took the state of the last one and a label could be left behind. Repeats are now counted.
+- **Agentic lesson:** opening stages one at a time from made-up saves hides what only a long run shows. Read the console after it.
+
 ## 2026-12-24 · Plain objectives for talking and leaving
 **Who:** Opus (play, text); Codex (review).
 
