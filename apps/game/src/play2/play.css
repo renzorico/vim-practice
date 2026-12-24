@@ -324,6 +324,8 @@ kbd { font-family: var(--font-mono); color: var(--you); }
 .script-panel { --sheet-size: clamp(16px, min(1.45vw, 2.35vh), 24px); --sheet-line: 1.6; --text: var(--paper); --text-soft: var(--paper-secondary); --bg: var(--ink); --line-strong: var(--ink-muted); --text-muted: var(--paper-edge); background: repeating-linear-gradient(0deg, var(--desk) 0 7px, var(--desk-grain) 8px 9px, var(--desk) 10px 48px); color: var(--ink); }
 /* The desk is as wide as its text, so a short text is not lost on a wide screen. */
 .script-panel:not(.drill) { --desk-width: max(960px, calc(var(--sheet-size) * (var(--text-columns) * 0.6 + 10))); }
+/* The contract's nine tasks need the whole width to stay on one row. */
+.script-panel.script-panel--contract { --desk-width: 100%; }
 .script-panel:not(.drill) > .script-heading, .script-panel:not(.drill) > .script-columns { width: 100%; max-width: var(--desk-width); margin-inline: auto; box-sizing: border-box; }
 .script-heading { z-index: 2; padding: 20px 24px 8px; background: var(--paper); border-bottom: 1px solid var(--paper-edge); }
 .script-goal { margin-bottom: 16px; }

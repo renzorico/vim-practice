@@ -3,6 +3,20 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-24 · Copper Port to the Study, played as a beginner
+**Who:** Opus (play, code, tests); Codex (review).
+
+- **Text stages:** rows were matched by their first and last letters, so a row changed at both ends counted as unrelated.
+  The Scribe's index struck through all eight entries, which reads as "delete these". Rows are now matched by their words
+  and only the words that differ are marked. The desk is as wide as its text; the Contract keeps the whole width.
+- The Study's draft row is "draft: tear this row out". It was one word away from the final line, so the marks said to keep
+  the draft and drop the final line, the reverse of the tasks.
+- **Copied text:** "yanked empty" and a bare quote mark are now "p puts nothing" and "0p puts" with the cargo.
+- Walking into the dark floor past a shortened row says that deleting made the row shorter, not "The edge of the world."
+- Hints say "Press" everywhere, a mark is drawn as two keys, and the Notary's tags read as <w>.
+- **Agentic lesson:** a hand-made save that lacked the stage's quest hid the objective bar twice and looked like a game bug.
+  Check the test's own setup before the code.
+
 ## 2026-12-24 · The first hour, played as a beginner
 **Who:** Opus (play, design, code, tests); Codex (review).
 
