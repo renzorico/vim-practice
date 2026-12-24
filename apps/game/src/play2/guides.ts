@@ -6,17 +6,14 @@ import { caveGuide } from './caveGuides.js';
 import { stageGuide } from './stageGuides.js';
 
 export interface Guide {
-  /** One keycap each: a key to press, or a whole command (`dap`) where the player already knows its parts. */
+  /** What to press here, in order. One keycap each: a key to press, or a whole command (`dap`) where the player already knows its parts. */
   readonly keys: readonly string[];
-  /** Press these here, in order; or just the tools for a puzzle whose steps the player works out. */
-  readonly kind: 'do' | 'use';
   readonly standAt?: readonly Position[];
 }
 
 const cell = (line: number, col: number): Position => ({ line, col });
 const guide = (keys: readonly string[], standAt?: readonly Position[]): Guide =>
-  standAt ? { kind: 'do', keys, standAt } : { kind: 'do', keys };
-const use = (...keys: readonly string[]): Guide => ({ kind: 'use', keys });
+  standAt ? { keys, standAt } : { keys };
 /** The single keys a keycap stands for. */
 export const keysOf = (cap: string): readonly string[] => cap.startsWith('<') ? [cap] : [...cap];
 
@@ -32,9 +29,6 @@ export const GUIDES: Readonly<Record<string, Readonly<Record<string, Guide>>>> =
   'port.customs': { tare: guide(['<CR>']) },
   'library.stacks': { quire: guide(['<CR>']) },
   'library.reading': { folio: guide(['<CR>']) },
-  'library.contract': { contract: use('ci"', 'ci(', 'da"', 'dap', 'cit') },
-  'caves.study': { index: use('<C-v>', 'V', 'v') },
-  'last.page': { write: guide([':w', '<CR>']) },
 };
 
 export function guideFor(questId: string, stepId: string): Guide | null {

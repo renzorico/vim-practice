@@ -3,6 +3,31 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-24 · Every note checked for dead ends
+**Who:** Opus (design, code, tests); Codex (review).
+
+- The test that wanders at random and then follows only the note now covers all 22 field stages, up from 12. The ten new
+  ones (Shaft, Gates, Jetty, Warehouse, Customs, Counter, Stacks, Reading Room, Archive, Notary) had no dead end.
+- The five text pages opened with a list of keys as their goal. The goal is now the goal ("Make the ledger read like the
+  copy beside it."); the task list under it already teaches one key at a time. The "Use:" kind of note is gone with it.
+- The two countdowns said "Ledger 0/8" and "Clauses 0/7", which does not say that the run is lost when they fill. They now
+  read "Time: 0 of 8 fakes" and "Time: 0 of 7 clauses".
+- The Archive called its shelves bibles and atlases, which nothing on the screen shows. They are the red, blue and brown
+  shelves now. The Contract page fits a 1440x900 window without a scrollbar.
+
+## 2026-12-24 · The Last Page fits the screen
+**Who:** Opus (design, code, tests); Codex (review). Renzo: "keep working on the next stages, no stopping".
+
+- **Last Page** (53x7 to 25x8, par 15 to 12): half of every row was off the screen, and the goal was one line for the whole
+  finale. The rows are shorter, and the six doors sit on two rows. A label at the end of a row says what is wrong with it.
+- The goal is now two steps: repair the page, then choose Recover and write. `pageGuide.ts` names one repair at a time and
+  asks for `u` after a tear or a stray edit. The wandering test covers the stage.
+- `/the` reaches the doubled word in one turn, and a `dd` on the turn of a tear makes the tear miss, so it needs no `u`.
+  Par 12 is the best route known; it is not proven.
+- Codex found two ways to make the note loop: an extra blank row, and undoing a repair after the page was whole. The first
+  now asks for `u`; the second looks in the undo history for the whole page and asks for `u` or `Ctrl-r`, because `:e!`
+  brings the damage back once it was saved. All of these key sequences are tests.
+
 ## 2026-12-24 · The first five stages fit the screen
 **Who:** Opus (design, code, tests); Codex (review). Renzo: "keep working on the next stages, no stopping".
 

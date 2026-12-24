@@ -79,7 +79,7 @@ it('empty crates lose at turn 16; the visible ledger tracks every fake', () => {
   for (let turn = 1; turn <= 16; turn++) {
     session = keys(session, turn % 2 ? 'j' : 'k');
     expect(ledgerFakes(session.world)).toBe(Math.floor(turn / 2));
-    expect(screen(session)).toContain(`Ledger ${Math.floor(turn / 2)}/8`);
+    expect(screen(session)).toContain(`Time: ${Math.floor(turn / 2)} of 8 fakes`);
   }
   expect(screen(session)).toContain('data-full="true"');
   expect(dismiss(session).world.status).toBe('dead');

@@ -3,7 +3,7 @@
   "world": "library",
   "type": "field",
   "title": "The Archive",
-  "goalText": "Move the misfiled shelf under the bibles, then put a copy of the atlases in the last gap.",
+  "goalText": "Move the red shelf under the brown one, then put a copy of the blue shelf in the last gap.",
   "map": [
     "|========================|",
     "",

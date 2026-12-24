@@ -5,7 +5,7 @@ import type { Guide } from './guides.js';
 
 /** The first five stages. The note names one move at a time, counted from where the player is. */
 const cell = (line: number, col: number): Position => ({ line, col });
-const press = (...keys: readonly string[]): Guide => ({ kind: 'do', keys });
+const press = (...keys: readonly string[]): Guide => ({ keys });
 const row = (world: WorldState, line: number): string => world.engine.lines[line] ?? '';
 const times = (count: number, ...keys: readonly string[]): Guide => count === 1 ? press(...keys) : press(...String(count), ...keys);
 /** Straight along the row, or straight along the column. */

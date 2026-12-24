@@ -3,15 +3,16 @@
   "world": "last-page",
   "type": "field",
   "title": "The Last Page",
-  "goalText": "Repair the dialog, choose a door, and write it.",
+  "goalText": "Repair the page, then write it from the R of Recover.",
   "map": [
     "~~~~~~~~~~~~~~~~",
     "E325: ATTENTOIN",
-    "Found a swap file by the the name \".folio.txt.swp\"",
-    "(2) An edit session for this file crashed.",
-    "(1) Another program may be editing the same file.",
+    "Found the the swap file.",
+    "(2) This session crashed.",
+    "(1) Another one is open.",
     "",
-    "[O]pen, (E)dit, (R)ecover, (D)elete, (Q)uit, (A)bort:"
+    "[O]pen  (E)dit  (R)ecover",
+    "(A)bort  (D)elete  (Q)uit"
   ],
   "legend": "last-page",
   "start": {
@@ -47,163 +48,163 @@
         "type": "unwrite",
         "path": [
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           },
           {
-            "line": 6,
+            "line": 7,
             "col": 0
           }
         ]
@@ -219,7 +220,7 @@
       "once": true,
       "on": "text",
       "anchor": "margin",
-      "text": "~~~~~~~~~~~~~~~\nE325: ATTENTION\nFound a swap file by the name \".folio.txt.swp\"\n(1) Another program may be editing the same file.\n(2) An edit session for this file crashed.\n\n[O]pen, (E)dit, (R)ecover, (D)elete, (Q)uit, (A)bort:"
+      "text": "~~~~~~~~~~~~~~~\nE325: ATTENTION\nFound the swap file.\n(1) Another one is open.\n(2) This session crashed.\n\n[O]pen  (E)dit  (R)ecover\n(A)bort  (D)elete  (Q)uit"
     },
     {
       "id": "last.door-o",
@@ -275,12 +276,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 6,
-          "col": 28
+          "line": 7,
+          "col": 10
         },
         "to": {
-          "line": 6,
-          "col": 28
+          "line": 7,
+          "col": 10
         }
       },
       "onlyIf": "last.whole"
@@ -291,12 +292,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 6,
-          "col": 38
+          "line": 7,
+          "col": 20
         },
         "to": {
-          "line": 6,
-          "col": 38
+          "line": 7,
+          "col": 20
         }
       },
       "onlyIf": "last.whole"
@@ -307,12 +308,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 6,
-          "col": 46
+          "line": 7,
+          "col": 1
         },
         "to": {
-          "line": 6,
-          "col": 46
+          "line": 7,
+          "col": 1
         }
       },
       "onlyIf": "last.whole"
@@ -330,26 +331,26 @@
   ],
   "teaches": [],
   "requires": [],
-  "parTurns": 15,
+  "parTurns": 12,
   "solution": [
     "f",
     "O",
     "x",
     "p",
     "u",
-    "j",
-    "f",
+    "/",
+    "t",
     "h",
-    "u",
+    "e",
+    "<CR>",
     "d",
     "a",
     "w",
-    "j",
     "u",
+    "j",
     "d",
     "d",
     "p",
-    "u",
     "/",
     "R",
     "<CR>",
@@ -358,8 +359,8 @@
     "<CR>"
   ],
   "hints": [
-    "The grey thing tears the bottom row every third turn. Press `u` right after to bring the row back; later, `u` undoes your own last edit.",
-    "Repair in the two turns between: `xp` fixes ATTENTOIN, `daw` removes the doubled \"the\", `ddp` swaps the two crossed rows.",
-    "When the page is whole, stand on R and write: `:w`."
+    "The grey thing tears the bottom row off every third turn. Press `u` right after: the row comes back.",
+    "Repair in the two turns between. `xp` swaps two letters, `daw` deletes a word, `ddp` swaps two rows.",
+    "When the page is whole, stand on the R of Recover and write: `:w`."
   ]
 }

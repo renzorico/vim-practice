@@ -9,7 +9,7 @@
       "steps": [
         {
           "id": "contract",
-          "objective": "Rewrite it: `ci\"`, `ci(`, `da\"`, `dap`, `cit`.",
+          "objective": "Make the contract read like the copy beside it.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "contract"

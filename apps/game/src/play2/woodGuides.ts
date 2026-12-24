@@ -4,7 +4,7 @@ import type { FieldSign } from '../scene/labelLayout.js';
 import type { Guide } from './guides.js';
 
 /** The Wordwood's first two stages. Every jump works from where the player is, so the note names keys and no place. */
-const press = (...keys: readonly string[]): Guide => ({ kind: 'do', keys });
+const press = (...keys: readonly string[]): Guide => ({ keys });
 const row = (world: WorldState, line: number): string => world.engine.lines[line] ?? '';
 const times = (count: number, ...keys: readonly string[]): Guide => count === 1 ? press(...keys) : press(...String(count), ...keys);
 

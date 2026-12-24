@@ -19,8 +19,18 @@
       "kind": "main",
       "steps": [
         {
+          "id": "repair",
+          "objective": "Repair the page. Undo each tear as it comes.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "last.whole",
+            "value": true
+          },
+          "then": []
+        },
+        {
           "id": "write",
-          "objective": "Repair the page, `u` undoes tears. Then `:w` on R.",
+          "objective": "Choose Recover: stand on its R and write the page.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "last-page"

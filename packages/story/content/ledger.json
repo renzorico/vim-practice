@@ -9,7 +9,7 @@
       "steps": [
         {
           "id": "ledger",
-          "objective": "Fix the ledger: `i`, `A`, `dd`, `x`, `a`, `D`, `o`.",
+          "objective": "Make the ledger read like the copy beside it.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "ledger"

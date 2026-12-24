@@ -15,7 +15,7 @@ function headerSkeleton(html: string): readonly string[] {
 }
 
 it.each([0, 1, 3])('keeps every header box with %i objectives, with and without a guide', count => {
-  for (const guide of [null, { kind: 'do' as const, keys: ['5', 'r', '='], standAt: [{ line: 0, col: 0 }] }]) {
+  for (const guide of [null, { keys: ['5', 'r', '='], standAt: [{ line: 0, col: 0 }] }]) {
     const html = renderToStaticMarkup(createElement(ObjectiveHud, {
       title: 'The Margin', objectives: ['Main quest', 'Side one', 'Side two'].slice(0, count),
       hearts: 3, maxHearts: 3, guide,
