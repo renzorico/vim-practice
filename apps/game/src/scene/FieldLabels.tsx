@@ -14,7 +14,16 @@ const GUIDE_COST = 40;
 const SOLID_COST = 200;
 const PROMPT = 'prompt';
 const NO_POSITIONS = [] as const;
-const signId = (sign: FieldSign): string => `${sign.line}:${sign.text}`;
+/** By row and text, not by column, so a label stays itself when its goods slide. A row with the same text twice counts them. */
+function signIds(signs: readonly FieldSign[]): readonly string[] {
+  const seen = new Map<string, number>();
+  return signs.map(sign => {
+    const name = `${sign.line}:${sign.text}`;
+    const nth = seen.get(name) ?? 0;
+    seen.set(name, nth + 1);
+    return `${name}:${nth}`;
+  });
+}
 
 /** Paper labels over the field, at one size on the screen at any zoom; the layer follows the camera. */
 export function FieldLabels({ frame, signs, named, view, camera }: {
@@ -38,8 +47,9 @@ export function FieldLabels({ frame, signs, named, view, camera }: {
   const obstacles = useMemo(() => obstaclesFor(lines, state.entities, legend, tile), [lines, state.entities, legend, tile]);
   // Signs do not depend on the player: they must not jump about at every step.
   const wanted = JSON.stringify(signs);
+  const ids = signIds(signs);
   const hung = useMemo(() => layoutLabels(
-    signs.map(sign => ({ id: signId(sign), names: cellBox(sign.line, sign.from, sign.to, tile), width: labelWidth(sign.text, scale), height })),
+    signs.map((sign, index) => ({ id: ids[index] ?? '', names: cellBox(sign.line, sign.from, sign.to, tile), width: labelWidth(sign.text, scale), height })),
     obstacles, area, tile),
   // `wanted` stands for `signs`, a new array at every render.
   [wanted, obstacles, area, tile, scale]);
@@ -68,7 +78,7 @@ export function FieldLabels({ frame, signs, named, view, camera }: {
   });
 
   if (view.width === 0) return null;
-  const texts = new Map(signs.map(sign => [signId(sign), sign]));
+  const texts = new Map(signs.map((sign, index) => [ids[index], sign]));
   const landings = state.pending ? [] : (frame.markers ?? []).map(({ key, at }) => ({ key, at, alpha: darknessAlpha(at, cursor, frame.darkness) }))
     .filter(landing => landing.alpha > 0);
   return <><p className="frame-accessible" aria-live="polite">{promptText}</p><div className="field-labels" data-quiet={hideObjective === true} style={{ '--label-scale': scale } as CSSProperties} aria-hidden="true"><div ref={layer}>

@@ -92,6 +92,15 @@ it('draws one keycap prompt beside what Enter reaches, and none while somebody s
   expect(render('quarry-road', state)).toContain('<kbd>Enter</kbd>go south');
   expect(render('quarry-road', state, { hideObjective: true })).not.toContain('field-label--prompt');
 });
+it('draws two signs with the same text on one row as two labels, each with its own state', () => {
+  const { stage, legend } = entry('quarry-road');
+  const state = standing('quarry-road', { line: 1, col: 5 });
+  const html = renderToStaticMarkup(createElement(FieldLabels, { frame: { state, events: [], stage, legend, showSource: false },
+    signs: [{ line: 5, from: 2, to: 2, text: '*', done: true }, { line: 5, from: 12, to: 12, text: '*' }],
+    named: undefined, view: { width: 1000, height: 600 }, camera: { x: 0, y: 0, follow: null } }));
+  expect(html.match(/data-done="true"/g)).toHaveLength(1);
+  expect(html.match(/data-done="false"/g)).toHaveLength(1);
+});
 it('draws the key that lands on a tile, unless a command is half typed or the tile is dark', () => {
   const state = standing('quarry-road', { line: 1, col: 23 });
   const at = { line: 10, col: 40 };
