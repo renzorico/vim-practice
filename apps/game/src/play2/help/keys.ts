@@ -77,7 +77,7 @@ export const HELP_KEYS: readonly HelpKey[] = [
     const after = shape === 'w' ? (around ? '[t]wo' : '[ ]two') : shape === 'p' ? (around ? '[e]nd' : '[]\nend')
       : around ? '[]' : shape === 't' ? '<b>[<]/b>' : shape === '"' ? '"["]' : shape === "'" ? "'[']"
         : shape === '[' ? '[[]]' : ['{', 'B'].includes(shape) ? '{[}]' : '([)]';
-    return library(key, `With d, c or y: ${around ? 'include' : 'inside'} the ${noun}.`, before, after, `d${key}`);
+    return library(key, `After d, c or y: ${around ? `the ${noun} and what is inside` : `inside the ${noun}`}.`, before, after, `d${key}`);
   }),
   echo('/', 'Find the next matching text.', '[o]ne two', 'one [t]wo', '/two<CR>'),
   echo('?', 'Find matching text behind you.', 'one [t]wo', '[o]ne two', '?one<CR>'),

@@ -56,3 +56,13 @@ it('groups all paired pages and pads at integer scale with tiles at least 40px t
     expect(layout.tileHeight % 16).toBe(0);
   }
 });
+it('opens every page with what the key does, then the task, each short enough for its line', () => {
+  for (const lesson of notebookLessons(HELP_KEYS)) {
+    expect(lesson.description, lesson.key).not.toBe(lesson.instruction);
+    for (const line of [lesson.description, lesson.instruction]) {
+      expect(line, lesson.key).toMatch(/[.]$/);
+      expect(line, lesson.key).not.toMatch(/^Try |tiles? of letters|letter tiles/);
+      expect(line.length, `${lesson.key}: ${line}`).toBeLessThanOrEqual(66);
+    }
+  }
+});

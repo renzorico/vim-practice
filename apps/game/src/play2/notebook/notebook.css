@@ -12,8 +12,8 @@
 .notebook .notebook__key { font-size: 64px; line-height: 1; min-width: 64px; box-sizing: border-box; text-align: center; padding: 2px 4px; }
 .notebook__keycaps[data-grouped='true'] .notebook__key { font-size: 26px; min-width: 30px; }
 .notebook .notebook__key[data-used='true'], .notebook__typed kbd[data-typed='true'] { color: var(--notebook-paper); background: var(--notebook-ink); }
-.notebook__instruction { font-size: clamp(18px, 3.4vh, 24px); line-height: 1.15; margin: 0; text-wrap: pretty; }
-.notebook__description { font-size: 15px; line-height: 1.25; margin: 4px 0 0; }
+.notebook__does { font-size: clamp(18px, 3.4vh, 24px); line-height: 1.15; margin: 0; text-wrap: pretty; }
+.notebook__task { font-size: 15px; line-height: 1.25; margin: 4px 0 0; }
 .notebook__strip { width: 100%; overflow: hidden; position: relative; }
 .notebook__tiles { display: block; position: absolute; image-rendering: pixelated; max-width: none; }
 .notebook__typed { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; min-height: 24px; margin-top: 4px; font-size: 15px; }

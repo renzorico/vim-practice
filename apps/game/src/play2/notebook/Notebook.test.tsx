@@ -72,11 +72,14 @@ it('shows one grouped movement page, a tile canvas, the Scribe and two page dots
   expect(html).toContain('Page 1 of 2');
   expect(readSeenKeys().has('h')).toBe(true);
 });
-it('guards Enter and Escape, and skips all remaining pages', () => {
+it('guards Enter and Escape, never skips a lesson with Enter, and skips all remaining pages with Escape', () => {
   key('Enter'); key('Escape'); expect(next).not.toHaveBeenCalled(); expect(skip).not.toHaveBeenCalled();
   vi.advanceTimersByTime(PAGE_GUARD_MS);
-  key('Enter', true); expect(next).not.toHaveBeenCalled();
-  key('Enter'); expect(next).toHaveBeenCalledOnce();
+  key('Enter', true); expect(html).toContain('Watch Tilde try it.');
+  expect(html).toContain('try it now');
+  key('Enter'); expect(html).toContain('Your turn: press');
+  key('Enter'); expect(html).toContain('Try again: press');
+  expect(next).not.toHaveBeenCalled();
   key('Escape'); expect(skip).toHaveBeenCalledOnce();
 });
 it('blocks wrong and correct practice keys without spending game input', () => {
@@ -121,7 +124,7 @@ it('starts directly in practice when reduced motion is preferred', () => {
 
 it('lights each movement key and waits after completion until Enter', () => {
   vi.advanceTimersByTime(EXAMPLE_KEY_MS * 9); render();
-  expect(html).toContain('skip practice');
+  expect(html).not.toContain('try it now');
   key('l'); expect(html).toContain('data-used="true">l</kbd>');
   expect(html).not.toContain('on you go');
   for (const name of ['j', 'h', 'k']) key(name);

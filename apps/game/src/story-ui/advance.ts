@@ -7,6 +7,15 @@ export function isAdvanceKey(key: string): boolean {
   return ADVANCE_KEYS.includes(key);
 }
 
+/** Keys that open help or a command line, also while somebody speaks. */
+const HELP_OPENERS: readonly string[] = ['?', ':'];
+
+/** A game key pressed while a line still waits for Enter: the player has missed that it does. */
+export function isWaitingPress(event: Pick<KeyboardEvent, 'key' | 'repeat' | 'metaKey' | 'ctrlKey' | 'altKey'>): boolean {
+  return [...event.key].length === 1 && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey
+    && !isAdvanceKey(event.key) && !HELP_OPENERS.includes(event.key);
+}
+
 export interface Progress {
   readonly index: number;
   readonly done: boolean;

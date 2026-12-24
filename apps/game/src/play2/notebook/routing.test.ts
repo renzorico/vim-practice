@@ -14,8 +14,11 @@ it('accepts punctuation that the layout types with Option or AltGr, and leaves T
 const event = (key: string) => ({ key, repeat: false, metaKey: false, ctrlKey: false, altKey: false });
 it('guards navigation, blocks held keys, and preserves browser shortcuts', () => {
   const page = openPage(HELP_KEYS[0]!, true);
+  const watching = openPage(HELP_KEYS[0]!, false);
   expect(routeKey(event('Enter'), page, false).action.type).toBe('none');
-  expect(routeKey(event('Enter'), page, true).action.type).toBe('continue');
+  expect(routeKey(event('Enter'), watching, false).action.type).toBe('none');
+  expect(routeKey(event('Enter'), watching, true).action.type).toBe('practise');
+  expect(routeKey(event('Enter'), page, true).action.type).toBe('demo');
   expect(routeKey({ ...event('Enter'), repeat: true }, page, true).action.type).toBe('none');
   for (const name of ['F1', 'F5', 'F12']) expect(routeKey(event(name), page, true).stop).toBe(false);
   expect(routeKey({ ...event('r'), metaKey: true }, page, true).stop).toBe(false);
@@ -26,10 +29,10 @@ it('keeps Enter on the page while the example is in Insert mode', () => {
   expect(page.engine.mode).toBe('insert');
   expect(routeKey(event('Enter'), page, true).action.type).toBe('demo');
 });
-for (const special of ['<CR>', '<Esc>']) it(`gives ${special} to examples from their first key until done, and skips before it`, () => {
+for (const special of ['<CR>', '<Esc>']) it(`gives ${special} to examples from their first key until done; before it only Esc leaves`, () => {
   const entry = HELP_KEYS.find(item => item.example.keys.length > 1 && item.example.keys.at(-1) === special)!;
   let page = openPage(entry, true);
-  expect(routeKey(event(special === '<CR>' ? 'Enter' : 'Escape'), page, true).action.type).toBe(special === '<CR>' ? 'continue' : 'skip');
+  expect(routeKey(event(special === '<CR>' ? 'Enter' : 'Escape'), page, true).action.type).toBe(special === '<CR>' ? 'demo' : 'skip');
   page = pressKey(page, entry.example.keys[0]!);
   expect(routeKey(event(special === '<CR>' ? 'Enter' : 'Escape'), page, true).action.type).toBe('demo');
   for (const key of entry.example.keys.slice(1)) page = pressKey(page, key);
