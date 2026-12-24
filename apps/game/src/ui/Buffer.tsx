@@ -12,7 +12,7 @@ interface BufferProps {
   /** Rows to mark as not belonging. */
   readonly extraRows?: ReadonlySet<number>;
   /** The cells of a row that do not belong, by row. */
-  readonly wrongCells?: ReadonlyMap<number, { readonly from: number; readonly to: number }>;
+  readonly wrongCells?: ReadonlyMap<number, readonly { readonly from: number; readonly to: number }[]>;
 }
 
 function cellClass(cell: Cell, isTarget: boolean, isTrailing: boolean, isWrong: boolean): string {
@@ -47,7 +47,7 @@ export function Buffer({ state, showLineNumbers = true, target, showTrailing = f
             <span className="buffer__text">
               {buildLineCells(state, lineIndex).map((cell, cellIndex) => (
                 <span className={cellClass(cell, cellIndex === targetCol, showTrailing && cellIndex >= textEnd && cellIndex < line.length,
-                  wrong !== undefined && cellIndex >= wrong.from && cellIndex < wrong.to)} key={cellIndex}>
+                  wrong?.some(span => cellIndex >= span.from && cellIndex < span.to) ?? false)} key={cellIndex}>
                   {cell.text}
                 </span>
               ))}

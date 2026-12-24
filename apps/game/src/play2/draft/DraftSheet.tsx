@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Key } from '@escape/engine';
 import { mapKeyEvent } from '../../input/keys.js';
 import { newDeadKeyMemory, readKey, resolveDeadKey } from '../../input/keyReader.js';
@@ -15,12 +15,6 @@ interface DraftSheetProps {
   readonly suspended: boolean;
   readonly onClose: () => void;
   readonly onOpenHelp: () => void;
-}
-
-/** Letters side by side on the desk: the longest row, twice when the text to reach lies beside it. */
-function textColumns({ lines, target }: Draft): number {
-  const longest = Math.max(...[...lines, ...(target ?? [])].map(line => line.length));
-  return target ? longest * 2 : longest;
 }
 
 /**
@@ -96,7 +90,7 @@ export function DraftSheet({ draft, suspended, onClose, onOpenHelp }: DraftSheet
     now.current = { state: fresh, leaving: false };
     setState(fresh); setLeaving(false); dialog.current?.focus();
   };
-  return <div ref={dialog} tabIndex={-1} className="draft-sheet" style={{ '--text-columns': textColumns(draft) } as CSSProperties} role="dialog" aria-modal="true" aria-label={`On paper: ${draft.title}`} hidden={suspended}>
+  return <div ref={dialog} tabIndex={-1} className="draft-sheet" role="dialog" aria-modal="true" aria-label={`On paper: ${draft.title}`} hidden={suspended}>
     <Sheet id={`draft.${draft.stage}`} title={draft.title} tasks={draft.tasks.map(task => ({ task: task.task, how: task.how, done: taskDone(draft, state, task) }))}
       engine={state.engine} {...(draft.target ? { target: { name: 'text', lines: draft.target } } : {})} {...(goTo ? { goTo } : {})}
       {...(done ? { finished: <>On paper too. Press <kbd>Enter</kbd> to go on.</> } : {})}

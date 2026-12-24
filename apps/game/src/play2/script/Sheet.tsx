@@ -1,7 +1,7 @@
 import type { EngineState, Position } from '@escape/engine';
-import { useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Buffer } from '../../ui/Buffer.js';
-import { alignRows, differentPart, nearMiss } from './diff.js';
+import { alignRows, differentParts, nearMiss } from './diff.js';
 import { HowText } from './HowText.js';
 
 const SHOWN_MODES: ReadonlySet<string> = new Set(['insert', 'visual', 'visual-line', 'visual-block']);
@@ -48,6 +48,12 @@ interface SheetProps {
   readonly children?: ReactNode;
 }
 
+/** Letters side by side on the desk: the longest row, twice when the text to reach lies beside it. */
+function textColumns(lines: readonly string[], target: readonly string[] | undefined): number {
+  const longest = Math.max(0, ...[...lines, ...(target ?? [])].map(line => line.length));
+  return target ? longest * 2 : longest;
+}
+
 /** A text to work on: what to do, how, the text itself and, if there is one, the text it should become. */
 export function Sheet({ id, title, className = '', goal, tasks, engine, target, goTo, finished, aside, children }: SheetProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -62,13 +68,15 @@ export function Sheet({ id, title, className = '', goal, tasks, engine, target, 
     return () => observer.disconnect();
   }, [engine, id]);
   const targetLines = target?.lines ?? NO_LINES;
+  // Measured once: the desk must not grow and shrink while the player types.
+  const [columns] = useState(() => textColumns(engine.lines, target?.lines));
   const current = tasks.find(task => !task.done);
   const pairs = useMemo(() => alignRows(engine.lines, targetLines), [engine.lines, targetLines]);
   const partner = new Map(pairs.flatMap(pair => pair.target === null || pair.buffer === null ? [] : [[pair.target, engine.lines[pair.buffer] ?? ''] as const]));
   const extraRows = new Set(target ? pairs.flatMap(pair => pair.target === null && pair.buffer !== null ? [pair.buffer] : []) : []);
   const wrongCells = new Map(target ? pairs.flatMap(({ buffer, target: row }) => {
     const mine = buffer === null ? undefined : engine.lines[buffer]; const wanted = row === null ? undefined : targetLines[row];
-    return buffer === null || mine === undefined || wanted === undefined || mine === wanted ? [] : [[buffer, differentPart(mine, wanted)] as const];
+    return buffer === null || mine === undefined || wanted === undefined || mine === wanted ? [] : [[buffer, differentParts(mine, wanted)] as const];
   }) : []);
   const rightRows = targetLines.filter((line, index) => partner.get(index) === line).length;
   const textIsRight = target !== undefined && rightRows === targetLines.length && extraRows.size === 0;
@@ -80,7 +88,7 @@ export function Sheet({ id, title, className = '', goal, tasks, engine, target, 
       && <p key="else"><b>Look</b><span><HowText text="Something else changed too: see what is underlined. `u` takes back your last change." /></span></p>}
     {note !== null && <p key={note}><b>Look</b><span><HowText text={note} /></span></p>}
   </>;
-  return <section className={`script-panel${className}`} aria-label={title}>
+  return <section className={`script-panel${className}`} style={{ '--text-columns': columns } as CSSProperties} aria-label={title}>
     <header className="script-heading">
       <h2>{title}</h2>
       {aside}
@@ -128,6 +136,6 @@ const Tick = () => <svg className="script-tick__mark" viewBox="0 0 16 16" aria-h
 /** The target row, with the part the player's row does not have yet marked. */
 function TargetRow({ line, mine }: { readonly line: string; readonly mine: string | undefined }) {
   if (mine === line) return <>{line}</>;
-  const { from, to } = mine === undefined ? { from: 0, to: line.length } : differentPart(line, mine);
-  return <>{line.slice(0, from)}<mark>{line.slice(from, to)}</mark>{line.slice(to)}</>;
+  const parts = mine === undefined ? [{ from: 0, to: line.length }] : differentParts(line, mine);
+  return <>{parts.map(({ from, to }, index) => <span key={from}>{line.slice(parts[index - 1]?.to ?? 0, from)}<mark>{line.slice(from, to)}</mark></span>)}{line.slice(parts.at(-1)?.to ?? 0)}</>;
 }

@@ -4,7 +4,8 @@ import type { FieldSign } from '../scene/labelLayout.js';
 import type { Guide } from './guides.js';
 
 /** The caves: rooms sealed in rock, reached by search and by marks. The note names the next move from where the player is. */
-const press = (...keys: readonly string[]): Guide => ({ keys });
+/** A mark is two presses, `m` then its letter, so it is drawn as two keys. `:e!` stays the word it is typed as. */
+const press = (...keys: readonly string[]): Guide => ({ keys: keys.flatMap(key => /^[m`'][a-z]$/.test(key) ? [...key] : [key]) });
 const RESTART = press(':e!', '<CR>');
 const same = (left: Position | undefined, right: Position): boolean => left?.line === right.line && left.col === right.col;
 const counted = (count: number, key: string): Guide => count === 1 ? press(key) : press(...String(count), key);

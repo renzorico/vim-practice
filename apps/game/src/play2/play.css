@@ -322,6 +322,9 @@ kbd { font-family: var(--font-mono); color: var(--you); }
 
 /* A walnut desk with two ruled sheets; the sticky Vim gutter remains independent. */
 .script-panel { --sheet-size: clamp(16px, min(1.45vw, 2.35vh), 24px); --sheet-line: 1.6; --text: var(--paper); --text-soft: var(--paper-secondary); --bg: var(--ink); --line-strong: var(--ink-muted); --text-muted: var(--paper-edge); background: repeating-linear-gradient(0deg, var(--desk) 0 7px, var(--desk-grain) 8px 9px, var(--desk) 10px 48px); color: var(--ink); }
+/* The desk is as wide as its text, so a short text is not lost on a wide screen. */
+.script-panel:not(.drill) { --desk-width: max(960px, calc(var(--sheet-size) * (var(--text-columns) * 0.6 + 10))); }
+.script-panel:not(.drill) > .script-heading, .script-panel:not(.drill) > .script-columns { width: 100%; max-width: var(--desk-width); margin-inline: auto; box-sizing: border-box; }
 .script-heading { z-index: 2; padding: 20px 24px 8px; background: var(--paper); border-bottom: 1px solid var(--paper-edge); }
 .script-goal { margin-bottom: 16px; }
 .script-heading kbd { padding: 0 5px; color: var(--ink); background: var(--paper-secondary); border: 1px solid var(--ink-muted); border-bottom-width: 2px; }
@@ -352,7 +355,7 @@ kbd { font-family: var(--font-mono); color: var(--you); }
 /* An exercise is short: larger letters, on a desk as wide as its text, in the middle of the screen. */
 .draft-sheet .script-panel { --sheet-size: clamp(16px, min(1.7vw, 3vh), 30px); --desk-width: max(760px, calc(var(--sheet-size) * (var(--text-columns) * 0.6 + 10))); display: flex; flex-direction: column; justify-content: safe center; padding: 24px; }
 .draft-sheet .script-panel > * { flex: none; }
-.draft-sheet .script-heading, .draft-sheet .script-columns, .draft-sheet__note { width: 100%; max-width: var(--desk-width); margin-inline: auto; box-sizing: border-box; }
+.draft-sheet__note { width: 100%; max-width: var(--desk-width); margin-inline: auto; box-sizing: border-box; }
 .draft-sheet .script-heading { position: static; }
 .script-columns:not(:has(> .script-target)) { grid-template-columns: minmax(0, 1fr); }
 /* Only there to be made inert under the exercise; it takes no part in the layout. */

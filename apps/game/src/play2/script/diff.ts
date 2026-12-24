@@ -12,10 +12,35 @@ function shared(left: string, right: string): { readonly head: number; readonly 
   return { head, tail };
 }
 
+const words = (row: string): readonly string[] => row.match(/\w+|\s+|[^\w\s]/g) ?? [];
+
+/** For each word of `left`, whether `right` has it too, in the same order: the longest such run of words, by letters. */
+function sharedWords(left: readonly string[], right: readonly string[]): readonly boolean[] {
+  const width = right.length + 1;
+  const best = new Array<number>((left.length + 1) * width).fill(0);
+  const at = (one: number, other: number): number => best[one * width + other] ?? 0;
+  for (let one = left.length - 1; one >= 0; one -= 1) for (let other = right.length - 1; other >= 0; other -= 1) {
+    const word = left[one] ?? '';
+    best[one * width + other] = Math.max(at(one + 1, other), at(one, other + 1), word === right[other] ? at(one + 1, other + 1) + word.length : 0);
+  }
+  const kept = left.map(() => false);
+  let one = 0; let other = 0;
+  while (one < left.length && other < right.length) {
+    const word = left[one] ?? '';
+    if (word === right[other] && at(one, other) === at(one + 1, other + 1) + word.length) { kept[one] = true; one += 1; other += 1; }
+    else if (at(one, other) === at(one + 1, other)) one += 1;
+    else other += 1;
+  }
+  return kept;
+}
+
+/** How unlike two rows are, 0 to 1: a row changed at both ends is still the same row if the words between are. */
 function cost(left: string, right: string): number {
   if (left === right) return 0;
   const { head, tail } = shared(left, right);
-  return 1 - (head + tail) / Math.max(left.length, right.length, 1);
+  const row = words(left);
+  const inWords = sharedWords(row, words(right)).reduce((sum, kept, index) => kept ? sum + (row[index]?.length ?? 0) : sum, 0);
+  return 1 - Math.max(head + tail, inWords) / Math.max(left.length, right.length, 1);
 }
 
 /** Pairs buffer rows with target rows at the least total difference, so one row too many does not unpair all below it. */
@@ -48,6 +73,23 @@ export interface Span { readonly from: number; readonly to: number }
 export function differentPart(row: string, other: string): Span {
   const { head, tail } = shared(row, other);
   return { from: head, to: row.length - tail };
+}
+
+/** The parts of `row` that `other` does not have: to the letter when it is one part, by whole words when there are more. */
+export function differentParts(row: string, other: string): readonly Span[] {
+  const spansOf = (mine: string, theirs: string): readonly Span[] => {
+    const parts = words(mine); const kept = sharedWords(parts, words(theirs));
+    const spans: Span[] = [];
+    let from = 0;
+    parts.forEach((word, index) => {
+      const last = spans.at(-1);
+      if (!kept[index]) { if (last?.to === from) spans[spans.length - 1] = { from: last.from, to: from + word.length }; else spans.push({ from, to: from + word.length }); }
+      from += word.length;
+    });
+    return spans;
+  };
+  const spans = spansOf(row, other);
+  return spans.length > 1 || spansOf(other, row).length > 1 ? spans : [differentPart(row, other)];
 }
 
 const rows = (numbers: readonly number[]): string => numbers.length === 1 ? `Row ${numbers[0]! + 1}` : `Rows ${numbers.map(number => number + 1).join(', ')}`;
