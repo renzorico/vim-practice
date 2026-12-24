@@ -11,6 +11,14 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
   the window too, and all of them fit from 1280x720 to 1920x950.
 - The Minotaur's counter said "Hoofprints 0/6". Like the two others it now says it is a time limit: "Time: 0 of 6 hoofprints".
 
+## 2026-12-24 · Quarry Road and Cut pars proven on the new maps
+**Who:** Opus (runs).
+
+- Both maps were trimmed today, so their old proofs no longer counted. Run again: Quarry Road par 10 (56 min) and Cut par 11
+  (7 min) both hold. No par changed.
+- The Quarry proof's own time limit was 15 minutes, below what it needs, so it could not have finished. It is 2 hours now.
+- **Agentic lesson:** a proof run that ends with an empty log proves nothing. Write the exit code into the log.
+
 ## 2026-12-24 · Every note checked for dead ends
 **Who:** Opus (design, code, tests); Codex (review).
 
