@@ -15,6 +15,8 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
 - Refusals such as "Unknown command: <CR>" are in plain words. The Keys page draws the cursor instead of writing "[x]".
 - The exercise after a stage is a page as wide as its text, in the middle of the screen. All 18 fit from 1280x720.
 - New game is first on the title menu until there is a game to continue.
+- The Copybook says "Line 1 of 10" and "Keys: 0 · shortest way: 2" instead of "Rep" and "0 of 2 keys", prints keys as they
+  are on the keyboard, and its page is wide enough for its longest rows.
 - **Agentic lesson:** reading every line of story text missed this, because the lesson text was built by a template in the
   code. Play the thing as well as reading it. A test that used `?.` on a missing menu had also been passing without testing.
 

@@ -69,7 +69,7 @@ export function HelpOverlay({ entries, newKeys, worlds, onClose, here }: HelpOve
         {group.map(entry => <div className="help-reference__entry" key={entry.key}>
           <dt><kbd>{keyLabel(entry.key)}</kbd>{newKeys.has(entry.key) && <span className="help-reference__new">new</span>}</dt>
           <dd><p>{entry.description}</p><Typed entry={entry} />
-            <div className="help-reference__example"><Example label="Before" marked={entry.example.before} /><span>→</span><Example label="After" marked={entry.example.after} /></div></dd>
+            <div className="help-reference__example">{entry.example.initial && <><Example label="At first" marked={entry.example.initial} /><span>→</span></>}<Example label="Before" marked={entry.example.before} /><span>→</span><Example label="After" marked={entry.example.after} /></div></dd>
         </div>)}
       </dl></section>;
     })}

@@ -144,7 +144,7 @@ export const AUTHORED_LESSONS: readonly AuthoredLesson[] = [
     rows: ['.......'], cursor: at(0, 2), keys: 'ma', result: { rows: ['.......'], cursor: at(0, 2) }, ground: '.' },
   { key: '`', keycaps: ['`'], description: 'Jump back to a marked place.', instruction: 'Mark this place with ma, leave with $, return with `a.',
     rows: ['.......'], cursor: at(0, 1), keys: 'ma$`a', result: { rows: ['.......'], cursor: at(0, 1) }, ground: '.' },
-  { key: "'", keycaps: ["'"], description: 'Jump back to the start of a marked row.', instruction: "Mark with ma, step down, then 'a goes to the row's start.",
+  { key: "'", keycaps: ["'"], description: 'Jump to the first text on a marked row.', instruction: "Mark with ma, step down, then 'a goes to its first text.",
     rows: ['.......', '.......'], cursor: at(0, 4), keys: "maj'a", result: { rows: ['.......', '.......'], cursor: at(0, 0) }, ground: '.' },
   { key: 'i', keycaps: ['i'], description: 'Type before the letter you stand on.', instruction: 'Type the missing d, then Esc.',
     rows: ['oor'], cursor: at(0, 0), keys: 'id<Esc>', result: { rows: ['door'], cursor: at(0, 0) }, ground: ' ', letters: true },
@@ -173,7 +173,7 @@ const REFERENCE_LESSONS: Readonly<Record<string, LessonText>> = {
   aB: text('Another way to type a{.', 'daB deletes it all, { } too.'),
   "i'": text("After d, c or y: what is between ' and '.", "di' deletes abc. The ' ' stay."),
   "a'": text("After d, c or y: the ' ' and what is between them.", "da' deletes it all."),
-  N: text('Go to the match before.', 'You searched for a. Go back to the a before.'),
+  N: text('Repeat the last search the other way.', 'You searched for a. Go back to the a before.'),
   '*': text('Jump to the next copy of the word you stand on.', 'Go to the second one.'),
   '#': text('Jump to the copy before the word you stand on.', 'Go back to the first one.'),
 };

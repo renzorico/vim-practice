@@ -75,7 +75,7 @@ main.copybook-desk {
 .drill-box span[data-filled='true'] { background: var(--ink); border-color: var(--ink); }
 
 /* A drill: the same page, with the rep's buffer written on it. */
-.copybook-page--drill { display: flex; flex-direction: column; }
+.copybook-page--drill { display: flex; flex-direction: column; max-width: 1100px; }
 .drill-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .drill-progress { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; width: 100%; font-size: 18px; color: var(--ink-muted); }
 .drill-results { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }

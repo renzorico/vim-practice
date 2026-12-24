@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { DRILL_SKILLS, effectiveBox, type DrillSkill, type SkillId } from '@escape/curriculum';
 import type { Progress } from '../play2/progress.js';
 import { content } from '../play2/content.js';
-import { BoxDots } from './DrillScreen.js';
+import { BoxDots, keyLabel } from './DrillScreen.js';
 import { focusedButton } from './focusedButton.js';
 import type { DrillProgress } from './store.js';
 import './drills.css';
@@ -87,7 +87,7 @@ export function Copybook({ skills, progress, now, onPlay, onBack }: CopybookProp
     <article className="copybook-page">
       <header className="copybook-head">
         <h1>The Copybook</h1>
-        <p>Ten lines per key. Write a line in as few keys as the margin asks, and the key stays with you.</p>
+        <p>Practise a key on ten short lines. Do them the shortest way to fill its dots.</p>
       </header>
       {skills.length === 0
         ? <p className="copybook-empty">The pages are blank. Clear The Margin, and the keys it teaches are written here.</p>
@@ -99,7 +99,7 @@ export function Copybook({ skills, progress, now, onPlay, onBack }: CopybookProp
             return <li key={skill.id}>
               {isNext && <span className="copybook-next" aria-hidden="true">next</span>}
               <button ref={index === selected ? active : undefined} aria-current={index === selected ? 'true' : undefined} onClick={() => onPlay(skill.id)}>
-                <span className="copybook-keys">{skill.keys.map(key => <kbd key={key}>{key}</kbd>)}</span>
+                <span className="copybook-keys">{skill.keys.map(key => <kbd key={key}>{keyLabel(key)}</kbd>)}</span>
                 <span className="copybook-name">{skill.name}</span>
                 <BoxDots box={boxOf(skill, progress, now)} />
                 <span className="copybook-status">{skillStatus(skill, progress, now)}</span>
