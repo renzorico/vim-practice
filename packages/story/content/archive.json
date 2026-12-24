@@ -11,7 +11,7 @@
       "steps": [
         {
           "id": "move",
-          "objective": "Move the marked shelf under the bibles.",
+          "objective": "Move the red shelf under the brown one.",
           "completeWhen": {
             "type": "flag",
             "flag": "archive.moved",
@@ -43,7 +43,7 @@
         {
           "speaker": "npc",
           "name": "Index",
-          "text": "It goes last, under the bibles. Those are the\ndark shelf at the bottom."
+          "text": "It goes last, under the brown shelf at the\nbottom."
         },
         {
           "speaker": "system",
@@ -65,7 +65,7 @@
         },
         {
           "speaker": "system",
-          "text": "Go to the empty row under the bibles and press\n`p`. `}` jumps down to the next empty row."
+          "text": "Go to the empty row under the brown shelf, press\n`p`. `}` jumps down to the next empty row."
         }
       ],
       "then": []
@@ -95,7 +95,7 @@
         {
           "speaker": "npc",
           "name": "Index",
-          "text": "Atlases, bibles, the lost shelf, and a copy to\nlend. In order, for once."
+          "text": "Blue, brown, red, and a second blue to lend.\nIn order, for once."
         }
       ],
       "then": []

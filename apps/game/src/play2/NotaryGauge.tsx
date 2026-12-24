@@ -12,7 +12,7 @@ export function NotaryGauge({ world }: { readonly world: WorldState }) {
   const count = notaryClauses(world);
   return <div className="counter-gauge" data-full={count >= CLAUSE_CAPACITY}
     role="meter" aria-label="Notary's clauses" aria-valuemin={0} aria-valuemax={CLAUSE_CAPACITY} aria-valuenow={Math.min(count, CLAUSE_CAPACITY)}>
-    <span>Clauses {count}/{CLAUSE_CAPACITY}</span>
+    <span>Time: {count} of {CLAUSE_CAPACITY} clauses</span>
     <span className="counter-gauge__slots" aria-hidden="true">{Array.from({ length: CLAUSE_CAPACITY }, (_, index) =>
       <i key={index} data-filled={index < count} />)}</span>
   </div>;

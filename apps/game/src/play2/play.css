@@ -337,7 +337,7 @@ kbd { font-family: var(--font-mono); color: var(--you); }
 
 @media (prefers-reduced-motion: reduce) { .hint-slip, .play-panel.play-card { animation: none; } }
 
-.script-panel--contract { --sheet-size: clamp(14px, 1.2vw, 18px); --paper: var(--contract-paper); --paper-secondary: var(--contract-sheet); }
+.script-panel--contract { --sheet-size: clamp(14px, min(1.2vw, 1.75vh), 18px); --paper: var(--contract-paper); --paper-secondary: var(--contract-sheet); }
 
 /* The written exercise after a stage: the same desk as a text stage, over the whole play screen. */
 .draft-sheet { position: fixed; inset: 0; z-index: 30; outline: none; }

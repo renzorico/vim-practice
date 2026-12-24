@@ -142,7 +142,7 @@ it('idle turns fill the gauge, a clause every four; signing slides one whole cla
     const before = session;
     session = keys(session, turn % 2 ? 'j' : 'k');
     expect(notaryClauses(session.world)).toBe(Math.floor(turn / CLAUSE_TURNS));
-    expect(markup(session)).toContain('Clauses ' + Math.floor(turn / CLAUSE_TURNS) + '/7');
+    expect(markup(session)).toContain('Time: ' + Math.floor(turn / CLAUSE_TURNS) + ' of 7 clauses');
     expect(counterStamp(before.world, session.world, session.lastEvents)).toEqual(turn % CLAUSE_TURNS ? null
       : { entity: 'notary', line: 0, col: 2, length: 4 });
   }

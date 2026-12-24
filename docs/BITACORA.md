@@ -10,6 +10,10 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
   ones (Shaft, Gates, Jetty, Warehouse, Customs, Counter, Stacks, Reading Room, Archive, Notary) had no dead end.
 - The five text pages opened with a list of keys as their goal. The goal is now the goal ("Make the ledger read like the
   copy beside it."); the task list under it already teaches one key at a time. The "Use:" kind of note is gone with it.
+- The two countdowns said "Ledger 0/8" and "Clauses 0/7", which does not say that the run is lost when they fill. They now
+  read "Time: 0 of 8 fakes" and "Time: 0 of 7 clauses".
+- The Archive called its shelves bibles and atlases, which nothing on the screen shows. They are the red, blue and brown
+  shelves now. The Contract page fits a 1440x900 window without a scrollbar.
 
 ## 2026-12-24 · The Last Page fits the screen
 **Who:** Opus (design, code, tests); Codex (review). Renzo: "keep working on the next stages, no stopping".
