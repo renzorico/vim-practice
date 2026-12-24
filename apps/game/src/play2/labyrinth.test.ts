@@ -156,7 +156,7 @@ it('fills six gauge slots on idle turns and narrates death at turn 12', () => {
     session = keys(session, turn % 2 ? 'k' : 'j');
     expect(session.world.turn).toBe(turn);
     expect(hoofprints(session.world)).toBe(Math.floor(turn / 2));
-    expect(markup(session)).toContain(`Hoofprints ${Math.floor(turn / 2)}/6`);
+    expect(markup(session)).toContain(`Time: ${Math.floor(turn / 2)} of 6 hoofprints`);
   }
   expect(markup(session)).toContain('data-full="true"');
   expect(dismiss(session).world.status).toBe('dead');

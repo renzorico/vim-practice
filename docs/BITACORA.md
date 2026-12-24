@@ -3,6 +3,14 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-24 · Text pages fit a small laptop window
+**Who:** Opus (design, code); Codex (review).
+
+- Every stage was looked at in a 1280x720 window. The maps were fine. Four of the five text pages (Manifest, Harbour,
+  Contract, Study) hid the end of the copy you have to match, so they scrolled. Letters and spacing now follow the height of
+  the window too, and all of them fit from 1280x720 to 1920x950.
+- The Minotaur's counter said "Hoofprints 0/6". Like the two others it now says it is a time limit: "Time: 0 of 6 hoofprints".
+
 ## 2026-12-24 · Every note checked for dead ends
 **Who:** Opus (design, code, tests); Codex (review).
 
