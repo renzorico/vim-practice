@@ -197,7 +197,7 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
 
     {drill.phase === 'finished' ? <section className="drill-summary" role="status">
       <h2>{score.passed ? 'You know this one.' : 'Not yet.'}</h2>
-      <p>{score.clean} the shortest way · {score.done} solved · {score.missed} missed. To pass, solve 8 lines, 6 of them the shortest way.</p>
+      <p>{score.clean + score.done} solved, {score.clean} of them the shortest way first time · {score.missed} missed. To pass, solve 8, with 6 the shortest way first time.</p>
       <p>Mastery: <BoxDots box={box} /></p>
       <div className="drill-actions">
         <button autoFocus onClick={advance}><kbd>Enter</kbd> {nextSkill === undefined ? 'done' : `next: ${drillSkill(nextSkill)?.name ?? nextSkill}`}</button>
