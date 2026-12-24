@@ -47,13 +47,15 @@ export function DraftSheet({ draft, suspended, onClose, onOpenHelp }: DraftSheet
       return;
     }
     askToLeave(false);
+    // As on a stage: `?` is help until the player knows it as a search.
+    if (key === '?' && resting && !commands.includes('?')) { latest.current.onOpenHelp(); return; }
     const next = draftKey(draft, last, key, commands);
     now.current = { state: next, leaving: false };
     setState(next);
     if (draftDone(draft, next)) markPractised(draft.stage);
   };
-  const latest = useRef({ press, suspended });
-  latest.current = { press, suspended };
+  const latest = useRef({ press, suspended, onOpenHelp });
+  latest.current = { press, suspended, onOpenHelp };
   useEffect(() => {
     let open = true;
     const handle = (event: KeyboardEvent): void => {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { StoryContent } from '@escape/story';
 import { keyLabel } from '../keyLabel.js';
+import { parseMarked } from '../notebook/pageModel.js';
 import type { HelpKey } from './keys.js';
 
 const SCROLL_STEP = 120;
@@ -61,18 +62,33 @@ export function HelpOverlay({ entries, newKeys, worlds, onClose, here }: HelpOve
     <label>Filter keys<input ref={input} type="search" value={query} placeholder="A key or what it does"
       onFocus={() => setFiltering(true)} onChange={event => setQuery(event.target.value)}
       onKeyDown={event => { if (event.key === 'Enter') { setFiltering(false); panel.current?.focus(); } }} /></label>
-    <p className="help-reference__hint">[x] shows the cursor. Examples may span lines. Some keys need a target or a move.</p>
+    <p className="help-reference__hint">Each example shows the text before and after. The dark letter is the cursor.</p>
     {[...worlds].sort((a, b) => b.order - a.order).map(world => {
       const group = visible.filter(entry => entry.world === world.id);
       return group.length > 0 && <section key={world.id} aria-label={world.name}><h2>{world.name}</h2><dl>
         {group.map(entry => <div className="help-reference__entry" key={entry.key}>
           <dt><kbd>{keyLabel(entry.key)}</kbd>{newKeys.has(entry.key) && <span className="help-reference__new">new</span>}</dt>
-          <dd><p>{entry.description}</p><p className="help-reference__typed">Try <kbd>{entry.example.keys.map(keyLabel).join(' ')}</kbd>{entry.example.setup.length > 0 && <> after <kbd>{entry.example.setup.map(keyLabel).join(' ')}</kbd></>}</p>
-            {entry.example.initial && <p className="help-reference__typed">Prepare from <code>{entry.example.initial}</code>, then type <kbd>{entry.example.setup.map(keyLabel).join(' ')}</kbd>.</p>}
-            <div className="help-reference__example"><pre aria-label="Before">{entry.example.before}</pre><span>→</span><pre aria-label="After">{entry.example.after}</pre></div></dd>
+          <dd><p>{entry.description}</p><Typed entry={entry} />
+            <div className="help-reference__example"><Example label="Before" marked={entry.example.before} /><span>→</span><Example label="After" marked={entry.example.after} /></div></dd>
         </div>)}
       </dl></section>;
     })}
     {visible.length === 0 && <p role="status">No learned keys match. Press Esc to clear the filter.</p>}
   </section>;
+}
+
+/** Letters run together as they are typed; a named key such as Enter stands apart. */
+const typedText = (keys: readonly string[]): string => keys.map(key => key.length > 1 ? ` ${keyLabel(key)} ` : key).join('').trim();
+
+/** What the example types, when that is more than the key itself. */
+function Typed({ entry }: { readonly entry: HelpKey }) {
+  const { keys, setup } = entry.example;
+  if (setup.length === 0 && keys.join('') === entry.key) return null;
+  return <p className="help-reference__typed">Type {setup.length > 0 && <><kbd>{typedText(setup)}</kbd> first, then </>}<kbd>{typedText(keys)}</kbd></p>;
+}
+
+function Example({ label, marked }: { readonly label: string; readonly marked: string }) {
+  const { lines, cursor } = parseMarked(marked);
+  return <pre aria-label={label}>{lines.map((line, row) => <span key={row}>{row > 0 && '\n'}{row !== cursor.line ? line
+    : <>{line.slice(0, cursor.col)}<mark>{line[cursor.col] ?? ' '}</mark>{line.slice(cursor.col + 1)}</>}</span>)}</pre>;
 }

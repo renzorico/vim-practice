@@ -1,5 +1,6 @@
 import { createEngine, type EngineState, type Key, type Position } from '@escape/engine';
 import { stages } from '../content.js';
+import { plainError } from '../plainError.js';
 import { stageCommands } from '../session.js';
 import { cellOf, standOf, type Draft, type DraftTask } from './drafts.js';
 
@@ -57,7 +58,7 @@ export function draftKey(draft: Draft, state: DraftState, key: Key, commands: re
   const next: DraftState = { ...state, engine: result.state, since: [...state.since, ...ids], used: [...state.used, ...ids],
     held: [...state.held, ...draft.tasks.flatMap(({ goal }) => goal.type === 'hold' && result.state.registers[goal.register]?.text === goal.text
       ? [`${goal.register}=${goal.text}`] : [])],
-    error: result.error?.message ?? null };
+    error: result.error && plainError(result.error) };
   const task = draft.tasks.find(item => !taskDone(draft, next, item));
   if (task?.goal.type !== 'reach' || !atRest(next.engine)) return next;
   const cell = cellOf(draft, task.goal);
