@@ -128,7 +128,8 @@ it.each(['O', 'E', 'R', 'D', 'Q', 'A'])('door %s has no story effect before repa
   expect(chosen.story.ending).toBeNull();
   expect(chosen.story.flags['last.recover']).toBeUndefined();
 });
-it.each([['an extra blank row', '4jyyp'], ['a repair undone once the page was whole', `${REPAIR}u/R<CR>`], ['a letter cut once the page was whole', `${REPAIR}x`]])(
+it.each([['an extra blank row', '4jyyp'], ['a repair undone once the page was whole', `${REPAIR}u/R<CR>`], ['a letter cut once the page was whole', `${REPAIR}x`],
+  ['damage saved', `${REPAIR}x:w<CR>`], ['damage saved and reloaded', `${REPAIR}x:w<CR>:e!<CR>`], ['an undo saved', `${REPAIR}uu:w<CR>`], ['an undo, then an edit, saved', `${REPAIR}uuux:w<CR>`]])(
   'the note leads out after %s', (_, route) => {
     const opened = start();
     let session = keys({ ...opened, story: { ...opened.story, quests: { 'last.page': { step: 0, done: false } } } }, route);

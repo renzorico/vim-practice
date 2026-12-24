@@ -50,11 +50,19 @@ function repair(world: WorldState): Guide {
   return line === CROSSED ? press('d', 'd', 'p') : toRow(line, CROSSED);
 }
 
+const isWhole = (lines: readonly string[]): boolean => lines.slice(1).join('\n') === WHOLE;
+
+/** Somebody undid a repair or edited on after the page was whole. `:e!` may hold the damage too, once it was saved; the history never lies. */
+function backToWhole(world: WorldState): Guide {
+  const { undoStack, redoStack } = world.engine;
+  if (undoStack.some(past => isWhole(past.lines))) return UNDO;
+  return redoStack.some(undone => isWhole(undone.lines)) ? press('<C-r>') : repair(world);
+}
+
 export function pageGuide(step: string, world: WorldState): Guide {
   const { line, col } = world.engine.cursor;
   if (step === 'repair') return repair(world);
-  // Whoever undid a repair or edited on: the page was saved the moment it was whole.
-  if (world.engine.lines.slice(1).join('\n') !== WHOLE) return press(':e!', '<CR>');
+  if (!isWhole(world.engine.lines)) return backToWhole(world);
   return line === RECOVER.line && col === RECOVER.col ? press(':w', '<CR>') : press('/', 'R', '<CR>');
 }
 
