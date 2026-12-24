@@ -3,6 +3,14 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-24 · Quarry Road and Cut pars proven on the new maps
+**Who:** Opus (runs).
+
+- Both maps were trimmed today, so their old proofs no longer counted. Run again: Quarry Road par 10 (56 min) and Cut par 11
+  (7 min) both hold. No par changed.
+- The Quarry proof's own time limit was 15 minutes, below what it needs, so it could not have finished. It is 2 hours now.
+- **Agentic lesson:** a proof run that ends with an empty log proves nothing. Write the exit code into the log.
+
 ## 2026-12-24 · Every note checked for dead ends
 **Who:** Opus (design, code, tests); Codex (review).
 
