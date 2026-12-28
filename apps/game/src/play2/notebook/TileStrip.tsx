@@ -11,6 +11,8 @@ import type { Lesson } from './lessons.js';
 
 const MAX_ROWS = 3;
 const SCALE = 3;
+/** Room above the first row: a figure stands taller than its tile. */
+export const HEADROOM = -FIGURE_OFFSET.y;
 const CURSOR_GOLD = '#fabd2f';
 const hex = (color: number): string => `#${color.toString(16).padStart(6, '0')}`;
 
@@ -39,6 +41,8 @@ export function TileStrip({ state, lesson, typed }: {
   const rows = state.lines.slice(firstRow, firstRow + MAX_ROWS);
   const contentWidth = Math.max(1, ...rows.map(row => row.length));
   const leftPad = Math.max(0, Math.floor((columns - contentWidth) / 2));
+  const headroom = lesson.terrain ? HEADROOM : 0;
+  const height = rows.length * tileHeight + headroom * SCALE;
   const firstCol = Math.max(0, state.cursor.col - columns + 2);
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');
@@ -47,6 +51,8 @@ export function TileStrip({ state, lesson, typed }: {
     if (!legend) return;
     ctx.setTransform(FINE_DETAIL, 0, 0, FINE_DETAIL, 0, 0);
     ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, columns * TILE_SIZE, headroom + rows.length * TILE_SIZE);
+    ctx.translate(0, headroom);
     // The field's own choice of sprites: a run of dust is one drift.
     const grid = lesson.terrain ? tileGrid(state.lines, legend) : [];
     const ground = [lesson.ground.repeat(columns)];
@@ -72,10 +78,10 @@ export function TileStrip({ state, lesson, typed }: {
       if (typed < (lesson.blotsUntil ?? Infinity) && lesson.blots.some(at => at.line === line && at.col === col)) figure('blot', px, py);
       if (isHere(line, col) && lesson.terrain) figure('player', px, py);
     });
-  }, [state, lesson, typed, firstRow, firstCol, columns, leftPad]);
-  return <div ref={container} className="notebook__strip" style={{ height: rows.length * tileHeight }}>
-    <canvas ref={canvas} width={columns * TILE_SIZE * FINE_DETAIL} height={rows.length * TILE_SIZE * FINE_DETAIL}
-      style={{ left: Math.floor((width - drawnWidth) / 2), width: drawnWidth, height: rows.length * tileHeight }}
+  }, [state, lesson, typed, firstRow, firstCol, columns, leftPad, headroom]);
+  return <div ref={container} className="notebook__strip" style={{ height }}>
+    <canvas ref={canvas} width={columns * TILE_SIZE * FINE_DETAIL} height={(headroom + rows.length * TILE_SIZE) * FINE_DETAIL}
+      style={{ left: Math.floor((width - drawnWidth) / 2), width: drawnWidth, height }}
       className="notebook__tiles" role="img" aria-label={`Tiles: ${state.lines.join(' / ')}. ${lesson.terrain ? 'Tilde' : 'The cursor'} is at row ${state.cursor.line + 1}, column ${state.cursor.col + 1}.`} />
   </div>;
 }

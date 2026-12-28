@@ -312,7 +312,7 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 /* What to do in a stone frame, and under it two slates: the text itself and what it should become. The sticky Vim gutter remains independent. */
 .script-panel { --sheet-size: clamp(16px, min(1.45vw, 2.35vh), 24px); --sheet-line: 1.6; --text: var(--paper); --text-soft: var(--paper-secondary); --bg: var(--ink); --line-strong: var(--ink-muted); --text-muted: var(--paper-edge); background: none; color: var(--ink); }
 /* The desk is as wide as its text, so a short text is not lost on a wide screen, and wide enough for its tasks on one row. */
-.script-panel:not(.drill) { --desk-width: max(960px, calc(var(--tasks) * 185px), calc(var(--sheet-size) * (var(--text-columns) * 0.6 + 10))); }
+.script-panel:not(.drill) { --desk-width: max(960px, calc(var(--tasks) * var(--task-width, 185px)), calc(var(--sheet-size) * (var(--text-columns) * 0.6 + 10))); }
 .script-panel:not(.drill) > .script-heading, .script-panel:not(.drill) > .script-columns { width: 100%; max-width: var(--desk-width); margin-inline: auto; box-sizing: border-box; }
 .script-heading { z-index: 2; margin-bottom: 20px; padding: 16px 24px 8px; background: var(--paper); box-shadow: var(--paper-frame); }
 .script-goal { margin-bottom: 16px; }
@@ -383,6 +383,10 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 /* A large screen: everything the game says grows by a third, so it keeps its place beside larger tiles. */
 @media (min-width: 1600px) and (min-height: 820px) {
   .step-rulers { font-size: 17px; }
+  .script-panel:not(.drill) { --task-width: 208px; }
+  .script-panel:not(.drill) h2 { font-size: 30px; }
+  .script-panel:not(.drill) :is(.script-tasks li, .script-how p, .script-how b, .script-target h3) { font-size: 21px; }
+  .script-panel:not(.drill) .script-count { font-size: 18px; }
   .objective-hud, .play-corners > *, .dialogue, .hint-slip, .action-toast, .play-panel.play-card > *, .play-title__menu, .world-banner__card, .notebook, .copybook-page--drill { zoom: 1.3333; }
 }
 @media (max-width: 640px) { .register-row > span:first-child { font-size: 12px; } }

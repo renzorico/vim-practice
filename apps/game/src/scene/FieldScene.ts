@@ -73,6 +73,9 @@ const WORLD_ACCENTS: Readonly<Record<WorldId, number>> = {
 };
 
 /** The puff at a wall is a small one. */
+/** The strip of nothing along the bottom of the view: its height on the screen, and the tiles in it. */
+const DANGER_SIZE = 32;
+const DANGER_TILES = 96;
 const BUMP_PUFF = 0.4;
 const HAZARD_SHADE = 0x1b2a3a;
 
@@ -1036,17 +1039,25 @@ export class FieldScene extends Phaser.Scene {
     }
   }
 
+  /** One tile of it, side by side all the way across the widest screen. */
+  private dangerTexture(sprite: 'page-smear' | 'unwrite-edge'): string {
+    return bakeFine(this, `danger:${sprite}`, () => {
+      const tile = loose(sprite)?.rects() ?? [];
+      return Array.from({ length: DANGER_TILES }, (_, index) => tile.map(rect => ({ ...rect, x: rect.x + index * TILE_SIZE }))).flat();
+    }, DANGER_TILES * TILE_SIZE, TILE_SIZE);
+  }
+
   private positionDanger(): void {
     const page = this.frame.stage.id === 'last-page';
     const active = this.frame.state.entities.some(entity => entity.def.kind === 'unwriter')
       && (!page || this.frame.events.some(event => event.type === 'rows-changed' && event.by === 'entity' && event.lineDelta < 0));
     if (!active && !this.danger) return;
-    this.danger ??= this.add.image(0, 0, this.looseTexture('unwrite-edge')).setScrollFactor(0).setDepth(3);
+    this.danger ??= this.add.image(0, 0, this.dangerTexture('unwrite-edge')).setScrollFactor(0).setDepth(3);
     const view = this.screen();
     const zoom = stageZoom(this.frame.stage, view);
-    this.danger.setTexture(this.looseTexture(page ? 'page-smear' : 'unwrite-edge'));
-    this.danger.setVisible(active).setDisplaySize(view.width / zoom, 32 / zoom)
-      .setPosition(this.scale.width / 2, (this.scale.height + view.height / zoom) / 2 - 16 / zoom);
+    this.danger.setTexture(this.dangerTexture(page ? 'page-smear' : 'unwrite-edge'));
+    this.danger.setVisible(active).setDisplaySize(Math.max(view.width, DANGER_TILES * DANGER_SIZE) / zoom, DANGER_SIZE / zoom)
+      .setPosition(this.scale.width / 2, (this.scale.height + view.height / zoom) / 2 - DANGER_SIZE / 2 / zoom);
   }
 
   private clearRowEffects(): void {

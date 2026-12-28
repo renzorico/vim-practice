@@ -275,7 +275,7 @@ it('shows the dark bottom edge while the Unwriter is present and removes it when
   } };
   const scene = new FieldScene({ ...frame, state: { ...frame.state, entities: [unwriter] } }, false);
   scene.create();
-  const edge = fake.images.find(image => shows(image, 'unwrite-edge'));
+  const edge = fake.images.find(image => image.texture === 'danger:unwrite-edge');
   expect(edge?.visible).toBe(true);
   scene.present({ ...frame, state: { ...frame.state, entities: [] } });
   expect(edge?.visible).toBe(false);
@@ -1012,7 +1012,7 @@ it('draws the Last Page as ink without Source, boxes repaired doors, and shows a
   scene.present({ ...frame, state: { ...state, turn: 3 }, events: [
     { type: 'rows-changed', fromLine: 6, toLine: 6, lineDelta: -1, by: 'entity' },
   ] });
-  expect(fake.images.some(image => shows(image, 'page-smear') && image.visible)).toBe(true);
+  expect(fake.images.some(image => image.texture === 'danger:page-smear' && image.visible)).toBe(true);
 });
 
 // Small real-engine field: input and world events remain authoritative in these regressions.
