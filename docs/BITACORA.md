@@ -3,6 +3,11 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-28 · The out-of-hearts card has whole edges
+**Who:** Renzo (asked), Opus (code).
+
+- The card still had the torn bottom edge of the old paper look, and the map showed through its notches. It now has the same ground and frame as every other box.
+
 ## 2026-12-28 · The whole game in fine pixels
 **Who:** Renzo (asked for a full pass), Opus (design, art, code, tests), Codex (review).
 
