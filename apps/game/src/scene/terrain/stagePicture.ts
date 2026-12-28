@@ -2,6 +2,8 @@ import type { Legend, Stage, WorldState } from '@escape/world';
 import { SPRITES } from '../sprites/index.js';
 import { blankEdges, tileGrid } from '../tiles.js';
 import { overhangArt, paletteColor, TALL_SPRITES } from '../sprites/tall.js';
+import { fineSurrounding, fineTile, fineTreeTop, isFineStage } from '../fine/lowlands.js';
+import { FIGURE_OFFSET, figureArt, figureFrames } from '../fine/people.js';
 import { DARK_STAGES, litSprite } from '../darkness.js';
 import { WORLD_PALETTES } from '../palette.js';
 import { groundArt, terrainArt, type PixelRect } from './art.js';
@@ -47,7 +49,8 @@ function paintArt(brush: Brush, name: string, frame: number, x: number, y: numbe
     brush.fillRect(x + col, y + line, 1, 1);
   }));
 }
-/** A still of a stage, drawn with the field's art, for screens without Phaser. `flags` light its lamps. */
+/** A still of a stage, drawn with the field's art, for screens without Phaser. `flags` light its lamps.
+ * Fine art falls on half pixels: the brush has to be scaled by a multiple of FINE_DETAIL. */
 export function paintStage(brush: Brush, stage: Stage, legend: Legend, view: PictureWindow, flags: WorldState['flags'] = {}): void {
   const { world, map: rows } = stage;
   const palette = WORLD_PALETTES[world];
@@ -73,6 +76,8 @@ export function paintStage(brush: Brush, stage: Stage, legend: Legend, view: Pic
   eachCell((line, col) => {
     const at = { line, col };
     const { x, y } = place(line, col);
+    const fine = rows[line]?.[col] === undefined ? fineSurrounding(stage.id, rows, line, col) : fineTile(stage.id, rows, line, col, legend);
+    if (fine) { paintPixels(brush, fine.art(), x, y); return; }
     if (line < 0 || line >= rows.length || col < 0 || col >= width) {
       paintPixels(brush, [fill(palette.shade), ...surroundingArt(around, world, surroundingVariant(around, line, col), 0, 1)], x, y);
       return;
@@ -104,12 +109,14 @@ export function paintStage(brush: Brush, stage: Stage, legend: Legend, view: Pic
   eachCell((line, col) => {
     const sprite = litSprite(tileAt(rows, { line, col }, legend)?.sprite ?? '', stage, flags, line, col);
     const { x, y } = place(line, col);
-    if (sprite === 'tree') paintPixels(brush, treeArt(world, treeMask(rows, line, col, legend, forest), treeVariant(line, col), true), x, y - TABLEAU_TILE / 2);
+    if (sprite === 'tree' && isFineStage(stage.id)) paintPixels(brush, fineTreeTop(line, col).art(), x, y - TABLEAU_TILE / 2);
+    else if (sprite === 'tree') paintPixels(brush, treeArt(world, treeMask(rows, line, col, legend, forest), treeVariant(line, col), true), x, y - TABLEAU_TILE / 2);
     else if (TALL_SPRITES.has(sprite)) paintPixels(brush, overhangArt(sprite), x, y - TABLEAU_TILE / 2);
   });
   const actor = (name: string, line: number, col: number): void => {
     if (line < view.line || line >= view.line + view.rows || col < view.col || col >= view.col + view.cols) return;
     const { x, y } = place(line, col);
+    if (figureFrames(name) > 0) { paintPixels(brush, figureArt(name, 0), x + FIGURE_OFFSET.x, y + FIGURE_OFFSET.y); return; }
     paintArt(brush, name, 0, x, y);
     paintPixels(brush, outlineArt(SPRITES[name], palette.ink, 0), x, y);
     if (TALL_SPRITES.has(name)) paintPixels(brush, overhangArt(name), x, y - TABLEAU_TILE / 2);

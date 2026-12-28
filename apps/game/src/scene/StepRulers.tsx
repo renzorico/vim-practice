@@ -3,7 +3,8 @@ import type { Position } from '@escape/engine';
 import { bufferSize } from './camera.js';
 import type { LabelCamera } from './FieldLabels.js';
 import { contrastRatio, TILE_SIZE, WORLD_PALETTES } from './palette.js';
-import type { WorldId } from '@escape/world';
+import type { Stage } from '@escape/world';
+import { isFineStage } from './fine/lowlands.js';
 
 /** Space between the map and its numbers, and the least between the numbers and the edge of the view. */
 const GAP = 6;
@@ -11,13 +12,17 @@ const GAP = 6;
 const STRONG_EVERY = 5;
 /** Ground this far from ink is pale: the numbers are written in ink there, and in paper elsewhere. */
 const PALE_CONTRAST = 7;
+export function isPaleGround({ id, world }: Pick<Stage, 'id' | 'world'>): boolean {
+  // Fine stages stand in a dark wood, whatever the ground of their world.
+  return !isFineStage(id) && contrastRatio(WORLD_PALETTES[world].ground, WORLD_PALETTES[world].ink) >= PALE_CONTRAST;
+}
 
 /**
  * How many steps away each row and column is, outside the map: Vim's `relativenumber`, on both axes.
  * The number is the count to type: `5j` for the row that says 5.
  */
-export function StepRulers({ world, lines, cursor, zoom, view, camera }: {
-  readonly world: WorldId; readonly lines: readonly string[]; readonly cursor: Position; readonly zoom: number;
+export function StepRulers({ pale, lines, cursor, zoom, view, camera }: {
+  readonly pale: boolean; readonly lines: readonly string[]; readonly cursor: Position; readonly zoom: number;
   readonly view: { readonly width: number; readonly height: number }; readonly camera: LabelCamera;
 }): JSX.Element | null {
   const rows = useRef<HTMLDivElement>(null);
@@ -45,7 +50,7 @@ export function StepRulers({ world, lines, cursor, zoom, view, camera }: {
     const steps = Math.abs(index - at);
     return <span key={index} data-here={steps === 0} data-strong={steps % STRONG_EVERY === 0} style={{ [size]: tile }}>{steps === 0 ? '' : steps}</span>;
   };
-  return <div className="step-rulers" data-pale={contrastRatio(WORLD_PALETTES[world].ground, WORLD_PALETTES[world].ink) >= PALE_CONTRAST} aria-hidden="true">
+  return <div className="step-rulers" data-pale={pale} aria-hidden="true">
     <div ref={rows} className="step-rulers__rows">{Array.from({ length: height }, (_, line) => mark(line, cursor.line, 'height'))}</div>
     <div ref={cols} className="step-rulers__cols">{Array.from({ length: width }, (_, col) => mark(col, cursor.col, 'width'))}</div>
   </div>;

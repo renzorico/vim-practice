@@ -28,7 +28,7 @@ const fake = vi.hoisted(() => {
     lazyMocks(base, ['setTexture'], () => vi.fn(function (this: { texture: string }, value: string) { this.texture = value; return this; }));
     return base as typeof base & Record<typeof CHAINED[number] | 'removeAll' | 'destroy' | 'setTexture', ReturnType<typeof vi.fn>>;
   };
-  return { object, images: [] as ReturnType<typeof object>[], texts: [] as ReturnType<typeof object>[],
+  return { object, frames: new Map<string, { source: object; data: { sourceSize: object }; cutWidth?: number; pivotY?: number }>(), images: [] as ReturnType<typeof object>[], texts: [] as ReturnType<typeof object>[],
     containers: [] as ReturnType<typeof object>[], killAll: vi.fn(), tween: vi.fn(),
     pixels: new Map<string, number[][]>(), colors: new Map<string, Set<number>>(), background: vi.fn(), strokeText: vi.fn(), fillText: vi.fn(), idle: vi.fn(),
     scale: { width: 900, height: 600 }, centerOn: vi.fn(), on: vi.fn(), off: vi.fn(), once: vi.fn(), textures: new Set<string>() };
@@ -37,7 +37,9 @@ import { FIND_LIGHT } from './darkness.js';
 vi.mock('phaser', () => ({ default: {
   BlendModes: { ADD: 1 },
   Scenes: { Events: { SHUTDOWN: 'shutdown' } }, Scale: { Events: { RESIZE: 'resize' } },
+  CANVAS: 1,
   Scene: class {
+    game = { renderer: { type: 2 } };
     add = {
       image: (x: number, y: number, texture: string) => {
         const result = fake.object(); result.setPosition(x, y); result.texture = texture; fake.images.push(result); return result;
@@ -58,6 +60,7 @@ vi.mock('phaser', () => ({ default: {
     },
       text: () => ({ setOrigin() { return this; }, generateTexture: (key: string) => fake.textures.add(key), destroy: vi.fn() }) };
     textures = { exists: vi.fn((key: string) => fake.textures.has(key)),
+      get: (key: string) => { const frame = fake.frames.get(key) ?? { source: {}, data: { sourceSize: {} } }; fake.frames.set(key, frame); return { get: () => frame }; },
       createCanvas: (key: string) => { fake.textures.add(key); return { context: { font: '', textAlign: '', textBaseline: '', strokeStyle: '', lineWidth: 0, fillStyle: '', strokeText: fake.strokeText, fillText: fake.fillText }, refresh: vi.fn(), setFilter: vi.fn() }; } };
     cameras = { main: { setBackgroundColor: fake.background.mockReturnThis(), setZoom() { return this; }, setRoundPixels() { return this; }, centerOn: fake.centerOn, getWorldPoint: (x: number, y: number) => ({ x, y }) } };
     tweens = { killAll: fake.killAll, add: fake.tween };
@@ -72,7 +75,7 @@ import { createEngine } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
 import { createSession } from '../play2/session.js';
 import { content } from '../play2/content.js';
-import { lastPage, lastPageLegend } from '../play2/content.js';
+import { lastPage, lastPageLegend, lowlands, lowlandsLegend } from '../play2/content.js';
 import { LAST_PAGE_COMMANDS, QUARRY_COMMANDS } from '../play2/session.js';
 import { quarry, quarryLegend, lighthouse, lighthouseLegend, cut, cutLegend, shaft, shaftLegend } from '../play2/content.js';
 
@@ -1281,12 +1284,12 @@ it('finishes squash inside the jump clock with planted feet and ghosts below the
 
 
 describe('first-minute guidance', () => {
-  it.each(['normal', 'insert', 'operator-pending'] as const)('draws the %s cursor above overhangs', mode => {
+  it.each(['normal', 'insert', 'operator-pending'] as const)('draws the %s cursor on the tile, behind whoever stands there', mode => {
     const scene = new FieldScene({ ...frame, state: { ...frame.state, engine: { ...frame.state.engine, mode } } }, false);
     scene.create();
     const cursor = fake.images.find(image => image.texture.startsWith(`guidance:${mode}:`));
     const player = fake.images.find(image => image.texture === 'field:player');
-    expect(cursor).toMatchObject({ x: player?.x, y: player?.y, depth: 4.2, visible: true });
+    expect(cursor).toMatchObject({ x: player?.x, y: player?.y, depth: 1.9, visible: true });
     const pixels = fake.pixels.get(cursor?.texture ?? '');
     expect(pixels).toEqual(mode === 'insert' ? [[0, 0, 2, 16], [2, 0, 1, 16]] : mode === 'operator-pending'
       ? [[1, 14, 14, 1], [1, 15, 14, 1]]
@@ -1509,14 +1512,14 @@ it('uses swapped object sprites for outlines without generating a second non-wat
 it('matches actor outline idle frames and avoids idle shadow writes', () => {
   const scene = new FieldScene({ ...frame, showSource: false }, false); scene.create();
   scene.update(1, 1);
-  const outline = fake.images.find(image => image.texture.includes(':player:') && image.texture.startsWith('terrain:outline:'));
+  const outline = fake.images.find(image => image.texture.includes(':blot:') && image.texture.startsWith('terrain:outline:'));
   const shadow = fake.images.find(image => image.texture === 'terrain:actor-shadow');
   expect(shadow?.depth).toBe(0.7);
   const calls = shadow?.setScale.mock.calls.length;
   scene.update(2, 1); expect(shadow?.setScale).toHaveBeenCalledTimes(calls ?? 0);
   scene.update(1000, 998);
-  const player = fake.images.find(image => image.texture.startsWith('field:player'));
-  expect(outline?.texture.endsWith(':1')).toBe(player?.texture.endsWith(':1'));
+  const blot = fake.images.find(image => image.texture.startsWith('field:blot'));
+  expect(outline?.texture.endsWith(':1')).toBe(blot?.texture.endsWith(':1'));
 });
 it('guards pre-create motion updates and wraps particles inside the camera, hiding them in source view', () => {
   const initial = { ...frame, showSource: false };
@@ -1544,7 +1547,7 @@ it('P-18 preserves the Lighthouse stone floor instead of replacing it with the L
   expect(fake.images.some(image => image.texture.startsWith('terrain:ground-tile:lowlands:'))).toBe(false);
 });
 
-it('P-18 pools 16x24 props, hides upper eight pixels in source view, and keeps markers above them', () => {
+it('P-18 pools 16x24 props, and hides upper eight pixels in source view', () => {
   const initial = { ...frame, showSource: false };
   const scene = new FieldScene(initial, false); scene.create();
   const tops = fake.images.filter(image => image.texture.startsWith('overhang:'));
@@ -1559,8 +1562,6 @@ it('P-18 pools 16x24 props, hides upper eight pixels in source view, and keeps m
   scene.present(initial);
   expect(tops.some(image => image.visible)).toBe(true);
   expect(fake.images).toHaveLength(count);
-  const cursor = fake.images.find(image => image.texture.startsWith('guidance:normal:'));
-  expect(cursor?.depth).toBeGreaterThan(2);
 });
 
 it('P-18 keeps additive light present but perfectly steady with reduced motion', () => {
@@ -1758,4 +1759,32 @@ it('thins the crown in front of whoever stands behind it, and only that one', as
   scene.present({ state: at(11, 9), stage, legend, events: [], showSource: false });
   expect(crown(8)?.alpha).toBe(1);
   expect(crown(9)?.alpha).toBeCloseTo(0.35);
+});
+
+it('draws Lowlands whole tile by whole tile in fine pixels, with nothing of the old art under or over it', () => {
+  const state = createWorldSim(createEngine()).init(lowlands, lowlandsLegend, { learnedCommands: [], flags: {} });
+  const scene = new FieldScene({ state, stage: lowlands, legend: lowlandsLegend, events: [], showSource: false }, true); scene.create();
+  const shown = fake.images.filter(image => image.visible).map(image => image.texture);
+  expect(shown.filter(texture => texture.startsWith('fine:')).length).toBeGreaterThan(lowlands.map.join('').length);
+  expect(shown.filter(texture => /^terrain:(ground|under|paper|outline)|^village:tree|^overhang:|^atmosphere:outline/.test(texture))).toEqual([]);
+  // Twice the pixels, on the same sixteen the camera, the labels and the shadows are measured in.
+  expect(fake.frames.get('fine:grass:0::0')).toMatchObject({ cutWidth: 16, data: { sourceSize: { w: 16, h: 16 } } });
+  expect(fake.frames.get('field:player')).toMatchObject({ cutWidth: 20, pivotY: 32 / 48, data: { sourceSize: { w: 20, h: 24 } } });
+});
+it('moves the water of a fine stage on the shared clock, and holds it still with reduced motion', () => {
+  const state = createWorldSim(createEngine()).init(lowlands, lowlandsLegend, { learnedCommands: [], flags: {} });
+  const scene = new FieldScene({ state, stage: lowlands, legend: lowlandsLegend, events: [], showSource: false }, false); scene.create();
+  const water = fake.images.filter(image => image.texture.startsWith('fine:water:'));
+  expect(water).toHaveLength(52);
+  const tick = fake.idle.mock.calls[0]?.[0] as { callback: () => void };
+  tick.callback(); expect(water.every(image => image.texture.endsWith(':1'))).toBe(true);
+  scene.setReducedMotion(true); expect(water.every(image => image.texture.endsWith(':0'))).toBe(true);
+});
+it('keeps every layout in screen pixels when the canvas has more of them', () => {
+  const plain = new FieldScene(frame, true); plain.create();
+  const centre = fake.centerOn.mock.calls.at(-1);
+  fake.scale.width *= 2; fake.scale.height *= 2;
+  const dense = new FieldScene(frame, true, undefined, 2); dense.create();
+  expect(dense.screen()).toEqual({ width: 900, height: 600 });
+  expect(fake.centerOn.mock.calls.at(-1)).toEqual(centre);
 });

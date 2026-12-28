@@ -3,6 +3,8 @@ import { findBuildings, intactBuildings, smokeArt, type Building } from './build
 import Phaser from 'phaser';
 import type { Position } from '@escape/engine';
 import type { FieldFrame } from '../FieldScene.js';
+import { bakeFine } from '../fine/bake.js';
+import { fineSurrounding, fineTreeTop, isFineStage } from '../fine/lowlands.js';
 import { stageZoom } from '../camera.js';
 import { darknessAlpha, FIND_LIGHT, ROCK_LIGHT, falloffPattern, FALLOFF_LEVELS } from '../darkness.js';
 import { tileAt } from './edges.js';
@@ -57,7 +59,7 @@ export class AtmosphereLayer {
   private readonly above = { line: 0, col: 0 };
   private readonly pattern = { level: 0, horizontal: 1, vertical: 1 };
 
-  constructor(private readonly scene: Phaser.Scene, private readonly actors: Phaser.GameObjects.Container) {}
+  constructor(private readonly scene: Phaser.Scene & { screen(): { readonly width: number; readonly height: number } }, private readonly actors: Phaser.GameObjects.Container) {}
 
   private texture(key: string, pixels: () => readonly PixelRect[], width = 16, height = 16): string {
     if (!this.scene.textures.exists(key)) {
@@ -83,8 +85,9 @@ export class AtmosphereLayer {
 
   sync(frame: FieldFrame, x: number, y: number): void {
     const { scene } = this;
-    const zoom = stageZoom(frame.stage, scene.scale);
-    const width = scene.scale.width / zoom; const height = scene.scale.height / zoom;
+    const view = scene.screen();
+    const zoom = stageZoom(frame.stage, view);
+    const width = view.width / zoom; const height = view.height / zoom;
     const left = Math.floor((x - width / 2) / 16); const right = Math.ceil((x + width / 2) / 16);
     const top = Math.floor((y - height / 2) / 16); const bottom = Math.ceil((y + height / 2) / 16);
     const changed = this.rows !== frame.state.engine.lines || this.stage !== frame.stage;
@@ -99,6 +102,16 @@ export class AtmosphereLayer {
         if (mapContains(this.extent, line, col)) continue;
         const at = this.exteriorAt; at.line = line; at.col = col;
         const index = exterior++;
+        const fine = fineSurrounding(frame.stage.id, frame.stage.map, line, col);
+        if (fine) {
+          const moved = fine.animated ? fineSurrounding(frame.stage.id, frame.stage.map, line, col, 1) : undefined;
+          const still = bakeFine(scene, `fine:${fine.key}`, fine.art, 16, 16);
+          const frames = moved ? [still, bakeFine(scene, `fine:${moved.key}`, moved.art, 16, 16)] as const : undefined;
+          this.place(this.exterior, index, at, frames?.[this.foamPhase === 0 ? 0 : 1] ?? still, -3).setAlpha(1);
+          const slot = this.exterior[index];
+          if (slot) slot.frames = frames;
+          continue;
+        }
         const variant = surroundingVariant(kind, at.line, at.col);
         const fade = kind === 'forest' ? forestDistance(this.extent, at.line, at.col) : kind === 'meadow' ? this.meadow[Math.max(0, Math.min(this.meadow.length - 1, at.col))] ?? 0 : 0;
         const texture = this.texture(`atmosphere:${frame.stage.world}:${kind}:${variant}:${fade}`, () => surroundingArt(kind, frame.stage.world, variant, 0, fade));
@@ -117,7 +130,7 @@ export class AtmosphereLayer {
       this.trim(this.exterior, exterior);
       this.viewLeft = left; this.viewRight = right; this.viewTop = top; this.viewBottom = bottom;
       this.viewWidth = width; this.viewHeight = height;
-      this.syncVignette(frame, zoom);
+      this.syncVignette(frame);
     }
     const lightingChanged = changed || this.entities !== frame.state.entities || this.flags !== frame.state.flags || this.source !== frame.showSource
       || this.sight !== frame.darkness || Boolean(frame.darkness && (this.cursor?.line !== frame.state.engine.cursor.line || this.cursor?.col !== frame.state.engine.cursor.col));
@@ -140,7 +153,7 @@ export class AtmosphereLayer {
     }
   }
 
-  private syncVignette(frame: FieldFrame, zoom: number): void {
+  private syncVignette(frame: FieldFrame): void {
     const world = frame.stage.world;
     if (world === 'last-page') { this.vignette?.setVisible(false); return; }
     this.vignette?.setVisible(true);
@@ -155,7 +168,7 @@ export class AtmosphereLayer {
     }, 64, 64);
     this.vignette ??= this.scene.add.image(0, 0, key).setScrollFactor(0).setDepth(2.6);
     this.vignette.setTexture(key).setPosition(this.scene.scale.width / 2, this.scene.scale.height / 2)
-      .setDisplaySize(this.scene.scale.width / zoom, this.scene.scale.height / zoom);
+      .setDisplaySize(this.viewWidth, this.viewHeight);
   }
 
   private placeTop(frame: FieldFrame, sprite: string, at: Position, index: number): void {
@@ -163,7 +176,8 @@ export class AtmosphereLayer {
     const tree = sprite === 'tree';
     const mask = tree ? treeMask(frame.state.engine.lines, line, col, frame.legend, surroundingFor(frame.stage.world, frame.stage.id) === 'forest') : 0;
     const variant = treeVariant(line, col);
-    const texture = tree ? this.texture(`overhang:tree:${frame.stage.world}:${mask}:${variant}`,
+    const crown = tree && isFineStage(frame.stage.id) ? fineTreeTop(line, col) : undefined;
+    const texture = crown ? bakeFine(this.scene, `fine:${crown.key}`, crown.art, 16, 8) : tree ? this.texture(`overhang:tree:${frame.stage.world}:${mask}:${variant}`,
       () => treeArt(frame.stage.world, mask, variant, true), 16, 8)
       : this.texture(`overhang:${sprite}`, () => overhangArt(sprite), 16, 8);
     this.above.line = line - 1; this.above.col = col;
@@ -207,7 +221,7 @@ export class AtmosphereLayer {
         if (!mapContains(this.extent, line, col - 1)) mask |= 8;
       }
       // Trees draw their own outline; a straight line through their crowns would cut them.
-      if (mask && frame.stage.world !== 'last-page' && sprite !== 'tree') {
+      if (mask && frame.stage.world !== 'last-page' && sprite !== 'tree' && !isFineStage(frame.stage.id)) {
         const texture = this.texture(`atmosphere:outline:${mask}`, () => {
           const pixels: PixelRect[] = [];
           if (mask & 1) pixels.push({ x: 0, y: 0, width: 16, height: 2, color: 0x11151e, alpha: 1 });

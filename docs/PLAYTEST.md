@@ -6,7 +6,7 @@ Goal: marketable as soon as possible. Findings in the order they were found.
 |---|---|---|
 | 1 | No settings, reset or way to the main page from a stage | Done: `:menu` and its button |
 | 2 | Title page looks old; the order of its options seems random | Pass 2 |
-| 3 | Graphics quality too low, characters unclear and too pixelated | Pass 3, needs an art direction |
+| 3 | Graphics quality too low, characters unclear and too pixelated | Pass 3: fine pixels chosen; Tilde and Lowlands done, the other stages to follow |
 | 4 | The Copybook does not say what it is for; the menus look AI-made | Pass 2 |
 | 5 | The Keys page explanations are not clear | Pass 2 |
 | 6 | The intro works: it feels real and the story draws you in | Keep |
@@ -15,7 +15,7 @@ Goal: marketable as soon as possible. Findings in the order they were found.
 | 9 | Practice: key counter and shortest way unclear; target box too subtle | Done |
 | 10 | The clear window looks unorganised | Done |
 | 11 | "Start again" in the practice needs a key | Done: Backspace on paper, `r` in the replay |
-| 12 | Lowlands: stones or clouds? No visible reason for `w` and `e`; ladders look random | Pass 3 |
+| 12 | Lowlands: stones or clouds? No visible reason for `w` and `e`; ladders look random | Done: slabs over a drop, ladders from slab to slab |
 | 13 | Lowlands clear window: stars too complicated | Done: details behind `d` |
 | 14 | Lighthouse: too much explanation before playing; no visible reason to jump; empty space | Pass 3 (map drawn larger on large screens already) |
 

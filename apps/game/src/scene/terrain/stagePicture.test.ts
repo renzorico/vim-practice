@@ -3,6 +3,7 @@ import { stages } from '../../play2/content.js';
 import { createEngine } from '@escape/engine';
 import { createWorldSim } from '@escape/world';
 import { litSprite } from '../darkness.js';
+import { FINE_DETAIL } from '../fine/grid.js';
 import { paintStage, pictureWindow, sceneWindow, stageNow } from './stagePicture.js';
 
 const ROWS = 9;
@@ -16,12 +17,16 @@ it.each(stages.filter(item => item.stage.type !== 'text').map(item => [item.stag
     else expect(Math.abs(-view.col - (view.col + COLS - width))).toBeLessThanOrEqual(1);
     expect(stage.start.line).toBeGreaterThanOrEqual(view.line); expect(stage.start.line).toBeLessThan(view.line + ROWS);
     expect(stage.start.col).toBeGreaterThanOrEqual(view.col); expect(stage.start.col).toBeLessThan(view.col + COLS);
-    const covered = new Uint8Array(ROWS * 16 * COLS * 16);
+    // The canvas is scaled, so that a fine pixel is a whole one.
+    const height = ROWS * 16 * FINE_DETAIL; const across = COLS * 16 * FINE_DETAIL;
+    const covered = new Uint8Array(height * across);
     const brush = { fillStyle: '' as string | CanvasGradient | CanvasPattern, globalAlpha: 1,
-      fillRect(x: number, y: number, width: number, height: number): void {
+      fillRect(...rect: number[]): void {
+        const [x = 0, y = 0, wide = 0, tall = 0] = rect.map(value => value * FINE_DETAIL);
+        expect([x, y, wide, tall].every(Number.isInteger)).toBe(true);
         expect(String(this.fillStyle)).toMatch(/^#[0-9a-f]{6}$/);
-        for (let row = Math.max(0, y); row < Math.min(ROWS * 16, y + height); row++) {
-          for (let col = Math.max(0, x); col < Math.min(COLS * 16, x + width); col++) covered[row * COLS * 16 + col] = 1;
+        for (let row = Math.max(0, y); row < Math.min(height, y + tall); row++) {
+          for (let col = Math.max(0, x); col < Math.min(across, x + wide); col++) covered[row * across + col] = 1;
         }
       } };
     const colors = new Set<string>();

@@ -34,6 +34,10 @@ import {
 } from './animate.js';
 import { BACKGROUND, BUFFER_NAME, edgeColor, spriteColor, TILE_SCALE, TILE_SIZE } from './palette.js';
 import { blankEdges, tileGrid } from './tiles.js';
+import { bakeFine } from './fine/bake.js';
+import { FINE_DETAIL } from './fine/grid.js';
+import { fineTile, isFineStage, type FineTile } from './fine/lowlands.js';
+import { FIGURE_HEIGHT, FIGURE_ORIGIN_Y, FIGURE_WIDTH, figureArt, figureFrames } from './fine/people.js';
 import { bufferSize, cameraTarget, stageZoom, viewInsets } from './camera.js';
 
 /** Letters are drawn this many times finer than tiles, so the buffer reads as text at any zoom. */
@@ -69,6 +73,8 @@ const center = (cell: number): number => cell * TILE_SIZE + TILE_SIZE / 2;
 const PILE_OFFSET_PX = 3;
 const GUIDANCE_PERIOD_MS = 1000;
 const CURSOR_ON_MS = 600;
+/** Behind the actors: Tilde stands taller than her tile, and the box would cross her face. */
+const CURSOR_DEPTH = 1.9;
 const ARROW_OUTLINE = 0x20252b;
 const OBJECTIVE_BOB_PX = 2;
 // Match the field art: scarf gold, canopy sky, port copper, library gilt, cave crystal, page ink.
@@ -124,6 +130,8 @@ export class FieldScene extends Phaser.Scene {
   private cells = new Map<string, {
     char: string; sprite: string; tile: Phaser.GameObjects.Image; glyph: Phaser.GameObjects.Image;
     line: number; variant: number; glyphKey: string; textureKey: string;
+    /** Both pictures of a fine tile that moves. */
+    frames?: readonly [string, string] | undefined;
   }>();
   private unwriting: { image: Phaser.GameObjects.Image; col: number; columns: number }[] = [];
   private dust: Phaser.GameObjects.Image[] = [];
@@ -169,8 +177,11 @@ export class FieldScene extends Phaser.Scene {
   private previousState: WorldState | undefined;
   private previousEvents: readonly WorldEvent[] | undefined;
 
-  /** `onCamera` follows every camera move, in world pixels: the labels over the canvas move with it. */
-  constructor(frame: FieldFrame, reducedMotion: boolean, private readonly onCamera?: (x: number, y: number) => void) {
+  /**
+   * `onCamera` follows every camera move, in world pixels: the labels over the canvas move with it.
+   * `density` is how many canvas pixels there are for each screen pixel.
+   */
+  constructor(frame: FieldFrame, reducedMotion: boolean, private readonly onCamera?: (x: number, y: number) => void, readonly density = 1) {
     super({ key: 'field' });
     this.frame = frame;
     this.reducedMotion = reducedMotion;
@@ -184,7 +195,8 @@ export class FieldScene extends Phaser.Scene {
       this.syncGateMarks();
       for (const overlay of this.terrainImages) if (overlay.animated) overlay.image.setTexture(overlay.frames[this.idleFrame === 0 ? 0 : 1]);
       for (const cell of this.cells.values()) {
-        if ((cell.sprite === 'port-water' || cell.sprite === 'water' || cell.sprite === 'river' || cell.sprite === 'chasm' || cell.sprite === 'fake')) cell.tile.setTexture(this.texture(cell.sprite, this.idleFrame));
+        if (cell.frames) cell.tile.setTexture(cell.frames[this.idleFrame === 0 ? 0 : 1]);
+        else if ((cell.sprite === 'port-water' || cell.sprite === 'water' || cell.sprite === 'river' || cell.sprite === 'chasm' || cell.sprite === 'fake')) cell.tile.setTexture(this.texture(cell.sprite, this.idleFrame));
       }
     } });
     this.tiles = this.add.container(0, 0);
@@ -199,7 +211,7 @@ export class FieldScene extends Phaser.Scene {
     this.label = this.add.text(8, 8, '', {
       fontFamily: LABEL_FONT, fontSize: '15px', color: '#ffe8b2', backgroundColor: BACKGROUND,
     }).setScrollFactor(0).setDepth(3);
-    this.cameras.main.setZoom(TILE_SCALE).setRoundPixels(true);
+    this.cameras.main.setZoom(TILE_SCALE * this.density).setRoundPixels(true);
     this.scale.on(Phaser.Scale.Events.RESIZE, this.resizeView, this);
     this.ready = true;
     // Warm finite animation shapes once; walking never creates a player texture.
@@ -250,7 +262,7 @@ export class FieldScene extends Phaser.Scene {
       this.finish();
       this.actorFrames.clear();
       if (this.ready) this.syncActors();
-      for (const cell of this.cells.values()) if ((cell.sprite === 'port-water' || cell.sprite === 'water' || cell.sprite === 'river' || cell.sprite === 'chasm' || cell.sprite === 'fake')) cell.tile.setTexture(this.texture(cell.sprite));
+      for (const cell of this.cells.values()) if (cell.frames) cell.tile.setTexture(cell.frames[0]); else if ((cell.sprite === 'port-water' || cell.sprite === 'water' || cell.sprite === 'river' || cell.sprite === 'chasm' || cell.sprite === 'fake')) cell.tile.setTexture(this.texture(cell.sprite));
     }
   }
 
@@ -474,7 +486,7 @@ export class FieldScene extends Phaser.Scene {
     const { stage, state } = this.frame;
     const mode = state.engine.mode;
     const texture = this.guidanceTexture(mode);
-    if (!this.cursorMark) this.cursorMark = this.add.image(0, 0, texture).setDepth(4.2);
+    if (!this.cursorMark) this.cursorMark = this.add.image(0, 0, texture).setDepth(CURSOR_DEPTH);
     else if (this.cursorTexture !== texture) this.cursorMark.setTexture(texture);
     this.cursorTexture = texture;
     this.cursorMark.setPosition(this.player.x, this.player.y)
@@ -700,11 +712,18 @@ export class FieldScene extends Phaser.Scene {
     }
   }
 
+  /** The canvas in screen pixels: the size every layout rule is written for. */
+  screen(): { readonly width: number; readonly height: number } {
+    return { width: this.scale.width / this.density, height: this.scale.height / this.density };
+  }
+
   private positionLabel(): void {
-    const zoom = stageZoom(this.frame.stage, this.scale);
+    const view = this.screen();
+    const zoom = stageZoom(this.frame.stage, view);
+    // Things fixed to the view are placed around the middle of the canvas, in its own pixels.
     this.label?.setScale(1 / zoom).setPosition(
-      (this.scale.width - this.scale.width / zoom) / 2 + 8 / zoom,
-      (this.scale.height - this.scale.height / zoom) / 2 + 8 / zoom,
+      (this.scale.width - view.width / zoom) / 2 + 8 / zoom,
+      (this.scale.height - view.height / zoom) / 2 + 8 / zoom,
     );
   }
 
@@ -720,12 +739,13 @@ export class FieldScene extends Phaser.Scene {
    */
   private positionCamera(cell: { readonly line: number; readonly col: number } = this.frame.state.engine.cursor): void {
     if (!this.player) return;
-    const zoom = stageZoom(this.frame.stage, this.scale);
-    this.cameras.main.setZoom(zoom);
+    const view = this.screen();
+    const zoom = stageZoom(this.frame.stage, view);
+    this.cameras.main.setZoom(zoom * this.density);
     // A castle keeps its keeper in view when the player and the keeper fit on one screen.
     const keeper = this.frame.stage.type === 'castle'
       ? this.frame.state.entities.find(entity => entity.def.kind === 'keeper')?.at : undefined;
-    const target = cameraTarget(bufferSize(this.frame.state.engine.lines), this.scale, cell, zoom, this.scrollOffset, keeper, viewInsets(this.scale, this.frame.stage));
+    const target = cameraTarget(bufferSize(this.frame.state.engine.lines), view, cell, zoom, this.scrollOffset, keeper, viewInsets(view, this.frame.stage));
     this.cameraY = target.y;
     this.cameraX = target.x;
     this.cameras.main.centerOn(target.x, target.y);
@@ -797,7 +817,10 @@ export class FieldScene extends Phaser.Scene {
       const building = !this.frame.showSource ? buildingAt(this.buildings, line, col) : undefined;
       const mask = sprite === 'tree' ? treeMask(this.frame.state.engine.lines, line, col, this.frame.legend, surroundingFor(this.frame.stage.world, this.frame.stage.id) === 'forest') : 0;
       const crown = treeVariant(line, col);
-      const texture = building ? this.pixelTexture(`village:house:${building.width}:${building.height}:${building.roof}:${line - building.line}:${col - building.col}`,
+      const fine = fineTile(this.frame.stage.id, this.frame.state.engine.lines, line, col, this.frame.legend);
+      const frames = fine?.animated ? this.fineFrames(line, col) : undefined;
+      const texture = fine ? frames?.[this.reducedMotion || this.idleFrame === 0 ? 0 : 1] ?? this.fineTexture(fine)
+        : building ? this.pixelTexture(`village:house:${building.width}:${building.height}:${building.roof}:${line - building.line}:${col - building.col}`,
         () => buildingArt(building, line - building.line, col - building.col))
         : sprite === 'tree' && !this.frame.showSource ? this.pixelTexture(`village:tree:${this.frame.stage.world}:${mask}:${crown}`,
           () => treeArt(this.frame.stage.world, mask, crown))
@@ -813,6 +836,7 @@ export class FieldScene extends Phaser.Scene {
         if (cell.glyphKey !== glyphKey) { cell.glyph.setTexture(this.glyphTexture(glyphChar, door)); cell.glyphKey = glyphKey; }
         cell.glyph.setVisible(char !== '');
         cell.variant = variant;
+        cell.frames = frames;
         cell.sprite = sprite;
         cell.char = char;
       } else {
@@ -821,7 +845,7 @@ export class FieldScene extends Phaser.Scene {
         this.tiles?.add(tile);
         glyph.setVisible(char !== '');
         this.source?.add(glyph);
-        this.cells.set(key, { char, sprite, tile, glyph, line, variant, textureKey: texture, glyphKey: `${glyphChar}:${door ? 1 : 0}` });
+        this.cells.set(key, { char, sprite, tile, glyph, line, variant, textureKey: texture, glyphKey: `${glyphChar}:${door ? 1 : 0}`, frames });
       }
     }));
     for (const [key, cell] of this.cells) {
@@ -830,6 +854,16 @@ export class FieldScene extends Phaser.Scene {
       cell.glyph.destroy();
       this.cells.delete(key);
     }
+  }
+
+  private fineTexture(tile: FineTile): string {
+    return bakeFine(this, `fine:${tile.key}`, tile.art, TILE_SIZE, TILE_SIZE);
+  }
+
+  private fineFrames(line: number, col: number): readonly [string, string] | undefined {
+    const { stage, state, legend } = this.frame;
+    const [first, second] = [0, 1].map(phase => fineTile(stage.id, state.engine.lines, line, col, legend, phase));
+    return first && second ? [this.fineTexture(first), this.fineTexture(second)] : undefined;
   }
 
   /** Cached pixel textures and reusable image slots; only buffer/legend/world changes rebuild edges. */
@@ -896,6 +930,8 @@ export class FieldScene extends Phaser.Scene {
     this.terrainRows = state.engine.lines; this.terrainLegend = legend; this.terrainWorld = stage.world;
     this.terrainImages = [];
     let under = 0;
+    // A fine tile is the whole picture of its cell: no ground under it, no edges over it.
+    const fine = isFineStage(stage.id);
     const width = Math.max(legend.emptyRow === undefined ? 0 : 1, bufferSize(state.engine.lines).width);
     for (let line = 0; line < state.engine.lines.length; line++) for (let col = 0; col < width; col++) {
       const key = `${line}:${col}`;
@@ -904,7 +940,7 @@ export class FieldScene extends Phaser.Scene {
       this.terrainAt.line = line; this.terrainAt.col = col;
       const cell = this.cells.get(key);
       const tile = tileAt(state.engine.lines, at, legend);
-      if (terrainGroup(tile) === 'object') this.placeUnder(under++, at, groundVariant(line, col));
+      if (!fine && terrainGroup(tile) === 'object') this.placeUnder(under++, at, groundVariant(line, col));
       previous.delete(key);
       if (!slot || dirty.has(line)) {
         const edges = edgesFor(state.engine.lines, at, legend);
@@ -912,11 +948,11 @@ export class FieldScene extends Phaser.Scene {
         const sprite = cell?.sprite ?? '';
         const banks = sprite === 'chasm' ? chasmBanks(state.engine.lines, at, legend) : undefined;
         const base = `terrain:${banks ? `chasm-${banks.join(',')}:` : ''}${edges.group === 'object' ? sprite : ''}:${stage.world}:${edges.group}:${edges.mask}:${edges.shore}:${Number(edges.cast)}:${Number(edges.posts)}:${variant}`;
-        const custom = !this.frame.showSource && (sprite === 'tree' || sprite === 'shelf-empty' || sprite === 'reading-bare' || sprite === 'boards-bare' || sprite === 'aisle-bare' || sprite === 'vault-bare' || sprite === 'glade-bare' || buildingAt(this.buildings, line, col) !== undefined);
+        const custom = fine || !this.frame.showSource && (sprite === 'tree' || sprite === 'shelf-empty' || sprite === 'reading-bare' || sprite === 'boards-bare' || sprite === 'aisle-bare' || sprite === 'vault-bare' || sprite === 'glade-bare' || buildingAt(this.buildings, line, col) !== undefined);
         const art = (phase: number): readonly PixelRect[] => custom ? [] : [...(banks ? chasmArt(banks) : []), ...terrainArt(edges, stage.world, variant, false, phase, sprite === 'chasm'),
           ...(edges.group === 'object' ? outlineArt(SPRITES[sprite], WORLD_PALETTES[stage.world].ink, phase) : [])];
         const first = this.pixelTexture(custom ? 'village:clear' : `${base}:0`, () => art(0));
-        const animated = edges.group === 'water';
+        const animated = !custom && edges.group === 'water';
         const second = animated ? this.pixelTexture(`${base}:1`, () => art(1)) : first;
         const frames: readonly [string, string] = [first, second];
         if (!slot) slot = { image: this.add.image(center(col), center(line), first).setDepth(0.3), at: { line, col }, frames, animated };
@@ -974,14 +1010,15 @@ export class FieldScene extends Phaser.Scene {
     const texture = frames?.[(this.actorFrames.get(id) ?? 0) % frames.length];
     if (!texture) { this.outlineImages[index]?.setVisible(false); return; }
     let image = this.outlineImages[index];
-    if (!image) { image = this.add.image(0, 0, texture).setDepth(1.8); this.outlineImages.push(image); }
+    if (!image) { image = this.add.image(0, 0, texture).setDepth(1.8); this.outlineImages[index] = image; }
     image.setTexture(texture).setPosition(actor.x, actor.y).setAlpha(actor.alpha).setVisible(actor.visible)
       .setFlipX(actor.flipX).setScale(actor.scaleX, actor.scaleY);
   }
 
   private prepareOutline(id: string, sprite: string): void {
     const world = this.frame.stage.world;
-    const keys = (SPRITES[sprite]?.frames ?? []).map((_, phase) =>
+    // A figure in fine pixels has its ink line drawn in.
+    const keys = figureFrames(sprite) > 0 ? [] : (SPRITES[sprite]?.frames ?? []).map((_, phase) =>
       this.pixelTexture(`terrain:outline:${world}:${sprite}:${phase}`, () => outlineArt(SPRITES[sprite], WORLD_PALETTES[world].ink, phase)));
     this.outlineKeys.set(id, keys);
   }
@@ -1031,9 +1068,10 @@ export class FieldScene extends Phaser.Scene {
     if (count === 0 && this.ambientHidden) return;
     this.ambientHidden = count === 0;
     if (count > 0) this.ambientElapsed += delta;
-    const zoom = stageZoom(this.frame.stage, this.scale);
-    this.ambientWidth = this.scale.width / zoom;
-    this.ambientHeight = this.scale.height / zoom;
+    const view = this.screen();
+    const zoom = stageZoom(this.frame.stage, view);
+    this.ambientWidth = view.width / zoom;
+    this.ambientHeight = view.height / zoom;
     for (let index = 0; index < PARTICLE_CAP; index++) {
       let image = this.ambientImages[index];
       if (!image && index < count) {
@@ -1076,6 +1114,7 @@ export class FieldScene extends Phaser.Scene {
     const pixels = art?.frames[frame % art.frames.length];
     const variant = pixels ? frame % (art?.frames.length ?? 1) : 0;
     const key = `field:${sprite}${variant === 0 ? '' : `:${variant}`}`;
+    if (figureFrames(sprite) > 0) return bakeFine(this, key, () => figureArt(sprite, variant), FIGURE_WIDTH / FINE_DETAIL, FIGURE_HEIGHT / FINE_DETAIL, FIGURE_ORIGIN_Y);
     if (!this.textures.exists(key)) {
       const graphics = this.make.graphics({ x: 0, y: 0 });
       if (art && pixels) {
@@ -1237,10 +1276,11 @@ export class FieldScene extends Phaser.Scene {
       && (!page || this.frame.events.some(event => event.type === 'rows-changed' && event.by === 'entity' && event.lineDelta < 0));
     if (!active && !this.danger) return;
     this.danger ??= this.add.image(0, 0, this.texture('unwrite-edge')).setScrollFactor(0).setDepth(3);
-    const zoom = stageZoom(this.frame.stage, this.scale);
+    const view = this.screen();
+    const zoom = stageZoom(this.frame.stage, view);
     this.danger.setTexture(this.texture(page ? 'page-smear' : 'unwrite-edge'));
-    this.danger.setVisible(active).setDisplaySize(this.scale.width / zoom, 32 / zoom)
-      .setPosition(this.scale.width / 2, (this.scale.height + this.scale.height / zoom) / 2 - 16 / zoom);
+    this.danger.setVisible(active).setDisplaySize(view.width / zoom, 32 / zoom)
+      .setPosition(this.scale.width / 2, (this.scale.height + view.height / zoom) / 2 - 16 / zoom);
   }
 
   private clearRowEffects(): void {
@@ -1305,7 +1345,7 @@ export class FieldScene extends Phaser.Scene {
       }
       if (this.transfer?.type === 'yank') {
         const target = this.frame.registerTarget;
-        const destination = target ? this.cameras.main.getWorldPoint(target.x, target.y) : undefined;
+        const destination = target ? this.cameras.main.getWorldPoint(target.x * this.density, target.y * this.density) : undefined;
         for (const cell of this.cargo) {
           const progress = Math.max(0, (clock.value - 0.35) / 0.65);
           cell.image.setTintFill(0xffe8b2).setAlpha(1 - progress);
