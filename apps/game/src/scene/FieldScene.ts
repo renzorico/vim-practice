@@ -1,18 +1,11 @@
 import { movementFacing, playerFrame, isPerson, npcFacing, personIdleFrame, type Facing } from './characters.js';
-import { treeArt, treeMask, treeVariant } from './terrain/forest.js';
 import { stairsAt } from './terrain/stairs.js';
-import { surroundingFor } from './terrain/atmosphere.js';
-import { chasmArt, chasmBanks } from './terrain/chasm.js';
 import { AtmosphereLayer } from './terrain/AtmosphereLayer.js';
-import { replacesGround, substrate, surface } from './terrain/surfaces.js';
-import { outlineArt } from './terrain/outline.js';
-import { changedTerrainRows, edgesFor, terrainGroup, tileAt } from './terrain/edges.js';
-import { groundArt, terrainArt, shadowArt, type PixelRect } from './terrain/art.js';
-import { decorationAt, groundVariant, particleCount, particleInside, particleX, particleY, shadowScale, PARTICLE_CAP } from './terrain/life.js';
-import { WORLD_PALETTES } from './palette.js';
+import type { PixelRect } from './terrain/art.js';
+import { particleCount, particleInside, particleX, particleY, shadowScale, PARTICLE_CAP } from './terrain/life.js';
 import { rangePreview } from '../play2/showcmd.js';
 import type { LandingMarker } from '../play2/feedback.js';
-import { drawnAlpha, litSprite, stageLights, DARK_STAGES, type Darkness } from './darkness.js';
+import { drawnAlpha, entitySprite, litSprite, stageLights, DARK_STAGES, type Darkness } from './darkness.js';
 import { archiveRows, archiveRowPose, type ArchiveRows } from './archiveRows.js';
 import { counterStamp, type CounterStamp } from './counterStamp.js';
 import { warehouseTransfer, type WarehouseTransfer } from './warehouseTransfer.js';
@@ -22,18 +15,18 @@ import { createEngine } from '@escape/engine';
 import type { Position } from '@escape/engine';
 import type { Area, Legend, Stage, WorldEvent, WorldId, WorldState } from '@escape/world';
 import { unwritingAlpha, unwritingPlan } from './unwrite.js';
-import { paletteColor } from './sprites/tall.js';
-import { SPRITES } from './sprites/index.js';
 import {
   rowAnimationStart, animationSteps, PLAYBACK_BUDGET_MS, LANDING_DURATION_MS,
   actorIdleFrame, bumpDirection, bumpLean, carryPosition, cellsBetween, walkDuration,
   jumpHeight, motionProgress, walkBob, type AnimationStep,
 } from './animate.js';
-import { BACKGROUND, BUFFER_NAME, edgeColor, spriteColor, TILE_SCALE, TILE_SIZE } from './palette.js';
-import { blankEdges, tileGrid } from './tiles.js';
+import { BACKGROUND, BUFFER_NAME, MOTES, PAGE, TILE_SCALE, TILE_SIZE } from './palette.js';
+import { tileGrid } from './tiles.js';
 import { bakeFine } from './fine/bake.js';
 import { FINE_DETAIL } from './fine/grid.js';
-import { fineTile, isFineStage, type FineTile } from './fine/stages.js';
+import { footShade, markArt } from './fine/marks.js';
+import { fineTile, type FineTile } from './fine/stages.js';
+import { loose } from './fine/tiles.js';
 import { FIGURE_HEIGHT, FIGURE_ORIGIN_Y, FIGURE_WIDTH, figureArt, figureFrames } from './fine/people.js';
 import { bufferSize, cameraTarget, stageZoom, viewInsets } from './camera.js';
 
@@ -72,7 +65,6 @@ const GUIDANCE_PERIOD_MS = 1000;
 const CURSOR_ON_MS = 600;
 /** Behind the actors: Tilde stands taller than her tile, and the box would cross her face. */
 const CURSOR_DEPTH = 1.9;
-const ARROW_OUTLINE = 0x20252b;
 const OBJECTIVE_BOB_PX = 2;
 // Match the field art: scarf gold, canopy sky, port copper, library gilt, cave crystal, page ink.
 const WORLD_ACCENTS: Readonly<Record<WorldId, number>> = {
@@ -80,6 +72,8 @@ const WORLD_ACCENTS: Readonly<Record<WorldId, number>> = {
   'copper-port': 0xd39b69, library: 0xd3ae58, 'echo-caves': 0xac79e5, 'last-page': 0x292c2a,
 };
 
+/** The puff at a wall is a small one. */
+const BUMP_PUFF = 0.4;
 const HAZARD_SHADE = 0x1b2a3a;
 
 const DUST_DURATION_MS = 60;
@@ -93,19 +87,9 @@ const FIXED_GROUND: Readonly<Record<string, ReadonlySet<string>>> = {
 export class FieldScene extends Phaser.Scene {
   private frame: FieldFrame;
   private atmosphere?: AtmosphereLayer;
-  private terrainImages: { image: Phaser.GameObjects.Image; frames: readonly [string, string]; animated: boolean; at: Position }[] = [];
-  private underImages: { image: Phaser.GameObjects.Image; at: { line: number; col: number } }[] = [];
-  private terrainRows: readonly string[] | undefined;
-  private terrainLegend: Legend | undefined;
-  private terrainWorld: WorldId | undefined;
-  private outlineImages: Phaser.GameObjects.Image[] = [];
-  private outlineKeys = new Map<string, readonly string[]>();
   private actorImages: { id: string; sprite: string; image: Phaser.GameObjects.Image }[] = [];
   private hiddenTerrainRows = new Set<number>();
-  private terrainSprites = new Map<string, string>();
   private ambientHidden = false;
-  private underCount = 0;
-  private readonly terrainAt = { line: 0, col: 0 };
   private guidanceDirty = true;
   private shadowImages: Phaser.GameObjects.Image[] = [];
   private ambientImages: Phaser.GameObjects.Image[] = [];
@@ -126,8 +110,8 @@ export class FieldScene extends Phaser.Scene {
   private pileOffsets = new Map<string, number>();
   private cells = new Map<string, {
     char: string; sprite: string; tile: Phaser.GameObjects.Image; glyph: Phaser.GameObjects.Image;
-    line: number; variant: number; glyphKey: string; textureKey: string;
-    /** Both pictures of a fine tile that moves. */
+    line: number; glyphKey: string; textureKey: string;
+    /** Both pictures of a tile that moves. */
     frames?: readonly [string, string] | undefined;
   }>();
   private unwriting: { image: Phaser.GameObjects.Image; col: number; columns: number }[] = [];
@@ -181,16 +165,11 @@ export class FieldScene extends Phaser.Scene {
   }
 
   create(): void {
-    for (const [name, art] of Object.entries(SPRITES)) art.frames.forEach((_, frame) => this.texture(name, frame));
     this.time.addEvent({ delay: 900, loop: true, callback: () => {
       if (this.reducedMotion) return;
       this.idleFrame = (this.idleFrame + 1) % 2;
       this.syncGateMarks();
-      for (const overlay of this.terrainImages) if (overlay.animated) overlay.image.setTexture(overlay.frames[this.idleFrame === 0 ? 0 : 1]);
-      for (const cell of this.cells.values()) {
-        if (cell.frames) cell.tile.setTexture(cell.frames[this.idleFrame === 0 ? 0 : 1]);
-        else if ((cell.sprite === 'port-water' || cell.sprite === 'water' || cell.sprite === 'river' || cell.sprite === 'chasm' || cell.sprite === 'fake')) cell.tile.setTexture(this.texture(cell.sprite, this.idleFrame));
-      }
+      for (const cell of this.cells.values()) if (cell.frames) cell.tile.setTexture(cell.frames[this.idleFrame === 0 ? 0 : 1]);
     } });
     this.tiles = this.add.container(0, 0);
     this.actors = this.add.container(0, 0).setDepth(2);
@@ -208,7 +187,7 @@ export class FieldScene extends Phaser.Scene {
     this.scale.on(Phaser.Scale.Events.RESIZE, this.resizeView, this);
     this.ready = true;
     // Warm finite animation shapes once; walking never creates a player texture.
-    for (let frame = 0; frame < (SPRITES.player?.frames.length ?? 0); frame++) this.texture('player', frame);
+    for (let frame = 0; frame < figureFrames('player'); frame++) this.texture('player', frame);
     this.present(this.frame);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.ready = false;
@@ -220,20 +199,14 @@ export class FieldScene extends Phaser.Scene {
       this.clearStamp();
       this.clearArchiveRows();
       this.cells.clear();
-      this.terrainImages = [];
-      this.underImages = [];
       this.shadowImages = [];
-      this.outlineImages = [];
-      this.outlineKeys.clear();
       this.ambientImages = [];
-      this.terrainRows = undefined;
       this.shownThreads = '';
       this.previousState = undefined;
       this.previousEvents = undefined;
       this.tweens.killAll();
       this.entities.clear();
       this.actorImages = [];
-      this.terrainSprites.clear();
       this.hiddenTerrainRows.clear();
       this.trail = [];
       this.bumpDust = undefined;
@@ -244,7 +217,6 @@ export class FieldScene extends Phaser.Scene {
   setReducedMotion(value: boolean): void {
     this.reducedMotion = value;
     if (!this.ready) return;
-    for (const overlay of this.terrainImages) if (overlay.animated) overlay.image.setTexture(overlay.frames[0]);
     this.updateAmbient(0);
     this.atmosphere?.update(0, value);
     this.cursorElapsed = 0;
@@ -255,7 +227,7 @@ export class FieldScene extends Phaser.Scene {
       this.finish();
       this.actorFrames.clear();
       if (this.ready) this.syncActors();
-      for (const cell of this.cells.values()) if (cell.frames) cell.tile.setTexture(cell.frames[0]); else if ((cell.sprite === 'port-water' || cell.sprite === 'water' || cell.sprite === 'river' || cell.sprite === 'chasm' || cell.sprite === 'fake')) cell.tile.setTexture(this.texture(cell.sprite));
+      for (const cell of this.cells.values()) if (cell.frames) cell.tile.setTexture(cell.frames[0]);
     }
   }
 
@@ -316,11 +288,10 @@ export class FieldScene extends Phaser.Scene {
       && this.frame.legend === frame.legend && this.frame.stage === frame.stage;
     if (sameFrame) {
       // Presentation options can change without interrupting the active clock.
-      if (this.frame.showSource !== frame.showSource) { this.frame = frame; this.syncCells(); this.terrainRows = undefined; this.syncTerrain(); this.setSourceVisible(frame.showSource); }
+      if (this.frame.showSource !== frame.showSource) { this.frame = frame; this.syncCells(); this.syncTerrain(); this.setSourceVisible(frame.showSource); }
       this.syncHazards(frame);
       this.frame = frame;
       this.syncGuidance();
-      this.syncTerrainLight();
       this.atmosphere?.sync(this.frame, this.cameraX, this.cameraY);
       return;
     }
@@ -336,7 +307,7 @@ export class FieldScene extends Phaser.Scene {
       this.previousState = frame.state;
       this.previousEvents = frame.events;
       if (frame.events.some(event => event.type === 'rows-changed')) { this.syncCells(); this.syncTerrain(); }
-      if (sourceChanged) { this.syncCells(); this.terrainRows = undefined; this.syncTerrain(); this.setSourceVisible(frame.showSource); }
+      if (sourceChanged) { this.syncCells(); this.syncTerrain(); this.setSourceVisible(frame.showSource); }
       this.syncHazards(frame);
       this.syncGuidance();
       return;
@@ -369,7 +340,7 @@ export class FieldScene extends Phaser.Scene {
         if (id !== 'player' && event.to.col !== event.from.col) this.facing.set(id, event.to.col < event.from.col);
       }
     }
-    this.cameras.main.setBackgroundColor(frame.darkness ? '#000000' : frame.stage.world === 'last-page' ? '#f6efd4' : frame.stage.id === 'lighthouse' ? '#eee5cf' : BACKGROUND);
+    this.cameras.main.setBackgroundColor(frame.darkness ? '#000000' : frame.stage.world === 'last-page' ? '#f6efd4' : BACKGROUND);
     this.stamp = this.reducedMotion ? null : counterStamp(this.previousState, frame.state, frame.events);
     this.captureTransfer(frame);
     this.captureJunk(frame);
@@ -419,56 +390,8 @@ export class FieldScene extends Phaser.Scene {
     const cached = textures.get(shape);
     if (cached) return cached;
     const color = WORLD_ACCENTS[world];
-    const key = `guidance:${shape}:${color}`;
-    if (!this.textures.exists(key)) {
-      const graphics = this.make.graphics({ x: 0, y: 0 });
-      graphics.fillStyle(color);
-      const [base, joins = ''] = shape.split(':');
-      if (base === 'stand' || base === 'stand-ready') {
-        // Cells side by side share one frame: five places to stand on one word are one target, not five.
-        const left = joins.includes('l') ? 0 : 1; const right = TILE_SIZE - (joins.includes('r') ? 0 : 1);
-        // A tinted cell in a two-tone frame: it reads on grass, on pale stone and on paper.
-        graphics.fillStyle(color, 0.18).fillRect(left * 2, 2, right - 1 - left * 2 + (right === TILE_SIZE ? 1 : 0), TILE_SIZE - 4);
-        const dash = (pixel: number): number => base === 'stand' && pixel % 4 >= 2 ? ARROW_OUTLINE : color;
-        for (let pixel = left; pixel < right; pixel++) {
-          graphics.fillStyle(dash(pixel));
-          graphics.fillRect(pixel, 1, 1, 1); graphics.fillRect(pixel, TILE_SIZE - 2, 1, 1);
-        }
-        for (let pixel = 1; pixel < TILE_SIZE - 1; pixel++) {
-          graphics.fillStyle(dash(pixel));
-          if (left === 1) graphics.fillRect(1, pixel, 1, 1);
-          if (right < TILE_SIZE) graphics.fillRect(TILE_SIZE - 2, pixel, 1, 1);
-        }
-      } else if (shape === 'range') graphics.fillRect(1, 1, TILE_SIZE - 2, TILE_SIZE - 2);
-      else if (shape === 'insert') {
-        graphics.fillRect(0, 0, 2, TILE_SIZE);
-        graphics.fillStyle(ARROW_OUTLINE, 0.6).fillRect(2, 0, 1, TILE_SIZE);
-      } else if (shape === 'operator-pending') {
-        graphics.fillRect(1, TILE_SIZE - 2, TILE_SIZE - 2, 1);
-        graphics.fillStyle(ARROW_OUTLINE, 0.6).fillRect(1, TILE_SIZE - 1, TILE_SIZE - 2, 1);
-      }
-      else if (shape === 'person') {
-        graphics.fillStyle(0x20252b).fillRect(2, 0, 12, 11);
-        graphics.fillStyle(0xf6efd4).fillRect(3, 1, 10, 9).fillRect(7, 10, 3, 3);
-        graphics.fillStyle(0x20252b).fillRect(7, 2, 2, 4).fillRect(7, 7, 2, 1);
-      } else if (shape === 'arrow') {
-        // A filled down-pointing triangle with a dark outline, so it reads on grass, roofs and paper.
-        graphics.fillStyle(ARROW_OUTLINE);
-        for (let row = 0; row < 7; row++) graphics.fillRect(1 + row, 4 + row, TILE_SIZE - 2 - row * 2, 1);
-        graphics.fillStyle(color);
-        for (let row = 0; row < 5; row++) graphics.fillRect(3 + row, 5 + row, TILE_SIZE - 6 - row * 2, 1);
-      } else {
-        graphics.fillStyle(ARROW_OUTLINE, 0.6).fillRect(0, 0, TILE_SIZE, 1).fillRect(0, TILE_SIZE - 1, TILE_SIZE, 1)
-          .fillRect(0, 1, 1, TILE_SIZE - 2).fillRect(TILE_SIZE - 1, 1, 1, TILE_SIZE - 2);
-        graphics.fillStyle(color);
-        graphics.fillRect(1, 1, TILE_SIZE - 2, 1);
-        graphics.fillRect(1, TILE_SIZE - 2, TILE_SIZE - 2, 1);
-        graphics.fillRect(1, 1, 1, TILE_SIZE - 2);
-        graphics.fillRect(TILE_SIZE - 2, 1, 1, TILE_SIZE - 2);
-      }
-      graphics.generateTexture(key, TILE_SIZE, TILE_SIZE);
-      graphics.destroy();
-    }
+    const [mark = '', joins] = shape.split(':');
+    const key = this.fineArt(`guidance:${shape}:${color}`, () => markArt(mark, color, joins));
     textures.set(shape, key);
     return key;
   }
@@ -792,21 +715,9 @@ export class FieldScene extends Phaser.Scene {
       const glyphChar = page && line === 0 && !this.frame.showSource ? ' ' : char || ' ';
       sprite = litSprite(sprite, this.frame.stage, this.frame.state.flags, line, col);
       if (!this.frame.showSource && stairsAt(this.frame.stage.id, this.frame.state.engine.lines, this.frame.legend, line, col)) sprite = 'stairs';
-      const variant = sprite === 'blank' ? blankEdges(this.frame.state.engine.lines, line, col)
-        : (sprite === 'port-water' || sprite === 'water' || sprite === 'river' || sprite === 'chasm' || sprite === 'fake') ? (this.reducedMotion ? 0 : this.idleFrame)
-        : sprite === 'book' ? ((line * 73856093 ^ col * 19349663) >>> 0) % 3
-        : (sprite === 'cave-floor' || sprite === 'boards' || sprite === 'boards-bare' || sprite === 'grass' || sprite === 'dirt' || sprite === 'branch' || sprite === 'moss' || sprite === 'warehouse-floor' || sprite === 'customs-floor' || sprite === 'counter-floor' || sprite === 'vault-floor') ? ((line * 73856093 ^ col * 19349663) >>> 0) % 2 : 0;
-      const definition = tileAt(this.frame.state.engine.lines, { line, col }, this.frame.legend);
-      const group = terrainGroup(definition);
-      const mask = sprite === 'tree' ? treeMask(this.frame.state.engine.lines, line, col, this.frame.legend, surroundingFor(this.frame.stage.world, this.frame.stage.id) === 'forest') : 0;
-      const crown = treeVariant(line, col);
-      const fine = fineTile(this.frame.stage.id, this.frame.state.engine.lines, line, col, this.frame.legend);
-      const frames = fine?.animated ? this.fineFrames(line, col) : undefined;
-      const texture = fine ? frames?.[this.reducedMotion || this.idleFrame === 0 ? 0 : 1] ?? this.fineTexture(fine)
-        : sprite === 'tree' && !this.frame.showSource ? this.pixelTexture(`village:tree:${this.frame.stage.world}:${mask}:${crown}`,
-          () => treeArt(this.frame.stage.world, mask, crown))
-        : replacesGround(definition) ? this.groundTexture(line, col, definition)
-        : group === 'paper' && !['stacks', 'reading', 'archive', 'notary', 'jetty', 'labyrinth', 'glades'].includes(this.frame.stage.id) ? this.missingTexture(line, col) : this.texture(sprite, variant);
+      const fine = fineTile(this.frame.stage.id, this.frame.state.engine.lines, line, col, this.frame.legend, 0, sprite);
+      const frames = fine?.animated ? this.fineFrames(line, col, sprite) : undefined;
+      const texture = fine ? frames?.[this.reducedMotion || this.idleFrame === 0 ? 0 : 1] ?? this.fineTexture(fine) : this.missingTexture(line, col);
       live.add(key);
       const cell = this.cells.get(key);
       if (cell) {
@@ -816,7 +727,6 @@ export class FieldScene extends Phaser.Scene {
         const glyphKey = `${glyphChar}:${door ? 1 : 0}`;
         if (cell.glyphKey !== glyphKey) { cell.glyph.setTexture(this.glyphTexture(glyphChar, door)); cell.glyphKey = glyphKey; }
         cell.glyph.setVisible(char !== '');
-        cell.variant = variant;
         cell.frames = frames;
         cell.sprite = sprite;
         cell.char = char;
@@ -826,7 +736,7 @@ export class FieldScene extends Phaser.Scene {
         this.tiles?.add(tile);
         glyph.setVisible(char !== '');
         this.source?.add(glyph);
-        this.cells.set(key, { char, sprite, tile, glyph, line, variant, textureKey: texture, glyphKey: `${glyphChar}:${door ? 1 : 0}`, frames });
+        this.cells.set(key, { char, sprite, tile, glyph, line, textureKey: texture, glyphKey: `${glyphChar}:${door ? 1 : 0}`, frames });
       }
     }));
     for (const [key, cell] of this.cells) {
@@ -841,13 +751,18 @@ export class FieldScene extends Phaser.Scene {
     return bakeFine(this, `fine:${tile.key}`, tile.art, TILE_SIZE, TILE_SIZE);
   }
 
-  private fineFrames(line: number, col: number): readonly [string, string] | undefined {
+  private fineFrames(line: number, col: number, sprite: string): readonly [string, string] | undefined {
     const { stage, state, legend } = this.frame;
-    const [first, second] = [0, 1].map(phase => fineTile(stage.id, state.engine.lines, line, col, legend, phase));
+    const [first, second] = [0, 1].map(phase => fineTile(stage.id, state.engine.lines, line, col, legend, phase, sprite));
     return first && second ? [this.fineTexture(first), this.fineTexture(second)] : undefined;
   }
 
-  /** Cached pixel textures and reusable image slots; only buffer/legend/world changes rebuild edges. */
+  /** A tile-sized picture in fine pixels. */
+  private fineArt(key: string, pixels: () => readonly PixelRect[]): string {
+    return bakeFine(this, key, pixels, TILE_SIZE, TILE_SIZE);
+  }
+
+  /** Cached pictures in whole field pixels. */
   private pixelTexture(key: string, pixels: () => readonly PixelRect[]): string {
     if (!this.textures.exists(key)) {
       const graphics = this.make.graphics({ x: 0, y: 0 });
@@ -856,14 +771,6 @@ export class FieldScene extends Phaser.Scene {
       graphics.destroy();
     }
     return key;
-  }
-
-  private groundTexture(line: number, col: number, tile: ReturnType<typeof tileAt>): string {
-    const world = this.frame.stage.world;
-    const variant = groundVariant(line, col);
-    const decorated = !this.frame.showSource && decorationAt(tile, line, col);
-    return this.pixelTexture(`terrain:ground-tile:${world}:${variant}:${Number(decorated)}`,
-      () => groundArt(world, variant, decorated));
   }
 
   /** Paper marks what was deleted. Past the end of an authored row nothing was ever there, so nothing is drawn. */
@@ -875,100 +782,27 @@ export class FieldScene extends Phaser.Scene {
   }
 
   private paperTexture(): string {
-    return this.pixelTexture(`terrain:paper-tile:${this.frame.stage.world}`, () => [
-      { x: 0, y: 0, width: TILE_SIZE, height: TILE_SIZE, color: WORLD_PALETTES[this.frame.stage.world].paper, alpha: 1 },
+    return this.pixelTexture('terrain:paper-tile:', () => [
+      { x: 0, y: 0, width: TILE_SIZE, height: TILE_SIZE, color: PAGE.paper, alpha: 1 },
     ]);
   }
 
   private syncTerrainVisibility(): void {
     this.atmosphere?.setHiddenRows(this.hiddenTerrainRows);
-    for (const slot of this.terrainImages) slot.image.setVisible(!this.hiddenTerrainRows.has(slot.at.line));
-    for (let index = 0; index < this.underImages.length; index++) {
-      const slot = this.underImages[index];
-      if (slot) slot.image.setVisible(index < this.underCount && !this.hiddenTerrainRows.has(slot.at.line));
-    }
     for (const cell of this.cells.values()) cell.tile.setVisible(cell.char !== '' || !this.hiddenTerrainRows.has(cell.line));
   }
 
   private syncTerrain(): void {
-    const { state, legend, stage } = this.frame;
-    const full = this.terrainLegend !== legend || this.terrainWorld !== stage.world;
-    const dirty = changedTerrainRows(full ? undefined : this.terrainRows, state.engine.lines,
-      legend.tiles.some(tile => tile.sprite === 'chasm') ? 4 : 1);
-    for (const [key, cell] of this.cells) if (this.terrainSprites.get(key) !== cell.sprite) dirty.add(cell.line);
-    const previous = new Map<string, typeof this.terrainImages[number]>();
-    for (const slot of this.terrainImages) previous.set(`${slot.at.line}:${slot.at.col}`, slot);
-    this.terrainRows = state.engine.lines; this.terrainLegend = legend; this.terrainWorld = stage.world;
-    this.terrainImages = [];
-    let under = 0;
-    // A fine tile is the whole picture of its cell: no ground under it, no edges over it.
-    const fine = isFineStage(stage.id);
-    const width = Math.max(legend.emptyRow === undefined ? 0 : 1, bufferSize(state.engine.lines).width);
-    for (let line = 0; line < state.engine.lines.length; line++) for (let col = 0; col < width; col++) {
-      const key = `${line}:${col}`;
-      let slot = previous.get(key);
-      const at = slot?.at ?? this.terrainAt;
-      this.terrainAt.line = line; this.terrainAt.col = col;
-      const cell = this.cells.get(key);
-      const tile = tileAt(state.engine.lines, at, legend);
-      if (!fine && terrainGroup(tile) === 'object') this.placeUnder(under++, at, groundVariant(line, col));
-      previous.delete(key);
-      if (!slot || dirty.has(line)) {
-        const edges = edgesFor(state.engine.lines, at, legend);
-        const variant = groundVariant(line, col);
-        const sprite = cell?.sprite ?? '';
-        const banks = sprite === 'chasm' ? chasmBanks(state.engine.lines, at, legend) : undefined;
-        const base = `terrain:${banks ? `chasm-${banks.join(',')}:` : ''}${edges.group === 'object' ? sprite : ''}:${stage.world}:${edges.group}:${edges.mask}:${edges.shore}:${Number(edges.cast)}:${Number(edges.posts)}:${variant}`;
-        const custom = fine || !this.frame.showSource && (sprite === 'tree' || sprite === 'shelf-empty' || sprite === 'reading-bare' || sprite === 'boards-bare' || sprite === 'aisle-bare' || sprite === 'vault-bare' || sprite === 'glade-bare');
-        const art = (phase: number): readonly PixelRect[] => custom ? [] : [...(banks ? chasmArt(banks) : []), ...terrainArt(edges, stage.world, variant, false, phase, sprite === 'chasm'),
-          ...(edges.group === 'object' ? outlineArt(SPRITES[sprite], WORLD_PALETTES[stage.world].ink, phase) : [])];
-        const first = this.pixelTexture(custom ? 'village:clear' : `${base}:0`, () => art(0));
-        const animated = !custom && edges.group === 'water';
-        const second = animated ? this.pixelTexture(`${base}:1`, () => art(1)) : first;
-        const frames: readonly [string, string] = [first, second];
-        if (!slot) slot = { image: this.add.image(center(col), center(line), first).setDepth(0.3), at: { line, col }, frames, animated };
-        slot.frames = frames; slot.animated = animated;
-        slot.image.setTexture(frames[this.reducedMotion || this.idleFrame === 0 ? 0 : 1]);
-      }
-      this.terrainImages.push(slot);
-      if (cell) this.terrainSprites.set(key, cell.sprite);
-    }
-    for (const slot of previous.values()) slot.image.destroy();
-    this.underCount = under;
-    for (; under < this.underImages.length; under++) this.underImages[under]?.image.setVisible(false);
-    for (const key of this.terrainSprites.keys()) if (!this.cells.has(key)) this.terrainSprites.delete(key);
     const particleTexture = this.ambientTexture();
     for (const image of this.ambientImages) image.setTexture(particleTexture);
     this.updateAmbient(0);
     this.syncTerrainVisibility();
-    this.syncTerrainLight();
-  }
-
-  /** Ground shows through a sprite's transparent pixels instead of the camera background. */
-  private placeUnder(index: number, at: Position, variant: number): void {
-    const world = this.frame.stage.world;
-    const floor = substrate(this.frame.state.engine.lines, at, this.frame.legend);
-    const texture = floor === 'paper' || surface(floor) === 'paper' ? this.paperTexture()
-      : surface(floor) === 'natural' ? this.pixelTexture(`terrain:under:${world}:${variant}`, () => groundArt(world, variant))
-      : this.texture(floor);
-    let slot = this.underImages[index];
-    if (!slot) {
-      slot = { image: this.add.image(0, 0, texture).setDepth(-1), at: { line: at.line, col: at.col } };
-      this.underImages.push(slot);
-    }
-    slot.at.line = at.line; slot.at.col = at.col;
-    slot.image.setTexture(texture).setPosition(center(at.col), center(at.line)).setVisible(true);
-  }
-
-  private syncTerrainLight(): void {
-    for (const slot of this.underImages) slot.image.setAlpha(1);
-    for (const slot of this.terrainImages) slot.image.setAlpha(1);
   }
 
   private actorShadow(index: number, actor: Phaser.GameObjects.Image, groundX: number, groundY: number): void {
     let shadow = this.shadowImages[index];
     if (!shadow) {
-      const texture = this.pixelTexture('terrain:actor-shadow', shadowArt);
+      const texture = this.fineArt('terrain:actor-shadow', footShade);
       shadow = this.add.image(0, 0, texture).setDepth(0.7);
       this.shadowImages.push(shadow);
     }
@@ -976,35 +810,15 @@ export class FieldScene extends Phaser.Scene {
       .setAlpha(actor.alpha).setVisible(actor.visible);
   }
 
-  private syncActorOutline(index: number, actor: Phaser.GameObjects.Image, id: string): void {
-    const frames = this.outlineKeys.get(id);
-    const texture = frames?.[(this.actorFrames.get(id) ?? 0) % frames.length];
-    if (!texture) { this.outlineImages[index]?.setVisible(false); return; }
-    let image = this.outlineImages[index];
-    if (!image) { image = this.add.image(0, 0, texture).setDepth(1.8); this.outlineImages[index] = image; }
-    image.setTexture(texture).setPosition(actor.x, actor.y).setAlpha(actor.alpha).setVisible(actor.visible)
-      .setFlipX(actor.flipX).setScale(actor.scaleX, actor.scaleY);
-  }
-
-  private prepareOutline(id: string, sprite: string): void {
-    const world = this.frame.stage.world;
-    // A figure in fine pixels has its ink line drawn in.
-    const keys = figureFrames(sprite) > 0 ? [] : (SPRITES[sprite]?.frames ?? []).map((_, phase) =>
-      this.pixelTexture(`terrain:outline:${world}:${sprite}:${phase}`, () => outlineArt(SPRITES[sprite], WORLD_PALETTES[world].ink, phase)));
-    this.outlineKeys.set(id, keys);
-  }
-
   private syncActorShadows(): void {
     let index = 0;
     if (this.player) {
       const ground = this.groundPosition ?? this.frame.state.engine.cursor;
-      this.syncActorOutline(index, this.player, 'player');
       this.actorShadow(index++, this.player, center(ground.col), center(ground.line));
     }
     for (let actorIndex = 0; actorIndex < this.actorImages.length; actorIndex++) {
       const actor = this.actorImages[actorIndex];
       if (!actor || actor.id === 'player') continue;
-      this.syncActorOutline(index, actor.image, actor.id);
       this.actorShadow(index++, actor.image, actor.image.x, actor.image.y);
     }
     if (this.player) {
@@ -1015,7 +829,6 @@ export class FieldScene extends Phaser.Scene {
     // On a shared cell (a shelf's sign, a crate's post) the player is the one in front.
     for (const actor of this.actorImages) actor.image.setDepth(actor.image.y - (actor.id === 'player' ? 0 : 0.01));
     this.actors?.sort('depth');
-    for (let unused = index; unused < this.outlineImages.length; unused++) this.outlineImages[unused]?.setVisible(false);
     for (; index < this.shadowImages.length; index++) this.shadowImages[index]?.setVisible(false);
   }
 
@@ -1023,7 +836,7 @@ export class FieldScene extends Phaser.Scene {
     const world = this.frame.stage.world;
     const key = `terrain:particle:${world}`;
     this.pixelTexture(key, () => {
-      const color = WORLD_PALETTES[world].accent;
+      const color = MOTES[world];
       if (world === 'lowlands') return [{ x: 7, y: 7, width: 1, height: 2, color: 0x655f43, alpha: 0.22 }];
       if (world === 'copper-port') return [{ x: 5, y: 8, width: 3, height: 1, color: 0x10141d, alpha: 0.35 }, { x: 8, y: 9, width: 3, height: 1, color: 0x10141d, alpha: 0.35 }];
       if (world === 'library') return [{ x: 7, y: 6, width: 2, height: 3, color, alpha: 0.2 }, { x: 9, y: 8, width: 1, height: 1, color, alpha: 0.2 }];
@@ -1080,43 +893,29 @@ export class FieldScene extends Phaser.Scene {
     }
   }
 
+  /** Somebody or something that stands on a tile, and may be taller than it; a floor as one tile of itself. */
   private texture(sprite: string, frame = 0): string {
-    const art = SPRITES[sprite];
-    const pixels = art?.frames[frame % art.frames.length];
-    const variant = pixels ? frame % (art?.frames.length ?? 1) : 0;
-    const key = `field:${sprite}${variant === 0 ? '' : `:${variant}`}`;
-    if (figureFrames(sprite) > 0) return bakeFine(this, key, () => figureArt(sprite, variant), FIGURE_WIDTH / FINE_DETAIL, FIGURE_HEIGHT / FINE_DETAIL, FIGURE_ORIGIN_Y);
-    if (!this.textures.exists(key)) {
-      const graphics = this.make.graphics({ x: 0, y: 0 });
-      if (art && pixels) {
-        pixels.forEach((row, y) => [...row].forEach((pixel, x) => {
-          const color = paletteColor(art.palette[pixel]);
-          if (color !== undefined) graphics.fillStyle(color).fillRect(x, y, 1, 1);
-        }));
-      } else {
-        const color = spriteColor(sprite);
-        graphics.fillStyle(edgeColor(color)).fillRect(0, 0, TILE_SIZE, TILE_SIZE);
-        graphics.fillStyle(color).fillRect(1, 1, TILE_SIZE - 2, TILE_SIZE - 2);
-      }
-      graphics.generateTexture(key, TILE_SIZE, TILE_SIZE);
-      graphics.destroy();
-    }
-    return key;
+    const count = figureFrames(sprite);
+    if (count === 0) return this.looseTexture(sprite);
+    const phase = frame % count;
+    return bakeFine(this, `field:${sprite}${phase === 0 ? '' : `:${phase}`}`, () => figureArt(sprite, phase), FIGURE_WIDTH / FINE_DETAIL, FIGURE_HEIGHT / FINE_DETAIL, FIGURE_ORIGIN_Y);
+  }
+  /** What fits one tile, with nothing behind it. */
+  private looseTexture(sprite: string): string {
+    return this.fineArt(`loose:${sprite}`, () => (loose(sprite) ?? loose('unknown'))?.rects() ?? []);
   }
 
-  private entitySprite(sprite: string): string {
-    if (this.frame.stage.id === 'stacks' && sprite === 'shelf-end') return 'shelf-post';
-    return ['glades', 'gates'].includes(this.frame.stage.id) && sprite === 'lamp-lit' ? 'glade-lamp-lit' : sprite;
-  }
+  private entitySprite(sprite: string): string { return entitySprite(this.frame.stage.id, sprite); }
 
   private addEntity(id: string, sprite: string, at: Position): void {
-    if (sprite === 'minotaur' || (this.frame.stage.id === 'last-page' && (id === 'unwriter' || id === 'margin'))) return;
-    for (let frame = 0; frame < (SPRITES[this.entitySprite(sprite)]?.frames.length ?? 0); frame++) this.texture(this.entitySprite(sprite), frame);
+    // A post that is part of the room is drawn by its tile; the minotaur is only heard.
+    if (figureFrames(this.entitySprite(sprite)) === 0 || (this.frame.stage.id === 'last-page' && (id === 'unwriter' || id === 'margin'))) return;
+    // Every picture of an actor is made as it enters, so breathing never makes one.
+    for (let frame = 0; frame < figureFrames(this.entitySprite(sprite)); frame++) this.texture(this.entitySprite(sprite), frame);
     const offset = this.pileOffsets.get(id) ?? 0;
     const image = this.add.image(center(at.col) - offset, center(at.line) - offset, this.texture(this.entitySprite(sprite), this.reducedMotion ? 0 : (this.actorFrames.get(id) ?? 0))).setFlipX(this.facing.get(id) ?? false);
     this.actors?.add(image);
     this.entities.set(id, image);
-    this.prepareOutline(id, this.entitySprite(sprite));
     this.actorImages.push({ id, sprite: this.entitySprite(sprite), image });
   }
 
@@ -1182,7 +981,6 @@ export class FieldScene extends Phaser.Scene {
         image.destroy();
         this.entities.delete(id);
         this.actorFrames.delete(id);
-        this.outlineKeys.delete(id);
       }
     }
     const piles = new Map<string, number>();
@@ -1216,13 +1014,10 @@ export class FieldScene extends Phaser.Scene {
       const entity = this.frame.state.entities.find(entity => entity.id === id);
       if (entity) this.actorImages.push({ id, sprite: this.entitySprite(entity.def.sprite), image });
     }
-    this.prepareOutline('player', 'player');
-    for (const entity of this.frame.state.entities) this.prepareOutline(entity.id, this.entitySprite(entity.def.sprite));
     this.groundPosition = at;
     this.positionCamera(at);
     this.positionDanger();
     this.syncDarkness();
-    this.syncTerrainLight();
     this.updateAmbient(0);
     this.syncActorShadows();
   }
@@ -1246,10 +1041,10 @@ export class FieldScene extends Phaser.Scene {
     const active = this.frame.state.entities.some(entity => entity.def.kind === 'unwriter')
       && (!page || this.frame.events.some(event => event.type === 'rows-changed' && event.by === 'entity' && event.lineDelta < 0));
     if (!active && !this.danger) return;
-    this.danger ??= this.add.image(0, 0, this.texture('unwrite-edge')).setScrollFactor(0).setDepth(3);
+    this.danger ??= this.add.image(0, 0, this.looseTexture('unwrite-edge')).setScrollFactor(0).setDepth(3);
     const view = this.screen();
     const zoom = stageZoom(this.frame.stage, view);
-    this.danger.setTexture(this.texture(page ? 'page-smear' : 'unwrite-edge'));
+    this.danger.setTexture(this.looseTexture(page ? 'page-smear' : 'unwrite-edge'));
     this.danger.setVisible(active).setDisplaySize(view.width / zoom, 32 / zoom)
       .setPosition(this.scale.width / 2, (this.scale.height + view.height / zoom) / 2 - 16 / zoom);
   }
@@ -1283,7 +1078,7 @@ export class FieldScene extends Phaser.Scene {
       }
     }
     if (steps.some(step => step.type === 'bump') && !this.bumpDust) {
-      this.bumpDust = this.add.image(0, 0, this.texture('dust-puff')).setDepth((this.player?.y ?? 0) + 0.1).setVisible(false).setDisplaySize(3, 3);
+      this.bumpDust = this.add.image(0, 0, this.texture('dust-puff')).setDepth((this.player?.y ?? 0) + 0.1).setVisible(false).setScale(BUMP_PUFF);
       this.actors?.add(this.bumpDust);
     }
     const clock = { value: 0 };

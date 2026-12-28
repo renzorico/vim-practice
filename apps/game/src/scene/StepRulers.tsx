@@ -2,20 +2,15 @@ import { useLayoutEffect, useRef } from 'react';
 import type { Position } from '@escape/engine';
 import { bufferSize } from './camera.js';
 import type { LabelCamera } from './FieldLabels.js';
-import { contrastRatio, TILE_SIZE, WORLD_PALETTES } from './palette.js';
+import { TILE_SIZE } from './palette.js';
 import type { Stage } from '@escape/world';
-import { isFineStage } from './fine/stages.js';
 
 /** Space between the map and its numbers, and the least between the numbers and the edge of the view. */
 const GAP = 6;
 /** Every fifth number is brighter, to count by. */
 const STRONG_EVERY = 5;
-/** Ground this far from ink is pale: the numbers are written in ink there, and in paper elsewhere. */
-const PALE_CONTRAST = 7;
-export function isPaleGround({ id, world }: Pick<Stage, 'id' | 'world'>): boolean {
-  // Fine stages stand in a dark wood, whatever the ground of their world.
-  return !isFineStage(id) && contrastRatio(WORLD_PALETTES[world].ground, WORLD_PALETTES[world].ink) >= PALE_CONTRAST;
-}
+/** Only the last page lies on paper: the numbers are written in ink there. Every other map lies in something dark. */
+export const isPaleGround = ({ world }: Pick<Stage, 'world'>): boolean => world === 'last-page';
 
 /**
  * How many steps away each row and column is, outside the map: Vim's `relativenumber`, on both axes.

@@ -14,7 +14,8 @@ import { readProgress, saveProgress } from './progress.js';
 import { bufferSize, cameraTarget } from '../scene/camera.js';
 import { counterStamp } from '../scene/counterStamp.js';
 import { jettyDeletion } from '../scene/jettyDeletion.js';
-import { SPRITES } from '../scene/sprites/index.js';
+import { figureFrames } from '../scene/fine/people.js';
+import { loose } from '../scene/fine/tiles.js';
 import { activeGuide } from './guides.js';
 import { signsFor } from './stageGuides.js';
 import { plainText, visibleText } from '../test-utils/visibleText';
@@ -212,7 +213,7 @@ it('gates objects to Notary, exposes keycaps, and keeps the keeper in view horiz
 it('lints Notary, supplies every sprite, and passes all stage replays', () => {
   expect(lintStage(notary, notaryLegend)).toEqual([]);
   for (const sprite of [...notaryLegend.tiles.map(tile => tile.sprite), ...notary.entities.map(entity => entity.sprite)]) {
-    expect(SPRITES[sprite], sprite).toBeDefined();
+    expect(loose(sprite) !== undefined || figureFrames(sprite) > 0, sprite).toBe(true);
   }
   for (const { stage, legend } of stages) expect(stageReplayIssue(
     sessionSolver({ sim, storyEngine, content, stage, legend }), stage, legend,

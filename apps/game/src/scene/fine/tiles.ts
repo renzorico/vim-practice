@@ -28,14 +28,14 @@ export function thingSheet(name: string, frame = 0): FineGrid {
   return sheet;
 }
 function drawFloor(grid: FineGrid, art: FloorArt | undefined, cell: Cell): void {
-  if (art) art.draw(grid, cell, nextFor(cell.sprite, cell.seed));
+  if (art) { const next = nextFor(cell.sprite, cell.seed); art.ground?.(grid, next); art.draw(grid, cell, next); }
   else grid.rect(0, 0, EARTH.paper, T, T);
 }
 const alone = (sprite: string, seed: number, phase: number): Cell => ({ sprite, seed, phase, near: () => sprite });
-/** One sprite without a map around it: a floor as in the middle of itself, a thing with nothing behind it. For what flies, falls and is carried. */
+/** One sprite without a map around it: a floor as in the middle of itself, a thing, or what lies on a floor, with nothing behind it. For what flies, falls and is carried. */
 export function loose(sprite: string, frame = 0): FineGrid | undefined {
   const grid = new FineGrid(T, T); const floor = own(FLOORS, sprite);
-  if (floor) drawFloor(grid, floor, alone(sprite, frame, 0));
+  if (floor) floor.draw(grid, alone(sprite, frame, 0), nextFor(sprite, frame));
   else if (own(THINGS, sprite)) grid.paste(thingSheet(sprite, frame % thingFrames(sprite)), 0, TILE_TOP);
   else return undefined;
   return grid;

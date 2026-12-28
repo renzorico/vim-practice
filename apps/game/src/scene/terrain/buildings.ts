@@ -1,6 +1,5 @@
 import type { Legend } from '@escape/world';
 import { tileAtCoordinates } from './edges.js';
-import type { PixelRect } from './art.js';
 import { positionHash } from './life.js';
 
 export interface Building {
@@ -38,9 +37,4 @@ export function intactBuildings(authored: readonly Building[], original: readonl
 export function buildingAt(buildings: readonly Building[], line: number, col: number): Building | undefined {
   return buildings.find(building => line >= building.line && line < building.line + building.height
     && col >= building.col && col < building.col + building.width);
-}
-/** Three shared smoke silhouettes, animated with transforms/alpha only. */
-export function smokeArt(): readonly PixelRect[] {
-  return [{ x: 4, y: 5, width: 8, height: 5, color: 0xe4dbc3, alpha: 0.4 },
-    { x: 6, y: 3, width: 5, height: 9, color: 0xe4dbc3, alpha: 0.25 }];
 }

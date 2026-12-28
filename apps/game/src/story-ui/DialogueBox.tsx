@@ -1,8 +1,8 @@
 import { KeyText, keyParts, keyTextLength } from '../play2/KeyText.js';
 import { useDialogueSound } from '../audio/hooks.js';
 import { useEffect, useState } from 'react';
-import { Portrait } from '../scene/sprites/Portrait.js';
-import { portraitId } from '../scene/sprites/portraits/speakers.js';
+import { Portrait } from '../scene/Portrait.js';
+import { portraitId } from '../scene/speakers.js';
 import type { Line } from '@escape/story';
 import { isWaitingPress, speakerName } from './advance';
 import { moodFor } from './mood.js';

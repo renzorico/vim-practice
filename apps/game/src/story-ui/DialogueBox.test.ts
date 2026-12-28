@@ -37,7 +37,7 @@ vi.mock('react', async importOriginal => {
   };
 });
 import { DialogueBox } from './DialogueBox.js';
-import { Portrait } from '../scene/sprites/Portrait.js';
+import { Portrait } from '../scene/Portrait.js';
 import { synth } from '../audio/synth.js';
 
 function render(node: ReactNode, path = 'root'): ReactNode {
@@ -126,13 +126,13 @@ it('shows all visual text immediately with reduced motion', () => {
   expect(vi.getTimerCount()).toBe(0);
 });
 
-it('renders crisp 96px mood portraits, uses a neutral fallback and hides faceless speakers', () => {
+it('renders crisp 96px mood portraits, one for everybody, and hides faceless speakers', () => {
   const portrait = (sprite: string, mood: 'neutral' | 'worried' | 'glad' = 'neutral') =>
     renderToStaticMarkup(createElement(Portrait, { sprite, mood }));
-  expect(portrait('THE ELDER')).toContain('viewBox="0 0 32 32"');
+  expect(portrait('THE ELDER')).toContain('viewBox="0 0 24 24"');
   expect(portrait('The Elder')).toContain('width="96"');
   expect(portrait('elder', 'worried')).not.toEqual(portrait('elder'));
-  expect(portrait('Fern', 'glad')).toEqual(portrait('Fern'));
+  expect(portrait('Fern', 'glad')).not.toEqual(portrait('Fern'));
   expect(portrait('blot')).toContain('viewBox="0 0 16 16"');
   for (const speaker of ['system', 'sign', 'unwriter', 'unknown speaker']) expect(portrait(speaker)).toBe('');
 });

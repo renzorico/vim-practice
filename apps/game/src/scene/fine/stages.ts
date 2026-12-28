@@ -19,7 +19,9 @@ export function fineTile(stage: string, rows: readonly string[], line: number, c
   if (VILLAGES.has(stage)) return villageTile(stage, rows, line, col, legend, phase);
   if (sprite === undefined && (drawn === undefined || drawn === 'blank')) return undefined;
   const shown = drawn ?? sprite ?? '';
-  return stage === 'lowlands' || isGap(shown) ? lowlandsTile(rows, line, col, legend, phase) : stageTile(rows, line, col, legend, phase, shown);
+  if (stage === 'lowlands' || isGap(shown)) return lowlandsTile(rows, line, col, legend, phase);
+  // The meadow's letters may stand on any map; a letter nobody has a picture for is a smudge.
+  return stageTile(rows, line, col, legend, phase, shown) ?? lowlandsTile(rows, line, col, legend, phase) ?? stageTile(rows, line, col, legend, phase, 'unknown');
 }
 /** The half tile of a tall thing that stands over the row behind. */
 export function fineTop(stage: string, rows: readonly string[], line: number, col: number, legend: Legend, sprite: string): FineTile | undefined {

@@ -12,6 +12,8 @@ const COVERS: readonly Ramp[] = [WINE, [0x23385a, 0x30507a, 0x44699a, 0x6f95c0],
 const DUST: Ramp = [0x7d7a78, 0x9e9a94, 0xbab6ad, 0xdcd9cf];
 
 const plain = (art: Paint, shaded = true): FloorArt => ({ shaded, draw: (grid, _, next) => art(grid, next) });
+/** Lies on a floor, and can be taken from it. */
+const on = (ground: Paint, art: Paint, shaded = true): FloorArt => ({ shaded, ground, draw: (grid, _, next) => art(grid, next) });
 const dim = (art: Paint): FloorArt => ({ draw: (grid, _, next) => { art(grid, next); grid.shade(0, 0, 0.58, T, T); } });
 const parquet: Paint = (grid, next) => boards(grid, PARQUET, 0x8a6643, 8, next);
 const vault: Paint = (grid, next) => { bricks(grid, VAULT, 0x8d8577, 32, 16, next); specks(grid, [0xa79f91, 0xcac3b4], 8, 2, next); };
@@ -43,8 +45,7 @@ const post: Paint = (grid, next) => {
   for (const y of [1, 25]) { grid.rect(6, y, BRASS[2], 20, 2); grid.rect(6, y, BRASS[3], 20); }
 };
 /** A run of dust is one word, so it lies as one drift: only its two ends slope. */
-const drift = (left: boolean, right: boolean): FloorArt => ({ shaded: false, draw: (grid, { seed }, next) => {
-  shelf(grid, next);
+const drift = (left: boolean, right: boolean): FloorArt => ({ shaded: false, ground: shelf, draw: (grid, { seed }, next) => {
   for (let x = 0; x < T; x++) {
     const slope = Math.max(left ? 11 - x : 0, right ? x - 20 : 0, 0);
     const top = Math.min(25, 11 + slope + Math.round(Math.sin((x + seed * 8) / T * Math.PI * 4) * 1.4));
@@ -55,7 +56,7 @@ const drift = (left: boolean, right: boolean): FloorArt => ({ shaded: false, dra
   grid.rect(6 + next(16), 4 + next(3), DUST[1], 1, 1);
 } });
 const gallery: Paint = (grid, next) => {
-  grid.rect(0, 0, BACK.base, T, 9);
+  grid.rect(0, 0, BACK.base, T, 10);
   for (let x = 3; x < T; x += 8) { grid.rect(x, 2, INK, 3, 9); grid.rect(x + 1, 2, OAK[3], 1, 9); }
   grid.rect(0, 0, INK, T, 4); grid.rect(0, 1, BRASS[2], T, 2); grid.rect(0, 1, BRASS[3], T);
   // The runner of a long carpet over the boards.
@@ -74,17 +75,16 @@ const pillar: Paint = (grid, next) => {
   for (const x of [13, 17]) { grid.rect(x, 0, 0xb89d75, 1, T); grid.rect(x + 1, 0, 0xf5e8c8, 1, T); }
 };
 /** A brass ring hinged open: it has to read as the bracket it is. */
-const shackle = (open: boolean): FloorArt => ({ draw: (grid, _, next) => {
-  parquet(grid, next);
+const shackle = (open: boolean): FloorArt => on(parquet, grid => {
   for (let pass = 0; pass < 2; pass++) for (let y = 2; y < 30; y++) for (let x = 2; x < 26; x++) {
     const reach = Math.hypot((x - 22) / 15, (y - 15.5) / 14); if (x > 21) continue;
     const at = open ? x : T - 1 - x;
     if (pass === 0 ? reach > 0.6 && reach < 1.06 : reach > 0.68 && reach < 0.98) grid.rect(at, y, pass === 0 ? INK : reach > 0.9 ? BRASS[open ? 3 : 1] : reach < 0.75 ? BRASS[open ? 0 : 3] : BRASS[2]);
   }
-} });
+});
 const STEEL: Ramp = [0x59637a, 0x8a94a6, 0xb6bec9, 0xe6eaee];
-const chain: Paint = (grid, next) => {
-  parquet(grid, next); grid.shade(0, 21, 0.75, T, 3);
+const chain: Paint = grid => {
+  grid.shade(0, 21, 0.75, T, 3);
   for (const x of [0, 16]) for (let y = 8; y < 24; y++) for (let across = 0; across < 16; across++) {
     const reach = Math.hypot((across - 7.5) / 8, (y - 15.5) / 7); if (reach > 1.02 || reach < 0.42) continue;
     grid.rect(x + across, y, reach > 0.9 || reach < 0.52 ? INK : y < 12 ? STEEL[3] : y < 18 ? STEEL[2] : STEEL[1]);
@@ -107,39 +107,38 @@ const steelwall = wall({ rim: 0xe0c48c, top: (grid, next) => bricks(grid, [0x3d3
   bricks(grid, [0x6d6258, 0x8b7f72, 0x9b8f81, 0xbbb0a1], 0x635950, 16, 10, next, from);
   grid.rect(0, from + 7, INK, T, 6); grid.rect(0, from + 8, IRON[2], T, 4); grid.rect(0, from + 8, IRON[3], T); for (const x of [5, 21]) { grid.rect(x, from + 9, INK, 3, 2); grid.rect(x, from + 9, BRASS[3], 2, 1); }
 } });
-const lock = (left: boolean): FloorArt => ({ draw: (grid, _, next) => {
-  vault(grid, next); const flip = (x: number, wide: number): number => left ? x : T - x - wide;
+const lock = (left: boolean): FloorArt => on(vault, grid => {
+  const flip = (x: number, wide: number): number => left ? x : T - x - wide;
   for (const [x, y, wide, high] of [[7, 3, 9, 27], [7, 3, 20, 8], [7, 22, 20, 8]] as const) grid.rect(flip(x, wide), y, INK, wide, high);
   for (const [x, y, wide, high] of [[8, 4, 7, 25], [8, 4, 18, 6], [8, 23, 18, 6]] as const) { grid.rect(flip(x, wide), y, IRON[2], wide, high); grid.rect(flip(x, wide), y, IRON[3], wide, 2); }
   grid.rect(flip(9, 3), 8, IRON[3], 3, 14); for (const y of [6, 25]) grid.rect(flip(20, 3), y, BRASS[2], 3, 2);
-} });
+});
 const ribbon = (grid: FineGrid, from: number, to: number): void => { grid.rect(from, 11, INK, to - from, 11); grid.rect(from, 12, BRASS[2], to - from, 9); grid.rect(from, 12, BRASS[3], to - from, 2); grid.rect(from, 19, BRASS[1], to - from, 2); };
-const seal = (left: boolean): FloorArt => ({ draw: (grid, _, next) => {
-  vault(grid, next); ribbon(grid, left ? 20 : 0, left ? T : 12);
+const seal = (left: boolean): FloorArt => on(vault, grid => {
+  ribbon(grid, left ? 20 : 0, left ? T : 12);
   const cx = left ? 14.5 : 16.5; grid.figure([layer(ellipse(cx, 16, 12, 12), WINE), layer(ellipse(cx, 16, 8, 8), WINE)], INK);
   // Pressed into the wax: the curly bracket it is.
   for (const [x, y, wide, high] of [[2, 9, 4, 2], [1, 10, 2, 5], [-1, 15, 3, 2], [1, 17, 2, 5], [2, 21, 4, 2]] as const) grid.rect(left ? Math.round(cx) - 2 + x : Math.round(cx) + 2 - x - wide, y, 0xf0c9a0, wide, high);
-} });
-const keys: Paint = (grid, next) => {
-  vault(grid, next); grid.shade(9, 25, 0.75, 16, 3);
+});
+const keys: Paint = grid => {
+  grid.shade(9, 25, 0.75, 16, 3);
   grid.figure([layer(part(ellipse(15.5, 9, 7, 6.4), (x, y) => Math.hypot((x - 15.5) / 3.4, (y - 9) / 3) > 1), BRASS), layer(box(14, 15, 17, 27), BRASS), layer(box(17, 20, 21, 22), BRASS), layer(box(17, 25, 22, 27), BRASS)], INK);
 };
 const strip = (grid: FineGrid, from = 0, to = T): void => { grid.rect(from, 5, INK, to - from, 22); grid.rect(from, 6, PAPER[2], to - from, 20); grid.rect(from, 6, PAPER[3], to - from, 2); grid.rect(from, 24, PAPER[0], to - from, 2); };
 /** The pointed end of a paper tag, with its < or > in ink. */
-const tag = (left: boolean): FloorArt => ({ draw: (grid, _, next) => {
-  vault(grid, next);
+const tag = (left: boolean): FloorArt => on(vault, grid => {
   for (let y = 5; y < 27; y++) {
     const from = Math.round(Math.abs(y - 15.5) * 0.8); const at = (x: number, wide: number): number => left ? x : T - x - wide;
     grid.rect(at(from, 1), y, INK); grid.rect(at(from + 1, T - from - 1), y, y === 5 || y === 26 ? INK : y < 8 ? PAPER[3] : y > 23 ? PAPER[0] : PAPER[2], T - from - 1);
     if (y > 7 && y < 24) grid.rect(at(from + 7, 4), y, INK, 4);
   }
-} });
-const label: Paint = (grid, next) => {
-  vault(grid, next); strip(grid);
+});
+const label: Paint = grid => {
+  strip(grid);
   for (let y = 10; y < 22; y++) { const step = (y - 10) / 11; for (const x of [6 + step * 4, 14 - step * 3, 14 + step * 4, 23 - step * 4]) grid.rect(Math.round(x), y, INK, 3); }
 };
-const slash: Paint = (grid, next) => { vault(grid, next); strip(grid); for (let y = 8; y < 24; y++) grid.rect(Math.round(22 - (y - 8) * 0.75), y, INK, 4); };
-const wax: Paint = (grid, next) => { vault(grid, next); strip(grid); grid.figure([layer(ellipse(15.5, 16, 10, 9), WINE), layer(ellipse(15.5, 15.5, 6, 5.4), [0x702a36, 0x963a45, 0xaf4b50, 0xd97b74])], INK); };
+const slash: Paint = grid => { strip(grid); for (let y = 8; y < 24; y++) grid.rect(Math.round(22 - (y - 8) * 0.75), y, INK, 4); };
+const wax: Paint = grid => { strip(grid); grid.figure([layer(ellipse(15.5, 16, 10, 9), WINE), layer(ellipse(15.5, 15.5, 6, 5.4), [0x702a36, 0x963a45, 0xaf4b50, 0xd97b74])], INK); };
 const clause = (ink?: (grid: FineGrid, next: Next) => void): FloorArt => ({ shaded: false, draw: (grid, _, next) => { grid.rect(0, 0, BACK.dark, T, T); strip(grid); ink?.(grid, next); } });
 const table: Paint = (grid, next) => {
   vault(grid, next); grid.rect(1, 5, INK, 30, 25); grid.rect(2, 6, OAK[3], 28, 15); grid.rect(2, 6, 0xbb8a63, 28, 2); grid.rect(2, 21, OAK[1], 28, 8);
@@ -148,12 +147,12 @@ const table: Paint = (grid, next) => {
 export const LIBRARY_FLOORS: Readonly<Record<string, FloorArt>> = {
   gallery: plain(gallery, false), 'library-wall': wainscot(false), 'reading-wall': wainscot(true), 'shelf-post': plain(post, false), 'shelf-gap': plain(shelf, false), 'shelf-empty': plain(shelf, false),
   book, bookend: plain(bookend, false), 'library-dust': drift(true, true), 'library-dust-left': drift(true, false), 'library-dust-middle': drift(false, false), 'library-dust-right': drift(false, true),
-  'reading-floor': plain(parquet), 'reading-bare': dim(parquet), 'reading-post': plain(pillar, false), 'shackle-open-left': shackle(true), 'shackle-open-right': shackle(false), chain: plain(chain),
+  'reading-floor': plain(parquet), 'reading-bare': dim(parquet), 'reading-post': plain(pillar, false), 'shackle-open-left': shackle(true), 'shackle-open-right': shackle(false), chain: on(parquet, chain),
   'archive-aisle': plain(parquet), 'aisle-bare': dim(parquet), 'archive-rail': plain(rail),
   'misfiled-shelf': stack(WINE, 8, [12, 22]), 'atlas-shelf': stack(COVERS[1] ?? WINE, 16, [11, 14, 22]), 'bible-shelf': stack([0x4a2f1c, 0x6b472a, 0x8c6238, 0xb98a55], 8, [23]),
   'vault-floor': plain(vault), 'vault-bare': dim(vault), 'vault-wall': steelwall, 'lock-left': lock(true), 'lock-right': lock(false), 'seal-left': seal(true), 'seal-right': seal(false),
-  'seal-ribbon': plain((grid, next) => { vault(grid, next); ribbon(grid, 0, T); for (const x of [6, 22]) grid.rect(x, 12, WINE[2], 3, 9); }), keys: plain(keys),
-  'tag-open': tag(true), 'tag-close': tag(false), 'tag-slash': plain(slash), 'tag-label': plain(label), wax: plain(wax), 'notary-desk': plain(table),
+  'seal-ribbon': on(vault, grid => { ribbon(grid, 0, T); for (const x of [6, 22]) grid.rect(x, 12, WINE[2], 3, 9); }), keys: on(vault, keys),
+  'tag-open': tag(true), 'tag-close': tag(false), 'tag-slash': on(vault, slash), 'tag-label': on(vault, label), wax: on(vault, wax), 'notary-desk': plain(table),
   'clause-quote': clause(grid => { for (const x of [11, 18]) { grid.rect(x, 9, WINE[1], 4, 5); grid.rect(x + 1, 14, WINE[1], 2, 3); } }), 'clause-gap': clause(),
   'clause-text': clause((grid, next) => { for (const y of [10, 15, 20]) { grid.rect(3, y, 0x4a3b30, 10 + next(5), 2); grid.rect(18, y, 0x4a3b30, 6 + next(6), 2); } }),
 };

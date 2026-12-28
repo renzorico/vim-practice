@@ -14,7 +14,7 @@ it('disables both entrance and mistake animation with reduced motion', () => {
 });
 
 it('uses readable letters on the night, on moss and on stone', async () => {
-  const { contrastRatio, WORLD_PALETTES } = await import('../../scene/palette.js');
+  const { contrastRatio, PAGE } = await import('../../scene/palette.js');
   const tokens = readFileSync(new URL('../../ui/tokens.css', import.meta.url), 'utf8');
   const token = (name: string): number => Number.parseInt(tokens.match(new RegExp(`--${name}: #([0-9a-f]{6});`))![1]!, 16);
   for (const ground of ['night', 'night-deep']) {
@@ -23,7 +23,7 @@ it('uses readable letters on the night, on moss and on stone', async () => {
   }
   for (const ground of ['moss', 'moss-light', 'meadow']) expect(contrastRatio(token('meadow-ink'), token(ground))).toBeGreaterThanOrEqual(4.5);
   expect(contrastRatio(token('key-ink'), token('key-face'))).toBeGreaterThanOrEqual(7);
-  for (const palette of Object.values(WORLD_PALETTES)) expect(contrastRatio(palette.ink, palette.paper)).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatio(PAGE.ink, PAGE.paper)).toBeGreaterThanOrEqual(4.5);
   expect(css).not.toContain('opacity:');
   expect(css).toContain('width: 48px; height: 48px');
 });

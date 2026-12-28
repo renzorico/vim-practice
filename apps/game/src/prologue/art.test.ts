@@ -1,7 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { legend } from '../play2/content.js';
 import { FINE_DETAIL } from '../scene/fine/grid.js';
-import { isFineStage } from '../scene/fine/stages.js';
 import { tileAtCoordinates } from '../scene/terrain/edges.js';
 import { COLUMNS, drawPrologue, HEIGHT, placeOf, POSITIONS, VILLAGE, WIDTH } from './art.js';
 import { CAPTIONS, WORLDS } from './data.js';
@@ -18,7 +17,6 @@ it('takes one lit, empty place of every world for its picture', () => {
     expect(stage.world).toBe(world); expect(stage.entities).toEqual([]);
     expect(stage.map[at.line]?.[at.col], world).toBeDefined();
   }
-  expect(isFineStage(placeOf('margin').stage.id)).toBe(true);
 });
 it('writes the village in letters its legend knows, and moves Tilde one key at a time over open ground', () => {
   for (const row of VILLAGE) { expect(row).toHaveLength(COLUMNS); for (const char of row) expect(legend.tiles.some(tile => tile.char === char), char).toBe(true); }

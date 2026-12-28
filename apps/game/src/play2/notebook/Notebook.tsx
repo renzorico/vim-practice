@@ -2,7 +2,7 @@ import { KeyFace } from '../../ui/KeyFace.js';
 import { useEffect, useRef, useState } from 'react';
 import type { HelpKey } from '../help/keys.js';
 import { routeHelpCommand } from '../help/command.js';
-import { Portrait } from '../../scene/sprites/Portrait.js';
+import { Portrait } from '../../scene/Portrait.js';
 import { useDialogueSound } from '../../audio/hooks.js';
 import { exampleFrames, belongsToDemo, expectedKey, openPage, pressKey, skipWatching, watchStep } from './pageModel.js';
 import { newDeadKeyMemory, readKey, resolveDeadKey } from '../../input/keyReader.js';

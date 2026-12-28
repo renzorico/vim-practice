@@ -130,6 +130,9 @@ export const QUARRY_THINGS: Readonly<Record<string, ThingArt>> = {
     for (let y = 18; y < 23; y++) for (let x = 1; x < 31; x++) if (grid.at(x, y) !== undefined && grid.at(x, y) !== INK) grid.rect(x, y, x < 16 ? WINE[3] : WINE[2]);
   } },
   rubble: { draw: grid => grid.figure([layer(ellipse(16, 27, 8, 7), GREY_STONE), layer(ellipse(9, 37, 8.4, 7.4), GREY_STONE), layer(ellipse(23, 38.5, 7.6, 6.4), GREY_STONE), layer(ellipse(17, 42, 4, 3), GREY_STONE)], INK) },
+  rock: { draw: grid => grid.figure([layer(ellipse(16, 27, 8, 7), GREY_STONE), layer(ellipse(9, 37, 8.4, 7.4), GREY_STONE), layer(ellipse(23, 38.5, 7.6, 6.4), GREY_STONE), layer(ellipse(17, 42, 4, 3), GREY_STONE)], INK) },
+  /** A letter no place has a picture for. */
+  unknown: { draw: grid => { for (const [x, y, wide] of [[9, 26, 14], [6, 29, 20], [4, 32, 25], [7, 35, 20], [11, 38, 11]] as const) grid.rect(x, y, 0x454a61, wide, 3); grid.rect(11, 30, 0x6d748c, 6, 2); grid.rect(18, 34, 0x282b3b, 7, 2); } },
   crack: { draw: grid => {
     grid.figure([layer(part(box(1, 12, 30, 46), (x, y) => y > 14 + tear(x) || (x > 4 && x < 27)), CLIFF)], INK);
     for (let y = 13; y < 46; y++) { const x = 14 + Math.round(Math.sin(y / 3) * 2.4); grid.rect(x, y, 0x1b1520, 3); grid.rect(x + 3, y, CLIFF[3]); }

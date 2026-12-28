@@ -66,13 +66,3 @@ function jettySprite(row: string, col: number, width: number, sprites: ReadonlyM
   if (col >= row.length) return 'boards-bare';
   return char === '=' && col > 0 ? 'boards' : sprites.get(char);
 }
-
-/** Top, right, bottom, left. A ragged row's missing cells never become land. */
-export function blankEdges(lines: readonly string[], line: number, col: number): number {
-  return [[line - 1, col], [line, col + 1], [line + 1, col], [line, col - 1]]
-    .reduce((mask, position, side) => {
-      const row = position[0]; const column = position[1];
-      const char = row === undefined || column === undefined ? undefined : lines[row]?.[column];
-      return char !== undefined && char !== '\t' ? mask | (1 << side) : mask;
-    }, 0);
-}

@@ -1,7 +1,7 @@
 import { KeyFace } from '../ui/KeyFace.js';
 import { useState } from 'react';
 import type { EngineState, RegisterValue } from '@escape/engine';
-import { Portrait } from '../scene/sprites/Portrait.js';
+import { Portrait } from '../scene/Portrait.js';
 
 const ICONS: Readonly<Record<string, string>> = { o: 'oil-icon', r: 'rope-icon', n: 'nets' };
 const FLOOR = '.';

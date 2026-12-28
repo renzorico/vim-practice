@@ -84,6 +84,10 @@ const moving = { ...frame, state: { ...frame.state, turn: 1 }, events: [
   { type: 'player-moved' as const, from: { line: 2, col: 0 }, to: { line: 2, col: 40 }, style: 'walk' as const },
 ] };
 
+/** Somebody or something on the field, the tile that shows it, or the piece of it that flies off. */
+const shows = (image: { readonly texture: string }, sprite: string): boolean =>
+  image.texture === `field:${sprite}` || image.texture.startsWith(`field:${sprite}:`) || image.texture.startsWith(`fine:${sprite}:`) || image.texture === `loose:${sprite}`;
+
 beforeEach(() => {
   vi.clearAllMocks(); fake.scale.width = 900; fake.scale.height = 600; fake.images.length = 0; fake.texts.length = 0; fake.containers.length = 0; fake.textures.clear(); fake.pixels.clear(); fake.colors.clear();
 });
@@ -118,7 +122,7 @@ describe('FieldScene without canvas', () => {
   });
   it('reuses unchanged cell images across new states and source toggles', () => {
     const scene = new FieldScene(frame, false); scene.create();
-    const cells = fake.images.filter(image => image.texture.startsWith('terrain:ground-tile:'));
+    const cells = fake.images.filter(image => shows(image, 'grass'));
     scene.present({ ...frame, state: { ...frame.state, turn: 1 }, showSource: false });
     for (const cell of cells) expect(cell.destroy).not.toHaveBeenCalled();
     expect(fake.containers[0]?.removeAll).not.toHaveBeenCalled();
@@ -169,12 +173,12 @@ it('flashes only effect-driven affected rows and restores them on completion', (
 });
 it('updates only changed cell textures and removes only vanished cells', () => {
   const scene = new FieldScene(frame, false); scene.create();
-  const grass = fake.images.find(image => image.texture.startsWith('terrain:ground-tile:') && image.x === 8 && image.y === 8);
+  const grass = fake.images.find(image => shows(image, 'grass') && image.x === 8 && image.y === 8);
   const glyph = fake.images.find(image => image.texture.startsWith('glyph:') && image.x === 8 && image.y === 8);
-  const vanished = fake.images.filter(image => image.y === 56 && (image.texture.startsWith('glyph:') || image.texture.startsWith('terrain:ground-tile:') || image.texture === 'field:tree'));
+  const vanished = fake.images.filter(image => image.y === 56 && (image.texture.startsWith('glyph:') || shows(image, 'grass') || shows(image, 'tree')));
   scene.present({ ...frame, state: { ...frame.state, engine: { ...frame.state.engine, lines: ['o' + FIXTURE_STAGE.map[0]?.slice(1), ...FIXTURE_STAGE.map.slice(1, 3)] } } });
   expect(grass?.setTexture).toHaveBeenCalledOnce();
-  expect(grass?.setTexture).toHaveBeenCalledWith('field:stone');
+  expect(grass?.texture).toMatch(/^fine:stone:/);
   expect(glyph?.setTexture).toHaveBeenCalledOnce();
   expect(glyph?.setTexture).toHaveBeenCalledWith('glyph:111');
   for (const cell of vanished) expect(cell.destroy).toHaveBeenCalledOnce();
@@ -212,10 +216,10 @@ it('scrolls the camera with the player during playback and ends on the final cel
 
 it('refreshes cell textures when only the legend changes', () => {
   const scene = new FieldScene(frame, false); scene.create();
-  const grass = fake.images.find(image => image.texture.startsWith('terrain:ground-tile:'));
+  const grass = fake.images.find(image => shows(image, 'grass'));
   scene.present({ ...frame, legend: { ...frame.legend, tiles: frame.legend.tiles.map(tile =>
     tile.sprite === 'grass' ? { ...tile, sprite: 'stone', kind: 'object' as const } : tile) } });
-  expect(grass?.setTexture).toHaveBeenCalledWith('field:stone');
+  expect(grass?.texture).toMatch(/^fine:stone:/);
 });
 
 it('does not rebuild actors or prompts when finish has no active tween', () => {
@@ -271,7 +275,7 @@ it('shows the dark bottom edge while the Unwriter is present and removes it when
   } };
   const scene = new FieldScene({ ...frame, state: { ...frame.state, entities: [unwriter] } }, false);
   scene.create();
-  const edge = fake.images.find(image => image.texture === 'field:unwrite-edge');
+  const edge = fake.images.find(image => shows(image, 'unwrite-edge'));
   expect(edge?.visible).toBe(true);
   scene.present({ ...frame, state: { ...frame.state, entities: [] } });
   expect(edge?.visible).toBe(false);
@@ -283,11 +287,11 @@ it('swaps the lamp sprite when lighthouse.lit changes without a buffer edit', ()
     engine: { ...frame.state.engine, lines: lighthouse.map, cursor: lighthouse.start },
   } };
   const scene = new FieldScene(initial, false); scene.create();
-  const lamp = fake.images.find(image => image.texture === 'field:lamp');
+  const lamp = fake.images.find(image => shows(image, 'lamp'));
   expect(lamp).toBeDefined();
   scene.present({ ...initial, state: { ...initial.state, flags: { 'lighthouse.lit': true } },
     events: [{ type: 'flag-set', flag: 'lighthouse.lit', value: true }] });
-  expect(lamp?.setTexture).toHaveBeenCalledWith('field:lamp-lit');
+  expect(lamp?.texture).toMatch(/^fine:lamp-lit:/);
   expect(lamp?.destroy).not.toHaveBeenCalled();
 });
 
@@ -308,20 +312,20 @@ it.each([
     state = result.state;
     scene.present({ ...initial, ...result });
   }
-  const dust = fake.images.filter(image => image.texture === 'field:dust');
+  const dust = fake.images.filter(image => shows(image, 'dust'));
   expect(dust).toHaveLength(removed);
   for (const [offset, image] of dust.entries()) {
     expect(image.x).toBe((before.engine.cursor.col + offset) * 16 + 8);
     expect(image.y).toBe(before.engine.cursor.line * 16 + 8);
   }
   const row = state.engine.cursor.line;
-  const tiles = fake.images.filter(image => (image.texture.startsWith('terrain:ground-tile:') || quarryLegend.tiles.some(tile => image.texture.startsWith(`field:${tile.sprite}`)))
+  const tiles = fake.images.filter(image => (shows(image, 'grass') || quarryLegend.tiles.some(tile => shows(image, tile.sprite)))
     && image.depth === 0 && image.y === row * 16 + 8 && image.destroy.mock.calls.length === 0);
   expect(tiles).toHaveLength(state.engine.lines[row]?.length ?? 0);
   for (const [col, char] of [...state.engine.lines[row] ?? ''].entries()) {
     const tile = tiles.find(image => image.x === col * 16 + 8);
     const sprite = quarryLegend.tiles.find(tile => tile.char === char)?.sprite;
-    expect(tile?.texture).toMatch(sprite === 'dirt' ? /^terrain:ground-tile:/ : new RegExp(`^field:${sprite}`));
+    expect(tile?.texture).toMatch(new RegExp(`^fine:${sprite}:`));
   }
   const clock = fake.tween.mock.calls.at(-1)?.[0];
   expect(clock.duration).toBeLessThanOrEqual(180);
@@ -359,7 +363,7 @@ it('uses sequential edit offsets for dust, including edits across rows', () => {
     lines: ['cd', 'gh'], undoStack: [{ lines, cursor: { line: 0, col: 0 }, seq: 0,
       edits: [{ start: 0, removed: 2, inserted: '' }, { start: 3, removed: 2, inserted: '' }] }],
   } }, events: [{ type: 'rows-changed', fromLine: 0, toLine: 1, lineDelta: 0, by: 'player' }] });
-  expect(fake.images.filter(image => image.texture === 'field:dust').map(image => [image.x, image.y]))
+  expect(fake.images.filter(image => shows(image, 'dust')).map(image => [image.x, image.y]))
     .toEqual([[8, 8], [24, 8], [8, 24], [24, 24]]);
 });
 it('re-creates river tiles at the current idle frame', () => {
@@ -368,7 +372,7 @@ it('re-creates river tiles at the current idle frame', () => {
   const scene = new FieldScene(initial, false); scene.create();
   fake.idle.mock.calls[0]?.[0].callback();
   scene.present({ ...initial, state: { ...initial.state, engine: { ...initial.state.engine, lines: ['~~'] } } });
-  const river = fake.images.find(image => image.x === 8 && image.y === 8 && image.texture === 'field:river:1');
+  const river = fake.images.find(image => image.x === 8 && image.y === 8 && /^fine:river:.*:1$/.test(image.texture));
   expect(river).toBeDefined();
 });
 
@@ -391,15 +395,15 @@ it.each(['dd', 'u'])('slides whole rows for %s and leaves no stale tiles after t
   const clock = fake.tween.mock.calls.at(-1)?.[0];
   expect(clock.duration).toBeLessThanOrEqual(180);
   clock.targets.value = 0.5; clock.onUpdate();
-  const shifted = fake.images.filter(image => image.texture === 'field:stone' && image.destroy.mock.calls.length === 0);
+  const shifted = fake.images.filter(image => shows(image, 'stone') && image.destroy.mock.calls.length === 0);
   expect(shifted.some(image => image.y % 16 !== 8)).toBe(true);
   clock.onComplete();
-  const liveTiles = fake.images.filter(image => (image.texture === 'field:stone' || image.texture.startsWith('terrain:ground-tile:'))
+  const liveTiles = fake.images.filter(image => (shows(image, 'stone') || shows(image, 'grass'))
     && image.destroy.mock.calls.length === 0);
   expect(liveTiles).toHaveLength(state.engine.lines.reduce((total, row) => total + row.length, 0));
   for (const image of liveTiles) expect(image.y % 16).toBe(8);
-  if (command === 'dd') expect(fake.images.filter(image => image.texture === 'field:dust')).toHaveLength(4);
-  else expect(fake.images.filter(image => image.texture === 'field:dust')).toHaveLength(0);
+  if (command === 'dd') expect(fake.images.filter(image => shows(image, 'dust'))).toHaveLength(4);
+  else expect(fake.images.filter(image => shows(image, 'dust'))).toHaveLength(0);
 });
 
 it.each([true, false])('draws the three cage guards as a 3 px pile (reduced motion: %s)', reducedMotion => {
@@ -440,8 +444,8 @@ it('shades hazard cells, adds sheen only on existing walkable cells and marks th
     hazards: [{ from: { line: 2, col: 0 }, to: { line: 6, col: 25 } }] }, true);
   scene.create();
   // Rows 2-6: the boards (22), two rows of wall (not walkable, no sheen), the beam (26), the next boards (22).
-  const sheen = fake.images.filter(image => image.texture === 'field:wet-sheen');
-  const edges = fake.images.filter(image => image.texture === 'field:wet-edge');
+  const sheen = fake.images.filter(image => shows(image, 'wet-sheen'));
+  const edges = fake.images.filter(image => shows(image, 'wet-edge'));
   expect(sheen).toHaveLength(70);
   expect(sheen.every(image => image.alpha === 0.6)).toBe(true);
   expect(fake.images.filter(image => image.texture === 'rectangle')).toHaveLength(70);
@@ -458,9 +462,9 @@ it('draws Canopy actors, hashed branch variants and an arc from the real fH even
   const state = sim.init(canopy, canopyLegend, options);
   const initial = { state, stage: canopy, legend: canopyLegend, events: [], showSource: false };
   const scene = new FieldScene(initial, false); scene.create();
-  expect(fake.images.some(image => image.texture === 'field:air')).toBe(true);
-  expect(fake.images.some(image => image.texture === 'field:branch:1')).toBe(true);
-  for (const sprite of ['fern', 'knothole', 'lift']) expect(fake.images.some(image => image.texture === `field:${sprite}`), sprite).toBe(true);
+  expect(fake.images.some(image => shows(image, 'air'))).toBe(true);
+  expect(new Set(fake.images.filter(image => shows(image, 'branch')).map(image => image.texture)).size).toBeGreaterThan(1);
+  for (const sprite of ['fern', 'knothole', 'lift']) expect(fake.images.some(image => shows(image, sprite)), sprite).toBe(true);
   const pending = sim.step(state, 'f', canopy, canopyLegend, options);
   scene.present({ ...initial, ...pending });
   const jumped = sim.step(pending.state, 'H', canopy, canopyLegend, options);
@@ -486,9 +490,9 @@ it('renders Glades terrain and actors and follows G and gg over the whole map', 
   fake.scale.height = 300;
   const scene = new FieldScene(initial, false); scene.create();
   for (const sprite of ['pilcrow', 'rope', 'stump', 'gate', 'lamp-out', 'fern-fronds', 'bramble', 'glade-bare']) {
-    expect(fake.images.some(image => image.texture === `field:${sprite}`), sprite).toBe(true);
+    expect(fake.images.some(image => shows(image, sprite)), sprite).toBe(true);
   }
-  expect(fake.images.some(image => image.texture === 'field:clearing')).toBe(true);
+  expect(fake.images.some(image => shows(image, 'clearing'))).toBe(true);
   const player = fake.images.find(image => image.texture === 'field:player');
   for (const keys of [['G'], ['g', 'g']]) {
     let jumped: WorldStepResult = { state, events: [] };
@@ -566,17 +570,17 @@ it.each([false, true])('tips Jetty junk, splashes, and leaves the planks and the
   const before = playKeys(sim, jetty, portLegend, options, ['j']).state;
   const initial = { state: before, stage: jetty, legend: portLegend, events: [], showSource: true };
   const scene = new FieldScene(initial, reducedMotion); scene.create();
-  for (const sprite of ['port-water', 'boards', 'boards:1', 'pier-post', 'warehouse', 'crates', 'nets', 'bitt', 'ream', 'cart']) {
-    expect(fake.images.some(image => image.texture === `field:${sprite}`), sprite).toBe(true);
+  for (const sprite of ['port-water', 'boards', 'pier-post', 'warehouse', 'crates', 'nets', 'bitt', 'ream', 'cart']) {
+    expect(fake.images.some(image => shows(image, sprite)), sprite).toBe(true);
   }
   const pending = sim.step(before, 'd', jetty, portLegend, options);
   scene.present({ ...initial, ...pending });
   const deleted = sim.step(pending.state, 'b', jetty, portLegend, options);
   scene.present({ ...initial, ...deleted });
-  const junk = fake.images.filter(image => image.texture === 'field:nets' && image.depth === 3);
-  const splashes = fake.images.filter(image => image.texture === 'field:splash');
+  const junk = fake.images.filter(image => shows(image, 'nets') && image.depth === 3);
+  const splashes = fake.images.filter(image => shows(image, 'splash'));
   const player = fake.images.find(image => image.texture === 'field:player:7');
-  const post = fake.images.find(image => image.texture === 'field:pier-post' && image.x === 18 * 16 + 8 && image.y === 40);
+  const post = fake.images.find(image => shows(image, 'pier-post') && image.x === 18 * 16 + 8 && image.y === 40);
   if (reducedMotion) {
     expect(fake.tween).not.toHaveBeenCalled();
     expect(junk).toHaveLength(0);
@@ -603,7 +607,7 @@ it.each([false, true])('tips Jetty junk, splashes, and leaves the planks and the
   }
   expect(player?.x).toBe(14 * 16 + 8);
   expect(post?.x).toBe(18 * 16 + 8);
-  for (const tile of fake.images.filter(image => image.texture.startsWith('field:boards') && !image.destroy.mock.calls.length)) {
+  for (const tile of fake.images.filter(image => shows(image, 'boards') && !image.destroy.mock.calls.length)) {
     expect(tile.x % 16).toBe(8);
   }
 });
@@ -619,9 +623,9 @@ it('highlights the fixed tile which rejects a Jetty delete without splashing', a
   scene.present({ ...initial, ...result });
   const bump = result.events.find(event => event.type === 'bump');
   if (bump?.type !== 'bump') throw new Error('Expected fixed bump');
-  const tile = fake.images.find(image => image.x === bump.at.col * 16 + 8 && image.y === bump.at.line * 16 + 8 && image.texture.startsWith('field:boards'));
+  const tile = fake.images.find(image => image.x === bump.at.col * 16 + 8 && image.y === bump.at.line * 16 + 8 && shows(image, 'boards'));
   expect(tile?.setTintFill).toHaveBeenCalledWith(0xd39b69);
-  expect(fake.images.some(image => image.texture === 'field:splash')).toBe(false);
+  expect(fake.images.some(image => shows(image, 'splash'))).toBe(false);
   scene.finish();
   expect(tile?.clearTint).toHaveBeenCalled();
 });
@@ -635,14 +639,14 @@ it.each([false, true])('draws warehouse cargo, stencils and remote counter; anim
   let state = sim.init(stage, warehouseLegend, options);
   const initial = { state, stage, legend: warehouseLegend, events: [], showSource: true, registerTarget: { x: 300, y: -20 } };
   const scene = new FieldScene(initial, reducedMotion); scene.create();
-  for (const sprite of ['warehouse-floor', 'warehouse-floor:1', 'warehouse-wall', 'oil', 'cargo-rope', 'shelf-end', 'shelf-lip', 'shelf-top', 'shelf-middle', 'shelf-bottom', 'counter-end']) {
-    expect(fake.images.some(image => image.texture === `field:${sprite}`), sprite).toBe(true);
+  for (const sprite of ['warehouse-floor', 'warehouse-wall', 'oil', 'cargo-rope', 'shelf-end', 'shelf-lip', 'shelf-top', 'shelf-middle', 'shelf-bottom', 'counter-end']) {
+    expect(fake.images.some(image => shows(image, sprite)), sprite).toBe(true);
   }
   for (const key of ['y', 'w']) {
     const result = sim.step(state, key, stage, warehouseLegend, options);
     state = result.state; scene.present({ ...initial, ...result });
   }
-  const glints = fake.images.filter(image => image.depth === 5 && image.texture === 'field:oil');
+  const glints = fake.images.filter(image => image.depth === 5 && shows(image, 'oil'));
   expect(glints).toHaveLength(reducedMotion ? 0 : 4);
   if (!reducedMotion) expect(glints.every(image => image.setTintFill.mock.calls.length > 0)).toBe(true);
   if (!reducedMotion) {
@@ -659,7 +663,7 @@ it.each([false, true])('draws warehouse cargo, stencils and remote counter; anim
   }
   const result = sim.step(state, 'p', stage, warehouseLegend, options);
   scene.present({ ...initial, ...result });
-  const lip = fake.images.find(image => image.texture === 'field:shelf-lip' && image.y === 24 && image.x === (reducedMotion ? 15 : 11) * 16 + 8 && !image.destroy.mock.calls.length);
+  const lip = fake.images.find(image => shows(image, 'shelf-lip') && image.y === 24 && image.x === (reducedMotion ? 15 : 11) * 16 + 8 && !image.destroy.mock.calls.length);
   expect(lip).toBeDefined();
   if (!reducedMotion) {
     const clock = fake.tween.mock.calls.at(-1)?.[0];
@@ -685,7 +689,7 @@ it('lights the cell which rejects a warehouse put, without cargo growth', async 
   scene.present({ ...initial, ...rejected });
   expect(rejected.state.turn).toBe(before.turn);
   expect(rejected.events).toContainEqual({ type: 'bump', reason: 'wall', at: { line: 1, col: 15 } });
-  expect(fake.images.some(image => image.texture === 'field:warehouse-wall' && image.depth === 3
+  expect(fake.images.some(image => shows(image, 'warehouse-wall') && image.depth === 3
     && image.x === 15 * 16 + 8 && image.setTintFill.mock.calls.length > 0)).toBe(true);
   scene.finish();
 });
@@ -704,8 +708,8 @@ it.each([false, true])('stamps and slides the clerk fake on the shared clock, fi
     state = result.state;
     scene.present({ ...initial, ...result });
   }
-  const fakeCrate = fake.images.find(image => image.texture === 'field:fake' && !image.destroy.mock.calls.length);
-  const clerk = fake.images.find(image => image.texture === 'field:counterfeiter' && !image.destroy.mock.calls.length);
+  const fakeCrate = fake.images.find(image => shows(image, 'fake') && !image.destroy.mock.calls.length);
+  const clerk = fake.images.find(image => shows(image, 'counterfeiter') && !image.destroy.mock.calls.length);
   expect(fakeCrate).toBeDefined();
   expect(fakeCrate?.x).toBe(reducedMotion ? 40 : 24);
   if (!reducedMotion) {
@@ -719,7 +723,7 @@ it.each([false, true])('stamps and slides the clerk fake on the shared clock, fi
   }
   expect(fakeCrate?.x).toBe(40);
   expect(fakeCrate?.alpha).toBe(1);
-  expect(fake.images.find(image => image.texture === 'field:counterfeiter' && !image.destroy.mock.calls.length)?.y).toBe(24);
+  expect(fake.images.find(image => shows(image, 'counterfeiter') && !image.destroy.mock.calls.length)?.y).toBe(24);
   expect(state.engine.lines[1]).toBe('#|f...................#');
 });
 
@@ -731,10 +735,10 @@ it.each([false, true])('renders shelf spaces, posts and Quire; puffs dust before
   const before = playKeys(sim, stacks, stacksLegend, options, ['j']).state;
   const initial = { state: before, stage: stacks, legend: stacksLegend, events: [], showSource: true };
   const scene = new FieldScene(initial, reducedMotion); scene.create();
-  for (const sprite of ['gallery', 'library-wall', 'shelf-post', 'library-dust-left', 'library-dust-middle', 'library-dust-right', 'quire', 'book', 'book:1', 'book:2']) {
-    expect(fake.images.some(image => image.texture === `field:${sprite}`), sprite).toBe(true);
+  for (const sprite of ['gallery', 'library-wall', 'shelf-post', 'library-dust-left', 'library-dust-middle', 'library-dust-right', 'quire', 'book']) {
+    expect(fake.images.some(image => shows(image, sprite)), sprite).toBe(true);
   }
-  expect(fake.images.some(image => image.texture === 'field:shelf-end')).toBe(false);
+  expect(fake.images.some(image => shows(image, 'shelf-end'))).toBe(false);
   expect(fake.centerOn).toHaveBeenLastCalledWith(154, 48);
   let state = before;
   for (const key of ['d', 'a', 'w']) {
@@ -742,7 +746,7 @@ it.each([false, true])('renders shelf spaces, posts and Quire; puffs dust before
     state = result.state;
     scene.present({ ...initial, ...result });
   }
-  const puffs = fake.images.filter(image => image.texture === 'field:dust-puff');
+  const puffs = fake.images.filter(image => shows(image, 'dust-puff'));
   if (reducedMotion) {
     expect(puffs).toHaveLength(0);
     expect(fake.tween).not.toHaveBeenCalled();
@@ -750,7 +754,7 @@ it.each([false, true])('renders shelf spaces, posts and Quire; puffs dust before
     expect(puffs).toHaveLength(6);
     const clock = fake.tween.mock.calls.at(-1)?.[0];
     expect(clock.duration).toBeLessThanOrEqual(180);
-    const post = fake.images.find(image => image.texture === 'field:bookend'
+    const post = fake.images.find(image => shows(image, 'bookend')
       && image.y === 24 && image.x === (stacks.map[1]!.length - 1) * 16 + 8 && !image.destroy.mock.calls.length);
     const originalX = post?.x;
     clock.targets.value = 0.2; clock.onUpdate();
@@ -775,7 +779,7 @@ it('keeps the Reading Room floor and pillar still while a shorter row slides', a
   const initial = { state: before, stage: reading, legend: readingLegend, events: [], showSource: false };
   const scene = new FieldScene(initial, false); scene.create();
   const row = 4 * 16 + 8;
-  const placed = (texture: string) => fake.images.filter(image => image.texture === texture && image.y === row && !image.destroy.mock.calls.length).map(image => image.x);
+  const placed = (texture: string) => fake.images.filter(image => shows(image, texture) && image.y === row && !image.destroy.mock.calls.length).map(image => image.x);
   let state = before;
   for (const key of ['d', 'a', '(']) {
     const result = sim.step(state, key, reading, readingLegend, options);
@@ -785,11 +789,11 @@ it('keeps the Reading Room floor and pillar still while a shorter row slides', a
   expect(state.engine.lines[4]).toBe('|..(cc).|');
   const clock = fake.tween.mock.calls.at(-1)?.[0];
   clock.targets.value = 0.5; clock.onUpdate();
-  const during = { bare: placed('field:reading-bare'), post: placed('field:reading-post') };
+  const during = { bare: placed('reading-bare'), post: placed('reading-post') };
   scene.finish();
   expect(during.bare).toHaveLength(4);
-  expect(during.bare).toEqual(placed('field:reading-bare'));
-  expect(during.post).toEqual(placed('field:reading-post'));
+  expect(during.bare).toEqual(placed('reading-bare'));
+  expect(during.post).toEqual(placed('reading-post'));
 });
 
 it.each([false, true])('folds Archive rows before sliding, unfolds puts and cleans up on rapid input (reduced=%s)', async reducedMotion => {
@@ -801,7 +805,7 @@ it.each([false, true])('folds Archive rows before sliding, unfolds puts and clea
   const initial = { state, stage: archive, legend: archiveLegend, events: [], showSource: true };
   const scene = new FieldScene(initial, reducedMotion); scene.create();
   for (const sprite of ['catalogue', 'index', 'filed-stamp', 'archive-rail', 'atlas-shelf', 'bible-shelf', 'misfiled-shelf']) {
-    expect(fake.images.some(image => image.texture === `field:${sprite}`), sprite).toBe(true);
+    expect(fake.images.some(image => shows(image, sprite)), sprite).toBe(true);
   }
   const firstGhost = fake.images.length;
   for (const key of ['d', 'a', 'p']) {
@@ -809,9 +813,9 @@ it.each([false, true])('folds Archive rows before sliding, unfolds puts and clea
     state = result.state;
     scene.present({ ...initial, ...result });
   }
-  const ghosts = fake.images.slice(firstGhost).filter(image => image.depth === 1 && image.texture === 'field:misfiled-shelf');
+  const ghosts = fake.images.slice(firstGhost).filter(image => image.depth === 1 && shows(image, 'misfiled-shelf'));
   expect(ghosts).toHaveLength(reducedMotion ? 0 : 52);
-  const bible = fake.images.find(image => image.texture === 'field:bible-shelf' && !image.destroy.mock.calls.length);
+  const bible = fake.images.find(image => shows(image, 'bible-shelf') && !image.destroy.mock.calls.length);
   if (!reducedMotion) {
     const clock = fake.tween.mock.calls.at(-1)?.[0];
     expect(clock.duration).toBeLessThanOrEqual(180);
@@ -833,7 +837,7 @@ it.each([false, true])('folds Archive rows before sliding, unfolds puts and clea
   if (!reducedMotion) {
     const clock = fake.tween.mock.calls.at(-1)?.[0];
     expect(clock.duration).toBeLessThanOrEqual(180);
-    const shelf = fake.images.find(image => image.texture === 'field:misfiled-shelf' && !image.destroy.mock.calls.length);
+    const shelf = fake.images.find(image => shows(image, 'misfiled-shelf') && !image.destroy.mock.calls.length);
     expect(shelf?.setScale).toHaveBeenLastCalledWith(1, 0);
     clock.targets.value = 0.5; clock.onUpdate();
     expect(shelf?.setScale).toHaveBeenLastCalledWith(1, 0.875);
@@ -852,15 +856,15 @@ it.each([false, true])('renders Notary signing, lock shards and wax melting, wit
   const initial = { state, stage: notary, legend: notaryLegend, events: [], showSource: true };
   const scene = new FieldScene(initial, reduced); scene.create();
   for (const sprite of ['vault-door', 'notary', 'vault-floor', 'vault-wall', 'notary-desk', 'lock-left', 'seal-left', 'tag-open', 'keys', 'wax']) {
-    expect(fake.images.some(image => image.texture === 'field:' + sprite), sprite).toBe(true);
+    expect(fake.images.some(image => shows(image, sprite)), sprite).toBe(true);
   }
   for (const key of parseKeys('jwbw')) {
     const result = sim.step(state, key, notary, notaryLegend, options);
     state = result.state;
     scene.present({ ...initial, ...result });
   }
-  const quote = fake.images.find(image => image.texture === 'field:clause-quote' && !image.destroy.mock.calls.length);
-  const actor = fake.images.find(image => image.texture === 'field:notary' && !image.destroy.mock.calls.length);
+  const quote = fake.images.find(image => shows(image, 'clause-quote') && !image.destroy.mock.calls.length);
+  const actor = fake.images.find(image => shows(image, 'notary') && !image.destroy.mock.calls.length);
   expect(quote?.x).toBe(reduced ? 40 : 24);
   if (!reduced) {
     const clock = fake.tween.mock.calls.at(-1)?.[0];
@@ -879,7 +883,7 @@ it.each([false, true])('renders Notary signing, lock shards and wax melting, wit
   };
   advance('da[');
   if (!reduced) {
-    expect(fake.images.some(image => image.texture === 'field:lock-shards')).toBe(true);
+    expect(fake.images.some(image => shows(image, 'lock-shards'))).toBe(true);
     const clock = fake.tween.mock.calls.at(-1)?.[0];
     expect(clock.duration).toBeLessThanOrEqual(180);
     clock.targets.value = 0.2; clock.onUpdate();
@@ -887,15 +891,15 @@ it.each([false, true])('renders Notary signing, lock shards and wax melting, wit
   scene.finish();
   advance('02jwda{02jwdit');
   if (!reduced) {
-    expect(fake.images.some(image => image.texture === 'field:wax-melt')).toBe(true);
+    expect(fake.images.some(image => shows(image, 'wax-melt'))).toBe(true);
     const clock = fake.tween.mock.calls.at(-1)?.[0];
     clock.targets.value = 0.2; clock.onUpdate();
-    const wax = fake.images.filter(image => image.texture === 'field:wax').at(-1);
+    const wax = fake.images.filter(image => shows(image, 'wax')).at(-1);
     expect(wax?.setScale).toHaveBeenCalled();
   }
   scene.finish();
   expect(state.engine.lines[6]).toBe('.<w></w>.....');
-  expect(fake.images.some(image => image.texture === 'field:unknown')).toBe(false);
+  expect(fake.images.some(image => shows(image, 'unknown'))).toBe(false);
 });
 
 it('dims distant Mouth letters and the Echo, while lit crystals keep their neighbours visible', async () => {
@@ -907,19 +911,19 @@ it('dims distant Mouth letters and the Echo, while lit crystals keep their neigh
     darkness: { radius: 3, lights: [] } };
   const scene = new FieldScene(initial, true); scene.create();
   const at = (texture: string, line: number, col: number) => fake.images.find(image =>
-    image.texture.startsWith(texture) && image.x === col * 16 + 8 && image.y === line * 16 + 8 && !image.destroy.mock.calls.length);
-  expect(at('field:cave-floor', 1, 1)?.alpha).toBe(1);
-  expect(at('field:cave-floor', 1, 4)?.alpha).toBe(1); // Smooth darkness is a pooled pixel overlay.
+    (shows(image, texture) || image.texture === texture) && image.x === col * 16 + 8 && image.y === line * 16 + 8 && !image.destroy.mock.calls.length);
+  expect(at('cave-floor', 1, 1)?.alpha).toBe(1);
+  expect(at('cave-floor', 1, 4)?.alpha).toBe(1); // Smooth darkness is a pooled pixel overlay.
   // Out of sight a find is dim, not gone.
-  expect(at('field:crystal-dark', 5, 14)).toBeDefined();
+  expect(at('crystal-dark', 5, 14)).toBeDefined();
   expect(at('glyph:120', 5, 14)?.alpha).toBe(FIND_LIGHT);
-  expect(at('field:echo', 1, 15)?.alpha).toBeCloseTo(FIND_LIGHT * 0.55);
+  expect(at('echo', 1, 15)?.alpha).toBeCloseTo(FIND_LIGHT * 0.55);
   const lit = { ...state, flags: { ...state.flags, 'mouth.deep': true } };
   scene.present({ ...initial, state: lit, darkness: { radius: 3, lights: [{ line: 5, col: 14 }] } });
-  expect(at('field:crystal-lit', 5, 14)?.alpha).toBe(1);
-  expect(at('field:crystal-ledge', 5, 13)?.alpha).toBe(1);
-  expect(at('field:crystal-dark', 3, 13)).toBeDefined();
-  expect(at('field:echo', 1, 15)?.alpha).toBeCloseTo(FIND_LIGHT * 0.55);
+  expect(at('crystal-lit', 5, 14)?.alpha).toBe(1);
+  expect(at('crystal-ledge', 5, 13)?.alpha).toBe(1);
+  expect(at('crystal-dark', 3, 13)).toBeDefined();
+  expect(at('echo', 1, 15)?.alpha).toBeCloseTo(FIND_LIGHT * 0.55);
 });
 
 it('pulses a newly lit crystal for 150 ms and settles it on the next key', async () => {
@@ -948,7 +952,7 @@ it('draws distinct carved gallery letters and shows distant chambers before and 
     darkness: darknessFor(gallery, {})! };
   const scene = new FieldScene(initial, true); scene.create();
   const at = (letter: string, line: number, col: number) => fake.images.find(image =>
-    image.texture.startsWith(`field:echo-rune-${letter}`) && image.x === col * 16 + 8 && image.y === line * 16 + 8);
+    shows(image, `echo-rune-${letter}`) && image.x === col * 16 + 8 && image.y === line * 16 + 8);
   expect(at('i', 1, 2)?.alpha).toBe(1);
   expect(at('n', 1, 3)?.alpha).toBe(1);
   expect(at('k', 7, 2)).toBeDefined();
@@ -963,7 +967,7 @@ it('draws an amber flag from engine marks and clears it when marks disappear', (
     marks: { a: { line: 2, col: 4 } } } } };
   const scene = new FieldScene(markedFrame, true);
   scene.create();
-  const flag = fake.images.find(image => image.texture === 'field:mark-flag');
+  const flag = fake.images.find(image => shows(image, 'mark-flag'));
   expect(flag).toMatchObject({ x: 72, y: 34, alpha: 1 });
   const container = fake.containers.find(item => item.depth === 2.5);
   expect(container?.add).toHaveBeenCalledWith(flag);
@@ -981,17 +985,17 @@ it('draws the labyrinth lair and three rune variants, lights only pulled levers,
   const scene = new FieldScene(initial, true);
   scene.create();
   const at = (texture: string, line: number, col: number) => fake.images.find(image =>
-    image.texture === texture && image.x === col * 16 + 8 && image.y === line * 16 + 8);
-  expect(at('field:minotaur-lair', 0, 1)).toBeDefined();
-  expect(fake.images.some(image => image.texture.startsWith('field:minotaur:') || image.texture === 'field:minotaur')).toBe(false);
-  expect(at('field:rune-lever-x', 2, 9)).toBeDefined();
-  expect(at('field:rune-lever-y', 2, 2)).toBeDefined();
-  expect(at('field:rune-lever-z', 16, 3)).toBeDefined();
+    shows(image, texture) && image.x === col * 16 + 8 && image.y === line * 16 + 8);
+  expect(at('minotaur-lair', 0, 1)).toBeDefined();
+  expect(fake.images.some(image => image.texture.startsWith('field:minotaur:') || shows(image, 'minotaur'))).toBe(false);
+  expect(at('rune-lever-x', 2, 9)).toBeDefined();
+  expect(at('rune-lever-y', 2, 2)).toBeDefined();
+  expect(at('rune-lever-z', 16, 3)).toBeDefined();
   const flags = { 'labyrinth.x': true };
   scene.present({ ...initial, state: { ...state, flags }, darkness: darknessFor(labyrinth, flags)! });
-  expect(at('field:rune-lever-x-lit', 2, 9)?.alpha).toBe(1);
-  expect(at('field:rune-lever-x', 8, 2)).toBeDefined();
-  expect(fake.images.some(image => image.texture === 'field:minotaur')).toBe(false);
+  expect(at('rune-lever-x-lit', 2, 9)?.alpha).toBe(1);
+  expect(at('rune-lever-x', 8, 2)).toBeDefined();
+  expect(fake.images.some(image => shows(image, 'minotaur'))).toBe(false);
 });
 
 it('draws the Last Page as ink without Source, boxes repaired doors, and shows a faceless tear smear', () => {
@@ -1002,13 +1006,13 @@ it('draws the Last Page as ink without Source, boxes repaired doors, and shows a
   expect(fake.strokeText).not.toHaveBeenCalled();
   expect(fake.fillText.mock.calls.some(call => call[0] === 'E')).toBe(true);
   expect(fake.containers[2]?.visible).toBe(true);
-  expect(fake.images.some(image => image.texture === 'field:unwriter')).toBe(false);
+  expect(fake.images.some(image => shows(image, 'unwriter'))).toBe(false);
   scene.present({ ...frame, state: { ...state, flags: { 'last.whole': true } } });
-  expect(fake.images.filter(image => image.texture === 'field:page-door')).toHaveLength(6);
+  expect(fake.images.filter(image => shows(image, 'page-door'))).toHaveLength(6);
   scene.present({ ...frame, state: { ...state, turn: 3 }, events: [
     { type: 'rows-changed', fromLine: 6, toLine: 6, lineDelta: -1, by: 'entity' },
   ] });
-  expect(fake.images.some(image => image.texture === 'field:page-smear' && image.visible)).toBe(true);
+  expect(fake.images.some(image => shows(image, 'page-smear') && image.visible)).toBe(true);
 });
 
 // Small real-engine field: input and world events remain authoritative in these regressions.
@@ -1128,9 +1132,9 @@ it('leans toward a blocked cell with pooled dust and keeps the camera still', ()
   playback.targets.value = 0.5; playback.onUpdate();
   expect([player?.x, player?.y]).toEqual([12, 8]);
   expect(fake.centerOn.mock.calls.at(-1)).toEqual(camera);
-  const dust = fake.images.find(image => image.texture === 'field:dust-puff');
+  const dust = fake.images.find(image => shows(image, 'dust-puff'));
   expect(dust).toMatchObject({ x: 16, y: 8, visible: true });
-  expect(dust?.setDisplaySize).toHaveBeenCalledWith(3, 3);
+  expect(dust?.setScale).toHaveBeenCalledWith(0.4);
   playback.targets.value = 1; playback.onUpdate(); playback.onComplete();
   expect([player?.x, player?.y]).toEqual([8, 8]);
   expect(dust?.visible).toBe(false);
@@ -1291,10 +1295,11 @@ describe('first-minute guidance', () => {
     const player = fake.images.find(image => image.texture === 'field:player');
     expect(cursor).toMatchObject({ x: player?.x, y: player?.y, depth: 1.9, visible: true });
     const pixels = fake.pixels.get(cursor?.texture ?? '');
-    expect(pixels).toEqual(mode === 'insert' ? [[0, 0, 2, 16], [2, 0, 1, 16]] : mode === 'operator-pending'
-      ? [[1, 14, 14, 1], [1, 15, 14, 1]]
-      // A dark outer frame, then the accent one.
-      : [[0, 0, 16, 1], [0, 15, 16, 1], [0, 1, 1, 14], [15, 1, 1, 14], [1, 1, 14, 1], [1, 14, 14, 1], [1, 1, 1, 14], [14, 1, 1, 14]]);
+    // In fine pixels: a bar before the letter, a line under it, or a frame around it that leaves the middle open.
+    const covers = (x: number, y: number): boolean => pixels?.some(([left = 0, top = 0, width = 0, height = 0]) => x >= left && x < left + width && y >= top && y < top + height) ?? false;
+    expect(covers(16, 16)).toBe(false);
+    expect([covers(1, 16), covers(16, 1), covers(16, 28), covers(29, 16)])
+      .toEqual({ normal: [true, true, false, true], insert: [true, false, false, false], 'operator-pending': [false, false, true, false] }[mode]);
   });
   it('blinks 600ms on, 400ms off; movement resets it and reduced motion stays on', () => {
     const scene = new FieldScene(frame, false); scene.create();
@@ -1429,23 +1434,22 @@ it('freezes shoreline phase on the existing water clock with reduced motion', ()
   const initial = { ...frame, stage: quarry, legend: quarryLegend,
     state: { ...frame.state, engine: { ...frame.state.engine, lines: [' ~ ', ' ~ ', '   '] } } };
   const scene = new FieldScene(initial, false); scene.create();
-  const water = fake.images.find(image => image.texture.startsWith('terrain:') && image.texture.includes(':water:') && image.x === 24 && image.y === 8);
+  const water = fake.images.find(image => shows(image, 'river') && image.x === 24 && image.y === 8);
   const first = water?.texture;
   const callback = fake.idle.mock.calls[0]?.[0].callback;
   callback(); expect(water?.texture).not.toBe(first);
   scene.setReducedMotion(true); expect(water?.texture).toBe(first);
   callback(); expect(water?.texture).toBe(first);
 });
-it('updates shore neighbours immediately after a row shift without replacing overlay images', () => {
+it('redraws a joined neighbour at once after an edit, without replacing its image', () => {
   const initial = { ...frame, stage: quarry, legend: quarryLegend,
-    state: { ...frame.state, engine: { ...frame.state.engine, lines: [' ~ ', '   '] } } };
+    state: { ...frame.state, engine: { ...frame.state.engine, lines: ['##', '##'] } } };
   const scene = new FieldScene(initial, true); scene.create();
-  const neighbour = fake.images.find(image => image.texture.startsWith('terrain:') && image.texture.includes(':ground:') && image.x === 24 && image.y === 24);
-  const before = neighbour?.texture;
-  const imageCount = fake.images.length;
-  scene.present({ ...initial, state: { ...initial.state, engine: { ...initial.state.engine, lines: ['  ', '   '] } } });
-  expect(neighbour?.texture).not.toBe(before);
-  expect(fake.images).toHaveLength(imageCount);
+  const wall = fake.images.find(image => shows(image, 'bedrock') && image.x === 8 && image.y === 8);
+  const before = wall?.texture; const count = fake.images.length;
+  scene.present({ ...initial, state: { ...initial.state, engine: { ...initial.state.engine, lines: ['##', ' #'] } } });
+  expect(wall?.texture).toMatch(/^fine:bedrock:/); expect(wall?.texture).not.toBe(before);
+  expect(fake.images).toHaveLength(count);
 });
 it('keeps jump shadows on the ground and shrinks them with actor height', () => {
   const { scene, key } = feelField();
@@ -1461,7 +1465,7 @@ it('keeps jump shadows on the ground and shrinks them with actor height', () => 
   expect(shadow?.setScale).toHaveBeenLastCalledWith(1);
 });
 
-it.each(['complete', 'finish', 'interrupt', 'reduce'] as const)('hides moving row overlays and paper until %s', ending => {
+it.each(['complete', 'finish', 'interrupt', 'reduce'] as const)('hides the paper of a moving row until %s', ending => {
   const initial = { ...frame, state: { ...frame.state, entities: [], engine: { ...frame.state.engine, lines: ['    ', ' ', '    ', '    '] } } };
   const scene = new FieldScene(initial, false); scene.create();
   const changed = { ...initial, state: { ...initial.state, turn: 1 }, events: [
@@ -1469,11 +1473,8 @@ it.each(['complete', 'finish', 'interrupt', 'reduce'] as const)('hides moving ro
   ] };
   const paper = fake.images.find(image => image.texture.startsWith('terrain:paper-tile:') && image.y === 24);
   scene.present(changed);
-  const overlays = fake.images.filter(image => image.depth === 0.3);
-  expect(overlays.filter(image => image.y >= 24).every(image => !image.visible)).toBe(true);
-  expect(overlays.filter(image => image.y === 8).every(image => image.visible)).toBe(true);
   expect(paper?.visible).toBe(false);
-  const ground = fake.images.find(image => image.texture.startsWith('terrain:ground-tile:') && image.depth === 0 && image.x === 8 && image.y === 8);
+  const ground = fake.images.find(image => shows(image, 'grass') && image.depth === 0 && image.x === 8 && image.y === 8);
   expect(ground).toBeDefined();
   const clock = fake.tween.mock.calls.at(-1)?.[0];
   clock.targets.value = 0.5; clock.onUpdate();
@@ -1483,43 +1484,16 @@ it.each(['complete', 'finish', 'interrupt', 'reduce'] as const)('hides moving ro
   else scene.present({ ...initial, state: { ...initial.state, turn: 2 }, events: [
     { type: 'player-moved', from: { line: 0, col: 0 }, to: { line: 0, col: 1 }, style: 'walk' },
   ] });
-  expect(overlays.every(image => image.visible)).toBe(true);
   expect(paper?.visible).toBe(true);
 });
-it('recomputes edges only for changed text and neighbouring rows, never cursor-only steps', async () => {
-  const module = await import('./terrain/edges.js');
-  const edges = vi.spyOn(module, 'edgesFor');
-  const initial = { ...frame, state: { ...frame.state, entities: [], engine: { ...frame.state.engine, lines: ['    ', '    ', '    ', '    ', '    '] } } };
-  const scene = new FieldScene(initial, true); scene.create(); edges.mockClear();
-  scene.present({ ...initial, state: { ...initial.state, engine: { ...initial.state.engine, cursor: { line: 1, col: 0 }, lines: [...initial.state.engine.lines] } } });
-  expect(edges).not.toHaveBeenCalled();
-  scene.present({ ...initial, state: { ...initial.state, engine: { ...initial.state.engine, lines: ['    ', '    ', ' T  ', '    ', '    '] } } });
-  expect(edges).toHaveBeenCalledTimes(12);
-  expect(new Set(edges.mock.calls.map(call => call[1].line))).toEqual(new Set([1, 2, 3]));
-  edges.mockRestore();
-});
-it('uses swapped object sprites for outlines without generating a second non-water frame', () => {
-  const initial = { ...frame, stage: lighthouse, legend: lighthouseLegend, state: {
-    ...frame.state, stage: lighthouse.id, flags: {}, entities: [], engine: { ...frame.state.engine, lines: lighthouse.map, cursor: lighthouse.start },
-  } };
-  const scene = new FieldScene(initial, true); scene.create();
-  const outline = fake.images.find(image => image.texture.startsWith('terrain:lamp:'));
-  expect(outline).toBeDefined();
-  scene.present({ ...initial, state: { ...initial.state, flags: { 'lighthouse.lit': true } } });
-  expect(outline?.texture).toMatch(/^terrain:lamp-lit:/);
-  expect([...fake.textures].filter(key => key.startsWith('terrain:') && key.includes(':object:')).every(key => key.endsWith(':0'))).toBe(true);
-});
-it('matches actor outline idle frames and avoids idle shadow writes', () => {
+it('keeps an actor on its shadow and writes nothing to it while idle', () => {
   const scene = new FieldScene({ ...frame, showSource: false }, false); scene.create();
   scene.update(1, 1);
-  const outline = fake.images.find(image => image.texture.includes(':blot:') && image.texture.startsWith('terrain:outline:'));
   const shadow = fake.images.find(image => image.texture === 'terrain:actor-shadow');
   expect(shadow?.depth).toBe(0.7);
   const calls = shadow?.setScale.mock.calls.length;
   scene.update(2, 1); expect(shadow?.setScale).toHaveBeenCalledTimes(calls ?? 0);
   scene.update(1000, 998);
-  const blot = fake.images.find(image => image.texture.startsWith('field:blot'));
-  expect(outline?.texture.endsWith(':1')).toBe(blot?.texture.endsWith(':1'));
 });
 it('guards pre-create motion updates and wraps particles inside the camera, hiding them in source view', () => {
   const initial = { ...frame, showSource: false };
@@ -1542,18 +1516,18 @@ it('P-18 preserves the Lighthouse stone floor instead of replacing it with the L
   const sim = createWorldSim(createEngine());
   const state = sim.init(lighthouse, lighthouseLegend, { learnedCommands: QUARRY_COMMANDS, flags: {} });
   new FieldScene({ state, stage: lighthouse, legend: lighthouseLegend, events: [], showSource: false }, true).create();
-  const floor = fake.images.filter(image => image.texture === 'field:stone-floor');
+  const floor = fake.images.filter(image => shows(image, 'stone-floor'));
   expect(floor.length).toBeGreaterThan(0);
-  expect(fake.images.some(image => image.texture.startsWith('terrain:ground-tile:lowlands:'))).toBe(false);
+  expect(fake.images.some(image => shows(image, 'grass'))).toBe(false);
 });
 
-it('P-18 pools 16x24 props, and hides upper eight pixels in source view', () => {
+it('pools what stands over the row behind, and hides it in source view', () => {
   const initial = { ...frame, showSource: false };
   const scene = new FieldScene(initial, false); scene.create();
-  const tops = fake.images.filter(image => image.texture.startsWith('overhang:'));
+  const tops = fake.images.filter(image => image.texture.startsWith('fine:tree-top:'));
   expect(tops.length).toBeGreaterThan(0);
   for (const top of tops) {
-    expect(fake.pixels.get(top.texture)?.every(rect => (rect[1] ?? 0) + (rect[3] ?? 0) <= 8)).toBe(true);
+    expect(fake.pixels.get(top.texture)?.every(rect => (rect[1] ?? 0) + (rect[3] ?? 0) <= 16)).toBe(true);
     expect((top.y + 4) % 16).toBe(0);
   }
   const count = fake.images.length;
@@ -1581,7 +1555,6 @@ it('P-18 keeps additive light present but perfectly steady with reduced motion',
 });
 
 import { AtmosphereLayer } from './terrain/AtmosphereLayer.js';
-import { WORLD_PALETTES } from './palette.js';
 
 function atmosphere(initial = frame): AtmosphereLayer {
   const scene = new FieldScene(initial, true);
@@ -1598,12 +1571,13 @@ it('bounds the dark falloff atlas through 200 cursor moves and never draws the m
   const textures = [...fake.textures].filter(key => key.startsWith('darkness:'));
   expect(textures.length).toBeGreaterThan(8);
   expect(textures.length).toBeLessThanOrEqual(32);
-  expect(fake.images.some(image => image.texture.startsWith('atmosphere:'))).toBe(false);
+  const outside = () => fake.images.filter(image => image.depth === -3 && image.visible);
+  expect(outside()).toEqual([]);
   const { darkness: _sight, ...lit } = initial;
   layer.sync(lit, 100, 60);
-  expect(fake.images.some(image => image.texture.startsWith('atmosphere:outline:') && image.visible)).toBe(true);
+  expect(outside().length).toBeGreaterThan(0);
   layer.sync(initial, 100, 60);
-  expect(fake.images.filter(image => image.texture.startsWith('atmosphere:')).every(image => !image.visible)).toBe(true);
+  expect(outside()).toEqual([]);
 });
 
 it('does not recompute lit map textures on cursor-only moves', () => {
@@ -1620,7 +1594,7 @@ it('gates overhang alpha and row visibility by both its own and covered cell', (
   const initial = { ...frame, showSource: false, stage: { ...frame.stage, map: rows }, state: { ...frame.state,
     entities: [], engine: { ...frame.state.engine, lines: rows, cursor: { line: 2, col: 1 } } } };
   const layer = atmosphere(); layer.sync(initial, 24, 24);
-  const top = fake.images.find(image => image.texture.startsWith('overhang:tree:'));
+  const top = fake.images.find(image => image.texture.startsWith('fine:tree-top:'));
   expect(top?.visible).toBe(true);
   layer.setHiddenRows(new Set([0])); expect(top?.visible).toBe(false);
   layer.setHiddenRows(new Set([1])); expect(top?.visible).toBe(false);
@@ -1632,31 +1606,27 @@ it('gates overhang alpha and row visibility by both its own and covered cell', (
   expect(top?.alpha).toBe(0.35); expect(top?.visible).toBe(true);
 });
 
-it('retains authored outline and paper after deleting columns and complete rows', () => {
+it('keeps paper where the map was after deleting columns and complete rows', () => {
   const rows = ['    ', '  ', '    '];
   const initial = { ...frame, stage: { ...frame.stage, map: rows }, state: { ...frame.state,
     entities: [], engine: { ...frame.state.engine, lines: [' '] } } };
   const layer = atmosphere(); layer.sync(initial, 24, 24);
-  const deleted = fake.images.filter(image => image.texture.startsWith('atmosphere:paper:'));
+  const deleted = fake.images.filter(image => image.texture === 'atmosphere:paper');
   expect(deleted).toHaveLength(3);
   expect(deleted.some(image => image.x === 32 && image.y === 40)).toBe(true);
-  const outline = fake.images.filter(image => image.texture.startsWith('atmosphere:outline:'));
-  expect(outline.some(image => image.x === 56 && image.y === 40)).toBe(true);
-  expect(outline.find(image => image.x === 8 && image.y === 8)?.texture).toBe('atmosphere:outline:9');
   const exterior = fake.images.filter(image => image.depth === -3);
   expect(exterior.some(image => image.x === 56 && image.y === 40)).toBe(false);
 });
 
-it('uses one Last Page paper everywhere, without vignette or outline', () => {
+it('uses one Last Page paper everywhere, without a vignette', () => {
   const initial = { ...frame, stage: lastPage, legend: lastPageLegend, showSource: false, state: { ...frame.state,
     entities: [], engine: { ...frame.state.engine, lines: [' S', ' '] } } };
   const scene = new FieldScene(initial, true); scene.create();
-  expect(WORLD_PALETTES['last-page'].paper).toBe(0xf6efd4);
   expect(fake.background).toHaveBeenLastCalledWith('#f6efd4');
-  expect(fake.images.filter(image => image.texture.startsWith('atmosphere:outline:') || image.texture === 'vignette:last-page')).toEqual([]);
-  for (const key of ['field:page-paper', 'atmosphere:paper:last-page', 'atmosphere:last-page:paper:0:0']) {
-    expect(fake.colors.get(key), key).toEqual(new Set([0xf6efd4]));
-  }
+  expect(fake.images.filter(image => image.texture === 'vignette:last-page')).toEqual([]);
+  const pages = [...fake.colors].filter(([key]) => /^fine:(page-paper|paper):|^atmosphere:paper$/.test(key));
+  expect(pages.length).toBeGreaterThan(1);
+  for (const [key, colors] of pages) expect(colors, key).toContain(0xf6efd4);
 });
 
 it('sorts trail ghosts directly behind the player and bump dust directly in front', () => {
@@ -1674,7 +1644,7 @@ it('sorts trail ghosts directly behind the player and bump dust directly in fron
   bump.present({ ...frame, state: { ...frame.state, turn: 1 }, events: [
     { type: 'bump', at: frame.state.engine.cursor, reason: 'edge' },
   ] });
-  const dust = fake.images.find(image => image.texture === 'field:dust-puff');
+  const dust = fake.images.find(image => shows(image, 'dust-puff'));
   const bumpPlayer = fake.images.filter(image => image.texture === 'field:player').at(-1);
   expect(dust?.depth).toBe((bumpPlayer?.depth ?? 0) + 0.1);
 });
@@ -1724,9 +1694,8 @@ it('bounds Margin texture creation, reuses all walking shapes, and restores sour
   let state = sim.init(stage, legend, options);
   const initial = { state, stage, legend, events: [], showSource: false };
   const scene = new FieldScene(initial, false); scene.create();
-  // Includes glyphs, finite terrain masks, ten player frames/outlines, glows and surroundings.
-  // 622 today, one per registered sprite frame among them; a texture per cell would add hundreds.
-  expect(fake.textures.size).toBeLessThanOrEqual(630);
+  // Glyphs, village tiles, everybody's frames, glows and surroundings: a texture per cell would add hundreds.
+  expect(fake.textures.size).toBeLessThanOrEqual(300);
   const textures = new Set(fake.textures);
   // One tile of the deleted row, by its place in it.
   const erased = fake.images.find(image => /^fine:village:grass:\d::[:\d]*:0::0$/.test(image.texture));
@@ -1744,7 +1713,7 @@ it('bounds Margin texture creation, reuses all walking shapes, and restores sour
   scene.setReducedMotion(true); expect(smoke.every(image => !image.visible)).toBe(true);
   scene.present({ ...initial, state, showSource: true });
   // As text, nothing stands over the letters of the row behind; the deleted row stays blank.
-  expect(fake.images.filter(image => image.visible && /^overhang:|^fine:(tree|village)-top:/.test(image.texture))).toHaveLength(0);
+  expect(fake.images.filter(image => image.visible && /^fine:(tree|village)-top:/.test(image.texture))).toHaveLength(0);
   expect(erased?.visible).toBe(true);
   expect(smoke.every(image => !image.visible)).toBe(true);
 });
@@ -1768,7 +1737,7 @@ it('draws Lowlands whole tile by whole tile in fine pixels, with nothing of the 
   const scene = new FieldScene({ state, stage: lowlands, legend: lowlandsLegend, events: [], showSource: false }, true); scene.create();
   const shown = fake.images.filter(image => image.visible).map(image => image.texture);
   expect(shown.filter(texture => texture.startsWith('fine:')).length).toBeGreaterThan(lowlands.map.join('').length);
-  expect(shown.filter(texture => /^terrain:(ground|under|paper|outline)|^village:tree|^overhang:|^atmosphere:outline/.test(texture))).toEqual([]);
+  expect(shown.filter(texture => /^terrain:paper/.test(texture))).toEqual([]);
   // Twice the pixels, on the same sixteen the camera, the labels and the shadows are measured in.
   expect(fake.frames.get('fine:grass:0::0')).toMatchObject({ cutWidth: 16, data: { sourceSize: { w: 16, h: 16 } } });
   expect(fake.frames.get('field:player')).toMatchObject({ cutWidth: 20, pivotY: 32 / 48, data: { sourceSize: { w: 20, h: 24 } } });

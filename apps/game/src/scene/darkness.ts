@@ -26,9 +26,8 @@ export function litSprite(sprite: string, stage: Stage, flags: Readonly<Record<s
   return sprite === 'crystal-dark' ? 'crystal-lit' : `${sprite}-lit`;
 }
 
-/** Some stages show an entity in the look of the place: the wood's lamps hang from a branch, the Stacks' posts are shelves. */
+/** Some stages show an entity in the look of the place: the wood's lamps hang from a branch. */
 export function entitySprite(stage: string, sprite: string): string {
-  if (stage === 'stacks' && sprite === 'shelf-end') return 'shelf-post';
   return (stage === 'glades' || stage === 'gates') && sprite === 'lamp-lit' ? 'glade-lamp-lit' : sprite;
 }
 

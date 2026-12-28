@@ -1,12 +1,17 @@
 import { expect, it } from 'vitest';
-import { legend, lowlands, lowlandsLegend, stage as margin } from '../../play2/content.js';
-import { SPRITES } from '../sprites/index.js';
+import { legend, lowlands, lowlandsLegend, stage as margin, stages } from '../../play2/content.js';
+import { tileGrid } from '../tiles.js';
+import { entitySprite, litSprite } from '../darkness.js';
 import { isPaleGround } from '../StepRulers.js';
 import { FINE_TILE } from './grid.js';
 import { erasedColumn } from '../terrain/erased.js';
 import { fineMeadow } from './lowlands.js';
 import { fineSurrounding, fineTile, fineTop } from './stages.js';
-import { figureArt, figureFrames } from './people.js';
+import { CAST } from './cast.js';
+import { figureArt, figureFrames, portraitArt } from './people.js';
+import { loose, THING_NAMES } from './tiles.js';
+
+const area = (art: readonly { readonly width: number; readonly height: number }[]): number => art.reduce((sum, rect) => sum + rect.width * rect.height, 0);
 
 const tileAt = (line: number, col: number) => fineTile('lowlands', lowlands.map, line, col, lowlandsLegend);
 const STAGES = [{ stage: lowlands, legend: lowlandsLegend }, { stage: margin, legend }] as const;
@@ -31,22 +36,53 @@ it('draws a word of stones as one slab: closed at its first and last letter only
   const start = row.indexOf('oooo');
   expect([0, 1, 2, 3].map(step => ends(5, start + step))).toEqual(['01', '11', '11', '10']);
 });
-it('leaves other stages, and the sides of the map, to their own art', () => {
-  expect(fineTile('lighthouse', lowlands.map, 0, 0, lowlandsLegend)).toBeUndefined();
-  expect(fineSurrounding('lighthouse', lowlands.map, 0, -1)).toBeUndefined();
-  expect(fineSurrounding('lowlands', lowlands.map, 3, -1)?.key).toMatch(/^wood:/);
-  expect(fineSurrounding('lowlands', lowlands.map, 10, -1)?.key).toMatch(/^sea:/);
-  expect(isPaleGround(lowlands)).toBe(false);
-  expect(isPaleGround({ id: 'lighthouse', world: 'lowlands' })).toBe(true);
+it('lays every map in what its world is made of', () => {
+  const kind = (world: Parameters<typeof fineSurrounding>[0], stage: string, line: number): string => fineSurrounding(world, stage, lowlands.map, line, -1).key.split(':')[0] ?? '';
+  expect([kind('lowlands', 'lowlands', 3), kind('lowlands', 'lowlands', 10)]).toEqual(['wood', 'sea']);
+  const outside = stages.map(({ stage }) => fineSurrounding(stage.world, stage.id, stage.map, -2, -2));
+  for (const tile of outside) expect(area(tile.art())).toBe(16 * 16);
+  expect(new Set(outside.map(tile => tile.key.split(':').slice(0, 2).join(':'))).size).toBeGreaterThanOrEqual(6);
+  expect([isPaleGround({ world: 'lowlands' }), isPaleGround({ world: 'last-page' })]).toEqual([false, true]);
 });
-it.each(['player', 'wren', 'gull', 'note', 'elder', 'mira', 'pell', 'bram'])('gives %s as many frames as it had, all inside the sheet', sprite => {
-  const count = figureFrames(sprite);
-  expect(count).toBe(SPRITES[sprite]?.frames.length);
-  for (let frame = 0; frame < count; frame++) for (const rect of figureArt(sprite, frame)) {
-    expect(rect.x).toBeGreaterThanOrEqual(0); expect(rect.x + rect.width).toBeLessThanOrEqual(20);
-    expect(rect.y + rect.height).toBeLessThanOrEqual(24);
+const FIELDS = stages.filter(({ stage }) => stage.type !== 'text');
+it.each(FIELDS.map(({ stage, legend: letters }) => ({ id: stage.id, stage, letters })))('has a picture for every cell, letter and actor of $id', ({ stage, letters }) => {
+  const pictures = new Map<string, string>(); const flags = Object.fromEntries(stage.triggers.map(trigger => [trigger.id, true]));
+  tileGrid(stage.map, letters).forEach((row, line) => row.forEach((sprite, col) => {
+    if (sprite === 'blank' && stage.map[line]?.[col] === undefined) return;
+    for (const lit of [{}, flags]) {
+      const tile = fineTile(stage.id, stage.map, line, col, letters, 0, litSprite(sprite, stage, lit, line, col));
+      if (!tile) throw new Error(`${sprite} at ${line}:${col}`);
+      expect(tile.key, `${sprite} at ${line}:${col}`).not.toMatch(/^unknown:/);
+      const art = JSON.stringify(tile.art());
+      // Textures are shared by key: one key, one picture.
+      expect(pictures.get(tile.key) ?? art, tile.key).toBe(art);
+      if (!pictures.has(tile.key)) expect(area(tile.art()), tile.key).toBe(16 * 16);
+      pictures.set(tile.key, art);
+    }
+  }));
+  // Posts that are part of a room are its tiles; the minotaur is only heard.
+  const unseen = new Set(['pier-post', 'reading-post', 'shelf-end', 'minotaur']);
+  for (const entity of stage.entities) if (!unseen.has(entity.sprite)) expect(figureFrames(entitySprite(stage.id, entity.sprite)), entity.sprite).toBeGreaterThan(0);
+});
+it('keeps everybody and everything inside the sheet, in every frame', () => {
+  const names = ['player', 'note', 'unwriter', ...Object.keys(CAST), ...THING_NAMES];
+  for (const sprite of names) for (let frame = 0; frame < figureFrames(sprite); frame++) {
+    const art = figureArt(sprite, frame); expect(art.length, sprite).toBeGreaterThan(0);
+    for (const rect of art) expect(rect.x >= 0 && rect.y >= 0 && rect.x + rect.width <= 20 && rect.y + rect.height <= 24, sprite).toBe(true);
   }
-  expect(figureFrames('lamplighter')).toBe(0);
+  expect(figureFrames('nobody')).toBe(0);
+});
+it('breathes: the two pictures of a person differ', () => {
+  for (const name of Object.keys(CAST)) expect(JSON.stringify(figureArt(name, 0)), name).not.toBe(JSON.stringify(figureArt(name, 1)));
+});
+it('gives everybody a face of their own for every mood', () => {
+  const faces = Object.keys(CAST).flatMap(name => (['neutral', 'worried', 'glad'] as const).map(mood => JSON.stringify(portraitArt(name, mood))));
+  expect(new Set(faces).size).toBe(faces.length);
+  expect(portraitArt('scribe', 'neutral')).toBeDefined(); expect(portraitArt('dot', 'glad')).toBeDefined(); expect(portraitArt('sign', 'neutral')).toBeUndefined();
+});
+it('lifts what lies on a floor off it, for things that fly and fall', () => {
+  for (const sprite of ['keys', 'wax', 'chain', 'library-dust', 'nets', 'oil']) { const art = loose(sprite)?.rects() ?? []; expect(area(art), sprite).toBeGreaterThan(0); expect(area(art), sprite).toBeLessThan(16 * 16); }
+  expect(loose('nothing')).toBeUndefined();
 });
 
 it('stands every tall thing of the village over the row behind it, once', () => {

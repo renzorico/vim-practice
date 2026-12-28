@@ -18,6 +18,8 @@ export interface FloorArt {
   readonly joins?: (cell: Cell) => readonly (string | number | boolean)[];
   /** False where nothing may fall on it: a drop, a page. */
   readonly shaded?: boolean;
+  /** The floor under something that lies on it and can be lifted off. */
+  readonly ground?: (grid: FineGrid, next: (limit: number) => number) => void;
   readonly draw: (grid: FineGrid, cell: Cell, next: (limit: number) => number) => void;
 }
 /** Something that stands on a floor, 32 by 48: the tile is its lower two thirds, the rest stands over the row behind. */

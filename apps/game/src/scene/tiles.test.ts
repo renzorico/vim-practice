@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FIXTURE_LEGEND, FIXTURE_STAGE } from '@escape/world';
-import { blankEdges, tileGrid } from './tiles.js';
+import { tileGrid } from './tiles.js';
 
 describe('tileGrid', () => {
   it('maps ground', () => expect(tileGrid([' '], FIXTURE_LEGEND)).toEqual([['grass']]));
@@ -22,12 +22,6 @@ describe('tileGrid', () => {
   });
 });
 
-it('edges blank paper only against written cells, never missing cells', () => {
-  expect(blankEdges(['\t\t\t', '\t\t\t', '\t\t\t'], 1, 1)).toBe(0);
-  expect(blankEdges([' o ', 'o\to', ' o '], 1, 1)).toBe(15);
-  expect(blankEdges(['\t'], 0, 0)).toBe(0);
-  expect(blankEdges(['\t.'], 0, 0)).toBe(2);
-});
 
 it('draws one clearing cell, with unwritten paper filling the rest of the empty row', () => {
   const legend = { ...FIXTURE_LEGEND, emptyRow: { ...FIXTURE_LEGEND.fallback, sprite: 'grass' } };
