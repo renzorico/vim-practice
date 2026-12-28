@@ -1,6 +1,6 @@
 import { blockCommand, finishBlockInsert } from './block.js';
 import { isTextObject, textObjectRange, visualTextObjectRange } from './textobjects.js';
-import { applyTextEdits, editsSince, offsetAt } from './edits.js';
+import { applyTextEdits, editsSince, movedMarks, offsetAt } from './edits.js';
 /**
  * Engine.step: turns one key into a new state by wiring the Phase 1 modules together.
  *
@@ -12,6 +12,7 @@ import { applyTextEdits, editsSince, offsetAt } from './edits.js';
 import { enterCommandLine, enterInsert, enterVisual, exitToNormal, handleCommandLineKey, handleInsertKey } from './modes/index.js';
 import { findPattern, motions, setMark } from './motions/index.js';
 import { operators, pushUndo, simpleCommands } from './operators/index.js';
+import { addToNumber, isReshapeOperator, reshape, shiftRows, toggleCase } from './reshape.js';
 import { createInitialState } from './state.js';
 import type { ModeDeps, MotionResult, Range } from './modules.js';
 import type {
@@ -20,6 +21,12 @@ import type {
 
 const DEPS: ModeDeps = { findPattern, pushUndo };
 const OPERATOR_KEYS = new Set(['d', 'c', 'y']);
+/** Second key of the operators that start with g. */
+const CASE_KEYS = new Set(['u', 'U', '~']);
+/** Reshaping commands without a motion. `s` and `S` are short for `cl` and `cc`. */
+const RESHAPE_COMMANDS = new Set(['~', '<C-a>', '<C-x>', 's', 'S']);
+/** What `u`, `U` and `~` mean over a selection. */
+const VISUAL_CASE: Readonly<Record<string, 'gu' | 'gU' | 'g~'>> = { u: 'gu', U: 'gU', '~': 'g~' };
 const INSERT_KEYS = new Set(['i', 'a', 'I', 'A', 'o', 'O']);
 /** Simple commands that change the buffer, so '.' can repeat them. */
 const CHANGE_COMMANDS = new Set(['x', 'X', 'r', 'p', 'P', 'D', 'C', 'J']);
@@ -75,6 +82,14 @@ function parseMotion(keys: readonly Key[], index: number): { id: string; arg: st
   return arg === undefined ? 'incomplete' : { id, arg };
 }
 
+/** The operator at `index`: `d`, `>` or a pair such as `gU`. */
+function readOperator(keys: readonly Key[], index: number): { readonly operator: string; readonly next: number } | null {
+  const key = keys[index] ?? '';
+  if (OPERATOR_KEYS.has(key) || isReshapeOperator(key)) return { operator: key, next: index + 1 };
+  const second = keys[index + 1] ?? '';
+  return key === 'g' && CASE_KEYS.has(second) ? { operator: key + second, next: index + 2 } : null;
+}
+
 function readCommandPrefix(keys: readonly Key[]): { register: string | null; count: number | null; next: number } | null {
   const leading = readCount(keys, 0);
   if (keys[leading.next] !== '"') return { register: null, ...leading };
@@ -95,25 +110,29 @@ export function parseNormal(keys: readonly Key[]): Parsed {
   if (key === undefined) return INCOMPLETE;
   const base = { register, count, arg: null, operator: null, operatorCount: null } as const;
 
-  if (OPERATOR_KEYS.has(key)) {
-    const inner = readCount(keys, index + 1);
+  const read = readOperator(keys, index);
+  if (read !== null) {
+    const { operator } = read;
+    const inner = readCount(keys, read.next);
     const motionKey = keys[inner.next];
     if (motionKey === undefined) return INCOMPLETE;
-    if (motionKey === key) return { kind: 'command', ...base, id: `${key}${key}`, operator: key, operatorCount: inner.count };
+    // `dd`, `>>`, and for the pairs both `gUU` and `gUgU`: whole rows.
+    const again = readOperator(keys, inner.next)?.operator === operator;
+    if (again || (operator.length === 2 && motionKey === operator[1])) return { kind: 'command', ...base, id: `${operator}${operator}`, operator, operatorCount: inner.count };
     if (motionKey === 'i' || motionKey === 'a') {
       const object = keys[inner.next + 1];
       if (object === undefined) return INCOMPLETE;
       const id = motionKey + object;
-      return isTextObject(id) ? { kind: 'command', ...base, id, operator: key, operatorCount: inner.count } : INVALID;
+      return isTextObject(id) ? { kind: 'command', ...base, id, operator, operatorCount: inner.count } : INVALID;
     }
     if (motionKey === '/' || motionKey === '?') {
       if (keys[keys.length - 1] !== '<CR>') return INCOMPLETE;
-      return { kind: 'command', ...base, id: motionKey, arg: keys.slice(inner.next + 1, -1).join(''), operator: key, operatorCount: inner.count };
+      return { kind: 'command', ...base, id: motionKey, arg: keys.slice(inner.next + 1, -1).join(''), operator, operatorCount: inner.count };
     }
     const motion = parseMotion(keys, inner.next);
     if (motion === 'incomplete') return INCOMPLETE;
     if (motion === 'invalid') return INVALID;
-    return { kind: 'command', ...base, id: motion.id, arg: motion.arg, operator: key, operatorCount: inner.count };
+    return { kind: 'command', ...base, id: motion.id, arg: motion.arg, operator, operatorCount: inner.count };
   }
   if (key === 'Z' || key === 'm') {
     const arg = keys[index + 1];
@@ -127,7 +146,7 @@ export function parseNormal(keys: readonly Key[]): Parsed {
     const arg = keys[index + 1];
     return arg === undefined ? INCOMPLETE : { kind: 'command', ...base, id: key, arg };
   }
-  if (SCROLL_COMMANDS.has(key)) return { kind: 'command', ...base, id: key };
+  if (SCROLL_COMMANDS.has(key) || RESHAPE_COMMANDS.has(key)) return { kind: 'command', ...base, id: key };
   if (INSERT_KEYS.has(key) || ['v', 'V', '<C-v>', ':', '/', '?', '.', '<Esc>'].includes(key)) {
     return { kind: 'command', ...base, id: key };
   }
@@ -161,7 +180,8 @@ export function rangeFromMotion(state: EngineState, motion: MotionResult): Range
 }
 
 function linewiseRange(state: EngineState, lineCount: number): Range | null {
-  // Like Vim, a count past the end of the buffer covers the remaining lines.
+  // Like Vim, a count past the end of the buffer covers the remaining lines, but on the last line it fails.
+  if (lineCount > 1 && state.cursor.line === state.lines.length - 1) return null;
   const lastLine = Math.min(state.cursor.line + lineCount - 1, state.lines.length - 1);
   return { start: { line: state.cursor.line, col: 0 }, end: { line: lastLine, col: 0 }, linewise: true, inclusive: true };
 }
@@ -209,11 +229,11 @@ function applyMotionPatch(state: EngineState, motion: MotionResult): EngineState
 function runOperator(
   state: EngineState, operator: string, id: string, count: number | null, arg: string | null, register: string | null,
 ): { state: EngineState; error: EngineError | null } | null {
-  const fn = operators[operator as 'd' | 'c' | 'y'];
   let range: Range | null;
   let patched = state;
   if (id === `${operator}${operator}`) {
     range = linewiseRange(state, count ?? 1);
+    if (range === null) return { state, error: { code: 'invalid-range', message: 'No more lines below' } };
   } else if (id === '/' || id === '?') {
     const pattern = arg || state.lastSearch?.pattern;
     if (!pattern) return { state, error: { code: 'no-previous-search', message: 'No previous search' } };
@@ -268,7 +288,18 @@ function runOperator(
   if (operator !== 'y' && id !== `${operator}${operator}` && comparePositions(range.start, state.cursor) < 0) {
     patched = { ...patched, cursor: range.start };
   }
-  const outcome = fn(patched, range, register);
+  if (isReshapeOperator(operator)) {
+    const rows = range.end.line - range.start.line + 1;
+    if (id === `${operator}${operator}`) {
+      // Capitals on one row end at its first letter; on several rows the cursor keeps its column.
+      const col = rows === 1 ? firstNonBlankCol(state.lines[state.cursor.line] ?? '') : state.cursor.col;
+      range = { ...range, start: { line: range.start.line, col } };
+      if (operator !== '>' && operator !== '<') patched = { ...patched, cursor: range.start };
+    }
+    // An indent keeps the column from before the motion.
+    return reshape({ ...patched, desiredCol: state.desiredCol }, operator, range);
+  }
+  const outcome = operators[operator as 'd' | 'c' | 'y'](patched, range, register);
   if (operator === 'd' && (id === "'" || id === '`') && range.linewise) {
     // nostartofline (the golden config): a linewise delete to a mark keeps the cursor's column.
     const line = outcome.state.lines[outcome.state.cursor.line] ?? '';
@@ -307,14 +338,14 @@ function stepNormal(state: EngineState, key: Key, options: EngineOptions | undef
   const parsed = parseNormal(keys);
   if (parsed.kind === 'incomplete') {
     const prefix = readCommandPrefix(keys);
-    if (prefix !== null && OPERATOR_KEYS.has(keys[prefix.next] ?? '')) {
-      const motion = keys[readCount(keys, prefix.next + 1).next];
+    const read = prefix === null ? null : readOperator(keys, prefix.next);
+    if (read !== null) {
+      const motion = keys[readCount(keys, read.next).next];
       if ((motion === '/' || motion === '?') && !isAllowed(motion, options)) {
         return result({ ...state, pendingKeys: [], mode: 'normal' }, [], notAllowed(motion));
       }
     }
-    const operatorPending = keys.some((k) => OPERATOR_KEYS.has(k));
-    return result({ ...state, pendingKeys: keys, mode: operatorPending ? 'operator-pending' : 'normal' });
+    return result({ ...state, pendingKeys: keys, mode: read !== null ? 'operator-pending' : 'normal' });
   }
   const clean: EngineState = { ...state, pendingKeys: [], mode: 'normal' };
   if (parsed.kind === 'invalid') {
@@ -339,7 +370,7 @@ function stepNormal(state: EngineState, key: Key, options: EngineOptions | undef
     // still record a delete and can be repeated. Plain
     // motions keep Vim's rule that even a no-op `d0` becomes the dot command (golden: no-op d0).
     const skipped = isTextObject(id) && outcome.error !== null;
-    const next = operator === 'y' || skipped ? outcome.state : finishChange(outcome.state, keys);
+    const next = operator === 'y' || skipped || (outcome.error !== null && id === `${operator}${operator}`) ? outcome.state : finishChange(outcome.state, keys);
     const motion = id === `${operator}${operator}` ? null : id;
     return result(next, [record(commandId, 'operator', keys, total, register, motion)], outcome.error);
   }
@@ -364,6 +395,15 @@ function stepNormal(state: EngineState, key: Key, options: EngineOptions | undef
     // Neovim default mapping: Y is y$, not yy.
     const outcome = runOperator(clean, 'y', '$', count, null, register);
     return result(outcome?.state ?? clean, [record('Y', 'operator', keys, count, register, '$')], outcome?.error ?? null);
+  }
+  if (RESHAPE_COMMANDS.has(id)) {
+    if (id === 's' || id === 'S') {
+      const outcome = runOperator(clean, 'c', id === 's' ? 'l' : 'cc', count, null, register) ?? { state: clean, error: null };
+      return result(outcome.error === null ? finishChange(outcome.state, keys) : outcome.state, [record(id, 'edit', keys, count, register, null)], outcome.error);
+    }
+    const outcome = id === '~' ? toggleCase(clean, count ?? 1) : addToNumber(clean, (count ?? 1) * (id === '<C-a>' ? 1 : -1));
+    const next = outcome.error === null ? finishChange(outcome.state, keys) : outcome.state;
+    return result(next, [record(id, 'edit', keys, count, null, null)], outcome.error);
   }
   const simple = simpleCommands[id];
   if (simple !== undefined) {
@@ -393,7 +433,8 @@ function withCount(change: readonly Key[], count: number): readonly Key[] {
   const prefix = readCommandPrefix(change);
   if (prefix === null) return change;
   let rest = change.slice(prefix.next);
-  if (OPERATOR_KEYS.has(rest[0] ?? '')) rest = [rest[0]!, ...rest.slice(readCount(rest, 1).next)];
+  const read = readOperator(rest, 0);
+  if (read !== null) rest = [...rest.slice(0, read.next), ...rest.slice(readCount(rest, read.next).next)];
   return [...(prefix.register === null ? [] : ['"', prefix.register]), ...String(count).split(''), ...rest];
 }
 
@@ -467,6 +508,35 @@ function stepCommandLine(state: EngineState, key: Key, options: EngineOptions | 
   return result(outcome.state, [commandRecord], outcome.error);
 }
 
+/** `>`, `<`, `u`, `U`, `~`, `J` and `:` over a selection of letters or rows; null for any other key. */
+function reshapeSelection(state: EngineState, key: Key, options: EngineOptions | undefined): StepResult | null {
+  const { count, next } = readCount(state.pendingKeys, 0);
+  if (next !== state.pendingKeys.length) return null;
+  const operator = VISUAL_CASE[key] ?? key;
+  const selected = visualRange(state);
+  const startCol = state.mode === 'visual-line' ? 0 : selected.start.col;
+  const range = { ...selected, start: { ...selected.start, col: startCol } };
+  const base: EngineState = { ...state, mode: 'normal', visualAnchor: null, pendingKeys: [] };
+  const keys = [...state.pendingKeys, key];
+  if (key === ':') {
+    return result(enterCommandLine({ ...base, marks: { ...state.marks, '<': range.start, '>': range.end } }, ':', "'<,'>"));
+  }
+  if (key !== 'J' && !isReshapeOperator(operator)) return null;
+  if (!isAllowed(operator, options)) return result({ ...state, pendingKeys: [] }, [], notAllowed(operator));
+  const rows = range.end.line - range.start.line + 1;
+  const done = [record(operator, 'operator', keys, count, null, state.mode)];
+  if (key === 'J') {
+    const outcome = simpleCommands.J!.fn({ ...base, cursor: { line: range.start.line, col: startCol } }, rows, null, null);
+    return result(outcome.error === null ? finishChange(outcome.state, [...String(Math.max(2, rows)), 'J']) : outcome.state, done, outcome.error);
+  }
+  if (operator === '>' || operator === '<') {
+    const shifted = shiftRows(base, range, (count ?? 1) * (operator === '>' ? 1 : -1));
+    // `.` shifts as many rows again, from the cursor down.
+    return result(finishChange(shifted, [...String(rows), operator, operator]), done);
+  }
+  return isReshapeOperator(operator) ? result(reshape(base, operator, range).state, done) : null;
+}
+
 function stepVisual(state: EngineState, key: Key, options: EngineOptions | undefined): StepResult {
   if (key === '<Esc>') {
     if (state.mode === 'visual-block' && state.pendingKeys[0] === 'r') return result({ ...state, pendingKeys: [] });
@@ -486,6 +556,8 @@ function stepVisual(state: EngineState, key: Key, options: EngineOptions | undef
     }
     if (key === 'r') return result({ ...state, pendingKeys: ['r'] });
   }
+  const reshaped = state.mode === 'visual-block' ? null : reshapeSelection(state, key, options);
+  if (reshaped !== null) return reshaped;
   const operator = key === 'x' ? 'd' : key;
   if (state.pendingKeys.length === 0 && OPERATOR_KEYS.has(operator)) {
     if (!isAllowed(operator, options)) return result(state, [], notAllowed(operator));
@@ -565,7 +637,10 @@ export function step(state: EngineState, key: Key, options?: EngineOptions): Ste
     const tracked = { ...outcome.state, changeInProgress: [...(state.changeInProgress ?? ['<C-v>']), key] };
     return { ...outcome, state: tracked, edits: editsSince(state, tracked) };
   }
-  return { ...outcome, edits: outcome.edits.length > 0 ? outcome.edits : editsSince(state, outcome.state) };
+  const edits = outcome.edits.length > 0 ? outcome.edits : editsSince(state, outcome.state);
+  // `.` steps through its keys here one by one: marks they already moved are a new object, and stay as they are.
+  const marks = outcome.state.marks === state.marks ? movedMarks(state.marks, state.lines, edits) : outcome.state.marks;
+  return { ...outcome, state: marks === outcome.state.marks ? outcome.state : { ...outcome.state, marks }, edits };
 }
 
 export function createEngine(): Engine {

@@ -64,7 +64,7 @@ export const DRAFTS: readonly Draft[] = [
       reach('Is it Thursday?', '`w` jumps to the next word. A comma counts as one, so `7w` lands on Thursday.', '7w', 0, 'Thursday', ['w']),
       reach('End of the row', '`$` jumps to the end of the row.', '$', 0, 'ten.', ['$'], { at: 'end' }),
       reach('Back to at', '`b` jumps back to the start of a word. Press it twice.', 'bb', 0, 'at ten', ['b']),
-      reach('The end of phone', '`j`, then `b` back to phone. `e` jumps to its last letter.', 'jbbe', 1, 'phone', ['e'], { at: 'end' }),
+      reach('The end of phone', '`j`, then `bb` back to phone. `e` jumps to its last letter.', 'jbbe', 1, 'phone', ['e'], { at: 'end' }),
     ],
   },
   {

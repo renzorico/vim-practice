@@ -306,12 +306,15 @@ export const FORMS: readonly Form[] = [
     { label: 'branch: ', value: 'main', blanks: ['source: ', 'deploy_from: '] }, { label: 'owner: ', value: 'marta', blanks: ['author: ', 'approved_by: '] }] },
 ];
 
-/** The same word at the start of three rows, all to change together. */
+/**
+ * The same word at the start of three rows, all to change together. The new word is never the longer one:
+ * after typing it, `j` must land inside the next old word, where `.` changes it.
+ */
 export const STATUS_LISTS: readonly { readonly file: string; readonly from: string; readonly to: string; readonly rows: readonly [string, string, string] }[] = [
   { file: 'pages.txt', from: 'draft', to: 'live', rows: ['the opening page', 'the price list', 'the contact form'] },
   { file: 'orders.txt', from: 'waiting', to: 'packed', rows: ['two maps for Girona', 'a dictionary for Tom', 'the school order'] },
   { file: 'chores.txt', from: 'later', to: 'done', rows: ['clean the lamp', 'count the oil', 'mend the east stairs'] },
-  { file: 'invites.txt', from: 'maybe', to: 'coming', rows: ['Mira and her brother', 'the Harbourmaster', 'the whole book club'] },
+  { file: 'invites.txt', from: 'invited', to: 'coming', rows: ['Mira and her brother', 'the Harbourmaster', 'the whole book club'] },
 ];
 
 /** Classes that no longer need the parent named in their brackets. */

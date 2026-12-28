@@ -13,6 +13,8 @@ export interface Case {
   readonly lines: readonly string[];
   readonly cursor: readonly [number, number];
   readonly keys: string;
+  /** Spaces for one step of `>` and `<` (Neovim's `shiftwidth`, with `expandtab`). The engine uses 2. */
+  readonly indent?: number;
   readonly expect?: Expectation;
 }
 

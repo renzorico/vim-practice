@@ -12,6 +12,9 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
 - Counted text objects are gone. `d2aw` and `d2ap` left the Copybook, and a test keeps them out. The Reading Room no longer asks for `d2a(` and `d3a(`: it teaches that where you stand picks the pair of brackets. They still work there for whoever knows them. Its shortest taught way is now 12 moves instead of 10.
 - `ciw` with `.`, and `*` with `ciw`, `n` and `.`, are practised for the first time.
 - The solver that checks every exercise keeps its answers, because the same snippets return.
+- The engine learned the everyday keys it lacked: indent (`>` `<`), capitals (`gu` `gU` `g~` `~`), `s` and `S`, count up and down (`Ctrl-a` `Ctrl-x`), join a selection, and replace (`:s`, `:%s`, a range or a selection). No stage teaches them yet. 366 new cases were answered by Neovim 0.11 and compared.
+- Codex found a list exercise that glued two words together, a sheet whose shown keys missed the word, and that marks did not move when rows were added above them. All three are fixed, the last one in the engine. The new cases also showed that `2dd` on the last row must do nothing, as in Vim.
+- Known gap: after undoing a replace over several rows, redo leaves the cursor on the last changed row; Vim goes to the first.
 - **Agentic lesson:** every exercise was correct Vim and passed its tests, and still made no sense to a person. Correct and useful need separate checks; the second one started with the player saying so.
 
 ## 2026-12-28 · The whole game in fine pixels

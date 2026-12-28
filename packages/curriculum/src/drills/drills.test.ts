@@ -4,7 +4,7 @@ import type { LevelRun } from '../contracts.js';
 import type { Difficulty } from '../phase3.js';
 import { checkGoals, stepLevel } from '../runner/index.js';
 import { solve } from '../solver/index.js';
-import { CORPUS, FORMS } from './corpus.js';
+import { CORPUS, FORMS, STATUS_LISTS } from './corpus.js';
 import { DRILL_SKILLS, drillSkillsForStage } from './skills.js';
 import { generateRep, hasGenerator, solverAffordable } from './generators.js';
 import { repStartState } from './rep.js';
@@ -84,6 +84,13 @@ describe('every exercise', () => {
     for (const { id } of DRILL_SKILLS) for (const difficulty of DIFFICULTIES) for (let seed = 0; seed < SOLVER_SEEDS; seed += 1) {
       const { level } = generateRep(id, seed, difficulty);
       expect(level.intro, `${level.id}\n${level.startLines.join('\n')}`).toMatch(/^[a-z_-]+\.[a-z]+$/);
+    }
+  });
+  it('changes the word at the start of all three rows of a list, and nothing else', () => {
+    for (let seed = 0; seed < OWN_KEY_SEEDS; seed += 1) {
+      const rep = generateRep('textobj.word', seed, 3);
+      const list = STATUS_LISTS.find(entry => entry.file === rep.level.intro)!;
+      expect(playRep(rep, rep.level.solution).state.lines, `seed ${seed}`).toEqual(list.rows.map(row => `${list.to}: ${row}`));
     }
   });
   it('never counts words or paragraphs inside a text object', () => {

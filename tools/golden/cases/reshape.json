@@ -1,0 +1,9421 @@
+[
+  {
+    "name": "indent: >> at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: 2>> at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "2>>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: 3>> at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "3>>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >>. at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">>.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "    total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >>u at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">>u",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >>>> at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">>>>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "    total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >>j. at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">>j.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        2,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: <lt><lt> at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "<lt><lt>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >j at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">j",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >k at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">k",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "  def pay(order):",
+        "  total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >G at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">G",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "      print(total)",
+        "  done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >gg at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">gg",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "  def pay(order):",
+        "  total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >ip at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">ip",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "  def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >ap at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">ap",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "  def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >} at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">}",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >w at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">w",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: 9>> at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "9>>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "      print(total)",
+        "  done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >>2. at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">>2.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "    total = add(order)",
+        "    save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: 3>j at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "3>j",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "      print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: > at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "no"
+    }
+  },
+  {
+    "name": "indent: >2 at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">2",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "no"
+    }
+  },
+  {
+    "name": "indent: >x at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">x",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >>ggu at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">>ggu",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >>jp at 1,4",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": ">>jp",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        2,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >> at 2,5",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      2,
+      5
+    ],
+    "keys": ">>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "    save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        2,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: <lt><lt> at 2,5",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      2,
+      5
+    ],
+    "keys": "<lt><lt>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        2,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: <lt><lt>. at 2,5",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      2,
+      5
+    ],
+    "keys": "<lt><lt>.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        2,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: <lt>j at 2,5",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      2,
+      5
+    ],
+    "keys": "<lt>j",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        2,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: <lt>ip at 2,5",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      2,
+      5
+    ],
+    "keys": "<lt>ip",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: <lt><lt>u at 2,5",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      2,
+      5
+    ],
+    "keys": "<lt><lt>u",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        2,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >{ at 2,5",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      2,
+      5
+    ],
+    "keys": ">{",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "  def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >> at 3,0",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      3,
+      0
+    ],
+    "keys": ">>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: <lt><lt> at 3,0",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      3,
+      0
+    ],
+    "keys": "<lt><lt>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >j at 3,0",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      3,
+      0
+    ],
+    "keys": ">j",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "      print(total)",
+        "done()"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >> at 5,2",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      5,
+      2
+    ],
+    "keys": ">>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "  done()"
+      ],
+      "cursor": [
+        5,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: 2>> at 5,2",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      5,
+      2
+    ],
+    "keys": "2>>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        5,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >j at 5,2",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      5,
+      2
+    ],
+    "keys": ">j",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        5,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent: >gg at 5,2",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      5,
+      2
+    ],
+    "keys": ">gg",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "  def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "      print(total)",
+        "  done()"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent visual: V> at 1,3",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      3
+    ],
+    "keys": "V>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent visual: Vj> at 1,3",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      3
+    ],
+    "keys": "Vj>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent visual: Vjj> at 1,3",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      3
+    ],
+    "keys": "Vjj>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent visual: vj> at 1,3",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      3
+    ],
+    "keys": "vj>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent visual: V2> at 1,3",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      3
+    ],
+    "keys": "V2>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "    total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent visual: Vj>. at 1,3",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      3
+    ],
+    "keys": "Vj>.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "    total = add(order)",
+        "      save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent visual: Vj>j. at 1,3",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      3
+    ],
+    "keys": "Vj>j.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "      save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        2,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent visual: Vj>u at 1,3",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      3
+    ],
+    "keys": "Vj>u",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent visual: Vj<lt> at 1,3",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      3
+    ],
+    "keys": "Vj<lt>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent visual: VG> at 1,3",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      3
+    ],
+    "keys": "VG>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "  total = add(order)",
+        "    save(total)",
+        "",
+        "      print(total)",
+        "  done()"
+      ],
+      "cursor": [
+        1,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "indent visual: >>Vj<lt> at 1,3",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      1,
+      3
+    ],
+    "keys": ">>Vj<lt>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: ~ at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "~",
+    "expect": {
+      "lines": [
+        "alPha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: 3~ at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "3~",
+    "expect": {
+      "lines": [
+        "alPHA Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: 99~ at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "99~",
+    "expect": {
+      "lines": [
+        "alPHA bETA gamma-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        21
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: ~. at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "~.",
+    "expect": {
+      "lines": [
+        "alPHa Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: ~u at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "~u",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: ~~~ at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "~~~",
+    "expect": {
+      "lines": [
+        "alPHA Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUw at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gUw",
+    "expect": {
+      "lines": [
+        "alPHA Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: guw at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "guw",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: g~w at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "g~w",
+    "expect": {
+      "lines": [
+        "alPHA Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUiw at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gUiw",
+    "expect": {
+      "lines": [
+        "ALPHA Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: guiw at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "guiw",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: g~iw at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "g~iw",
+    "expect": {
+      "lines": [
+        "ALPHA Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUaw at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gUaw",
+    "expect": {
+      "lines": [
+        "ALPHA Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUU at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gUU",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: guu at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "guu",
+    "expect": {
+      "lines": [
+        "alpha beta gamma-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: g~~ at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "g~~",
+    "expect": {
+      "lines": [
+        "ALPHA bETA gamma-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUgU at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gUgU",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gugu at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gugu",
+    "expect": {
+      "lines": [
+        "alpha beta gamma-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: g~g~ at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "g~g~",
+    "expect": {
+      "lines": [
+        "ALPHA bETA gamma-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: 2gUU at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "2gUU",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  SECOND ROW, É AND ẞ",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gU2w at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gU2w",
+    "expect": {
+      "lines": [
+        "alPHA BETA GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUe at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gUe",
+    "expect": {
+      "lines": [
+        "alPHA Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUb at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gUb",
+    "expect": {
+      "lines": [
+        "ALpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gU$ at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gU$",
+    "expect": {
+      "lines": [
+        "alPHA BETA GAMMA-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gU0 at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gU0",
+    "expect": {
+      "lines": [
+        "ALpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUj at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gUj",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  SECOND ROW, É AND ẞ",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUG at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gUG",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  SECOND ROW, É AND ẞ",
+        "",
+        "LAST ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUiwu at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gUiwu",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUiww. at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gUiww.",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gU at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gU",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "no"
+    }
+  },
+  {
+    "name": "case: g at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "g",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUx at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gUx",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUiwp at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "gUiwp",
+    "expect": {
+      "lines": [
+        "ALPHA Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: ~ at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "~",
+    "expect": {
+      "lines": [
+        "alpha BEta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        8
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: 3~ at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "3~",
+    "expect": {
+      "lines": [
+        "alpha BETA GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        10
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: 99~ at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "99~",
+    "expect": {
+      "lines": [
+        "alpha BETA gamma-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        21
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: ~. at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "~.",
+    "expect": {
+      "lines": [
+        "alpha BETa GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        9
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: ~u at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "~u",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: ~~~ at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "~~~",
+    "expect": {
+      "lines": [
+        "alpha BETA GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        10
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUw at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gUw",
+    "expect": {
+      "lines": [
+        "alpha BETA GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: guw at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "guw",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: g~w at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "g~w",
+    "expect": {
+      "lines": [
+        "alpha BETA GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUiw at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gUiw",
+    "expect": {
+      "lines": [
+        "alpha BETA GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: guiw at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "guiw",
+    "expect": {
+      "lines": [
+        "alpha beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: g~iw at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "g~iw",
+    "expect": {
+      "lines": [
+        "alpha bETA GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUaw at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gUaw",
+    "expect": {
+      "lines": [
+        "alpha BETA GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUU at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gUU",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: guu at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "guu",
+    "expect": {
+      "lines": [
+        "alpha beta gamma-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: g~~ at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "g~~",
+    "expect": {
+      "lines": [
+        "ALPHA bETA gamma-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUgU at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gUgU",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gugu at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gugu",
+    "expect": {
+      "lines": [
+        "alpha beta gamma-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: g~g~ at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "g~g~",
+    "expect": {
+      "lines": [
+        "ALPHA bETA gamma-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: 2gUU at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "2gUU",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  SECOND ROW, É AND ẞ",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gU2w at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gU2w",
+    "expect": {
+      "lines": [
+        "alpha BETA GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUe at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gUe",
+    "expect": {
+      "lines": [
+        "alpha BETA GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUb at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gUb",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gU$ at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gU$",
+    "expect": {
+      "lines": [
+        "alpha BETA GAMMA-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gU0 at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gU0",
+    "expect": {
+      "lines": [
+        "ALPHA Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUj at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gUj",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  SECOND ROW, É AND ẞ",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUG at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gUG",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  SECOND ROW, É AND ẞ",
+        "",
+        "LAST ONE"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUiwu at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gUiwu",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUiww. at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gUiww.",
+    "expect": {
+      "lines": [
+        "alpha BETA GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gU at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gU",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "no"
+    }
+  },
+  {
+    "name": "case: g at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "g",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUx at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gUx",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUiwp at 0,7",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "gUiwp",
+    "expect": {
+      "lines": [
+        "alpha BETA GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: ~ at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "~",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMmA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        15
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: 3~ at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "3~",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMma-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        17
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: 99~ at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "99~",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMma-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        21
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: ~. at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "~.",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMma-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        16
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: ~u at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "~u",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: ~~~ at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "~~~",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMma-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        17
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUw at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gUw",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: guw at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "guw",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMma-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: g~w at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "g~w",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMma-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUiw at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gUiw",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: guiw at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "guiw",
+    "expect": {
+      "lines": [
+        "alpha Beta gamma-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: g~iw at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "g~iw",
+    "expect": {
+      "lines": [
+        "alpha Beta gamma-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUaw at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gUaw",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        10
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUU at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gUU",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: guu at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "guu",
+    "expect": {
+      "lines": [
+        "alpha beta gamma-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: g~~ at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "g~~",
+    "expect": {
+      "lines": [
+        "ALPHA bETA gamma-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUgU at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gUgU",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gugu at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gugu",
+    "expect": {
+      "lines": [
+        "alpha beta gamma-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: g~g~ at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "g~g~",
+    "expect": {
+      "lines": [
+        "ALPHA bETA gamma-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: 2gUU at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "2gUU",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  SECOND ROW, É AND ẞ",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gU2w at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gU2w",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUe at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gUe",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUb at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gUb",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gU$ at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gU$",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gU0 at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gU0",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUj at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gUj",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  SECOND ROW, É AND ẞ",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUG at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gUG",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  SECOND ROW, É AND ẞ",
+        "",
+        "LAST ONE"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUiwu at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gUiwu",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUiww. at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gUiww.",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        16
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gU at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gU",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "no"
+    }
+  },
+  {
+    "name": "case: g at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "g",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUx at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gUx",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUiwp at 0,14",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      14
+    ],
+    "keys": "gUiwp",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: ~ at 1,4",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "~",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  seCond row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        1,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: g~~ at 1,4",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "g~~",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  SECOND ROW, É AND ẞ",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        1,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUU at 1,4",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "gUU",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  SECOND ROW, É AND ẞ",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        1,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUk at 1,4",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "gUk",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  SECOND ROW, É AND ẞ",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUip at 1,4",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "gUip",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  SECOND ROW, É AND ẞ",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUw at 1,4",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "gUw",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  seCOND row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: g~$ at 1,4",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "g~$",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  seCOND ROW, É AND ẞ",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUj at 1,4",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "gUj",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  SECOND ROW, É AND ẞ",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: ~ at 2,0",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "~",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUU at 2,0",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "gUU",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUw at 2,0",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "gUw",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUiw at 2,0",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "gUiw",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case: gUj at 2,0",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "gUj",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "LAST ONE"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case visual: vU at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "vU",
+    "expect": {
+      "lines": [
+        "alPha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case visual: veU at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "veU",
+    "expect": {
+      "lines": [
+        "alPHA Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case visual: veu at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "veu",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case visual: ve~ at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "ve~",
+    "expect": {
+      "lines": [
+        "alPHA Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case visual: VU at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "VU",
+    "expect": {
+      "lines": [
+        "ALPHA BETA GAMMA-DELTA",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case visual: Vj~ at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "Vj~",
+    "expect": {
+      "lines": [
+        "ALPHA bETA gamma-DELTA",
+        "  SECOND ROW, É AND ẞ",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case visual: vjU at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "vjU",
+    "expect": {
+      "lines": [
+        "alPHA BETA GAMMA-DELTA",
+        "  Second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case visual: veUu at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "veUu",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case visual: Vju at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "Vju",
+    "expect": {
+      "lines": [
+        "alpha beta gamma-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case visual: vU. at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "vU.",
+    "expect": {
+      "lines": [
+        "alPha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "case visual: viwU at 0,2",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "viwU",
+    "expect": {
+      "lines": [
+        "ALPHA Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a> at 0,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "<C-a>",
+    "expect": {
+      "lines": [
+        "page 10 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-x> at 0,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "<C-x>",
+    "expect": {
+      "lines": [
+        "page 8 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: 5<C-a> at 0,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "5<C-a>",
+    "expect": {
+      "lines": [
+        "page 14 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: 20<C-x> at 0,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "20<C-x>",
+    "expect": {
+      "lines": [
+        "page -11 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a>. at 0,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "<C-a>.",
+    "expect": {
+      "lines": [
+        "page 11 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a>3. at 0,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "<C-a>3.",
+    "expect": {
+      "lines": [
+        "page 13 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a>u at 0,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "<C-a>u",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a> at 0,5",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      5
+    ],
+    "keys": "<C-a>",
+    "expect": {
+      "lines": [
+        "page 10 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-x> at 0,5",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      5
+    ],
+    "keys": "<C-x>",
+    "expect": {
+      "lines": [
+        "page 8 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: 5<C-a> at 0,5",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      5
+    ],
+    "keys": "5<C-a>",
+    "expect": {
+      "lines": [
+        "page 14 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: 20<C-x> at 0,5",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      5
+    ],
+    "keys": "20<C-x>",
+    "expect": {
+      "lines": [
+        "page -11 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a>. at 0,5",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      5
+    ],
+    "keys": "<C-a>.",
+    "expect": {
+      "lines": [
+        "page 11 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a>3. at 0,5",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      5
+    ],
+    "keys": "<C-a>3.",
+    "expect": {
+      "lines": [
+        "page 13 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a>u at 0,5",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      5
+    ],
+    "keys": "<C-a>u",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a> at 0,7",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 13",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-x> at 0,7",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "<C-x>",
+    "expect": {
+      "lines": [
+        "page 9 of 11",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: 5<C-a> at 0,7",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "5<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 17",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: 20<C-x> at 0,7",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "20<C-x>",
+    "expect": {
+      "lines": [
+        "page 9 of -8",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a>. at 0,7",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "<C-a>.",
+    "expect": {
+      "lines": [
+        "page 9 of 14",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a>3. at 0,7",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "<C-a>3.",
+    "expect": {
+      "lines": [
+        "page 9 of 16",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a>u at 0,7",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      7
+    ],
+    "keys": "<C-a>u",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a> at 0,11",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      11
+    ],
+    "keys": "<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 13",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-x> at 0,11",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      11
+    ],
+    "keys": "<C-x>",
+    "expect": {
+      "lines": [
+        "page 9 of 11",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: 5<C-a> at 0,11",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      11
+    ],
+    "keys": "5<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 17",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: 20<C-x> at 0,11",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      11
+    ],
+    "keys": "20<C-x>",
+    "expect": {
+      "lines": [
+        "page 9 of -8",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a>. at 0,11",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      11
+    ],
+    "keys": "<C-a>.",
+    "expect": {
+      "lines": [
+        "page 9 of 14",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a>3. at 0,11",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      11
+    ],
+    "keys": "<C-a>3.",
+    "expect": {
+      "lines": [
+        "page 9 of 16",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a>u at 0,11",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      0,
+      11
+    ],
+    "keys": "<C-a>u",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a> at 1,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      1,
+      0
+    ],
+    "keys": "<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -2; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        1,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-x> at 1,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      1,
+      0
+    ],
+    "keys": "<C-x>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -4; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        1,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: 3<C-a> at 1,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      1,
+      0
+    ],
+    "keys": "3<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = 0; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: 4<C-a> at 1,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      1,
+      0
+    ],
+    "keys": "4<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = 1; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: w<C-a> at 1,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      1,
+      0
+    ],
+    "keys": "w<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -2; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        1,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: 5l<C-x> at 1,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      1,
+      0
+    ],
+    "keys": "5l<C-x>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -4; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        1,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a> at 1,9",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": "<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 008",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        1,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-x> at 1,9",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": "<C-x>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 006",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        1,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: 3<C-a> at 1,9",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": "3<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 010",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        1,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: 9<C-x> at 1,9",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": "9<C-x>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = -002",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        1,
+        15
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a> at 2,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-12-28"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a> at 3,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      3,
+      0
+    ],
+    "keys": "<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v2.9.3 2026-12-28"
+      ],
+      "cursor": [
+        3,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-x> at 3,0",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      3,
+      0
+    ],
+    "keys": "<C-x>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v0.9.3 2026-12-28"
+      ],
+      "cursor": [
+        3,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a> at 3,2",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      3,
+      2
+    ],
+    "keys": "<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.10.3 2026-12-28"
+      ],
+      "cursor": [
+        3,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-x> at 3,2",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      3,
+      2
+    ],
+    "keys": "<C-x>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.8.3 2026-12-28"
+      ],
+      "cursor": [
+        3,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a> at 3,8",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      3,
+      8
+    ],
+    "keys": "<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2027-12-28"
+      ],
+      "cursor": [
+        3,
+        10
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-x> at 3,8",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      3,
+      8
+    ],
+    "keys": "<C-x>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2025-12-28"
+      ],
+      "cursor": [
+        3,
+        10
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a> at 3,12",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      3,
+      12
+    ],
+    "keys": "<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-11-28"
+      ],
+      "cursor": [
+        3,
+        13
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-x> at 3,12",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      3,
+      12
+    ],
+    "keys": "<C-x>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-13-28"
+      ],
+      "cursor": [
+        3,
+        13
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-a> at 3,13",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      3,
+      13
+    ],
+    "keys": "<C-a>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-11-28"
+      ],
+      "cursor": [
+        3,
+        13
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count: <C-x> at 3,13",
+    "lines": [
+      "page 9 of 12",
+      "x = -3; y = 007",
+      "none here",
+      "v1.9.3 2026-12-28"
+    ],
+    "cursor": [
+      3,
+      13
+    ],
+    "keys": "<C-x>",
+    "expect": {
+      "lines": [
+        "page 9 of 12",
+        "x = -3; y = 007",
+        "none here",
+        "v1.9.3 2026-13-28"
+      ],
+      "cursor": [
+        3,
+        13
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "s: sX<Esc> at 0,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      6
+    ],
+    "keys": "sX<Esc>",
+    "expect": {
+      "lines": [
+        "alpha Xeta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "s: 3sab<Esc> at 0,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      6
+    ],
+    "keys": "3sab<Esc>",
+    "expect": {
+      "lines": [
+        "alpha aba GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "s: s<Esc> at 0,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      6
+    ],
+    "keys": "s<Esc>",
+    "expect": {
+      "lines": [
+        "alpha eta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "s: SX<Esc> at 0,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      6
+    ],
+    "keys": "SX<Esc>",
+    "expect": {
+      "lines": [
+        "X",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "s: 2SX<Esc> at 0,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      6
+    ],
+    "keys": "2SX<Esc>",
+    "expect": {
+      "lines": [
+        "X",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "s: sX<Esc>w. at 0,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      6
+    ],
+    "keys": "sX<Esc>w.",
+    "expect": {
+      "lines": [
+        "alpha Xeta XAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "s: SX<Esc>j. at 0,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      6
+    ],
+    "keys": "SX<Esc>j.",
+    "expect": {
+      "lines": [
+        "X",
+        "X",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "s: sX<Esc>u at 0,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      6
+    ],
+    "keys": "sX<Esc>u",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "s: s at 0,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      6
+    ],
+    "keys": "s",
+    "expect": {
+      "lines": [
+        "alpha eta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "i"
+    }
+  },
+  {
+    "name": "s: S at 0,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      6
+    ],
+    "keys": "S",
+    "expect": {
+      "lines": [
+        "",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "i"
+    }
+  },
+  {
+    "name": "s: 99sX<Esc> at 0,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      6
+    ],
+    "keys": "99sX<Esc>",
+    "expect": {
+      "lines": [
+        "alpha X",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "s: sX<Esc>p at 0,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      0,
+      6
+    ],
+    "keys": "sX<Esc>p",
+    "expect": {
+      "lines": [
+        "alpha XBeta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "s: sX<Esc> at 2,0",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "sX<Esc>",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "X",
+        "last ONE"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "s: SX<Esc> at 2,0",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "SX<Esc>",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "X",
+        "last ONE"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "s: 3sX<Esc> at 2,0",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "3sX<Esc>",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "X",
+        "last ONE"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "s: SX<Esc> at 1,5",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      5
+    ],
+    "keys": "SX<Esc>",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "X",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "s: S at 1,5",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      5
+    ],
+    "keys": "S",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "i"
+    }
+  },
+  {
+    "name": "join visual: VJ at 0,2",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "VJ",
+    "expect": {
+      "lines": [
+        "def pay(order): total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        0,
+        15
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "join visual: VjJ at 0,2",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "VjJ",
+    "expect": {
+      "lines": [
+        "def pay(order): total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        0,
+        15
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "join visual: VjjJ at 0,2",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "VjjJ",
+    "expect": {
+      "lines": [
+        "def pay(order): total = add(order) save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        0,
+        34
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "join visual: vjJ at 0,2",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "vjJ",
+    "expect": {
+      "lines": [
+        "def pay(order): total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        0,
+        15
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "join visual: VGJ at 0,2",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "VGJ",
+    "expect": {
+      "lines": [
+        "def pay(order): total = add(order) save(total) print(total) done()"
+      ],
+      "cursor": [
+        0,
+        59
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "join visual: VjJu at 0,2",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "VjJu",
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "join visual: VjJj. at 0,2",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "VjJj.",
+    "expect": {
+      "lines": [
+        "def pay(order): total = add(order)",
+        "  save(total)",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        1,
+        12
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :s/rate/fee/<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":s/rate/fee/<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :s/rate/fee/g<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":s/rate/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s/rate/fee/<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = rate + rateLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/g<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s/rate/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = fee + feeLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/\\<lt>rate\\>/fee/g<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s/\\<lt>rate\\>/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = fee + rateLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :2,3s/rate/fee/g<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":2,3s/rate/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  fee = fee + feeLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :.,$s/rate/fee/g<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":.,$s/rate/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = fee + feeLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :s/nothing/x/<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":s/nothing/x/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/nothing/x/g<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s/nothing/x/g<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate//g<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s/rate//g<CR>",
+    "expect": {
+      "lines": [
+        "let  = 5;",
+        "   =  + Limit;",
+        "log('');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/g<CR>u at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s/rate/fee/g<CR>u",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/g<CR>n at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s/rate/fee/g<CR>n",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = fee + feeLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s/rate/fee<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = rate + rateLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :s/ra/rara/g<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":s/ra/rara/g<CR>",
+    "expect": {
+      "lines": [
+        "let rarate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s#of/path#to#<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s#of/path#to#<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/to a.b"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/of\\/path/to/<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s/of\\/path/to/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/to a.b"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/a\\.b/c/<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s/a\\.b/c/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path c"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/a\\&b/g<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s/rate/a\\&b/g<CR>",
+    "expect": {
+      "lines": [
+        "let a&b = 5;",
+        "  a&b = a&b + a&bLimit;",
+        "log('a&b');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :2s/rate/fee/<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":2s/rate/fee/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  fee = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        1,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :s/rate/fee/<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":s/rate/fee/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  fee = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        1,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :s/rate/fee/g<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":s/rate/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  fee = fee + feeLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        1,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":%s/rate/fee/<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = rate + rateLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/g<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":%s/rate/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = fee + feeLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/\\<lt>rate\\>/fee/g<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":%s/\\<lt>rate\\>/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = fee + rateLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :2,3s/rate/fee/g<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":2,3s/rate/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  fee = fee + feeLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :.,$s/rate/fee/g<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":.,$s/rate/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  fee = fee + feeLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :s/nothing/x/<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":s/nothing/x/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        1,
+        9
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/nothing/x/g<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":%s/nothing/x/g<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        1,
+        9
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate//g<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":%s/rate//g<CR>",
+    "expect": {
+      "lines": [
+        "let  = 5;",
+        "   =  + Limit;",
+        "log('');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/g<CR>u at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":%s/rate/fee/g<CR>u",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/g<CR>n at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":%s/rate/fee/g<CR>n",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = fee + feeLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":%s/rate/fee<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = rate + rateLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :s/ra/rara/g<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":s/ra/rara/g<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rarate = rarate + rarateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        1,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s#of/path#to#<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":%s#of/path#to#<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/to a.b"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/of\\/path/to/<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":%s/of\\/path/to/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/to a.b"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/a\\.b/c/<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":%s/a\\.b/c/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path c"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/a\\&b/g<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":%s/rate/a\\&b/g<CR>",
+    "expect": {
+      "lines": [
+        "let a&b = 5;",
+        "  a&b = a&b + a&bLimit;",
+        "log('a&b');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :2s/rate/fee/<CR> at 1,9",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      1,
+      9
+    ],
+    "keys": ":2s/rate/fee/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  fee = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        1,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :s/rate/fee/<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":s/rate/fee/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :s/rate/fee/g<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":s/rate/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":%s/rate/fee/<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = rate + rateLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/g<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":%s/rate/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = fee + feeLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/\\<lt>rate\\>/fee/g<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":%s/\\<lt>rate\\>/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = fee + rateLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :2,3s/rate/fee/g<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":2,3s/rate/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  fee = fee + feeLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :.,$s/rate/fee/g<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":.,$s/rate/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :s/nothing/x/<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":s/nothing/x/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/nothing/x/g<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":%s/nothing/x/g<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate//g<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":%s/rate//g<CR>",
+    "expect": {
+      "lines": [
+        "let  = 5;",
+        "   =  + Limit;",
+        "log('');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/g<CR>u at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":%s/rate/fee/g<CR>u",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/g<CR>n at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":%s/rate/fee/g<CR>n",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = fee + feeLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":%s/rate/fee<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = rate + rateLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :s/ra/rara/g<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":s/ra/rara/g<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rarate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s#of/path#to#<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":%s#of/path#to#<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/to a.b"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/of\\/path/to/<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":%s/of\\/path/to/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/to a.b"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/a\\.b/c/<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":%s/a\\.b/c/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path c"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/a\\&b/g<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":%s/rate/a\\&b/g<CR>",
+    "expect": {
+      "lines": [
+        "let a&b = 5;",
+        "  a&b = a&b + a&bLimit;",
+        "log('a&b');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :2s/rate/fee/<CR> at 2,0",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": ":2s/rate/fee/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  fee = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        1,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: *:%s//fee/g<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "*:%s//fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = fee + rateLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: /rate<CR>:s//fee/<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "/rate<CR>:s//fee/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  fee = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        1,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/g<CR>ihi<Esc> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s/rate/fee/g<CR>ihi<Esc>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = fee + feeLimit;",
+        "hilog('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/g<CR>uu at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s/rate/fee/g<CR>uu",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: Vj:s/rate/fee/g<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "Vj:s/rate/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = fee + feeLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        1,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: VG:s/rate/fee/<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "VG:s/rate/fee/<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = rate + rateLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: V:s/rate/fee/g<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "V:s/rate/fee/g<CR>",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/g<CR>j at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s/rate/fee/g<CR>j",
+    "expect": {
+      "lines": [
+        "let fee = 5;",
+        "  fee = fee + feeLimit;",
+        "log('fee');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :1,99s/rate/fee/<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":1,99s/rate/fee/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/;/;;/g<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":%s/;/;;/g<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;;",
+        "  rate = rate + rateLimit;;",
+        "log('rate');;",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :s/rate/rate/<CR> at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": ":s/rate/rate/<CR>",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: x:%s/rate/fee/g<CR>uu at 0,4",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "x:%s/rate/fee/g<CR>uu",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/rate/fee/g<CR>u at 4,3",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      4,
+      3
+    ],
+    "keys": ":%s/rate/fee/g<CR>u",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "replace: :%s/log/say/<CR>u at 4,3",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      4,
+      3
+    ],
+    "keys": ":%s/log/say/<CR>u",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: :1,2s/ = /=/<CR>u at 2,3",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      3
+    ],
+    "keys": ":1,2s/ = /=/<CR>u",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: :2,3s/rate/fee/g<CR>u at 2,3",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      3
+    ],
+    "keys": ":2,3s/rate/fee/g<CR>u",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: :2s/rate/fee/g<CR>u at 2,3",
+    "lines": [
+      "let rate = 5;",
+      "  rate = rate + rateLimit;",
+      "log('rate');",
+      "",
+      "end/of/path a.b"
+    ],
+    "cursor": [
+      2,
+      3
+    ],
+    "keys": ":2s/rate/fee/g<CR>u",
+    "expect": {
+      "lines": [
+        "let rate = 5;",
+        "  rate = rate + rateLimit;",
+        "log('rate');",
+        "",
+        "end/of/path a.b"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: Vkk>u at 4,6",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      4,
+      6
+    ],
+    "keys": "Vkk>u",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        2,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: >ku at 4,6",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      4,
+      6
+    ],
+    "keys": ">ku",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: >ggu at 4,6",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      4,
+      6
+    ],
+    "keys": ">ggu",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: <lt>ku at 4,6",
+    "lines": [
+      "def pay(order):",
+      "total = add(order)",
+      "  save(total)",
+      "",
+      "    print(total)",
+      "done()"
+    ],
+    "cursor": [
+      4,
+      6
+    ],
+    "keys": "<lt>ku",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "def pay(order):",
+        "total = add(order)",
+        "  save(total)",
+        "",
+        "    print(total)",
+        "done()"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: gUku at 1,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      6
+    ],
+    "keys": "gUku",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: g~~u at 1,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      6
+    ],
+    "keys": "g~~u",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        1,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: gUwu at 1,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      6
+    ],
+    "keys": "gUwu",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        1,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: ~u at 1,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      6
+    ],
+    "keys": "~u",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        1,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: vbUu at 1,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      6
+    ],
+    "keys": "vbUu",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        1,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: Vk~u at 1,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      6
+    ],
+    "keys": "Vk~u",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: gUbu at 1,6",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      1,
+      6
+    ],
+    "keys": "gUbu",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        1,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: 2gUU at 3,5",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      3,
+      5
+    ],
+    "keys": "2gUU",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        3,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: 2g~~ at 3,5",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      3,
+      5
+    ],
+    "keys": "2g~~",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        3,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo place: 2S at 3,5",
+    "lines": [
+      "alpha Beta GAMMA-delta",
+      "  second row, é and ß",
+      "",
+      "last ONE"
+    ],
+    "cursor": [
+      3,
+      5
+    ],
+    "keys": "2S",
+    "expect": {
+      "lines": [
+        "alpha Beta GAMMA-delta",
+        "  second row, é and ß",
+        "",
+        "last ONE"
+      ],
+      "cursor": [
+        3,
+        5
+      ],
+      "mode": "n"
+    }
+  }
+]

@@ -57,6 +57,14 @@ it('outlines a cell to stand on for every task that is not about moving, as long
   }
 });
 
+it('comes back to the marked word itself, although a row was added above it', () => {
+  const draft = DRAFTS.find(item => item.stage === 'marked')!;
+  let state = openDraft(draft);
+  for (const task of draft.tasks) for (const key of parseKeys(task.keys)) state = draftKey(draft, state, key, draftCommands('marked'));
+  const { line, col } = state.engine.cursor;
+  expect(state.engine.lines[line]?.slice(col)).toBe('date.today()');
+});
+
 it('wants the copy itself, in the pocket it names', () => {
   const draft = DRAFTS.find(item => item.stage === 'customs')!;
   const commands = draftCommands('customs');
