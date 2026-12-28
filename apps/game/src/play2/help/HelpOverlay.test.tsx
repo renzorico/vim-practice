@@ -2,8 +2,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 const hooks = vi.hoisted(() => ({
   cursor: 0, values: new Map<number, unknown>(),
+  rows: [0, 1, 2],
   pending: [] as (() => void)[], cleanups: [] as (() => void)[],
-  focus: vi.fn(), scroll: vi.fn(),
+  focus: vi.fn(), keyFocus: vi.fn(),
 }));
 vi.mock('react', async original => ({
   ...await original<typeof import('react')>(),
@@ -14,7 +15,7 @@ vi.mock('react', async original => ({
   },
   useRef: () => {
     hooks.cursor++;
-    return { current: { focus: hooks.focus, scrollBy: hooks.scroll, querySelectorAll: () => [] } };
+    return { current: { focus: hooks.focus, querySelectorAll: () => hooks.rows.map((left, at) => ({ getBoundingClientRect: () => ({ left, top: 0, width: 1 }), focus: () => hooks.keyFocus(at) })) } };
   },
   useEffect: (effect: () => (() => void) | undefined) => {
     hooks.pending.push(() => { const cleanup = effect(); if (cleanup) hooks.cleanups.push(cleanup); });
@@ -50,26 +51,25 @@ beforeEach(() => {
   render();
 });
 afterEach(() => { hooks.cleanups.splice(0).forEach(cleanup => cleanup()); vi.unstubAllGlobals(); });
-it('puts new keys first, groups the rest by use, and scrolls with j/k', () => {
+it('puts new keys first, groups the rest by use, and explains only the first', () => {
   const titles = [...html.matchAll(/<h3>([^<]+)</g)].map(match => match[1]);
   expect(titles.slice(0, 3)).toEqual(['New in this stage', 'Move', 'Jump']);
-  expect(html.match(/Jump to the start of the next word/g)).toHaveLength(1);
-  key('j'); expect(hooks.scroll).toHaveBeenLastCalledWith({ top: 120 });
-  key('k'); expect(hooks.scroll).toHaveBeenLastCalledWith({ top: -120 });
+  expect(html).toContain('<p>Jump to the start of the next word.</p>');
+  expect(html).not.toContain('<p>Move left.</p>');
+  expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
 });
-it.each(['q', 'Escape'])('%s closes outside the filter', value => {
-  key(value); expect(close).toHaveBeenCalledOnce();
+it('explains the chosen key', () => {
+  // The chosen key is slot 1, after the panel's ref.
+  hooks.values.set(1, 'h'); render();
+  expect(html).toContain('<p>Move left.</p>');
+  expect(html).toMatch(/data-key="h"[^>]*aria-pressed="true"/);
 });
-it('slash focuses filtering, typing filters, Escape clears before closing', () => {
-  key('/'); expect(hooks.focus).toHaveBeenCalled();
-  // The controlled input's value is slot 3 (two refs, then filtering and query).
-  hooks.values.set(3, 'block'); render();
-  expect(html).toContain('Select a block');
-  expect(html).not.toContain('Move left.');
-  key('q'); expect(close).not.toHaveBeenCalled();
-  key('Escape'); expect(html).toContain('Move left.');
+it.each([['l', 1], ['ArrowRight', 1], ['h', 0]] as const)('%s moves to key %i', (name, at) => {
+  key(name); expect(hooks.keyFocus).toHaveBeenLastCalledWith(at);
   expect(close).not.toHaveBeenCalled();
-  key('Escape'); expect(close).toHaveBeenCalledOnce();
+});
+it.each(['q', 'Escape'])('%s closes', value => {
+  key(value); expect(close).toHaveBeenCalledOnce();
 });
 it.each(['q', 'Escape'])('a repeating %s does not close', value => {
   key(value, true); expect(close).not.toHaveBeenCalled();

@@ -8,6 +8,7 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
 
 - The stage stands on the left and the player's keys on the right. The star rule is three rows of stars with the moves each one allows, in place of one long sentence.
 - Keys are grouped by what they are for (Move, Jump, Fix, Type) and new ones come first. They used to be grouped by world, which only helps someone who remembers where they learned a key.
+- Second pass the same day: one screen, no scroll, no search. All known keys stand as keys, and the chosen one is explained above them. `h j k l` or the mouse chooses. Sizes follow the window, so it fits every screen.
 - Every key has a shorter explanation and a picture: the text, the keys pressed, the text after. The tests still type each example into the real engine.
 - No phone layout: the game needs a keyboard. Laptop and large desktop are the two sizes to check.
 - **Agentic lesson:** a rule that is correct can still teach nothing. The old star line had every fact in it; the player needed to see it.

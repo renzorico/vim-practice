@@ -3,7 +3,6 @@ import type { Stage } from '@escape/world';
 import { goalLine } from '../../prologue/data.js';
 import { StarRules } from '../StarRules.js';
 import { isScoredStage } from '../stageScoring.js';
-import { helpKeyFor } from './helpKey.js';
 
 /** Where the player is and what the game itself answers to: what used to fill the bars of the play screen. */
 export function HelpHere({ stage, restartTaught, sound }: {
@@ -19,8 +18,7 @@ export function HelpHere({ stage, restartTaught, sound }: {
       <div><dt><kbd>:hint</kbd> <kbd>Enter</kbd></dt><dd>what to do now</dd></div>
       {stage.type !== 'text' && <div><dt>Hold <kbd>Tab</kbd></dt><dd>see the stage as text</dd></div>}
       {restartTaught && <div><dt><kbd>:e!</kbd> <kbd>Enter</kbd></dt><dd>start the stage over</dd></div>}
-      <div><dt><kbd>:menu</kbd> <kbd>Enter</kbd></dt><dd>restart, settings, main menu</dd></div>
-      <div><dt>{helpKeyFor(stage) === '?' ? <kbd>?</kbd> : <><kbd>:h</kbd> <kbd>Enter</kbd></>}</dt><dd>this page</dd></div>
+      <div><dt><kbd>:menu</kbd> <kbd>Enter</kbd></dt><dd>restart and settings</dd></div>
     </dl>
     {sound}
   </section>;

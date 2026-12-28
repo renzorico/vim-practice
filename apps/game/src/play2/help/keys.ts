@@ -77,7 +77,7 @@ export const HELP_KEYS: readonly HelpKey[] = [
   wood('t', 'Press t, then a letter: stop just before it.', '[t]he boat', 'the[ ]boat', 'tb'),
   wood(';', 'Repeat your last f or t jump.', 'l[o]ok out', 'lo[o]k out', ';', { setup: 'fo', initial: '[l]ook out' }),
   wood(',', 'Repeat your last f or t jump, backwards.', 'lo[o]k out', 'l[o]ok out', ',', { setup: 'fo;', initial: '[l]ook out' }),
-  wood('{', 'Jump up to the empty row above.', 'lamp\n\nboat\n[r]ope', 'lamp\n[]\nboat\nrope'),
+  wood('{', 'Jump up to the empty row above.', 'lamp\n\n[b]oat', 'lamp\n[]\nboat'),
   wood('}', 'Jump down to the empty row below.', '[l]amp\n\nboat', 'lamp\n[]\nboat'),
   wood('gg', 'Jump to the first row.', 'lamp\n[b]oat', '[l]amp\nboat'),
   wood('G', 'Jump to the last row.', '[l]amp\nboat', 'lamp\n[b]oat'),

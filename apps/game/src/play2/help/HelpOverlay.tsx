@@ -1,24 +1,32 @@
 import { KeyFace } from '../../ui/KeyFace.js';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { keyLabel } from '../keyLabel.js';
 import { parseMarked } from '../notebook/pageModel.js';
+import { nextSpot, type Step } from './gridNav.js';
 import { groupKeys } from './groups.js';
 import type { HelpKey } from './keys.js';
 
-const SCROLL_STEP = 120;
+const STEPS: Readonly<Record<string, Step>> = {
+  h: 'left', j: 'down', k: 'up', l: 'right', ArrowLeft: 'left', ArrowDown: 'down', ArrowUp: 'up', ArrowRight: 'right',
+};
+/** Up to here everything on the right is drawn larger: there is room. */
+const FEW_KEYS = 20;
+const KEY_BUTTONS = 'button[data-key]';
+
+/** The mouse chooses through focus as well, so the lit key is always the focused one. */
+const focusKey = (event: MouseEvent<HTMLElement>): void => event.currentTarget.focus();
 
 interface HelpOverlayProps {
   readonly entries: readonly HelpKey[];
   readonly newKeys: ReadonlySet<string>;
   readonly onClose: () => void;
-  /** The stage being played, beside the list of keys. */
+  /** The stage being played, beside the keys. */
   readonly here?: ReactNode;
 }
+/** One screen that never scrolls: every key the player knows, and the chosen one explained. */
 export function HelpOverlay({ entries, newKeys, onClose, here }: HelpOverlayProps) {
   const panel = useRef<HTMLElement>(null);
-  const input = useRef<HTMLInputElement>(null);
-  const [filtering, setFiltering] = useState(false);
-  const [query, setQuery] = useState('');
+  const [chosen, setChosen] = useState<string | null>(null);
   useEffect(() => {
     const previous = document.activeElement;
     panel.current?.focus();
@@ -29,57 +37,59 @@ export function HelpOverlay({ entries, newKeys, onClose, here }: HelpOverlayProp
       else if (previous.isConnected) previous.focus();
     };
   }, []);
-  useEffect(() => { if (filtering) input.current?.focus(); }, [filtering]);
+  const groups = groupKeys(entries, newKeys);
+  const shown = groups.flatMap(group => group.entries);
+  const current = shown.find(entry => entry.key === chosen) ?? shown[0];
+  const index = current ? shown.indexOf(current) : 0;
   useEffect(() => {
     const handle = (event: KeyboardEvent): void => {
       if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.repeat && (event.key === 'Escape' || event.key === 'q')) { event.preventDefault(); event.stopImmediatePropagation(); return; }
-      if (event.key === 'Escape') {
+      const step = STEPS[event.key];
+      if (event.key === 'Escape' || event.key === 'q') {
         event.preventDefault(); event.stopImmediatePropagation();
-        if (filtering || query) { setQuery(''); setFiltering(false); panel.current?.focus(); }
-        else onClose();
-      } else if (!filtering && ['q', '/', 'j', 'k'].includes(event.key)) {
+        if (!event.repeat) onClose();
+      } else if (step) {
         event.preventDefault(); event.stopImmediatePropagation();
-        if (event.key === 'q') onClose();
-        else if (event.key === '/') setFiltering(true);
-        else panel.current?.scrollBy({ top: event.key === 'j' ? SCROLL_STEP : -SCROLL_STEP });
+        const buttons = [...panel.current?.querySelectorAll<HTMLElement>(KEY_BUTTONS) ?? []];
+        // Focus chooses the key, so a screen reader follows the same move.
+        buttons[nextSpot(buttons.map(button => button.getBoundingClientRect()), index, step)]?.focus();
       } else if (event.key === 'Tab') {
-        const controls = panel.current?.querySelectorAll<HTMLElement>('button, input');
+        const controls = panel.current?.querySelectorAll<HTMLElement>('button:not([tabindex="-1"])');
         if (!controls?.length) return;
         const first = controls[0]; const last = controls[controls.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) { event.preventDefault(); last?.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
       }
     };
     window.addEventListener('keydown', handle, true);
     return () => window.removeEventListener('keydown', handle, true);
-  }, [filtering, query, onClose]);
-  const wanted = query.trim().toLowerCase();
-  const groups = groupKeys(entries, newKeys).map(group => ({ ...group,
-    entries: group.entries.filter(entry => `${entry.key} ${keyLabel(entry.key)} ${entry.description}`.toLowerCase().includes(wanted)),
-  })).filter(group => group.entries.length > 0);
+  }, [index, onClose]);
   return <section ref={panel} tabIndex={-1} className="help-reference" role="dialog" aria-modal="true" aria-label="Help">
-    <header className="help-reference__header"><h1>Help</h1><button onClick={onClose}><kbd>Esc</kbd> Close</button></header>
+    <header className="help-reference__header"><h1>Help</h1><p className="help-reference__note"><kbd>h</kbd><kbd>j</kbd><kbd>k</kbd><kbd>l</kbd> or the mouse: choose a key</p><button onClick={onClose}><kbd>Esc</kbd> Close</button></header>
     <div className="help-reference__spread" data-alone={!here}>
       {here}
-      <div className="help-reference__keys">
-        <div className="help-reference__bar">
-          <h2>Your keys</h2>
-          <label><kbd>/</kbd><input ref={input} type="search" aria-label="Search your keys" value={query} placeholder="Search: delete, word, w…"
-            onFocus={() => setFiltering(true)} onBlur={() => setFiltering(false)} onChange={event => setQuery(event.target.value)}
-            onKeyDown={event => { if (event.key === 'Enter') { setFiltering(false); panel.current?.focus(); } }} /></label>
+      <div className="help-reference__keys" data-few={shown.length <= FEW_KEYS}>
+        {current && <Explained entry={current} />}
+        <div className="help-reference__groups">
+          {groups.map(group => <section key={group.title} aria-label={group.title}><h3>{group.title}</h3><div>
+            {group.entries.map(entry => <button key={entry.key} type="button" data-key={entry.key} tabIndex={entry === current ? 0 : -1}
+              aria-pressed={entry === current} aria-label={`${keyLabel(entry.key)}: ${entry.description}`}
+              onFocus={() => setChosen(entry.key)} onClick={focusKey} onMouseMove={focusKey}>
+              <KeyFace name={entry.key} />
+            </button>)}
+          </div></section>)}
         </div>
-        <p className="help-reference__note"><span>In the examples, the <mark>gold</mark> letter is where you stand.</span><span><kbd>j</kbd> <kbd>k</kbd> scroll</span></p>
-        {groups.map(group => <section key={group.title} aria-label={group.title}><h3>{group.title}</h3><dl>
-          {group.entries.map(entry => <div className="help-reference__entry" key={entry.key}>
-            <dt><KeyFace name={entry.key} /></dt>
-            <dd><p>{entry.description}</p></dd><Shown entry={entry} />
-          </div>)}
-        </dl></section>)}
-        {groups.length === 0 && <p role="status">None of your keys match. <kbd>Esc</kbd> shows them all again.</p>}
       </div>
     </div>
   </section>;
+}
+
+/** The chosen key, large: what it does, and the text before and after. */
+function Explained({ entry }: { readonly entry: HelpKey }) {
+  return <div className="help-reference__chosen">
+    <KeyFace name={entry.key} />
+    <div><p>{entry.description}</p><Shown entry={entry} /></div>
+  </div>;
 }
 
 /** Letters run together as they are typed; a named key such as Enter stands apart. */
@@ -89,16 +99,14 @@ const typedText = (keys: readonly string[]): string => keys.map(key => key.lengt
 function Shown({ entry }: { readonly entry: HelpKey }) {
   const { initial, before, after, setup, keys } = entry.example;
   if (before === after) return null;
-  // The key already stands at the start of the row: the arrow names keys only when there is more to press.
-  const alone = setup.length === 0 && keys.join('') === entry.key;
-  return <dd className="help-reference__example" data-long={setup.length > 0}>
+  return <div className="help-reference__example">
     {setup.length > 0 && <><Example label="At first" marked={initial ?? before} /><Press keys={setup} /></>}
-    <Example label="Before" marked={before} /><Press keys={alone ? [] : keys} /><Example label="After" marked={after} />
-  </dd>;
+    <Example label="Before" marked={before} /><Press keys={keys} /><Example label="After" marked={after} />
+  </div>;
 }
 
 function Press({ keys }: { readonly keys: readonly string[] }) {
-  return <span className="help-reference__press">{keys.length > 0 && <kbd>{typedText(keys)}</kbd>}<span aria-hidden="true">→</span></span>;
+  return <span className="help-reference__press"><kbd>{typedText(keys)}</kbd><span aria-hidden="true">→</span></span>;
 }
 
 function Example({ label, marked }: { readonly label: string; readonly marked: string }) {
