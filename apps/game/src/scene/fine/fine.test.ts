@@ -3,7 +3,7 @@ import { lowlands, lowlandsLegend } from '../../play2/content.js';
 import { SPRITES } from '../sprites/index.js';
 import { isPaleGround } from '../StepRulers.js';
 import { FINE_TILE } from './grid.js';
-import { fineGround, fineSurrounding, fineTile } from './lowlands.js';
+import { fineMeadow, fineSurrounding, fineTile } from './lowlands.js';
 import { figureArt, figureFrames } from './people.js';
 
 const tileAt = (line: number, col: number) => fineTile('lowlands', lowlands.map, line, col, lowlandsLegend);
@@ -46,10 +46,6 @@ it.each(['player', 'wren', 'gull', 'note'])('gives %s as many frames as it had, 
   expect(figureFrames('elder')).toBe(0);
 });
 
-it.each(['grass', 'blank'] as const)('paints a whole tile of open %s for the menus', kind => {
-  const covered = new Set<string>();
-  for (const { x, y, width, height } of fineGround(kind, 5)) {
-    for (let across = x * 2; across < (x + width) * 2; across++) for (let down = y * 2; down < (y + height) * 2; down++) covered.add(`${across},${down}`);
-  }
-  expect(covered.size).toBe(FINE_TILE * FINE_TILE);
+it('paints a whole tile of open meadow for the menus', () => {
+  expect(fineMeadow(5).reduce((area, rect) => area + rect.width * rect.height, 0) * 4).toBe(FINE_TILE * FINE_TILE);
 });

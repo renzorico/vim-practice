@@ -1,8 +1,9 @@
 /* The look of everything the game says and every menu: the night of the blank field, stone keys, moss for the choice,
-   and the meadow under the one thing explained. Colours come from tokens.css, pictures from menuArt.ts. */
+   and the meadow under the one thing explained. Both grounds and
+   their colours are those of one world (worldLook.ts); tokens.css holds Lowlands, where the look began. */
 :root {
   --art-size: 512px;
-  --night-ground: linear-gradient(#3d435bb8, #3d435bb8), var(--art-night, none) 0 0 / var(--art-size), var(--night);
+  --night-ground: var(--art-night, none) 0 0 / var(--art-size), var(--night);
 }
 
 /* Boxes over the field: inside them the paper names stand for night colours. Real pages keep the paper ones. */

@@ -30,6 +30,7 @@ import { DraftSheet } from './play2/draft/DraftSheet.js';
 import { draftFor, type Draft } from './play2/draft/drafts.js';
 import { clearPractised, readPractised } from './play2/draft/practised.js';
 import { StageSelect } from './play2/StageSelect.js';
+import { useWorldLook } from './ui/worldLook.js';
 import { isGroupKey, stepInGroups } from './ui/groupNav.js';
 import { PlayScreen } from './play2/PlayScreen.js';
 import { drillSkillsForStage, type SkillId } from '@escape/curriculum';
@@ -103,6 +104,9 @@ export function App() {
   const drilling = practice !== null || copybookOpen;
   const stageDrills = drillSkillsForStage(session.world.stage);
   const currentWorld = stages.find(item => item.stage.id === session.world.stage)?.stage.world ?? 'margin';
+  // The stage being chosen, else the one being played, else the one a saved game stands in.
+  const lookStage = selecting ? selectedStage : started ? session.world.stage : saved?.stage;
+  useWorldLook(stages.find(item => item.stage.id === lookStage)?.stage.world ?? 'margin');
   const banner = useWorldBanner(currentWorld, started);
   const sound = useSound(session, started);
   const scriptStamp = useScriptStamp(session);
