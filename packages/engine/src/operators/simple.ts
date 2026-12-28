@@ -1,6 +1,6 @@
 import { applyTextEdits, offsetAt } from '../edits.js';
 import type { CommandOutcome, SimpleCommandFn, SimpleCommandSpec } from '../modules.js';
-import type { EngineState, Position, RegisterName } from '../types.js';
+import type { EngineState, Position, RegisterName, Snapshot } from '../types.js';
 import { deleteCharRegion, failure, operators, pushEmptyUndo, pushUndo, success } from './operators.js';
 import { readRegister } from './registers.js';
 import { advanceChars, charLengthAt, clamp, firstNonBlankCol, lastCol, lineAt, retreatChars } from './text.js';
@@ -217,17 +217,28 @@ function J(state: EngineState, count: number): CommandOutcome {
   return joinLines(state, count);
 }
 
+/** Vim's rule: the first row that changes, or the row above it when the change began there (`o`, `p`). */
+function redoCursor(state: EngineState, snapshot: Snapshot): Position {
+  const before = snapshot.cursor;
+  const firstEdit = Math.min(...snapshot.edits.map(edit => edit.start));
+  const changed = state.lines.join('\n').slice(0, firstEdit).split('\n').length - 1;
+  const first = before.line + 1 === changed ? before.line : changed;
+  return { line: first, col: first === before.line ? before.col : state.desiredCol };
+}
+
 function restore(state: EngineState, from: 'undo' | 'redo'): EngineState {
   const source = from === 'undo' ? state.undoStack : state.redoStack;
   const snapshot = source[source.length - 1];
   if (snapshot === undefined) {
     return state;
   }
-  const current = { lines: state.lines, cursor: state.cursor, seq: state.changeSeq, edits: snapshot.edits };
+  // Both stacks keep the cursor from before the change, as Vim does: undo and redo both start from it.
+  const current = { lines: state.lines, cursor: snapshot.cursor, seq: state.changeSeq, edits: snapshot.edits };
   const undoStack = from === 'undo' ? source.slice(0, -1) : [...state.undoStack, current];
   const redoStack = from === 'undo' ? [...state.redoStack, current] : source.slice(0, -1);
-  const line = clamp(snapshot.cursor.line, 0, snapshot.lines.length - 1);
-  const col = clamp(snapshot.cursor.col, 0, lastCol(lineAt(snapshot.lines, line)));
+  const cursor = from === 'undo' ? snapshot.cursor : redoCursor(state, snapshot);
+  const line = clamp(cursor.line, 0, snapshot.lines.length - 1);
+  const col = clamp(cursor.col, 0, lastCol(lineAt(snapshot.lines, line)));
   return {
     ...state,
     lines: snapshot.lines,

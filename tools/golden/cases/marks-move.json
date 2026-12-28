@@ -1016,5 +1016,261 @@
       ],
       "mode": "n"
     }
+  },
+  {
+    "name": "mark: mai<CR><Esc>gg`a at 4,0",
+    "lines": [
+      "import csv",
+      "",
+      "rows = csv.reader(source)",
+      "total = add(rows)",
+      "today = date.today()",
+      "save(total, today)"
+    ],
+    "cursor": [
+      4,
+      0
+    ],
+    "keys": "mai<CR><Esc>gg`a",
+    "expect": {
+      "lines": [
+        "import csv",
+        "",
+        "rows = csv.reader(source)",
+        "total = add(rows)",
+        "",
+        "today = date.today()",
+        "save(total, today)"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "mark: maO<Esc>gg`a at 4,0",
+    "lines": [
+      "import csv",
+      "",
+      "rows = csv.reader(source)",
+      "total = add(rows)",
+      "today = date.today()",
+      "save(total, today)"
+    ],
+    "cursor": [
+      4,
+      0
+    ],
+    "keys": "maO<Esc>gg`a",
+    "expect": {
+      "lines": [
+        "import csv",
+        "",
+        "rows = csv.reader(source)",
+        "total = add(rows)",
+        "",
+        "today = date.today()",
+        "save(total, today)"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "mark: mai<CR>x<Esc>gg`a at 4,0",
+    "lines": [
+      "import csv",
+      "",
+      "rows = csv.reader(source)",
+      "total = add(rows)",
+      "today = date.today()",
+      "save(total, today)"
+    ],
+    "cursor": [
+      4,
+      0
+    ],
+    "keys": "mai<CR>x<Esc>gg`a",
+    "expect": {
+      "lines": [
+        "import csv",
+        "",
+        "rows = csv.reader(source)",
+        "total = add(rows)",
+        "",
+        "xtoday = date.today()",
+        "save(total, today)"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "mark: makA<CR>z<Esc>gg`a at 4,0",
+    "lines": [
+      "import csv",
+      "",
+      "rows = csv.reader(source)",
+      "total = add(rows)",
+      "today = date.today()",
+      "save(total, today)"
+    ],
+    "cursor": [
+      4,
+      0
+    ],
+    "keys": "makA<CR>z<Esc>gg`a",
+    "expect": {
+      "lines": [
+        "import csv",
+        "",
+        "rows = csv.reader(source)",
+        "total = add(rows)",
+        "z",
+        "today = date.today()",
+        "save(total, today)"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "mark: mai<CR><Esc>gg`a at 2,0",
+    "lines": [
+      "import csv",
+      "",
+      "rows = csv.reader(source)",
+      "total = add(rows)",
+      "today = date.today()",
+      "save(total, today)"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "mai<CR><Esc>gg`a",
+    "expect": {
+      "lines": [
+        "import csv",
+        "",
+        "",
+        "rows = csv.reader(source)",
+        "total = add(rows)",
+        "today = date.today()",
+        "save(total, today)"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "mark: maO<Esc>gg`a at 2,0",
+    "lines": [
+      "import csv",
+      "",
+      "rows = csv.reader(source)",
+      "total = add(rows)",
+      "today = date.today()",
+      "save(total, today)"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "maO<Esc>gg`a",
+    "expect": {
+      "lines": [
+        "import csv",
+        "",
+        "",
+        "rows = csv.reader(source)",
+        "total = add(rows)",
+        "today = date.today()",
+        "save(total, today)"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "mark: mai<CR>x<Esc>gg`a at 2,0",
+    "lines": [
+      "import csv",
+      "",
+      "rows = csv.reader(source)",
+      "total = add(rows)",
+      "today = date.today()",
+      "save(total, today)"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "mai<CR>x<Esc>gg`a",
+    "expect": {
+      "lines": [
+        "import csv",
+        "",
+        "",
+        "xrows = csv.reader(source)",
+        "total = add(rows)",
+        "today = date.today()",
+        "save(total, today)"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "mark: makA<CR>z<Esc>gg`a at 2,0",
+    "lines": [
+      "import csv",
+      "",
+      "rows = csv.reader(source)",
+      "total = add(rows)",
+      "today = date.today()",
+      "save(total, today)"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "makA<CR>z<Esc>gg`a",
+    "expect": {
+      "lines": [
+        "import csv",
+        "",
+        "z",
+        "rows = csv.reader(source)",
+        "total = add(rows)",
+        "today = date.today()",
+        "save(total, today)"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
   }
 ]

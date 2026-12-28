@@ -106,10 +106,11 @@ export function enterCommandLine(state: EngineState, prompt: Prompt, typed = '')
 
 function executeEx(state: EngineState, input: string): CommandLineOutcome {
   const command = input.trim();
-  if (isSubstitute(command)) {
+  // The new words may end in a space: only what stands before the command is trimmed.
+  if (isSubstitute(input.trimStart())) {
     // Levels allow or switch off replacing as one command, whatever the range and the words.
     const replaced = { id: ':s', kind: 'ex' as const };
-    const order = parseSubstitute(state, command);
+    const order = parseSubstitute(state, input.trimStart());
     return 'problem' in order ? { state, completed: replaced, error: { code: 'invalid-range', message: order.problem } }
       : { ...substitute(state, order), completed: replaced };
   }

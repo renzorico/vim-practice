@@ -352,7 +352,8 @@ function stepNormal(state: EngineState, key: Key, options: EngineOptions | undef
     return result(clean, [], { code: 'unknown-command', message: `Unknown command: ${keys.join('')}` });
   }
   const { id, count, arg, register, operator, operatorCount } = parsed;
-  const commandId = operator !== null && id !== `${operator}${operator}` ? (isTextObject(id) ? operator + id : operator) : id;
+  // `>>` and `gUU` are `>` and `gU` on whole rows; only `dd`, `yy` and `cc` are commands of their own.
+  const commandId = operator !== null && (id !== `${operator}${operator}` || isReshapeOperator(operator)) ? (isTextObject(id) ? operator + id : operator) : id;
   // ':' '/' '?' only open the command line; the completed command (':wq', '/') is checked in stepCommandLine.
   const opensCommandLine = id === ':' || id === '/' || id === '?';
   if (id !== '<Esc>' && !opensCommandLine && !isAllowed(commandId, options) && !(operator !== null && isTextObject(id) && isAllowed(operator, options) && isAllowed(id, options))) return result(clean, [], notAllowed(commandId));
@@ -377,8 +378,9 @@ function stepNormal(state: EngineState, key: Key, options: EngineOptions | undef
   if (SCROLL_COMMANDS.has(id)) return stepScroll(clean, id, count, keys, options);
   if (id === '<Esc>') return result(clean);
   if (INSERT_KEYS.has(id)) {
-    const before = id === 'o' || id === 'O' ? clean : pushUndo(clean);
-    const inserted = enterInsert(before, id as 'i' | 'a' | 'I' | 'A' | 'o' | 'O', DEPS);
+    const entered = enterInsert(clean, id as 'i' | 'a' | 'I' | 'A' | 'o' | 'O', DEPS);
+    // A new row is a change by itself; otherwise undo goes back to where the typing begins, not to where `A` was pressed.
+    const inserted = id === 'o' || id === 'O' ? entered : pushUndo(entered);
     return result({ ...inserted, changeInProgress: [...keys] }, [record(id, 'mode', keys, count, register, null)]);
   }
   if (id === '<C-v>') return result({ ...clean, mode: 'visual-block', visualAnchor: clean.cursor, changeInProgress: keys }, [record(id, 'mode', keys, count, null, null)]);
@@ -531,10 +533,18 @@ function reshapeSelection(state: EngineState, key: Key, options: EngineOptions |
   }
   if (operator === '>' || operator === '<') {
     const shifted = shiftRows(base, range, (count ?? 1) * (operator === '>' ? 1 : -1));
-    // `.` shifts as many rows again, from the cursor down.
-    return result(finishChange(shifted, [...String(rows), operator, operator]), done);
+    // `.` shifts as many rows again, as far, from the cursor down.
+    const again = count === null ? [...String(rows), operator, operator]
+      : ['V', ...(rows > 1 ? [...String(rows - 1), 'j'] : []), ...String(count), operator];
+    return result(finishChange(shifted, again), done);
   }
-  return isReshapeOperator(operator) ? result(reshape(base, operator, range).state, done) : null;
+  if (!isReshapeOperator(operator)) return null;
+  const letters = [...operator];
+  // `.` takes as many rows, or as many letters on one row; over several rows it ends in the same column.
+  const again = state.mode === 'visual-line' ? [...String(rows), ...letters, ...letters]
+    : rows === 1 ? [...String(range.end.col - range.start.col + 1), ...letters, 'l']
+      : ['v', ...String(rows - 1), 'j', '0', ...(range.end.col > 0 ? [...String(range.end.col), 'l'] : []), key];
+  return result(finishChange(reshape(base, operator, range).state, again), done);
 }
 
 function stepVisual(state: EngineState, key: Key, options: EngineOptions | undefined): StepResult {
@@ -639,7 +649,7 @@ export function step(state: EngineState, key: Key, options?: EngineOptions): Ste
   }
   const edits = outcome.edits.length > 0 ? outcome.edits : editsSince(state, outcome.state);
   // `.` steps through its keys here one by one: marks they already moved are a new object, and stay as they are.
-  const marks = outcome.state.marks === state.marks ? movedMarks(state.marks, state.lines, edits) : outcome.state.marks;
+  const marks = outcome.state.marks === state.marks ? movedMarks(state.marks, state.lines, edits, state.mode === 'insert') : outcome.state.marks;
   return { ...outcome, state: marks === outcome.state.marks ? outcome.state : { ...outcome.state, marks }, edits };
 }
 

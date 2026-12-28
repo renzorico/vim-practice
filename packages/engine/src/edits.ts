@@ -21,9 +21,11 @@ export function applyTextEdits(state: EngineState, edits: readonly TextEdit[]): 
 
 /**
  * Where the marks stand after a change. Like Vim, a mark goes with its row when rows come or go above it, and
- * disappears with its row; letters put in or taken out on one row do not move it. Returns the same object when nothing moved.
+ * disappears with its row; letters put in or taken out on one row do not move it. `typing`: the change came from Insert mode,
+ * where a row break always leaves marks on the upper half, also at the start of a row. Returns the same object when nothing moved.
+ * Known gap: undoing the deletion of a marked row does not bring the mark back; the history has no place for it.
  */
-export function movedMarks(marks: EngineState['marks'], lines: readonly string[], edits: readonly TextEdit[]): EngineState['marks'] {
+export function movedMarks(marks: EngineState['marks'], lines: readonly string[], edits: readonly TextEdit[], typing = false): EngineState['marks'] {
   const names = Object.keys(marks);
   if (names.length === 0 || edits.length === 0) return marks;
   let text = lines.join('\n');
@@ -36,7 +38,8 @@ export function movedMarks(marks: EngineState['marks'], lines: readonly string[]
       current = Object.fromEntries(Object.entries(current).flatMap(([name, at]) => {
         const offset = offsetAt(before, at);
         // Breaking a row in two leaves its marks on the upper half.
-        const breaksRow = edit.removed === 0 && edit.start > offsetAt(before, { line: at.line, col: 0 });
+        const rowStart = offsetAt(before, { line: at.line, col: 0 });
+        const breaksRow = edit.removed === 0 && (typing ? edit.start >= rowStart : edit.start > rowStart);
         if (offset < edit.start || breaksRow) return [[name, at] as const];
         if (offset < edit.start + edit.removed) return [];
         const rows = next.slice(0, offset - edit.removed + edit.inserted.length).split('\n');

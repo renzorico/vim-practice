@@ -9417,5 +9417,1557 @@
       ],
       "mode": "n"
     }
+  },
+  {
+    "name": "review: xvUj. at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "xvUj.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "Ne two",
+        "Two three",
+        "three four",
+        "four five"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: vlUj. at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vlUj.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "ONe two",
+        "TWo three",
+        "three four",
+        "four five"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: veUw. at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "veUw.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "ONE TWO",
+        "two three",
+        "three four",
+        "four five"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: VUj. at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "VUj.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "ONE TWO",
+        "TWO THREE",
+        "three four",
+        "four five"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: VjUjj. at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "VjUjj.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "ONE TWO",
+        "TWO THREE",
+        "THREE FOUR",
+        "FOUR FIVE"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: vjUjj. at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vjUjj.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "ONE TWO",
+        "Two three",
+        "THREE FOUR",
+        "Four five"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: vj~j. at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vj~j.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "ONE TWO",
+        "tWO THREE",
+        "Three four",
+        "four five"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: V3>j. at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "V3>j.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "      one two",
+        "      two three",
+        "three four",
+        "four five"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: Vj2>jj. at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Vj2>jj.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "    one two",
+        "    two three",
+        "    three four",
+        "    four five"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: V3>j2. at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "V3>j2.",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "      one two",
+        "      two three",
+        "three four",
+        "four five"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: :s/one/b  <CR> at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":s/one/b  <CR>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "b   two",
+        "two three",
+        "three four",
+        "four five"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: :%s/two/x/<CR>u<C-r> at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":%s/two/x/<CR>u<C-r>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "one x",
+        "x three",
+        "three four",
+        "four five"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: :%s/two/x/<CR>j:%s/three/y/<CR>uu<C-r><C-r> at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":%s/two/x/<CR>j:%s/three/y/<CR>uu<C-r><C-r>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "one x",
+        "x y",
+        "y four",
+        "four five"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: oab<CR>cd<Esc>u<C-r> at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "oab<CR>cd<Esc>u<C-r>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "one two",
+        "ab",
+        "cd",
+        "two three",
+        "three four",
+        "four five"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: Vjj>u<C-r> at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Vjj>u<C-r>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "  one two",
+        "  two three",
+        "  three four",
+        "four five"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: 3dd u<C-r> at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "3dd u<C-r>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "four five"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: vjj~u<C-r> at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vjj~u<C-r>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "ONE TWO",
+        "TWO THREE",
+        "Three four",
+        "four five"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: <C-v>jjIx<Esc>Gu<C-r> at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "<C-v>jjIx<Esc>Gu<C-r>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "xone two",
+        "xtwo three",
+        "xthree four",
+        "four five"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: JJuu<C-r><C-r> at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "JJuu<C-r><C-r>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "one two two three three four",
+        "four five"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: 2J u<C-r> at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "2J u<C-r>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "one two two three",
+        "three four",
+        "four five"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: Gp u<C-r> at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Gp u<C-r>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "one two",
+        "two three",
+        "three four",
+        "four five"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: ccx<CR>y<Esc>u<C-r> at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "ccx<CR>y<Esc>u<C-r>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "x",
+        "y",
+        "two three",
+        "three four",
+        "four five"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: A<CR>x<Esc>u<C-r> at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "A<CR>x<Esc>u<C-r>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "one two",
+        "x",
+        "two three",
+        "three four",
+        "four five"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: GVkk>u<C-r> at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "GVkk>u<C-r>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "one two",
+        "  two three",
+        "  three four",
+        "  four five"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: GVkkUu<C-r> at 0,0",
+    "lines": [
+      "one two",
+      "two three",
+      "three four",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "GVkkUu<C-r>",
+    "indent": 2,
+    "expect": {
+      "lines": [
+        "one two",
+        "TWO THREE",
+        "THREE FOUR",
+        "FOUR FIVE"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: guu at 0,0",
+    "lines": [
+      "İstanbul ß 𐐨a",
+      "𐐨"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "guu",
+    "expect": {
+      "lines": [
+        "istanbul ß 𐐨a",
+        "𐐨"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: gUU at 0,0",
+    "lines": [
+      "İstanbul ß 𐐨a",
+      "𐐨"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "gUU",
+    "expect": {
+      "lines": [
+        "İSTANBUL ẞ 𐐀A",
+        "𐐨"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: g~~ at 0,0",
+    "lines": [
+      "İstanbul ß 𐐨a",
+      "𐐨"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "g~~",
+    "expect": {
+      "lines": [
+        "iSTANBUL ẞ 𐐀A",
+        "𐐨"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: ~ at 0,0",
+    "lines": [
+      "İstanbul ß 𐐨a",
+      "𐐨"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "~",
+    "expect": {
+      "lines": [
+        "istanbul ß 𐐨a",
+        "𐐨"
+      ],
+      "cursor": [
+        0,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: 3~ at 0,0",
+    "lines": [
+      "İstanbul ß 𐐨a",
+      "𐐨"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "3~",
+    "expect": {
+      "lines": [
+        "iSTanbul ß 𐐨a",
+        "𐐨"
+      ],
+      "cursor": [
+        0,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: gUU at 1,0",
+    "lines": [
+      "İstanbul ß 𐐨a",
+      "𐐨"
+    ],
+    "cursor": [
+      1,
+      0
+    ],
+    "keys": "gUU",
+    "expect": {
+      "lines": [
+        "İstanbul ß 𐐨a",
+        "𐐀"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review: ~ at 1,0",
+    "lines": [
+      "İstanbul ß 𐐨a",
+      "𐐨"
+    ],
+    "cursor": [
+      1,
+      0
+    ],
+    "keys": "~",
+    "expect": {
+      "lines": [
+        "İstanbul ß 𐐨a",
+        "𐐀"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: Axy<Esc>u at 0,4",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "Axy<Esc>u",
+    "expect": {
+      "lines": [
+        "  one two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        8
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: ixy<Esc>u at 0,4",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "ixy<Esc>u",
+    "expect": {
+      "lines": [
+        "  one two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: Ixy<Esc>u at 0,4",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "Ixy<Esc>u",
+    "expect": {
+      "lines": [
+        "  one two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: axy<Esc>u at 0,4",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "axy<Esc>u",
+    "expect": {
+      "lines": [
+        "  one two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: Axy<Esc>u<C-r> at 0,4",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "Axy<Esc>u<C-r>",
+    "expect": {
+      "lines": [
+        "  one twoxy",
+        "below"
+      ],
+      "cursor": [
+        0,
+        9
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: Ixy<Esc>u<C-r> at 0,4",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "Ixy<Esc>u<C-r>",
+    "expect": {
+      "lines": [
+        "  xyone two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: axy<Esc>u<C-r> at 0,4",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "axy<Esc>u<C-r>",
+    "expect": {
+      "lines": [
+        "  onexy two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: ixy<Esc>u<C-r> at 0,4",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "ixy<Esc>u<C-r>",
+    "expect": {
+      "lines": [
+        "  onxye two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: oxy<Esc>u at 0,4",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "oxy<Esc>u",
+    "expect": {
+      "lines": [
+        "  one two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: Oxy<Esc>u<C-r> at 0,4",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "Oxy<Esc>u<C-r>",
+    "expect": {
+      "lines": [
+        "xy",
+        "  one two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: Axy<Esc>u at 0,0",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Axy<Esc>u",
+    "expect": {
+      "lines": [
+        "  one two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        8
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: ixy<Esc>u at 0,0",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "ixy<Esc>u",
+    "expect": {
+      "lines": [
+        "  one two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: Ixy<Esc>u at 0,0",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Ixy<Esc>u",
+    "expect": {
+      "lines": [
+        "  one two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: axy<Esc>u at 0,0",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "axy<Esc>u",
+    "expect": {
+      "lines": [
+        "  one two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: Axy<Esc>u<C-r> at 0,0",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Axy<Esc>u<C-r>",
+    "expect": {
+      "lines": [
+        "  one twoxy",
+        "below"
+      ],
+      "cursor": [
+        0,
+        9
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: Ixy<Esc>u<C-r> at 0,0",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Ixy<Esc>u<C-r>",
+    "expect": {
+      "lines": [
+        "  xyone two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: axy<Esc>u<C-r> at 0,0",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "axy<Esc>u<C-r>",
+    "expect": {
+      "lines": [
+        " xy one two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: ixy<Esc>u<C-r> at 0,0",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "ixy<Esc>u<C-r>",
+    "expect": {
+      "lines": [
+        "xy  one two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: oxy<Esc>u at 0,0",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "oxy<Esc>u",
+    "expect": {
+      "lines": [
+        "  one two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 9: Oxy<Esc>u<C-r> at 0,0",
+    "lines": [
+      "  one two",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Oxy<Esc>u<C-r>",
+    "expect": {
+      "lines": [
+        "xy",
+        "  one two",
+        "below"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 0: Axy<Esc>u at 0,0",
+    "lines": [
+      "",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Axy<Esc>u",
+    "expect": {
+      "lines": [
+        "",
+        "below"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 0: ixy<Esc>u at 0,0",
+    "lines": [
+      "",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "ixy<Esc>u",
+    "expect": {
+      "lines": [
+        "",
+        "below"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 0: Ixy<Esc>u at 0,0",
+    "lines": [
+      "",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Ixy<Esc>u",
+    "expect": {
+      "lines": [
+        "",
+        "below"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 0: axy<Esc>u at 0,0",
+    "lines": [
+      "",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "axy<Esc>u",
+    "expect": {
+      "lines": [
+        "",
+        "below"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 0: Axy<Esc>u<C-r> at 0,0",
+    "lines": [
+      "",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Axy<Esc>u<C-r>",
+    "expect": {
+      "lines": [
+        "xy",
+        "below"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 0: Ixy<Esc>u<C-r> at 0,0",
+    "lines": [
+      "",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Ixy<Esc>u<C-r>",
+    "expect": {
+      "lines": [
+        "xy",
+        "below"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 0: axy<Esc>u<C-r> at 0,0",
+    "lines": [
+      "",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "axy<Esc>u<C-r>",
+    "expect": {
+      "lines": [
+        "xy",
+        "below"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 0: ixy<Esc>u<C-r> at 0,0",
+    "lines": [
+      "",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "ixy<Esc>u<C-r>",
+    "expect": {
+      "lines": [
+        "xy",
+        "below"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 0: oxy<Esc>u at 0,0",
+    "lines": [
+      "",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "oxy<Esc>u",
+    "expect": {
+      "lines": [
+        "",
+        "below"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "insert undo 0: Oxy<Esc>u<C-r> at 0,0",
+    "lines": [
+      "",
+      "below"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Oxy<Esc>u<C-r>",
+    "expect": {
+      "lines": [
+        "xy",
+        "",
+        "below"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
   }
 ]

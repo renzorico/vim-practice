@@ -54,24 +54,32 @@ export function shiftRows(state: EngineState, range: Range, steps: number): Engi
   return { ...next, cursor: { line, col } };
 }
 
-const toggled = (char: string): string => char === char.toLowerCase() ? char.toUpperCase() : char.toLowerCase();
-/** One letter for one letter, like Vim: ß has a capital of its own there, any other two-letter capital leaves the letter alone. */
+/** Letters whose other form JavaScript spells with two characters and Vim with one. */
+const CAPITAL_OF: Readonly<Record<string, string>> = { ß: 'ẞ' };
+const SMALL_OF: Readonly<Record<string, string>> = { İ: 'i' };
+const small = (char: string): string => SMALL_OF[char] ?? char.toLowerCase();
+const capital = (char: string): string => CAPITAL_OF[char] ?? char.toUpperCase();
+const toggled = (char: string): string => char === small(char) ? capital(char) : small(char);
+/** One letter for one letter, like Vim: a letter whose capital is two letters stays as it is. */
 function recased(text: string, how: 'gu' | 'gU' | 'g~'): string {
   return [...text].map(char => {
-    const next = char === 'ß' && how !== 'gu' ? 'ẞ' : how === 'gu' ? char.toLowerCase() : how === 'gU' ? char.toUpperCase() : toggled(char);
+    const next = how === 'gu' ? small(char) : how === 'gU' ? capital(char) : toggled(char);
     return next.length === char.length ? next : char;
   }).join('');
 }
 
 /** One edit per run of letters that really change. */
 function recaseEdits(before: string, after: string, start: number): TextEdit[] {
-  const edits: TextEdit[] = [];
-  for (let from = 0; from < before.length;) {
-    if (before[from] === after[from]) { from += 1; continue; }
-    let to = from + 1;
-    while (to < before.length && before[to] !== after[to]) to += 1;
-    edits.push({ start: start + from, removed: to - from, inserted: after.slice(from, to) });
-    from = to;
+  const edits: { start: number; removed: number; inserted: string }[] = [];
+  let at = 0;
+  for (const char of before) {
+    const next = after.slice(at, at + char.length);
+    const last = edits[edits.length - 1];
+    if (next !== char && last !== undefined && last.start + last.removed === start + at) {
+      last.removed += char.length;
+      last.inserted += next;
+    } else if (next !== char) edits.push({ start: start + at, removed: char.length, inserted: next });
+    at += char.length;
   }
   return edits;
 }
@@ -238,7 +246,7 @@ export function substitute(state: EngineState, order: Substitution): CommandOutc
     }
   }
   if (first === null) return { state: searched, error: { code: 'pattern-not-found', message: `E486: Pattern not found: ${pattern}` } };
-  // Undo goes back to the first row that changed. (Redo should too, but returns to the last one: see restore in simple.ts.)
+  // Undo goes back to the first row that changed.
   const next = applyTextEdits(pushUndo(searched, { line: first, col: 0 }), edits);
   return success(moved(next, { line: last, col: firstNonBlankCol(lineAt(next.lines, last)) }));
 }
