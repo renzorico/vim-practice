@@ -3,6 +3,15 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-28 · The village, the title page and the intro in fine pixels; menus in the colours of their world
+**Who:** Renzo (chose "each world"), Opus (design, art, code, tests), Codex (review).
+
+- Every box and menu takes the colours and the ground of the world being played: stone in the Quarry, planks in Copper Port, ruled paper in the Last Page (`ui/worldLook.ts`). In Stages they change with the chosen stage. The layout and the stone keys stay the same. A test checks the contrast of every word in all eight worlds.
+- The Margin is drawn in fine pixels: three houses, the well, the Save Stone, the gate, the pond, worn paths, the deleted row, and the Elder, Mira, Pell and Bram (`scene/fine/village.ts`, `people.ts`). The old village art is deleted.
+- The title page and the intro are painted by the same code from the same letters (`scene/fine/picture.ts`), so they cannot drift from the game again.
+- The intro fills the screen. Its words stand on the four empty rows under the village, where Vim would show `~`. The Unwriter now crosses the page and deletes rows; the eight worlds are strips of their real stages.
+- **Agentic lesson:** the title and the intro had their own copy of the village, so a new art style left both behind. One painter for every picture of a place is what keeps them together.
+
 ## 2026-12-28 · Every menu in the look of the stage
 **Who:** Renzo (chose the look), Opus (design, code, tests), Codex (review).
 

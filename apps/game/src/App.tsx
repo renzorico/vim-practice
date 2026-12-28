@@ -104,8 +104,8 @@ export function App() {
   const drilling = practice !== null || copybookOpen;
   const stageDrills = drillSkillsForStage(session.world.stage);
   const currentWorld = stages.find(item => item.stage.id === session.world.stage)?.stage.world ?? 'margin';
-  // The stage being chosen, else the one being played, else the one a saved game stands in.
-  const lookStage = selecting ? selectedStage : started ? session.world.stage : saved?.stage;
+  // The intro tells of The Margin. Then: the stage being chosen, else the one being played, else the one a saved game stands in.
+  const lookStage = intro ? 'margin' : selecting ? selectedStage : started ? session.world.stage : saved?.stage;
   useWorldLook(stages.find(item => item.stage.id === lookStage)?.stage.world ?? 'margin');
   const banner = useWorldBanner(currentWorld, started);
   const sound = useSound(session, started);

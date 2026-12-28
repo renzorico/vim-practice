@@ -2,20 +2,17 @@ import { expect, it } from 'vitest';
 import { createEngine } from '@escape/engine';
 import { createWorldSim, type WorldState } from '@escape/world';
 import { stage, legend } from '../../play2/content.js';
-import { findBuildings, intactBuildings, buildingArt } from './buildings.js';
+import { findBuildings, intactBuildings } from './buildings.js';
 import { canopyArt, treeArt, treeMask, treeVariant } from './forest.js';
-import { ERASED_ROWS, erasedColumn, erasedArt } from './erased.js';
+import { ERASED_ROWS, erasedColumn } from './erased.js';
 import { forestDistance, surroundingArt, surroundingVariant } from './atmosphere.js';
 import { tileAtCoordinates } from './edges.js';
 import { villageDecoration, wornCells } from './village.js';
 
-it('finds the three Margin houses, one door per front, and falls back after edits', () => {
+it('finds the three Margin houses, a door in every front, and falls back after edits', () => {
   const houses = findBuildings(stage.map, legend);
   expect(houses.map(house => [house.width, house.height])).toEqual([[4, 2], [3, 2], [3, 2]]);
-  for (const house of houses) {
-    const fronts = Array.from({ length: house.width }, (_, col) => buildingArt(house, 1, col));
-    expect(fronts.filter(art => art.some(pixel => pixel.width === 8 && pixel.height === 11))).toHaveLength(1);
-  }
+  for (const house of houses) expect(house.door).toBeLessThan(house.width);
   const edited = stage.map.map((row, line) => line === 1 ? row.slice(0, 5) + ' ' + row.slice(6) : row);
   expect(intactBuildings(houses, stage.map, edited)).toHaveLength(2);
   expect(findBuildings(edited, legend)).toHaveLength(2);
@@ -48,7 +45,6 @@ it('keeps the erased strip on walkable ground and walking leaves authoritative s
       const tile = tileAtCoordinates(stage.map, strip.line, col, legend);
       expect(tile?.kind).toBe('ground'); expect(tile?.walkable).toBe(true);
       expect(erasedColumn(stage.id, strip.line, col)).toBe(col - strip.from);
-      erasedArt(col - strip.from); // Drawing may not mutate the sim or buffer.
       if (col < strip.to) {
         walked = sim.step(walked, 'l', stage, legend, options).state;
         reference = sim.step(reference, 'l', stage, legend, options).state;

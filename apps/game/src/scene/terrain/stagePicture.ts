@@ -2,16 +2,14 @@ import type { Legend, Stage, WorldState } from '@escape/world';
 import { SPRITES } from '../sprites/index.js';
 import { blankEdges, tileGrid } from '../tiles.js';
 import { overhangArt, paletteColor, TALL_SPRITES } from '../sprites/tall.js';
-import { fineSurrounding, fineTile, fineTreeTop, isFineStage } from '../fine/lowlands.js';
+import { fineSurrounding, fineTile, fineTop } from '../fine/stages.js';
 import { FIGURE_OFFSET, figureArt, figureFrames } from '../fine/people.js';
 import { DARK_STAGES, litSprite } from '../darkness.js';
 import { WORLD_PALETTES } from '../palette.js';
 import { groundArt, terrainArt, type PixelRect } from './art.js';
 import { surroundingArt, surroundingFor, surroundingVariant } from './atmosphere.js';
-import { buildingArt, buildingAt, findBuildings } from './buildings.js';
 import { chasmArt, chasmBanks } from './chasm.js';
 import { edgesFor, terrainGroup, tileAt } from './edges.js';
-import { erasedArt, erasedColumn } from './erased.js';
 import { treeArt, treeMask, treeVariant } from './forest.js';
 import { decorationAt, groundVariant, positionHash } from './life.js';
 import { outlineArt } from './outline.js';
@@ -57,7 +55,6 @@ export function paintStage(brush: Brush, stage: Stage, legend: Legend, view: Pic
   const around = surroundingFor(world, stage.id);
   const forest = around === 'forest';
   const width = Math.max(...rows.map(row => row.length));
-  const buildings = findBuildings(rows, legend);
   // The field's own choice of sprites: a run of dust is one drift, a short row ends in the room's floor.
   const grid = tileGrid(rows, legend);
   const place = (line: number, col: number): { readonly x: number; readonly y: number } => ({
@@ -91,9 +88,7 @@ export function paintStage(brush: Brush, stage: Stage, legend: Legend, view: Pic
     }
     const variant = groundVariant(line, col);
     const group = terrainGroup(tile);
-    const building = buildingAt(buildings, line, col);
     if (group === 'object') floor(substrate(rows, at, legend), variant, x, y);
-    if (building) { paintPixels(brush, buildingArt(building, line - building.line, col - building.col), x, y); return; }
     if (tile.sprite === 'tree') { paintPixels(brush, treeArt(world, treeMask(rows, line, col, legend, forest), treeVariant(line, col)), x, y); return; }
     const name = stairsAt(stage.id, rows, legend, line, col) ? 'stairs' : drawn;
     if (replacesGround(tile)) paintPixels(brush, groundArt(world, variant, decorationAt(tile, line, col)), x, y);
@@ -101,15 +96,14 @@ export function paintStage(brush: Brush, stage: Stage, legend: Legend, view: Pic
     else paintArt(brush, name, name === 'blank' ? blankEdges(rows, line, col) : positionHash(line, col) % (SPRITES[name]?.frames.length ?? 1), x, y);
     const edges = edgesFor(rows, at, legend);
     const banks = tile.sprite === 'chasm' ? chasmBanks(rows, at, legend) : undefined;
-    const erased = erasedColumn(stage.id, line, col);
-    if (erased !== undefined && tile.walkable) paintPixels(brush, erasedArt(erased), x, y);
     paintPixels(brush, [...(banks ? chasmArt(banks) : []), ...terrainArt(edges, world, variant, false, 0, tile.sprite === 'chasm'),
       ...(group === 'object' ? outlineArt(SPRITES[name], palette.ink, 0) : [])], x, y);
   });
   eachCell((line, col) => {
     const sprite = litSprite(tileAt(rows, { line, col }, legend)?.sprite ?? '', stage, flags, line, col);
     const { x, y } = place(line, col);
-    if (sprite === 'tree' && isFineStage(stage.id)) paintPixels(brush, fineTreeTop(line, col).art(), x, y - TABLEAU_TILE / 2);
+    const top = fineTop(stage.id, rows, line, col, legend, sprite);
+    if (top) paintPixels(brush, top.art(), x, y - TABLEAU_TILE / 2);
     else if (sprite === 'tree') paintPixels(brush, treeArt(world, treeMask(rows, line, col, legend, forest), treeVariant(line, col), true), x, y - TABLEAU_TILE / 2);
     else if (TALL_SPRITES.has(sprite)) paintPixels(brush, overhangArt(sprite), x, y - TABLEAU_TILE / 2);
   });

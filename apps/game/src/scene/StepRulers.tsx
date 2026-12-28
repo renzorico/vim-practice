@@ -4,7 +4,7 @@ import { bufferSize } from './camera.js';
 import type { LabelCamera } from './FieldLabels.js';
 import { contrastRatio, TILE_SIZE, WORLD_PALETTES } from './palette.js';
 import type { Stage } from '@escape/world';
-import { isFineStage } from './fine/lowlands.js';
+import { isFineStage } from './fine/stages.js';
 
 /** Space between the map and its numbers, and the least between the numbers and the edge of the view. */
 const GAP = 6;

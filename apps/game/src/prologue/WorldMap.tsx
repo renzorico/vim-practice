@@ -1,4 +1,5 @@
-import { drawVignette } from './art.js';
+import { drawVignette, VIGNETTE } from './art.js';
+import { FINE_DETAIL } from '../scene/fine/grid.js';
 import { createContext, useEffect, useRef } from 'react';
 import type { WorldId } from '@escape/world';
 import { WORLDS } from './data.js';
@@ -12,7 +13,7 @@ function Vignette({ world, current }: { readonly world: WorldId; readonly curren
     const context = canvas.current?.getContext('2d');
     if (context) drawVignette(context, world, current);
   }, [world, current]);
-  return <canvas ref={canvas} width={40} height={40} aria-hidden="true" />;
+  return <canvas ref={canvas} width={VIGNETTE * FINE_DETAIL} height={VIGNETTE * FINE_DETAIL} aria-hidden="true" />;
 }
 export function WorldMap({ world, visited, goal = false }: {
   readonly world: WorldId; readonly visited?: readonly WorldId[]; readonly goal?: boolean;

@@ -2,53 +2,25 @@ import type { Legend } from '@escape/world';
 import type { PixelRect } from '../terrain/art.js';
 import { tileAtCoordinates } from '../terrain/edges.js';
 import { positionHash } from '../terrain/life.js';
-import { ellipse, FINE_TILE, FineGrid } from './grid.js';
-
-/** The stages drawn in fine pixels so far. */
-const FINE_STAGES: ReadonlySet<string> = new Set(['lowlands']);
-export function isFineStage(stage: string): boolean { return FINE_STAGES.has(stage); }
+import { ellipse, FineGrid } from './grid.js';
+import { EARTH, grass, INK, ROAD, scatter, STONE, T, tear, WOOD } from './ground.js';
 
 type Kind = 'tree' | 'grass' | 'road' | 'blank' | 'stone' | 'hedge' | 'ladder' | 'water' | 'jetty' | 'lighthouse-door';
 const KINDS: ReadonlySet<string> = new Set<Kind>(['tree', 'grass', 'road', 'blank', 'stone', 'hedge', 'ladder', 'water', 'jetty', 'lighthouse-door']);
 const isKind = (sprite: string): sprite is Kind => KINDS.has(sprite);
 
-const T = FINE_TILE;
-const INK = 0x242835;
-const GRASS = { base: 0x86a35c, tones: [0x7a9753, 0x93b067, 0x6f8c4c], blade: 0x64814a, light: 0xa4c077 } as const;
-const ROAD = { base: 0xb08a5c, edge: 0x8a6840, light: 0xcba673, dark: 0x9c784d, pebble: 0xc49d6b } as const;
 const GAP = { deep: 0x3d435b, base: 0x434a63, streak: 0x565d79, shadow: 0x323750 } as const;
-const EARTH = { base: 0x5c432c, light: 0x785a3b, dark: 0x46321f, paper: 0xf6efd4, torn: 0xa9a295 } as const;
-const STONE = { top: 0xd3d8d6, light: 0xf3f3ea, speck: 0xb7c0c2, bevel: 0xa2acb3, face: 0x78828f, low: 0x59637a, joint: 0x929ca6 } as const;
 const MOSS = { base: 0x7f9d5c, light: 0x9dbb72 } as const;
 const HEDGE = { dark: 0x1d3b30, leaf: 0x3d6f49, leafLight: 0x558b54, top: 0x6fa257, topLight: 0x9bc873, bloom: 0xf2a7a0, heart: 0xfff0d0 } as const;
-const WATER = { base: 0x2f5f80, light: 0x5b96ae, dark: 0x274f6e, foam: 0x8fc0cc, shore: 0x447d9b } as const;
-const WOOD = { ink: 0x33221a, base: 0xc08c57, light: 0xe0b27a, dark: 0x7a5233, rail: 0xa87547 } as const;
+export const WATER = { base: 0x2f5f80, light: 0x5b96ae, dark: 0x274f6e, foam: 0x8fc0cc, shore: 0x447d9b } as const;
 const LEAF = [0x1f4636, 0x33654a, 0x4d8656, 0x84b368] as const;
 const LEAF_TOP = [0x4d8656, 0x6fa25f, 0x84b368, 0xa9cf80] as const;
 const LEAF_INK = 0x16302a;
 const TOWER = { base: 0xe6e3d6, shade: 0xb9bcc0, joint: 0xcfcdc4, door: 0x8a4a33, doorDark: 0x5f3024, light: 0xfabd2f } as const;
 
-/** Depth of a torn edge along its length, in fine pixels. */
-const TEAR = [0, 1, 3, 2, 1, 4, 2, 0] as const;
-const tear = (along: number): number => TEAR[along % TEAR.length] ?? 0;
 /** Four quiet variants of every tile: enough that no pattern shows, few enough to keep as textures. */
-const VARIANTS = 4;
+export const VARIANTS = 4;
 
-/** Numbers below `limit`, the same every time for one variant of one tile. */
-function scatter(seed: number): (limit: number) => number {
-  let step = 0;
-  return limit => positionHash(seed * 131 + 7, step++) % limit;
-}
-
-function grass(grid: FineGrid, seed: number): void {
-  const next = scatter(seed);
-  grid.rect(0, 0, GRASS.base, T, T);
-  for (let speck = 0; speck < 24; speck++) grid.rect(next(T), next(T), GRASS.tones[speck % 3] ?? GRASS.base, 1 + speck % 2);
-  for (let tuft = 0; tuft < 2; tuft++) {
-    const x = 3 + next(25); const y = 5 + next(22);
-    grid.rect(x, y, GRASS.blade, 1, 3); grid.rect(x + 2, y + 1, GRASS.blade, 1, 2); grid.rect(x + 1, y - 1, GRASS.light, 1, 3);
-  }
-}
 /** The wiped ground: a drop, with the earth of whatever is left standing in section around it. */
 function gap(grid: FineGrid, seed: number, land: Neighbours): void {
   const next = scatter(seed);
@@ -153,8 +125,9 @@ function door(grid: FineGrid): void {
 const CROWN = [{ x: 9, y: 20, rx: 8, ry: 8 }, { x: 23, y: 20, rx: 8, ry: 8 }, { x: 16, y: 13, rx: 12, ry: 12 }] as const;
 /** A tree is 32 by 48: its crown stands half a tile over the row behind it. */
 const TREE_HEIGHT = 48;
-const OVERHANG = TREE_HEIGHT - T;
-function tree(seed: number): FineGrid {
+/** How far a tall thing stands over the row behind it. */
+export const OVERHANG = TREE_HEIGHT - T;
+export function tree(seed: number): FineGrid {
   const next = scatter(seed + 240);
   const grid = new FineGrid(T, TREE_HEIGHT);
   grid.rect(11, 30, WOOD.ink, 10, 15); grid.rect(12, 30, WOOD.dark, 8, 14); grid.rect(12, 30, WOOD.rail, 2, 14);
@@ -175,9 +148,8 @@ export interface FineTile {
   readonly art: () => readonly PixelRect[];
 }
 
-/** The whole picture of one cell, ground included. Undefined for a stage, or a sprite, still in the old pixels. */
-export function fineTile(stage: string, rows: readonly string[], line: number, col: number, legend: Legend, phase = 0): FineTile | undefined {
-  if (!isFineStage(stage)) return undefined;
+/** The whole picture of one cell, ground included. */
+export function lowlandsTile(rows: readonly string[], line: number, col: number, legend: Legend, phase = 0): FineTile | undefined {
   const sprite = (dy: number, dx: number): string => tileAtCoordinates(rows, line + dy, col + dx, legend)?.sprite ?? '';
   const kind = sprite(0, 0);
   if (!isKind(kind)) return undefined;
@@ -205,10 +177,7 @@ export function fineTile(stage: string, rows: readonly string[], line: number, c
       if (above === 'ladder') rails(grid, 0, 7);
       if (below === 'ladder') rails(grid, 24, T);
     }
-    if (kind === 'tree') {
-      const whole = tree(seed);
-      for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { const color = whole.at(x, y + OVERHANG); if (color !== undefined) grid.rect(x, y, color); }
-    }
+    if (kind === 'tree') grid.paste(tree(seed), 0, OVERHANG);
     return grid.rects();
   } };
 }
@@ -219,11 +188,11 @@ export function fineMeadow(seed: number): readonly PixelRect[] {
   return grid.rects();
 }
 /** The half tile of a crown that stands over the row behind. */
-export function fineTreeTop(line: number, col: number): FineTile {
+export function treeTop(line: number, col: number): FineTile {
   const seed = positionHash(line, col) % VARIANTS;
   return { key: `tree-top:${seed}`, animated: false, art: () => {
-    const whole = tree(seed); const grid = new FineGrid(T, OVERHANG);
-    for (let y = 0; y < OVERHANG; y++) for (let x = 0; x < T; x++) { const color = whole.at(x, y); if (color !== undefined) grid.rect(x, y, color); }
+    const grid = new FineGrid(T, OVERHANG);
+    grid.paste(tree(seed), 0, 0);
     return grid.rects();
   } };
 }
@@ -233,8 +202,7 @@ const WOOD_LIGHT = 0.42;
 const dimmed = (color: number): number => [16, 8, 0].reduce((mixed, shift) => mixed | Math.round((color >>> shift & 255) * WOOD_LIGHT) << shift, 0);
 const WOOD_LEAF = [dimmed(LEAF[0]), dimmed(LEAF[1]), dimmed(LEAF[2]), dimmed(LEAF[2])] as const;
 /** What lies past the map: the wood that closes the field, and the sea below it. */
-export function fineSurrounding(stage: string, rows: readonly string[], line: number, col: number, phase = 0): FineTile | undefined {
-  if (!isFineStage(stage)) return undefined;
+export function surroundings(rows: readonly string[], line: number, col: number, phase = 0): FineTile {
   const seed = positionHash(line, col) % VARIANTS;
   const sea = rows.findIndex(row => row.startsWith('~'));
   if (sea >= 0 && line >= sea) return { key: `sea:${seed}:${Number(line === sea)}:${phase}`, animated: true, art: () => {

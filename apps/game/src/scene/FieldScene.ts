@@ -2,9 +2,6 @@ import { movementFacing, playerFrame, isPerson, npcFacing, personIdleFrame, type
 import { treeArt, treeMask, treeVariant } from './terrain/forest.js';
 import { stairsAt } from './terrain/stairs.js';
 import { surroundingFor } from './terrain/atmosphere.js';
-import { erasedArt, erasedColumn } from './terrain/erased.js';
-import { findBuildings, intactBuildings, buildingAt, buildingArt, type Building } from './terrain/buildings.js';
-import { wornCells, wearArt, belowBuilding, villageDecoration } from './terrain/village.js';
 import { chasmArt, chasmBanks } from './terrain/chasm.js';
 import { AtmosphereLayer } from './terrain/AtmosphereLayer.js';
 import { replacesGround, substrate, surface } from './terrain/surfaces.js';
@@ -36,7 +33,7 @@ import { BACKGROUND, BUFFER_NAME, edgeColor, spriteColor, TILE_SCALE, TILE_SIZE 
 import { blankEdges, tileGrid } from './tiles.js';
 import { bakeFine } from './fine/bake.js';
 import { FINE_DETAIL } from './fine/grid.js';
-import { fineTile, isFineStage, type FineTile } from './fine/lowlands.js';
+import { fineTile, isFineStage, type FineTile } from './fine/stages.js';
 import { FIGURE_HEIGHT, FIGURE_ORIGIN_Y, FIGURE_WIDTH, figureArt, figureFrames } from './fine/people.js';
 import { bufferSize, cameraTarget, stageZoom, viewInsets } from './camera.js';
 
@@ -151,10 +148,6 @@ export class FieldScene extends Phaser.Scene {
   private shownThreads = '';
   private objectiveTexture?: string;
   private playerFacing: Facing = 'down';
-  private layoutRows?: readonly string[];
-  private layoutStage?: Stage;
-  private buildings: readonly Building[] = [];
-  private wear: ReadonlySet<string> = new Set<string>();
   private people: ReadonlySet<string> = new Set<string>();
   private facing = new Map<string, boolean>();
   private idleFrame = 0;
@@ -383,7 +376,6 @@ export class FieldScene extends Phaser.Scene {
     this.captureDust(frame);
     this.captureUnwriting(frame);
     this.captureArchiveRows(frame);
-    this.syncVillage();
     this.syncCells();
     this.syncTerrain();
     this.syncWarehouseDecorations();
@@ -787,14 +779,6 @@ export class FieldScene extends Phaser.Scene {
     return key;
   }
 
-  private syncVillage(): void {
-    const { stage, state, legend } = this.frame;
-    if (this.layoutRows === state.engine.lines && this.layoutStage === stage) return;
-    this.buildings = intactBuildings(findBuildings(stage.map, legend), stage.map, state.engine.lines);
-    this.wear = stage.id === 'margin' ? wornCells(state.engine.lines, legend, this.buildings) : new Set<string>();
-    this.layoutRows = state.engine.lines; this.layoutStage = stage;
-  }
-
   private syncCells(): void {
     const live = new Set<string>();
     tileGrid(this.frame.state.engine.lines, this.frame.legend).forEach((row, line) => row.forEach((sprite, col) => {
@@ -808,21 +792,17 @@ export class FieldScene extends Phaser.Scene {
       const glyphChar = page && line === 0 && !this.frame.showSource ? ' ' : char || ' ';
       sprite = litSprite(sprite, this.frame.stage, this.frame.state.flags, line, col);
       if (!this.frame.showSource && stairsAt(this.frame.stage.id, this.frame.state.engine.lines, this.frame.legend, line, col)) sprite = 'stairs';
-      if (sprite === 'house-wall' && char === 'H' && this.frame.state.engine.lines[line - 1]?.charAt(col) !== 'H') sprite = 'house-roof';
       const variant = sprite === 'blank' ? blankEdges(this.frame.state.engine.lines, line, col)
         : (sprite === 'port-water' || sprite === 'water' || sprite === 'river' || sprite === 'chasm' || sprite === 'fake') ? (this.reducedMotion ? 0 : this.idleFrame)
         : sprite === 'book' ? ((line * 73856093 ^ col * 19349663) >>> 0) % 3
         : (sprite === 'cave-floor' || sprite === 'boards' || sprite === 'boards-bare' || sprite === 'grass' || sprite === 'dirt' || sprite === 'branch' || sprite === 'moss' || sprite === 'warehouse-floor' || sprite === 'customs-floor' || sprite === 'counter-floor' || sprite === 'vault-floor') ? ((line * 73856093 ^ col * 19349663) >>> 0) % 2 : 0;
       const definition = tileAt(this.frame.state.engine.lines, { line, col }, this.frame.legend);
       const group = terrainGroup(definition);
-      const building = !this.frame.showSource ? buildingAt(this.buildings, line, col) : undefined;
       const mask = sprite === 'tree' ? treeMask(this.frame.state.engine.lines, line, col, this.frame.legend, surroundingFor(this.frame.stage.world, this.frame.stage.id) === 'forest') : 0;
       const crown = treeVariant(line, col);
       const fine = fineTile(this.frame.stage.id, this.frame.state.engine.lines, line, col, this.frame.legend);
       const frames = fine?.animated ? this.fineFrames(line, col) : undefined;
       const texture = fine ? frames?.[this.reducedMotion || this.idleFrame === 0 ? 0 : 1] ?? this.fineTexture(fine)
-        : building ? this.pixelTexture(`village:house:${building.width}:${building.height}:${building.roof}:${line - building.line}:${col - building.col}`,
-        () => buildingArt(building, line - building.line, col - building.col))
         : sprite === 'tree' && !this.frame.showSource ? this.pixelTexture(`village:tree:${this.frame.stage.world}:${mask}:${crown}`,
           () => treeArt(this.frame.stage.world, mask, crown))
         : replacesGround(definition) ? this.groundTexture(line, col, definition)
@@ -881,17 +861,7 @@ export class FieldScene extends Phaser.Scene {
   private groundTexture(line: number, col: number, tile: ReturnType<typeof tileAt>): string {
     const world = this.frame.stage.world;
     const variant = groundVariant(line, col);
-    const erased = !this.frame.showSource && tile?.walkable && tile.kind === 'ground'
-      && this.frame.state.engine.lines[line] === this.frame.stage.map[line]
-      ? erasedColumn(this.frame.stage.id, line, col) : undefined;
-    if (erased !== undefined) return this.pixelTexture(`village:erased:${erased}`, () =>
-      [...groundArt(world, variant), ...erasedArt(erased)]);
-    const decorated = !this.frame.showSource && (world === 'margin'
-      ? villageDecoration(this.frame.state.engine.lines, this.frame.legend, line, col) : decorationAt(tile, line, col));
-    const worn = !this.frame.showSource && this.wear.has(`${line}:${col}`) && tile?.walkable && tile.kind === 'ground';
-    const shadow = belowBuilding(this.buildings, line, col);
-    if (worn || shadow && !this.frame.showSource) return this.pixelTexture(`village:wear:${world}:${variant}:${Number(decorated)}:${Number(worn)}:${Number(shadow)}`,
-      () => [...groundArt(world, variant, decorated), ...(worn ? wearArt(variant, shadow) : wearArt(variant, true).slice(-1))]);
+    const decorated = !this.frame.showSource && decorationAt(tile, line, col);
     return this.pixelTexture(`terrain:ground-tile:${world}:${variant}:${Number(decorated)}`,
       () => groundArt(world, variant, decorated));
   }
@@ -949,7 +919,7 @@ export class FieldScene extends Phaser.Scene {
         const sprite = cell?.sprite ?? '';
         const banks = sprite === 'chasm' ? chasmBanks(state.engine.lines, at, legend) : undefined;
         const base = `terrain:${banks ? `chasm-${banks.join(',')}:` : ''}${edges.group === 'object' ? sprite : ''}:${stage.world}:${edges.group}:${edges.mask}:${edges.shore}:${Number(edges.cast)}:${Number(edges.posts)}:${variant}`;
-        const custom = fine || !this.frame.showSource && (sprite === 'tree' || sprite === 'shelf-empty' || sprite === 'reading-bare' || sprite === 'boards-bare' || sprite === 'aisle-bare' || sprite === 'vault-bare' || sprite === 'glade-bare' || buildingAt(this.buildings, line, col) !== undefined);
+        const custom = fine || !this.frame.showSource && (sprite === 'tree' || sprite === 'shelf-empty' || sprite === 'reading-bare' || sprite === 'boards-bare' || sprite === 'aisle-bare' || sprite === 'vault-bare' || sprite === 'glade-bare');
         const art = (phase: number): readonly PixelRect[] => custom ? [] : [...(banks ? chasmArt(banks) : []), ...terrainArt(edges, stage.world, variant, false, phase, sprite === 'chasm'),
           ...(edges.group === 'object' ? outlineArt(SPRITES[sprite], WORLD_PALETTES[stage.world].ink, phase) : [])];
         const first = this.pixelTexture(custom ? 'village:clear' : `${base}:0`, () => art(0));

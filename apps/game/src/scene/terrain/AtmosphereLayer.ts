@@ -4,7 +4,7 @@ import Phaser from 'phaser';
 import type { Position } from '@escape/engine';
 import type { FieldFrame } from '../FieldScene.js';
 import { bakeFine } from '../fine/bake.js';
-import { fineSurrounding, fineTreeTop, isFineStage } from '../fine/lowlands.js';
+import { fineSurrounding, fineTop, isFineStage } from '../fine/stages.js';
 import { stageZoom } from '../camera.js';
 import { darknessAlpha, FIND_LIGHT, ROCK_LIGHT, falloffPattern, FALLOFF_LEVELS } from '../darkness.js';
 import { tileAt } from './edges.js';
@@ -176,8 +176,8 @@ export class AtmosphereLayer {
     const tree = sprite === 'tree';
     const mask = tree ? treeMask(frame.state.engine.lines, line, col, frame.legend, surroundingFor(frame.stage.world, frame.stage.id) === 'forest') : 0;
     const variant = treeVariant(line, col);
-    const crown = tree && isFineStage(frame.stage.id) ? fineTreeTop(line, col) : undefined;
-    const texture = crown ? bakeFine(this.scene, `fine:${crown.key}`, crown.art, 16, 8) : tree ? this.texture(`overhang:tree:${frame.stage.world}:${mask}:${variant}`,
+    const fine = fineTop(frame.stage.id, frame.state.engine.lines, line, col, frame.legend, sprite);
+    const texture = fine ? bakeFine(this.scene, `fine:${fine.key}`, fine.art, 16, 8) : tree ? this.texture(`overhang:tree:${frame.stage.world}:${mask}:${variant}`,
       () => treeArt(frame.stage.world, mask, variant, true), 16, 8)
       : this.texture(`overhang:${sprite}`, () => overhangArt(sprite), 16, 8);
     this.above.line = line - 1; this.above.col = col;
@@ -233,7 +233,9 @@ export class AtmosphereLayer {
         this.place(this.edges, edges++, at, texture, 0.6).setAlpha(1);
       }
       this.above.line = line - 1; this.above.col = col;
-      if (overhangVisible(sprite, tileAt(rows, this.above, frame.legend)?.sprite, frame.showSource)) this.placeTop(frame, sprite, at, tops++);
+      const tall = isFineStage(frame.stage.id) ? !frame.showSource && fineTop(frame.stage.id, rows, line, col, frame.legend, sprite) !== undefined
+        : overhangVisible(sprite, tileAt(rows, this.above, frame.legend)?.sprite, frame.showSource);
+      if (tall) this.placeTop(frame, sprite, at, tops++);
       if (frame.darkness) {
         falloffPattern(line, col, frame.state.engine.cursor, frame.darkness, this.pattern);
         const { level, horizontal, vertical } = this.pattern;

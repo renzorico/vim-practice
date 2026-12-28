@@ -1728,7 +1728,8 @@ it('bounds Margin texture creation, reuses all walking shapes, and restores sour
   // 622 today, one per registered sprite frame among them; a texture per cell would add hundreds.
   expect(fake.textures.size).toBeLessThanOrEqual(630);
   const textures = new Set(fake.textures);
-  const erased = fake.images.find(image => image.texture === 'village:erased:0');
+  // One tile of the deleted row, by its place in it.
+  const erased = fake.images.find(image => /^fine:village:grass:\d::[:\d]*:0::0$/.test(image.texture));
   expect(erased).toBeDefined();
   for (const key of ['j', 'l', 'l', 'h', 'k']) {
     const step = sim.step(state, key, stage, legend, options); state = step.state;
@@ -1742,8 +1743,9 @@ it('bounds Margin texture creation, reuses all walking shapes, and restores sour
   expect(smoke).toHaveLength(9); expect(smoke.some(image => image.visible)).toBe(true);
   scene.setReducedMotion(true); expect(smoke.every(image => !image.visible)).toBe(true);
   scene.present({ ...initial, state, showSource: true });
-  expect(erased?.texture).toMatch(/^terrain:ground-tile:/);
-  expect(fake.images.filter(image => image.visible && image.texture.startsWith('overhang:'))).toHaveLength(0);
+  // As text, nothing stands over the letters of the row behind; the deleted row stays blank.
+  expect(fake.images.filter(image => image.visible && /^overhang:|^fine:(tree|village)-top:/.test(image.texture))).toHaveLength(0);
+  expect(erased?.visible).toBe(true);
   expect(smoke.every(image => !image.visible)).toBe(true);
 });
 
@@ -1753,7 +1755,7 @@ it('thins the crown in front of whoever stands behind it, and only that one', as
   const state = sim.init(stage, legend, { learnedCommands: ['h', 'j', 'k', 'l'], flags: {} });
   const at = (line: number, col: number) => ({ ...state, engine: { ...state.engine, cursor: { line, col } } });
   const scene = new FieldScene({ state: at(11, 8), stage, legend, events: [], showSource: false }, true); scene.create();
-  const crown = (col: number) => fake.images.find(image => image.texture.startsWith('overhang:tree') && image.x === col * 16 + 8 && image.y === 12 * 16 - 4);
+  const crown = (col: number) => fake.images.find(image => image.texture.startsWith('fine:tree-top:') && image.x === col * 16 + 8 && image.y === 12 * 16 - 4);
   expect(crown(8)?.alpha).toBeCloseTo(0.35);
   expect(crown(9)?.alpha).toBe(1);
   scene.present({ state: at(11, 9), stage, legend, events: [], showSource: false });

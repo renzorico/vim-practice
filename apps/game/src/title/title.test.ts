@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { legend } from '../play2/content.js';
+import { FINE_DETAIL } from '../scene/fine/grid.js';
+import { chimneys, paintPaper, paintTops } from '../scene/fine/picture.js';
 import { findBuildings } from '../scene/terrain/buildings.js';
-import { paintTableau } from '../scene/terrain/tableau.js';
 import { cellState, paintWorld, TITLE_HEIGHT, TITLE_ROWS, TITLE_WIDTH } from './scene.js';
 
 function recorder() {
@@ -36,12 +37,24 @@ describe('title scene', () => {
     expect(rects.some(rect => rect.y + rect.height >= TITLE_HEIGHT)).toBe(true);
     expect(rects.every(rect => rect.y >= 0)).toBe(true);
   });
-  it('cuts first-row crowns at the picture edge unless they bleed into a sky', () => {
-    for (const bleed of [false, true]) {
-      const { brush, rects } = recorder();
-      paintTableau(brush, ['T'], legend, 'margin', 0, 16, bleed);
-      expect(rects.some(rect => rect.y < 16)).toBe(bleed);
-    }
+  it('raises the crowns of its first row over the horizon, and smoke over every roof', () => {
+    const { brush, rects } = recorder();
+    paintTops(brush, ['T'], 16);
+    expect(rects.length).toBeGreaterThan(0);
+    expect(rects.every(rect => rect.y >= 8 && rect.y < 16)).toBe(true);
+    expect(chimneys(TITLE_ROWS)).toHaveLength(3);
+  });
+  it('tears blank page only on the sides asked for, and draws none without a size', () => {
+    const { brush, rects } = recorder();
+    paintPaper(brush, 32, 16, 16, 16);
+    expect(rects).toHaveLength(1);
+    paintPaper(brush, 32, 16, 16, 16, { left: true });
+    expect(rects.slice(1).every(rect => rect.x <= 48 && rect.y >= 16 && rect.y + rect.height <= 32)).toBe(true);
+    const drawn = rects.length;
+    paintPaper(brush, 0, 0, 0, 16, { bottom: true });
+    expect(rects).toHaveLength(drawn);
+    // Every edge falls on a fine pixel: anything between them would blur.
+    for (const rect of rects) for (const value of [rect.x, rect.y, rect.width, rect.height]) expect(Number.isInteger(value * FINE_DETAIL)).toBe(true);
   });
 });
 it('lights the lamp, brighter sky included, only once the file is saved', () => {

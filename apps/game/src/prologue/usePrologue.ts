@@ -4,7 +4,7 @@ import { AUTO_WAIT_MS, CAPTIONS, CHARACTERS_PER_SECOND } from './data.js';
 
 const FRAME_MS = 1000 / CHARACTERS_PER_SECOND;
 export const MAX_TICK_MS = 100;
-const ANIMATION_MS = [1800, 1800, 1800, 1800, 3000, 0, 0, 2600] as const;
+const ANIMATION_MS = [1800, 1800, 1800, 2400, 4000, 0, 0, 2600] as const;
 export function usePrologue(onComplete: () => void, soundEnabled: boolean) {
   const [frame, setFrame] = useState({ beat: 0, elapsed: 0 });
   const [reduced, setReduced] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);

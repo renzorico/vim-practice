@@ -63,6 +63,24 @@ export class FineGrid {
     }
   }
 
+  /** The window of another picture that starts at `left`, `top` in it, over this one. */
+  paste(source: FineGrid, left: number, top: number): void {
+    for (let y = 0; y < this.height; y++) for (let x = 0; x < this.width; x++) {
+      const color = source.at(x + left, y + top);
+      if (color !== undefined) this.rect(x, y, color);
+    }
+  }
+
+  /** One ink line around everything drawn so far. */
+  outline(ink: number): void {
+    const edge: [number, number][] = [];
+    for (let y = 0; y < this.height; y++) for (let x = 0; x < this.width; x++) {
+      if (this.at(x, y) !== undefined) continue;
+      if ([this.at(x - 1, y), this.at(x + 1, y), this.at(x, y - 1), this.at(x, y + 1)].some(color => color !== undefined)) edge.push([x, y]);
+    }
+    for (const [x, y] of edge) this.rect(x, y, ink);
+  }
+
   /** The same rectangles the rest of the field is drawn with, in field pixels: halves are fine pixels. */
   rects(): readonly PixelRect[] {
     const rects: PixelRect[] = [];
