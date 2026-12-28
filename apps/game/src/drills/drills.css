@@ -77,6 +77,7 @@ main.copybook-desk {
 
 /* A whole job: the desk of the exercises on paper, by itself on the screen. */
 .job-sheet { z-index: 40; overflow: auto; }
+.job-sheet button { white-space: nowrap; }
 .job-sheet__count { margin-left: 0.8em; color: var(--ink-muted); }
 .job-sheet__keys { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; max-width: var(--desk-width); margin: 16px auto 0; }
 .job-sheet__keys kbd { margin: 0; opacity: 0.45; }
