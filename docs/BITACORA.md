@@ -3,6 +3,16 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-28 · Typing and saving in World 1: The Lamp Log
+**Who:** Renzo (chose it), Opus (contract, stage, texts, tests), Codex (review).
+
+- **Contract change** (`packages/curriculum/src/types.ts`, design lead): a goal can be `saved`: the text was written with `:w` after its last change. Text stages close by themselves once the text is right, so until now saving could not be asked for.
+- New fourth stage, The Lamp Log, ends World 1: the Lamplighter's log has holes. `i` and `A` fill them, the player signs the last night, `:w` keeps it. The first typed word was in stage 7 and `:w` in the last stage; both are in stage 4 now.
+- The Mason's Ledger keeps `a`, `o` and `D` as its new keys and calls `i` and `A` known. In the Quarry, Foreman Ash says that `:e!` goes back to the last save. Practice for `i`, `A` and `I` opens with the log.
+- Saves that had already left World 1 get the stage in Stages; Continue stays where it was.
+- The other text stages still close without `:w`.
+- **Agentic lesson:** the first draft asked for "lamp" before "lit". Both words start with l, so the mark on the target began one letter late. Tests passed; one look at the screen showed it.
+
 ## 2026-12-28 · Macros: record once, repeat on every row
 **Who:** Renzo (chose macros next), Opus (contract, engine, stage, texts, tests), Codex (review).
 

@@ -9,8 +9,8 @@ export const introducedAt: Readonly<Record<string, string>> = {
   w: 'lowlands', b: 'lowlands', e: 'lowlands', $: 'lowlands', '0': 'lighthouse',
   x: 'quarry-road', r: 'quarry-road', ':e!': 'quarry-road',
   dd: 'cut', u: 'cut', '<C-r>': 'cut', '.': 'shaft',
-  o: 'ledger', D: 'ledger', i: 'ledger', a: 'ledger', A: 'ledger', I: 'ledger',
-  '<Esc>': 'ledger', ':q': 'ledger',
+  i: 'log', A: 'log', I: 'log', '<Esc>': 'log', ':w': 'log', ':q': 'log',
+  o: 'ledger', D: 'ledger', a: 'ledger',
   f: 'canopy', t: 'canopy', ';': 'canopy', ',': 'canopy',
   '{': 'glades', '}': 'glades', gg: 'glades', G: 'glades',
   '%': 'gates', '<C-d>': 'gates', '<C-u>': 'gates',
@@ -24,7 +24,7 @@ export const introducedAt: Readonly<Record<string, string>> = {
   m: 'marked', '`': 'marked', "'": 'marked',
   v: 'study', V: 'study', '<C-v>': 'study',
   ':s': 'program', '>': 'program', '<': 'program', gU: 'program', gu: 'program', '~': 'program',
-  J: 'program', '<C-a>': 'program', '<C-x>': 'program', q: 'roll', '@': 'roll', ':w': 'last-page',
+  J: 'program', '<C-a>': 'program', '<C-x>': 'program', q: 'roll', '@': 'roll',
 };
 
 /** Aliases and app controls: listed in `:help`, but a card for them would bury the key being taught. */

@@ -111,8 +111,8 @@ export function Sheet({ id, title, className = '', goal, tasks, engine, target, 
       {/* In the sticky heading: below a long sheet it would be out of sight. */}
       <div className="script-how" aria-live="polite">
         {finished ? <p key="finished"><b>Done</b><span>{finished}</span></p>
-          : textIsRight && (!current || engine.mode !== 'normal')
-            ? <p key="right"><b>Done</b><span>Every row is right. {engine.mode === 'normal' ? null : <>Press <kbd>Esc</kbd> to finish.</>}</span></p> : instructions}
+          : textIsRight && (!current || engine.mode === 'insert')
+            ? <p key="right"><b>Done</b><span>Every row is right. {engine.mode === 'normal' ? null : <>Press <kbd>Esc</kbd>{current ? '.' : ' to finish.'}</>}</span></p> : instructions}
       </div>
     </header>
     <div className="script-columns">

@@ -15,6 +15,7 @@ const goal = z.discriminatedUnion('type', [
   z.object({ type: z.literal('transform'), targetLines: z.array(z.string()).min(1) }).strict(),
   z.object({ type: z.literal('collect'), register: z.string().length(1), text: z.string().min(1) }).strict(),
   z.object({ type: z.literal('quit'), mustSave: z.boolean() }).strict(),
+  z.object({ type: z.literal('saved') }).strict(),
 ]);
 
 export const LevelSchema = z.object({

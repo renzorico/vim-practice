@@ -40,6 +40,7 @@ export const LEVEL_JSON_SCHEMA = {
         { type: 'object', additionalProperties: false, required: ['type', 'targetLines'], properties: { type: { const: 'transform' }, targetLines: { ...stringArray, minItems: 1 } } },
         { type: 'object', additionalProperties: false, required: ['type', 'register', 'text'], properties: { type: { const: 'collect' }, register: { type: 'string', minLength: 1, maxLength: 1 }, text: { type: 'string', minLength: 1 } } },
         { type: 'object', additionalProperties: false, required: ['type', 'mustSave'], properties: { type: { const: 'quit' }, mustSave: { type: 'boolean' } } },
+        { type: 'object', additionalProperties: false, required: ['type'], properties: { type: { const: 'saved' } } },
       ] },
     },
     teaches: skillArray, requires: skillArray, allowedCommands: stringArray, mustUse: skillArray,
@@ -152,6 +153,7 @@ function validateSolution(level: Level): void {
       case 'transform': met = JSON.stringify(state.lines) === JSON.stringify(goal.targetLines); break;
       case 'collect': met = state.registers[goal.register]?.text === goal.text; break;
       case 'quit': met = state.quitRequested && (!goal.mustSave || state.saved); break;
+      case 'saved': met = state.saved && !state.modified; break;
     }
     if (!met) throw new Error(`solution does not meet goal ${index + 1} (${goal.type})`);
   }

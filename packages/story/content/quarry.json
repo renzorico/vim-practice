@@ -89,7 +89,7 @@
         {
           "speaker": "npc",
           "name": "Foreman Ash",
-          "text": "Cut too much? `:e!` puts the quarry back.\nNo shame. I've done it twice. Today."
+          "text": "Save with `:w`. Cut too much? `:e!` goes back\nto your last save. I've done it twice. Today."
         },
         {
           "speaker": "system",
@@ -207,7 +207,7 @@
       "id": "quarry.start",
       "when": {
         "type": "stage-cleared",
-        "stage": "lighthouse"
+        "stage": "log"
       },
       "once": true,
       "then": [

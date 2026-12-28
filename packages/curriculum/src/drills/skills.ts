@@ -8,10 +8,11 @@ import type { DrillSkill } from './types.js';
 const MARGIN = ['h', 'j', 'k', 'l'] as const;
 const LOWLANDS = [...MARGIN, 'w', 'b', 'e', '$'] as const;
 const LIGHTHOUSE = [...LOWLANDS, '0'] as const;
-const QUARRY_ROAD = [...LIGHTHOUSE, 'x', 'r'] as const;
+const LOG = [...LIGHTHOUSE, 'i', 'A', 'I', '<Esc>'] as const;
+const QUARRY_ROAD = [...LOG, 'x', 'r'] as const;
 const CUT = [...QUARRY_ROAD, 'dd', 'u', '<C-r>'] as const;
 const SHAFT = [...CUT, '.'] as const;
-const LEDGER = [...SHAFT, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>'] as const;
+const LEDGER = [...SHAFT, 'o', 'D', 'a'] as const;
 const CANOPY = [...LEDGER, 'f', 't', ';', ','] as const;
 const GLADES = [...CANOPY, '{', '}', 'gg', 'G'] as const;
 const GATES = [...GLADES, '%', '<C-d>', '<C-u>'] as const;
@@ -40,14 +41,14 @@ export const DRILL_SKILLS: readonly DrillSkill[] = [
   { id: 'motion.count', name: 'Counts', keys: ['5j', '3l'], stage: 'margin', allowed: MARGIN },
   { id: 'motion.word', name: 'Words', keys: ['w', 'b', 'e'], stage: 'lowlands', allowed: LOWLANDS },
   { id: 'motion.line', name: 'Row ends', keys: ['0', '$'], stage: 'lighthouse', allowed: LIGHTHOUSE },
+  { id: 'mode.insert', name: 'Insert', keys: ['i', '<Esc>'], stage: 'log', allowed: LOG },
+  { id: 'mode.edges', name: 'Row edges', keys: ['A', 'I'], stage: 'log', allowed: LOG },
   { id: 'edit.x', name: 'Delete a character', keys: ['x'], stage: 'quarry-road', allowed: QUARRY_ROAD },
   { id: 'edit.r', name: 'Replace a character', keys: ['r'], stage: 'quarry-road', allowed: QUARRY_ROAD },
   { id: 'edit.dd', name: 'Delete a row', keys: ['dd'], stage: 'cut', allowed: CUT },
   { id: 'edit.undo', name: 'Undo and redo', keys: ['u', '<C-r>'], stage: 'cut', allowed: CUT },
   { id: 'edit.dot', name: 'Repeat a change', keys: ['.'], stage: 'shaft', allowed: SHAFT },
-  { id: 'mode.insert', name: 'Insert', keys: ['i', '<Esc>'], stage: 'ledger', allowed: LEDGER },
   { id: 'mode.append', name: 'Append', keys: ['a'], stage: 'ledger', allowed: LEDGER },
-  { id: 'mode.edges', name: 'Row edges', keys: ['A', 'I'], stage: 'ledger', allowed: LEDGER },
   { id: 'mode.open', name: 'Open a row', keys: ['o'], stage: 'ledger', allowed: LEDGER },
   { id: 'edit.D', name: 'Delete to the end', keys: ['D'], stage: 'ledger', allowed: LEDGER },
   { id: 'motion.find', name: 'Find a letter', keys: ['f', 't'], stage: 'canopy', allowed: CANOPY },

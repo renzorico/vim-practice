@@ -98,9 +98,9 @@ it('Continue starts at the stage entry with no Unwriter, then permits the climb 
   expect(continued.world.entities.some(entity => entity.id === 'unwriter')).toBe(false);
   expect(dismiss(keys(continued, climb)).world.entities.some(entity => entity.id === 'unwriter')).toBe(true);
 });
-it('the shortest solver route enters the Quarry alive after the ending', () => {
+it('the shortest solver route enters the Lamp Log alive after the ending', () => {
   const ended = dismiss(keys(start(), lighthouse.solution));
-  expect(ended.world.stage).toBe('quarry-road');
+  expect(ended.world.stage).toBe('log');
   expect(ended.world.hearts).toBe(3);
   expect(ended.story.flags['lighthouse.lit']).toBe(true);
 });

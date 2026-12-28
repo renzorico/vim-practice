@@ -1,9 +1,11 @@
+import type { EngineState } from '@escape/engine';
+
 /** One thing to do in a text stage: what, how, and whether it is still to be done. */
 export interface ScriptTask {
   readonly task: string;
   /** Where to stand, then which keys. Text to type is in curly quotes. */
   readonly how: string;
-  readonly unfinished: (text: string) => boolean;
+  readonly unfinished: (text: string, saved: boolean) => boolean;
 }
 
 const lacks = (...wanted: readonly string[]) => (text: string): boolean => wanted.some(part => !text.includes(part));
@@ -15,6 +17,17 @@ const count = (text: string, part: string): number => text.split(part).length - 
  * instructions stay until they are there.
  */
 const TASKS: Readonly<Record<string, readonly ScriptTask[]>> = {
+  'log.book': [
+    { task: 'Night 2: it was still lit', unfinished: lacks('Night 2: still lit'),
+      how: 'Go to the start of lit. `i` types before it: type “still ” with a space, then `Esc`.' },
+    { task: 'Night 3: there was no light', unfinished: lacks('Night 3: no light'),
+      how: 'Go to the start of light. Press `i`, type “no ” with a space, then `Esc`.' },
+    { task: 'Night 4: finish the row', unfinished: lacks('Night 4: no light'),
+      how: 'Anywhere on the row, `A` types at its end: type “ light” with a space first, then `Esc`.' },
+    { task: 'Night 5: sign it', unfinished: lacks('Night 5: lit by Tilde'),
+      how: 'Go down a row. Press `A`, type “ lit by Tilde” with a space first, then `Esc`.' },
+    { task: 'Save the log', unfinished: (_text, saved) => !saved, how: 'Type `:w`, then press `Enter`.' },
+  ],
   'ledger.book': [
     { task: 'Title the ledger', unfinished: lacks("THE MASON'S LEDGER, SETTLED"),
       how: 'On the title row, `i` types before the cursor: type “THE ” with a space, then `Esc`. `A` types at the end of the row: type “, SETTLED”, then `Esc`.' },
@@ -109,8 +122,9 @@ const TASKS: Readonly<Record<string, readonly ScriptTask[]>> = {
 
 export interface TaskView extends ScriptTask { readonly done: boolean }
 
-/** The tasks of a script, each done or not for this text. */
-export function tasksFor(scriptId: string, lines: readonly string[]): readonly TaskView[] {
-  const text = lines.join('\n');
-  return (TASKS[scriptId] ?? []).map(task => ({ ...task, done: !task.unfinished(text) }));
+/** The tasks of a script, each done or not for this buffer. */
+export function tasksFor(scriptId: string, buffer: Pick<EngineState, 'lines' | 'saved' | 'modified'>): readonly TaskView[] {
+  const text = buffer.lines.join('\n');
+  const saved = buffer.saved && !buffer.modified;
+  return (TASKS[scriptId] ?? []).map(task => ({ ...task, done: !task.unfinished(text, saved) }));
 }

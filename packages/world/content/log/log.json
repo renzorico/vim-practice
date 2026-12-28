@@ -1,0 +1,175 @@
+{
+  "id": "log",
+  "world": "lowlands",
+  "type": "text",
+  "title": "The Lamp Log",
+  "goalText": "Fill the holes in the lamp log, sign the last night, and save it.",
+  "autoScript": "log.book",
+  "map": [
+    " "
+  ],
+  "legend": "quarry",
+  "start": {
+    "line": 0,
+    "col": 0
+  },
+  "hearts": 3,
+  "entities": [],
+  "triggers": [],
+  "scripts": [
+    {
+      "id": "log.book",
+      "title": "The lamp log",
+      "goalText": "Fill the holes in the lamp log, sign the last night, and save it.",
+      "startLines": [
+        "THE LAMP LOG",
+        "Night 1: lamp lit",
+        "Night 2: lit, the Scribe is here",
+        "Night 3: light",
+        "Night 4: no",
+        "Night 5:"
+      ],
+      "startCursor": {
+        "line": 0,
+        "col": 0
+      },
+      "goals": [
+        {
+          "type": "transform",
+          "targetLines": [
+            "THE LAMP LOG",
+            "Night 1: lamp lit",
+            "Night 2: still lit, the Scribe is here",
+            "Night 3: no light",
+            "Night 4: no light",
+            "Night 5: lit by Tilde"
+          ]
+        },
+        {
+          "type": "saved"
+        }
+      ],
+      "par": 47,
+      "solution": [
+        "2",
+        "j",
+        "3",
+        "w",
+        "i",
+        "s",
+        "t",
+        "i",
+        "l",
+        "l",
+        " ",
+        "<Esc>",
+        "j",
+        "b",
+        "i",
+        "n",
+        "o",
+        " ",
+        "<Esc>",
+        "j",
+        "A",
+        " ",
+        "l",
+        "i",
+        "g",
+        "h",
+        "t",
+        "<Esc>",
+        "j",
+        "A",
+        " ",
+        "l",
+        "i",
+        "t",
+        " ",
+        "b",
+        "y",
+        " ",
+        "T",
+        "i",
+        "l",
+        "d",
+        "e",
+        "<Esc>",
+        ":",
+        "w",
+        "<CR>"
+      ],
+      "hints": [
+        "`i` types before the cursor. Stand at the start of lit, press `i`, type the missing word and a space, then `Esc`.",
+        "`A` jumps to the end of the row and types there. Begin with a space.",
+        "A wrong letter while typing? `Backspace` takes it back.",
+        "Nothing is kept until you save: `:w`, then `Enter`."
+      ],
+      "effects": []
+    }
+  ],
+  "clear": [
+    {
+      "type": "script-solved",
+      "script": "log.book"
+    }
+  ],
+  "teaches": [],
+  "requires": [],
+  "parTurns": 0,
+  "solution": [
+    "2",
+    "j",
+    "3",
+    "w",
+    "i",
+    "s",
+    "t",
+    "i",
+    "l",
+    "l",
+    " ",
+    "<Esc>",
+    "j",
+    "b",
+    "i",
+    "n",
+    "o",
+    " ",
+    "<Esc>",
+    "j",
+    "A",
+    " ",
+    "l",
+    "i",
+    "g",
+    "h",
+    "t",
+    "<Esc>",
+    "j",
+    "A",
+    " ",
+    "l",
+    "i",
+    "t",
+    " ",
+    "b",
+    "y",
+    " ",
+    "T",
+    "i",
+    "l",
+    "d",
+    "e",
+    "<Esc>",
+    ":",
+    "w",
+    "<CR>"
+  ],
+  "hints": [
+    "`i` types before the cursor. Stand at the start of lit, press `i`, type the missing word and a space, then `Esc`.",
+    "`A` jumps to the end of the row and types there. Begin with a space.",
+    "A wrong letter while typing? `Backspace` takes it back.",
+    "Nothing is kept until you save: `:w`, then `Enter`."
+  ]
+}
