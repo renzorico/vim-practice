@@ -4,7 +4,7 @@ import type { LevelRun } from '../contracts.js';
 import type { Difficulty } from '../phase3.js';
 import { checkGoals, stepLevel } from '../runner/index.js';
 import { solve } from '../solver/index.js';
-import { CORPUS } from './corpus.js';
+import { CORPUS, FORMS, STATUS_LISTS } from './corpus.js';
 import { DRILL_SKILLS, drillSkillsForStage } from './skills.js';
 import { generateRep, hasGenerator, solverAffordable } from './generators.js';
 import { repStartState } from './rep.js';
@@ -30,12 +30,13 @@ function playRep(rep: DrillRep, keys: readonly Key[]): LevelRun {
 
 describe('corpus', () => {
   it('keeps every line within the drill rules', () => {
-    for (const { text } of CORPUS) {
+    for (const { text, kind } of CORPUS) {
       expect(text, text).toMatch(/^[\x20-\x7e]+$/);
-      expect(text.length, text).toBeGreaterThanOrEqual(30);
-      expect(text.length, text).toBeLessThanOrEqual(46);
+      expect(text.length, text).toBeGreaterThanOrEqual(29);
+      expect(text.length, text).toBeLessThanOrEqual(47);
       expect(text, text).not.toMatch(RUN_OF_FOUR_LETTERS);
-      expect(text, text).not.toMatch(/[#*%~]|\s{2}/);
+      expect(text, text).not.toMatch(/\s{2}/);
+      if (kind === 'prose') expect(text, text).toMatch(/^[A-Z].*\.$/);
     }
     expect(new Set(CORPUS.map(line => line.text)).size).toBe(CORPUS.length);
   });
@@ -78,13 +79,37 @@ describe.each(DRILL_SKILLS)('$id', (skill) => {
   });
 });
 
+describe('every exercise', () => {
+  it('names the file its rows come from', () => {
+    for (const { id } of DRILL_SKILLS) for (const difficulty of DIFFICULTIES) for (let seed = 0; seed < SOLVER_SEEDS; seed += 1) {
+      const { level } = generateRep(id, seed, difficulty);
+      expect(level.intro, `${level.id}\n${level.startLines.join('\n')}`).toMatch(/^[a-z_-]+\.[a-z]+$/);
+    }
+  });
+  it('changes the word at the start of all three rows of a list, and nothing else', () => {
+    for (let seed = 0; seed < OWN_KEY_SEEDS; seed += 1) {
+      const rep = generateRep('textobj.word', seed, 3);
+      const list = STATUS_LISTS.find(entry => entry.file === rep.level.intro)!;
+      expect(playRep(rep, rep.level.solution).state.lines, `seed ${seed}`).toEqual(list.rows.map(row => `${list.to}: ${row}`));
+    }
+  });
+  it('never counts words or paragraphs inside a text object', () => {
+    // Nobody counts what is around the cursor to type d2aw: `.` does it, and shows what it did.
+    for (const { id, keys } of DRILL_SKILLS) {
+      expect(keys.join(' ')).not.toMatch(/\d[ia][wp]/);
+      for (const difficulty of DIFFICULTIES) for (let seed = 0; seed < SOLVER_SEEDS; seed += 1) {
+        expect(generateRep(id, seed, difficulty).level.solution.join('')).not.toMatch(/[dcy]\d+[ia]/);
+      }
+    }
+  });
+});
+
 describe.each(['edit.x', 'edit.dd', 'edit.D'])('%s', (skill) => {
-  it.each(DIFFICULTIES)('difficulty %i: the goal removes every ink blot and nothing else', (difficulty) => {
+  it.each(DIFFICULTIES)('difficulty %i: the goal leaves the file as it was written', (difficulty) => {
     for (let seed = 0; seed < SEEDS; seed += 1) {
       const goal = generateRep(skill, seed, difficulty).level.goals[0];
       if (goal?.type !== 'transform') throw new Error('expected a transform goal');
       for (const text of goal.targetLines) {
-        expect(text, `seed ${seed}`).not.toMatch(/[#*%~]/);
         expect(CORPUS.some(line => line.text === text || line.text === `${text}.`), `seed ${seed}: ${text}`).toBe(true);
       }
     }
@@ -126,23 +151,24 @@ describe('World 4 reps that a shorter or wrong route used to beat', () => {
       }
     }
   });
-  it('ink to find is never one w from the line start', () => {
+  it('a word to go to and delete has no shorter way', () => {
     for (let seed = 0; seed < SEEDS; seed += 1) {
       const rep = generateRep('operator.d', seed, 3);
       expect(solve(rep.level, { maxKeys: rep.level.par - 1 }), `seed ${seed}`).toBeNull();
     }
   });
-  it('y2e copies two whole words', () => {
-    for (let seed = 0; seed < SEEDS; seed += 1) {
-      const rep = generateRep('operator.y', seed, 3);
-      const copied = (target(rep)[1] ?? '').slice((rep.level.startLines[1] ?? '').length);
-      expect(copied, `seed ${seed}`).toMatch(/^ [a-z]{5,} [a-z]{5,}$/);
+  it('a copy fills in every empty row of the form', () => {
+    for (const difficulty of DIFFICULTIES) for (let seed = 0; seed < SEEDS; seed += 1) {
+      const rep = generateRep('operator.y', seed, difficulty);
+      const value = FORMS.flatMap(form => form.fields).find(field => rep.level.startLines[1] === `${field.label}${field.value}`)?.value ?? '';
+      expect(value).not.toBe('');
+      for (const row of target(rep).slice(1, -1)) expect(row, `seed ${seed}`).toMatch(new RegExp(`: ${value}$`));
     }
   });
 });
 
 describe('World 5 reps that a shorter route used to beat', () => {
-  it('a counted dd never deletes the ink paragraphs in fewer keys than dap', () => {
+  it('a counted dd never deletes a paragraph in fewer keys than dap', () => {
     for (const difficulty of DIFFICULTIES) {
       for (let seed = 0; seed < SEEDS; seed += 1) {
         const rep = generateRep('textobj.paragraph', seed, difficulty);

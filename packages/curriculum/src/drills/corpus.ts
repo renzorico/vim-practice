@@ -1,82 +1,374 @@
 /**
- * Drill text. Half from Folio (the Scribe's voice), half real code and config, because real Vim edits code.
- * Rules (checked in corpus.test.ts): ASCII, no tabs, 30-46 characters, no run of 4 identical letters,
- * no '#', '*', '%' or '~' (those mark ink blots in reps), single spaces between words.
+ * Drill text: short real files, because real Vim edits files. A rep takes neighbouring rows of one file, so
+ * what stands around the edit belongs with it.
+ * Rules (checked in drills.test.ts): ASCII, no tabs, 29-47 characters, no run of 4 identical letters,
+ * single spaces between words, and prose rows are sentences with a full stop.
  */
-export type CorpusKind = 'folio' | 'code';
+export type CorpusKind = 'prose' | 'code';
+
+export interface CorpusFile {
+  readonly name: string;
+  readonly kind: CorpusKind;
+  readonly lines: readonly string[];
+}
 
 export interface CorpusLine {
   readonly kind: CorpusKind;
+  readonly file: string;
   readonly text: string;
 }
 
-const FOLIO: readonly string[] = [
-  'The road runs east until it meets the sea.',
-  'Every row of the village was written by hand.',
-  'Mira keeps the wall clean for three names.',
-  'The Elder lights one lamp for each saved page.',
-  'Nobody in the Margin says the word unsaved.',
-  'Take the jetty past the lighthouse at dusk.',
-  'The quarry road fell in after the long rain.',
-  'Stone by stone, the Mason builds it back.',
-  'Dot repeats what you did last, a beat late.',
-  'The ledger lists every cart that left the pit.',
-  'A Save Stone hums when you stand beside it.',
-  'The sky went black for one breath, then back.',
-  'Some nights the Scribe wrote until the candle.',
-  'He asked what was past the sea, every night.',
-  'The Unwriter walks the land one row at a time.',
-  'Carry the warning before the rows are gone.',
-  'The ferry leaves when the lamp turns green.',
-  'Read the sign twice and the path makes sense.',
-  'The Lamplighter counts the steps to the top.',
-  'There is always room on the wall for one more.',
-  'Leave the gate open for whoever comes next.',
-  'Ink dries slowly in the cold of the quarry.',
-  'Every word you fix stays fixed when you save.',
-  'Bring back the bridge the storm took away.',
+export const FILES: readonly CorpusFile[] = [
+  {
+    name: 'keeper-log.txt', kind: 'prose', lines: [
+      'The lamp was lit at six and burned all night.',
+      'A ferry passed at nine without its whistle.',
+      'Wind from the north, too strong for the boat.',
+      'Two crates of oil arrived, one of them empty.',
+      'The clerk says the second crate never left.',
+      'Fog until noon, so the bell rang every hour.',
+      'Nobody answered the bell from the other side.',
+      'The rope on the east stairs needs changing.',
+      'Mira sent bread and a letter for the Scribe.',
+      'The letter is still on the table, unopened.',
+      'Heavy rain, and water under the kitchen door.',
+      'The glass was cleaned twice, inside and out.',
+      'A gull broke the small window on the stairs.',
+      'The new window came on the afternoon ferry.',
+      'It does not fit, so a board covers the hole.',
+      'Oil for nine nights, if the nights are short.',
+      'The harbour lights were late again on Monday.',
+      'Someone walked the beach with a lamp at four.',
+      'There were no footprints in the morning.',
+      'The big lens turns slowly when it is cold.',
+      'Grease for the wheel is down to one small tin.',
+      'Tilde came up the stairs and asked for a map.',
+      'We have one map, and its coast is wrong.',
+      'The lamp was lit at six, as on every night.',
+    ],
+  },
+  {
+    name: 'handover.txt', kind: 'prose', lines: [
+      'The alarm code changed in the last days of May.',
+      'Ask Ana for the new one, never by email.',
+      'Deliveries come to the side door before nine.',
+      'Sign for them only after counting the boxes.',
+      'The printer jams when the paper is damp.',
+      'Open the back, pull the green lever, and wait.',
+      'Returned books go on the trolley by the desk.',
+      'Check each one for notes between the pages.',
+      'The card reader needs a restart on Mondays.',
+      'Cash is counted twice and noted in the book.',
+      'Regular customers may pay once a month.',
+      'Their names are on the list inside the drawer.',
+      'The school order is late and they know it.',
+      'Call them on Wednesday, after morning class.',
+      'The heating turns itself off at half past six.',
+      'Nobody has found out how to change that.',
+      'Posters for the reading go up this weekend.',
+      'The author arrives by train and needs a lift.',
+      'Keep twelve chairs free for the book club.',
+      'Water the plant in the window on Tuesdays.',
+      'The cat belongs next door, whatever it says.',
+      'Lock the storeroom even when you are inside.',
+      'The spare keys hang behind the calendar.',
+      'Thank you for looking after all of this.',
+    ],
+  },
+  {
+    name: 'reply.txt', kind: 'prose', lines: [
+      'Thank you for writing to us on Monday.',
+      'We are sorry the parcel arrived so late.',
+      'The courier lost the label in Zaragoza.',
+      'Your books left our shop the same morning.',
+      'We have returned the shipping cost to you.',
+      'The money should arrive before Friday.',
+      'Please keep the second copy as a present.',
+      'Write to me directly if anything is missing.',
+    ],
+  },
+  {
+    name: 'meeting-notes.txt', kind: 'prose', lines: [
+      'The new website goes live on the third of May.',
+      'Ana writes the text for the opening page.',
+      'Tom checks every form on a slow connection.',
+      'The old prices must disappear before launch.',
+      'Nobody has tested the search on real titles.',
+      'Photos of the shop are still too dark to use.',
+      'The budget covers two more weeks of work.',
+      'Next meeting on Thursday, without slides.',
+    ],
+  },
+  {
+    name: 'release-notes.md', kind: 'prose', lines: [
+      'Search now ignores accents and capitals.',
+      'Orders can be cancelled until they are packed.',
+      'The basket keeps its books after you sign out.',
+      'Invoices show the tax number of the company.',
+      'Fixed a crash when the postcode was empty.',
+      'Fixed the wrong total on orders with a coupon.',
+      'Old links to the blog lead to the new pages.',
+      'The next version needs a newer browser.',
+    ],
+  },
+  {
+    name: 'cover-letter.txt', kind: 'prose', lines: [
+      'I am writing about the post of data analyst.',
+      'My last team worked on prices for hotels.',
+      'I built the reports that they read each day.',
+      'Before that I taught statistics in Lisbon.',
+      'I like small teams and very clear questions.',
+      'Your article on forecasts made me apply.',
+      'I could start in the second week of March.',
+      'A short portfolio is attached to this email.',
+    ],
+  },
+  {
+    name: 'harbour-rules.txt', kind: 'prose', lines: [
+      'The ferry leaves when the lamp turns green.',
+      'Crates stay behind the yellow rope at night.',
+      'Every name in the ledger needs a witness.',
+      'Copies have no shadow, so check the ground.',
+      'Nobody ties a boat to the old iron ring.',
+      'The Harbourmaster keeps the only spare key.',
+      'Lost cargo belongs to whoever reports it.',
+      'Ring the bell twice when the Unwriter comes.',
+    ],
+  },
+  {
+    name: 'import_orders.py', kind: 'code', lines: [
+      'import csv, json, sys, datetime',
+      'from pathlib import Path, PurePath',
+      'from shop.orders import Order, parse_row',
+      'from shop.mail import send_report',
+      'SOURCE = Path("data/orders-2026.csv")',
+      'TARGET = Path("build/orders.json")',
+      'COLUMNS = ["id", "name", "total", "date"]',
+      'DEFAULTS = {"currency": "EUR", "paid": False}',
+      'rows = list(csv.reader(SOURCE.open()))',
+      'header, rows = rows[0], rows[1:]',
+      'assert header == COLUMNS, "unexpected header"',
+      'orders = [parse_row(row) for row in rows]',
+      'paid = [one for one in orders if one.paid]',
+      'total = sum(order.total for order in paid)',
+      'average = round(total / len(paid), 2)',
+      'latest = max(order.date for order in orders)',
+      'names = sorted({order.name for order in paid})',
+      'report = {"total": total, "average": average}',
+      'report["latest"] = latest.isoformat()',
+      'report["customers"] = ", ".join(names)',
+      'text = json.dumps(report, indent=2)',
+      'TARGET.write_text(text, encoding="utf-8")',
+      'print(f"{len(orders)} orders, {total} paid")',
+      'send_report(to="ana@example.com", body=text)',
+    ],
+  },
+  {
+    name: 'checkout.js', kind: 'code', lines: [
+      'const cart = loadCart(window.localStorage);',
+      'const form = document.querySelector("form");',
+      'const button = form.querySelector("button");',
+      'const query = new URLSearchParams(search);',
+      'const coupon = query.get("coupon") ?? "none";',
+      'const prices = cart.items.map(toPrice);',
+      'const subtotal = prices.reduce(add, 0);',
+      'const shipping = subtotal > 50 ? 0 : 4.95;',
+      'const total = subtotal + shipping;',
+      'const rates = { spain: 21, italy: 22 };',
+      'const tax = percent(total, rates[country]);',
+      'const money = new Intl.NumberFormat("es-ES");',
+      'button.textContent = `Pay ${money.format(1)}`;',
+      'button.disabled = cart.items.length === 0;',
+      'form.addEventListener("submit", sendOrder);',
+      'form.addEventListener("reset", clearCart);',
+      'window.addEventListener("offline", warn);',
+      'if (coupon === "SPRING") applyCoupon(cart);',
+      'if (!cart.email) askForEmail(form, button);',
+      'fetch("/api/stock").then(showStock, warn);',
+      'document.title = `Checkout, ${cart.length}`;',
+      'saveCart({ items: cart.items, coupon });',
+      'track("checkout", { total, coupon, tax });',
+      'export { cart, total, coupon, sendOrder };',
+    ],
+  },
+  {
+    name: 'index.html', kind: 'code', lines: [
+      '<title>Harbour Books, second hand</title>',
+      '<a href="/shop" class="link">Shop</a>',
+      '<h1 class="title">Books by the sea</h1>',
+      '<p class="note">Open from ten to six.</p>',
+      '<button type="submit">Send</button>',
+      '<a href="/visit" class="link">Visit us</a>',
+      '<label for="email">Your email</label>',
+      '<small>Harbour Books, Barcelona</small>',
+    ],
+  },
+  {
+    name: 'styles.css', kind: 'code', lines: [
+      'body { margin: 0; font-family: sans-serif; }',
+      'a { color: navy; text-decoration: none; }',
+      '.title { font-size: 40px; color: black; }',
+      '.note { padding: 12px; color: dimgray; }',
+      '.link { margin-right: 16px; color: teal; }',
+      'button { border: none; background: teal; }',
+      'input { width: 100px; border-radius: 4px; }',
+      'footer { margin-top: 48px; color: gray; }',
+    ],
+  },
+  {
+    name: 'settings.toml', kind: 'code', lines: [
+      'name = "harbour-books-website"',
+      'description = "The site of the book shop"',
+      'authors = ["Ana Ruiz", "Tom Berg"]',
+      'keywords = ["books", "sea", "second hand"]',
+      'database = { host = "localhost", port = 5432 }',
+      'languages = ["en", "es", "ca", "fr"]',
+      'contact = "hello@example.com"',
+      'theme = { dark = "navy", light = "sand" }',
+    ],
+  },
+  {
+    name: 'report.sql', kind: 'code', lines: [
+      'CREATE TABLE orders (id INT, total NUMERIC);',
+      'CREATE INDEX by_date ON orders (created_at);',
+      'INSERT INTO cities (name) VALUES ("Girona");',
+      'SELECT name, email FROM users WHERE active;',
+      'SELECT city, COUNT(id) FROM users GROUP BY 1;',
+      'UPDATE orders SET paid = true WHERE id = 42;',
+      'DELETE FROM sessions WHERE expires_at < NOW();',
+      'ALTER TABLE users ADD COLUMN phone TEXT;',
+    ],
+  },
+  {
+    name: 'deploy.sh', kind: 'code', lines: [
+      'npm run build && echo "build finished"',
+      'git tag "v2.4.0" && git push --tags',
+      'docker build -t shop:latest -f Dockerfile .',
+      'docker run -p 8080:80 --name shop nginx',
+      'curl -s http://localhost:8080/health | jq .',
+      'rsync -az build/ deploy@example.com:/srv/shop',
+      'ssh deploy@example.com "service nginx reload"',
+      'tar -czf "backup.tgz" data/ uploads/ logs/',
+    ],
+  },
+  {
+    name: 'test_orders.py', kind: 'code', lines: [
+      'assert parse_row(["7", "Ana"]).name == "Ana"',
+      'assert add([]) == 0, "an empty list is zero"',
+      'assert is_paid({"paid": True, "total": 12})',
+      'assert load("orders.csv")[0]["id"] == "1001"',
+      'assert slug("Harbour Books") == "harbour-books"',
+      'assert mean([2, 4, 6]) == 4, "wrong mean"',
+      'assert names(orders) == ["Ana", "Bo", "Cleo"]',
+      'assert "total" in report(orders), "no total"',
+    ],
+  },
 ];
 
-const CODE: readonly string[] = [
-  'def load_page(path, encoding="utf-8"):',
-  'for row in rows: print(row.strip())',
-  'return {"title": title, "rows": len(rows)}',
-  'const total = items.reduce((a, b) => a + b);',
-  'if (user.isAdmin && !user.locked) open();',
-  'export function save(page) { write(page); }',
-  'let count = 0; while (count < 10) count++;',
-  'SELECT name, email FROM users WHERE active;',
-  'git commit -m "fix the broken quarry road"',
-  'npm install --save-dev vitest typescript',
-  'import pandas as pd; df = pd.read_csv(path)',
-  'name: deploy, on: push, branches: [main]',
-  'docker run -p 8080:80 --name web nginx',
-  'class Lamp: def light(self): self.on = True',
-  'print(f"Saved {count} rows to {path}")',
-  'const url = `${base}/api/pages/${id}`;',
-  'with open(path) as f: lines = f.readlines()',
-  'items.sort(key=lambda row: row["date"])',
-  'curl -s https://example.com/status | jq .',
-  'assert result == expected, "rows differ"',
-  'background: var(--paper); color: var(--ink);',
-  'ls -la docs/ | grep md | sort -r | head -5',
-  'useEffect(() => { save(page); }, [page]);',
-  'raise ValueError("page has no rows yet")',
-  '<p class="note">Saved every row by hand.</p>',
-  '<title>The Margin, a game of rows</title>',
-  '<button type="submit">Save the page</button>',
-];
+export const CORPUS: readonly CorpusLine[] = FILES.flatMap(({ name, kind, lines }) =>
+  lines.map(text => ({ kind, file: name, text })));
 
-export const CORPUS: readonly CorpusLine[] = [
-  ...FOLIO.map(text => ({ kind: 'folio' as const, text })),
-  ...CODE.map(text => ({ kind: 'code' as const, text })),
-];
-
-/** Words for insert drills: short, common, safe to type. */
+/** Words for change drills: short, common, safe to type. */
 export const WORDS: readonly string[] = [
   'old', 'new', 'east', 'west', 'stone', 'lamp', 'road', 'wall', 'page', 'row', 'sea', 'well',
-  'save', 'page', 'rows', 'path', 'name', 'list', 'true', 'none', 'data', 'line', 'open', 'read',
+  'save', 'rows', 'path', 'name', 'list', 'true', 'none', 'data', 'line', 'open', 'read',
 ];
 
-/** Ink blots: the characters a Blot leaves on the page. Never in the corpus, so x and dd targets are unambiguous. */
-export const BLOT_CHARS: readonly string[] = ['#', '*', '%', '~'];
+/** What a hand leaves in the text when it thought Vim was in normal mode. */
+export const STRAY_KEYS: readonly string[] = ['j', 'k', 'jk', 'kj', 'hjk', 'jkl', 'lkj', 'hjkl', 'lkjh'];
+
+const NOTES = ['ask Ana about this part', 'check the dates again', 'find a better word here', 'add a photo of the shop', 'make this part shorter'];
+const SAID = ['here', 'got this far', 'why is this empty', 'test', 'delete me'];
+
+/** Rows somebody meant to take out again: a test print in a program, a note to oneself anywhere else. */
+export function leftovers(file: string): { readonly what: string; readonly rows: readonly string[] } {
+  if (file.endsWith('.py')) return { what: 'test print', rows: SAID.map(said => `print("${said}")`) };
+  if (file.endsWith('.js')) return { what: 'test print', rows: SAID.map(said => `console.log("${said}");`) };
+  if (file.endsWith('.sh')) return { what: 'test print', rows: SAID.map(said => `echo "${said}"`) };
+  return { what: 'note', rows: NOTES.map(note => `TODO: ${note}`) };
+}
+
+/** Two words that a sentence loses nothing without, and one word: all too long for a count of `x` in two keys. */
+export const FILLER_WORDS: readonly string[] = ['basically', 'literally', 'obviously', 'certainly', 'absolutely', 'definitely'];
+export const FILLER_PAIRS: readonly string[] = ['quite frankly', 'once again', 'very clearly', 'more precisely'];
+
+/** A form with one value filled in, and rows that want the same value. Its foot keeps `}` from being a way to them. */
+export interface FormField { readonly label: string; readonly value: string; readonly blanks: readonly [string, string] }
+export interface Form { readonly file: string; readonly head: string; readonly foot: string; readonly fields: readonly [FormField, FormField] }
+export const FORMS: readonly Form[] = [
+  { file: 'parcel.txt', head: 'Parcel 12, Copper Port', foot: 'Weight: 4 kg', fields: [
+    { label: 'Sender: ', value: 'Ream', blanks: ['Payer: ', 'Return it to: '] }, { label: 'Cargo: ', value: 'rope', blanks: ['Crate: ', 'Written on the box: '] }] },
+  { file: 'invoice.txt', head: 'Invoice 2026-118', foot: 'Total: 48 euros', fields: [
+    { label: 'Customer: ', value: 'Fernandez', blanks: ['Ship to: ', 'Send the bill to: '] }, { label: 'City: ', value: 'Girona', blanks: ['From: ', 'Deliver it in: '] }] },
+  { file: 'booking.txt', head: 'Booking, two nights', foot: 'Paid: no', fields: [
+    { label: 'Guest: ', value: 'Okafor', blanks: ['Payer: ', 'Name on the door: '] }, { label: 'Room: ', value: 'twelve', blanks: ['Key: ', 'Breakfast for room: '] }] },
+  { file: 'release.yml', head: 'version: 2', foot: 'notify: true', fields: [
+    { label: 'branch: ', value: 'main', blanks: ['source: ', 'deploy_from: '] }, { label: 'owner: ', value: 'marta', blanks: ['author: ', 'approved_by: '] }] },
+];
+
+/**
+ * The same word at the start of three rows, all to change together. The new word is never the longer one:
+ * after typing it, `j` must land inside the next old word, where `.` changes it.
+ */
+export const STATUS_LISTS: readonly { readonly file: string; readonly from: string; readonly to: string; readonly rows: readonly [string, string, string] }[] = [
+  { file: 'pages.txt', from: 'draft', to: 'live', rows: ['the opening page', 'the price list', 'the contact form'] },
+  { file: 'orders.txt', from: 'waiting', to: 'packed', rows: ['two maps for Girona', 'a dictionary for Tom', 'the school order'] },
+  { file: 'chores.txt', from: 'later', to: 'done', rows: ['clean the lamp', 'count the oil', 'mend the east stairs'] },
+  { file: 'invites.txt', from: 'invited', to: 'coming', rows: ['Mira and her brother', 'the Harbourmaster', 'the whole book club'] },
+];
+
+/** Classes that no longer need the parent named in their brackets. */
+export const CLASSES: readonly string[] = [
+  'class OrderReport(BaseReport):', 'class Basket(dict):', 'class Invoice(PdfDocument):', 'class Reader(ParserMixin):', 'class Shelf(Storage):',
+];
+
+/** Three quoted values that should all be the same. */
+export const QUOTED_LISTS: readonly { readonly file: string; readonly to: string; readonly rows: readonly [string, string, string] }[] = [
+  { file: 'theme.toml', to: 'logo.svg', rows: ['icon = "old.png"', 'cover = "blank.png"', 'share_image = "draft.png"'] },
+  { file: 'hosts.toml', to: 'db.example.com', rows: ['orders = "localhost"', 'users = "10.0.0.4"', 'mail = "test-server"'] },
+  { file: 'labels.js', to: 'Buy', rows: ['shop.button = "Order now";', 'cart.button = "Get it";', 'page.button = "Purchase";'] },
+];
+
+/** A program with one badly named thing in three rows: `@` stands for the name. */
+export const RENAMES: readonly { readonly file: string; readonly from: string; readonly to: string; readonly rows: readonly string[] }[] = [
+  { file: 'price.js', from: 'amt', to: 'price', rows: ['const form = readForm(page);', 'const @ = readNumber(form);', 'const rate = rates[country];', 'const tax = percent(@, rate);', 'showTax(tax);', 'saveOrder(form, @ + tax);'] },
+  { file: 'members.py', from: 'usr', to: 'member', rows: ['members = load("members.csv")', 'for @ in members:', '  if days_left() > 7: continue', '  print(@, "leaves soon")', '  body = template("renew")', '  send(body, to=@)'] },
+  { file: 'backup.sh', from: 'dst', to: 'target', rows: ['set -e', '@="backups/today"', 'echo "starting"', 'mkdir -p "$@"', 'cp orders.csv notes.txt "$@"', 'echo "finished"'] },
+];
+
+/** A question quoted in an email, and the rows around it. */
+export const QUOTED_MAIL: readonly (readonly string[])[] = [
+  ['>Are you open on Sunday?', '>I would like to bring', '>a box of old maps.', 'We are, from ten to two.', 'Bring the box to the side door.'],
+  ['>My parcel has not come.', '>The website says it has.', '>Could you look into it?', 'It went to your neighbour.', 'They have it in the hall.'],
+  ['>Do you buy whole libraries?', '>My aunt left four rooms', '>full of travel books.', 'We do, and gladly.', 'When may we come and look?'],
+];
+
+/** Three rows of a file; the middle one has something between brackets or quotes to empty or to change. */
+export interface Snippet { readonly file: string; readonly rows: readonly [string, string, string]; readonly to: string }
+const snippet = (file: string, first: string, edited: string, last: string, to = ''): Snippet => ({ file, rows: [first, edited, last], to });
+
+/** Calls that work with nothing in their brackets. */
+export const EMPTY_CALLS: readonly Snippet[] = [
+  snippet('checkout.js', 'clearCart(cart);', 'resetForm(oldValues);', 'showThanks();'),
+  snippet('report.py', 'from shop import load_all', 'rows = load_all(limit=50)', 'print(len(rows))'),
+  snippet('server.js', 'const server = createServer(app);', 'server.start(debugMode);', 'console.log("ready");'),
+  snippet('backup.py', 'copy("orders.csv", "backup/")', 'finish(verbose=True)', 'print("done")'),
+];
+export const CHANGED_CALLS: readonly Snippet[] = [
+  snippet('report.py', 'rows = load("orders.csv")', 'for row in range(10, 99):', '  print(rows[row])', '500'),
+  snippet('cart.js', 'const cart = loadCart();', 'if (cart.closed) showHelp;', 'render(cart);', 'user.new'),
+  snippet('users.sql', 'SELECT city,', '  COUNT(id)', 'FROM users GROUP BY city;', 'email'),
+  snippet('styles.css', '.menu {', '  width: calc(50px - 4px);', '}', '100vw'),
+];
+/** Secrets somebody left in a file. */
+export const SECRETS: readonly Snippet[] = [
+  snippet('settings.toml', 'user = "shop"', 'password = "harbour-1987"', 'port = 5432'),
+  snippet('mail.py', 'HOST = "mail.example.com"', 'API_KEY = "test-key-118"', 'RETRIES = 3'),
+  snippet('deploy.yml', 'region: "west"', 'token: "not-a-real-token"', 'retries: 2'),
+];
+export const CHANGED_QUOTES: readonly Snippet[] = [
+  snippet('site.toml', 'theme = "sand"', 'title = "My first website"', 'year = 2026', 'Harbour Books'),
+  snippet('site.toml', 'currency = "EUR"', 'language = "english"', 'pages = 12', 'catalan'),
+  snippet('orders.py', 'if not rows:', '  raise ValueError("oops")', 'total = sum(rows)', 'no rows left'),
+  snippet('index.html', '<nav>', '  <a href="/shop-old">Shop</a>', '</nav>', 'books.html'),
+];

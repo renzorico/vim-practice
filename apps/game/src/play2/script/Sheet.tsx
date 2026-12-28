@@ -39,6 +39,8 @@ interface SheetProps {
   readonly engine: EngineState;
   /** The text to reach; left out when the tasks are only about moving. */
   readonly target?: { readonly name: string; readonly lines: readonly string[] };
+  /** The file being edited, shown on the page as an editor would. */
+  readonly file?: string;
   /** The cell to go to. */
   readonly goTo?: Position;
   /** Replaces the instructions once everything is done. */
@@ -55,7 +57,7 @@ function textColumns(lines: readonly string[], target: readonly string[] | undef
 }
 
 /** A text to work on: what to do, how, the text itself and, if there is one, the text it should become. */
-export function Sheet({ id, title, className = '', goal, tasks, engine, target, goTo, finished, aside, children }: SheetProps) {
+export function Sheet({ id, title, className = '', goal, tasks, engine, target, file, goTo, finished, aside, children }: SheetProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   // Layout effect: scroll before paint, so the cursor never shows a frame off-screen.
   useLayoutEffect(() => {
@@ -106,6 +108,7 @@ export function Sheet({ id, title, className = '', goal, tasks, engine, target, 
     </header>
     <div className="script-columns">
       <div className="script-editor">
+        {file && <p className="file-name">{file}</p>}
         <div className="script-buffer-viewport" ref={viewportRef}>
           <Buffer state={engine} showTrailing extraRows={extraRows} wrongCells={wrongCells} {...(goTo ? { target: goTo } : {})} />
         </div>

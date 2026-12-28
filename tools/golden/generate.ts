@@ -17,6 +17,7 @@ vim.cmd('set selection=inclusive selectmode= virtualedit= tabstop=8 shiftwidth=8
 vim.cmd('set textwidth=0 wrapmargin=0 formatoptions=nrq nomodeline noswapfile noundofile')
 vim.cmd('set noignorecase nosmartcase magic cpoptions=aABceFs_ scrolloff=0 sidescrolloff=0')
 vim.cmd('set lines=30 columns=80 scroll=14')
+if case.indent then vim.cmd('set expandtab shiftwidth=' .. case.indent) end
 vim.bo.undolevels = -1
 vim.api.nvim_buf_set_lines(0, 0, -1, false, case.lines)
 vim.bo.undolevels = 1000

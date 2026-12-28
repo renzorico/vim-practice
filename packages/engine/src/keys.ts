@@ -2,7 +2,7 @@ import type { Key } from './types.js';
 
 const SPECIAL_KEYS: Readonly<Record<string, Key>> = {
   esc: '<Esc>', cr: '<CR>', bs: '<BS>', tab: '<Tab>',
-  'c-r': '<C-r>', 'c-d': '<C-d>', 'c-u': '<C-u>', 'c-v': '<C-v>',
+  'c-r': '<C-r>', 'c-d': '<C-d>', 'c-u': '<C-u>', 'c-v': '<C-v>', 'c-a': '<C-a>', 'c-x': '<C-x>',
   lt: '<',
 };
 

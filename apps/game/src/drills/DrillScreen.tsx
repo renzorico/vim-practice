@@ -93,6 +93,7 @@ function Replay({ rep, onContinue }: { readonly rep: DrillRep; readonly onContin
     <p className="script-goal">Watch how it is done, then try once more.</p>
     <div className="script-columns">
       <div className="script-editor">
+        {rep.level.intro !== '' && <p className="file-name">{rep.level.intro}</p>}
         <Buffer state={frame} {...(goal?.type === 'reach' ? { target: goal.target } : {})} />
         <p className="drill-replay-key">The keys: <KeyRow keys={rep.level.solution} label="The keys" /> · key {index} of {rep.level.solution.length}</p>
       </div>
@@ -234,6 +235,7 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
       </p>
       <div className="script-columns">
         <div className="script-editor">
+          {rep.level.intro !== '' && <p className="file-name">{rep.level.intro}</p>}
           <div className="script-buffer-viewport">
             <Buffer state={drill.run.state} {...(goal?.type === 'reach' ? { target: goal.target } : {})} />
           </div>

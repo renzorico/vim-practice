@@ -189,7 +189,7 @@
   ],
   "teaches": [],
   "requires": [],
-  "parTurns": 10,
+  "parTurns": 12,
   "solution": [
     "j",
     "d",
@@ -198,13 +198,12 @@
     "j",
     ".",
     "j",
-    "d",
-    "2",
-    "a",
-    "(",
+    ".",
+    ".",
     "j",
+    "2",
+    "h",
     "d",
-    "3",
     "a",
     "(",
     "j",
@@ -216,7 +215,7 @@
   "hints": [
     "A block is a ( , its ) and all between them. Stand anywhere in it and press `da(`: the whole block goes.",
     "`.` repeats your last change: after the first `da(`, step down with `j` and press `.`.",
-    "A block inside a block: a number says how many pairs to take, counting from where you stand. `d2a(` takes two, `d3a(` three. Took only one? Press `da(` again for the next.",
+    "A block inside a block: `da(` takes the pair you stand in, and `.` then takes the one around it. On the triple chain, stand on its first ( : that is the outer pair, so one `da(` takes all of it.",
     "Folio's chain must keep its brackets: `di(` deletes only what is inside. Took them too? `u` undoes it."
   ],
   "allowedCommands": [

@@ -26,6 +26,8 @@ it('keeps every draft short, and every cell inside its text', () => {
   expect(new Set(DRAFTS.map(draft => draft.stage)).size).toBe(DRAFTS.length);
   for (const draft of DRAFTS) {
     expect(draft.lines.length).toBeLessThanOrEqual(10);
+    expect(draft.file).toMatch(/^[A-Za-z]+\.[a-z]+$/);
+    expect(draft.why.length).toBeLessThanOrEqual(100);
     for (const line of [...draft.lines, ...draft.target ?? []]) expect(line.length).toBeLessThanOrEqual(48);
     for (const task of draft.tasks) if (task.goal.type === 'reach') {
       const cell = cellOf(draft, task.goal);
@@ -37,9 +39,9 @@ it('keeps every draft short, and every cell inside its text', () => {
 it('counts a cell only when it is reached with the key the task is about', () => {
   const draft = DRAFTS.find(item => item.stage === 'lowlands')!;
   const commands = draftCommands('lowlands');
-  const walked = parseKeys('17l').reduce((state, key) => draftKey(draft, state, key, commands), openDraft(draft));
-  expect(goToCell(draft, walked)).toEqual({ line: 0, col: 19 });
-  const there = parseKeys('19l').reduce((state, key) => draftKey(draft, state, key, commands), openDraft(draft));
+  const walked = parseKeys('27l').reduce((state, key) => draftKey(draft, state, key, commands), openDraft(draft));
+  expect(goToCell(draft, walked)).toEqual({ line: 0, col: 29 });
+  const there = parseKeys('29l').reduce((state, key) => draftKey(draft, state, key, commands), openDraft(draft));
   expect(there.reached).toBe(0);
   expect(reachedOtherwise(draft, there)).toBe(true);
 });
@@ -53,6 +55,14 @@ it('outlines a cell to stand on for every task that is not about moving, as long
     }
     expect(goToCell(draft, state), `${draft.stage}: ${task.task}`).toBeDefined();
   }
+});
+
+it('comes back to the marked word itself, although a row was added above it', () => {
+  const draft = DRAFTS.find(item => item.stage === 'marked')!;
+  let state = openDraft(draft);
+  for (const task of draft.tasks) for (const key of parseKeys(task.keys)) state = draftKey(draft, state, key, draftCommands('marked'));
+  const { line, col } = state.engine.cursor;
+  expect(state.engine.lines[line]?.slice(col)).toBe('date.today()');
 });
 
 it('wants the copy itself, in the pocket it names', () => {

@@ -90,7 +90,7 @@ it('every key a dynamic guide can show is one its stage accepts', async () => {
   const shown: Readonly<Record<string, readonly string[]>> = {
     jetty: ['db', '.', '2db', '3db'], warehouse: ['yw', 'p', 'u'], customs: ['db', 'yw', '"0p', '"byw', '"bp', 'u'],
     counter: ['"ayl', '"byl', '"a8p', '"b8p', '"a4p', '"b4p', 'u'], gates: ['%', '12<C-d>', '6<C-u>'],
-    stacks: ['daw', '.', 'diw', 'u'], reading: ['da(', '.', 'd2a(', 'd3a(', 'di(', 'u'],
+    stacks: ['daw', '.', 'diw', 'u'], reading: ['da(', '.', 'di(', 'u'],
     archive: ['dap', 'p', 'yip', 'u'], shaft: ['3dd', '2dd', '.', '2.'],
   };
   const engine = createEngine();

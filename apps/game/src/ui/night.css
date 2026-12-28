@@ -17,7 +17,7 @@
     0 -6px 0 var(--key-ink), 0 6px 0 var(--key-ink), -6px 0 0 var(--key-ink), 6px 0 0 var(--key-ink),
     -3px -3px 0 var(--key-ink), 3px -3px 0 var(--key-ink), -3px 3px 0 var(--key-ink), 3px 3px 0 var(--key-ink);
 }
-.play-panel.play-card:not(.play-card--death), .notebook { background: var(--night-ground); }
+.play-panel.play-card, .notebook { background: var(--night-ground); }
 
 /* A menu that takes the screen. It never scrolls: every size is in em, and the em follows the window, so what fits once
    fits on any screen. The least size lets browser zoom enlarge the text; only then can the page scroll. */

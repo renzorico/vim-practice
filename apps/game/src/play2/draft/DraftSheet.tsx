@@ -93,10 +93,10 @@ export function DraftSheet({ draft, suspended, onClose, onOpenHelp }: DraftSheet
   }, [onOpenHelp]);
   const goTo = done ? undefined : goToCell(draft, state);
   return <div ref={dialog} tabIndex={-1} className="draft-sheet" role="dialog" aria-modal="true" aria-label={`On paper: ${draft.title}`} hidden={suspended}>
-    <Sheet id={`draft.${draft.stage}`} title={draft.title} tasks={draft.tasks.map(task => ({ task: task.task, how: task.how, done: taskDone(draft, state, task) }))}
+    <Sheet id={`draft.${draft.stage}`} title={draft.title} file={draft.file} tasks={draft.tasks.map(task => ({ task: task.task, how: task.how, done: taskDone(draft, state, task) }))}
       engine={state.engine} {...(draft.target ? { target: { name: 'text', lines: draft.target } } : {})} {...(goTo ? { goTo } : {})}
       {...(done ? { finished: <>On paper too. Press <kbd>Enter</kbd> to go on.</> } : {})}
-      aside={<p className="draft-sheet__aside"><span>On paper: the same keys, on real text.</span>
+      aside={<p className="draft-sheet__aside"><span>{draft.why}</span>
         {done ? <button type="button" onClick={leave}><kbd>Enter</kbd> go on</button>
           : <span className="draft-sheet__buttons"><button type="button" onClick={again}><kbd>Backspace</kbd> start again</button>
             <button type="button" onClick={leave}><kbd>Esc</kbd> {leaving ? 'again to skip' : 'skip'}</button></span>}</p>}>

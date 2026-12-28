@@ -3,7 +3,10 @@ import type { Key } from '@escape/engine';
 import { createRng, int, pick, type Rng } from '../generators/rng.js';
 import type { Difficulty } from '../phase3.js';
 import type { SkillId } from '../types.js';
-import { BLOT_CHARS, CORPUS, type CorpusLine, WORDS } from './corpus.js';
+import {
+  CHANGED_CALLS, CHANGED_QUOTES, CLASSES, CORPUS, EMPTY_CALLS, SECRETS, type Snippet, type CorpusLine, FILES, FILLER_PAIRS, FILLER_WORDS, type FormField, FORMS, leftovers, QUOTED_LISTS, QUOTED_MAIL,
+  RENAMES, STATUS_LISTS, STRAY_KEYS, WORDS,
+} from './corpus.js';
 import { solve } from '../solver/index.js';
 import { buildRep, type RepDesign } from './rep.js';
 import type { DrillRep } from './types.js';
@@ -13,11 +16,12 @@ const engine = createEngine();
 const DIFFICULTY_STREAM = 7919;
 const MAX_COUNT = 9;
 const MAX_REDRAWS = 20;
+const MAX_SOLVED = 500;
 /**
  * The solver's work grows as (allowed commands)^(par - 1). Above this budget a search takes seconds and gigabytes
  * (a 5-key search rep over the World 6 allow-list is about 65 million nodes), so it is skipped.
  */
-const SOLVE_BUDGET = 10_000_000;
+const SOLVE_BUDGET = 4_000_000;
 
 /** True when checking a rep's par with the solver is cheap enough to do: no setup, and within SOLVE_BUDGET. */
 export function solverAffordable(rep: DrillRep): boolean {
@@ -39,19 +43,24 @@ function chars(text: string): Key[] {
   return [...text];
 }
 
-/** `n` distinct corpus lines matching `keep`, in random order. */
-function corpusLines(rng: Rng, n: number, keep: (line: CorpusLine) => boolean = () => true): string[] {
-  const pool = CORPUS.filter(keep).map(line => line.text);
-  if (pool.length < n) throw new Error(`Corpus has ${pool.length} matching lines; a rep needs ${n}`);
-  const chosen: string[] = [];
-  while (chosen.length < n) {
-    const text = pick(rng, pool);
-    if (!chosen.includes(text)) chosen.push(text);
-  }
-  return chosen;
+/**
+ * `n` neighbouring rows of one file. `keep` says which rows will do: every row of the excerpt, or only row `only`.
+ */
+function corpusLines(rng: Rng, n: number, keep: (line: CorpusLine) => boolean = () => true, only?: number): string[] {
+  const excerpts = FILES.flatMap(({ name, kind, lines }) => {
+    const rows = lines.map(text => ({ kind, file: name, text }));
+    return rows.slice(0, Math.max(0, rows.length - n + 1)).map((_, start) => rows.slice(start, start + n));
+  }).filter(rows => rows.every((row, index) => (only !== undefined && index !== only) || keep(row)));
+  if (excerpts.length === 0) throw new Error(`No ${n} neighbouring rows of the corpus fit`);
+  return pick(rng, excerpts).map(row => row.text);
 }
 
-const folio = (line: CorpusLine): boolean => line.kind === 'folio';
+const prose = (line: CorpusLine): boolean => line.kind === 'prose';
+
+/** Which file a corpus row belongs to: no two files share a row. */
+function fileNameOf(text: string): string {
+  return CORPUS.find(line => line.text === text)?.file ?? '';
+}
 
 /** Columns a motion key reaches, pressed again and again from `from`, without leaving the line. */
 function stops(line: string, key: 'w' | 'b' | 'e', from: number): number[] {
@@ -73,13 +82,11 @@ function repeat(key: Key, times: number): Key[] {
   return [...String(times), key];
 }
 
-function blot(rng: Rng, length: number): string {
-  let text = '';
-  while (text.length < length) {
-    const next = pick(rng, BLOT_CHARS);
-    if (next !== text[text.length - 1]) text += next;
-  }
-  return text;
+/** `n` different rows that somebody meant to take out again, of the kind this file would have. */
+function forgotten(rng: Rng, file: string, n: number): { what: string; rows: string[] } {
+  const { what, rows } = leftovers(file);
+  const first = int(rng, 0, rows.length - 1);
+  return { what, rows: Array.from({ length: n }, (_, index) => rows[(first + index) % rows.length] ?? '') };
 }
 
 /** A word-start column `w` reaches from column 0, never the last word (where `$` would compete). */
@@ -184,22 +191,22 @@ const line: Design = (rng, difficulty) => {
 const deleteChar: Design = (rng, difficulty) => {
   const lines = corpusLines(rng, 3);
   const text = lines[1] ?? '';
-  const length = difficulty === 1 ? 1 : int(rng, 3, 4);
+  const stray = pick(rng, STRAY_KEYS.filter(keys => difficulty === 3 || (difficulty === 1 ? keys.length === 1 : keys.length >= 3)));
+  const goalText = `Somebody typed "${stray}" and did not mean to. Delete it.`;
   if (difficulty === 3) {
-    // Ink goes before a word that follows a space, so it is a word of its own; next to other punctuation
-    // it would merge with it. Presses are counted on the inked line, where the word boundaries now are.
+    // Before a word that follows a space, so `w` lands on it.
     const afterSpace = stops(text, 'w', 0).slice(0, -1).filter(col => text[col - 1] === ' ');
     const col = pick(rng, afterSpace.slice(0, 6));
-    const ink = blot(rng, int(rng, 1, 3));
-    lines[1] = `${text.slice(0, col)}${ink}${text.slice(col)}`;
+    const broken = `${text.slice(0, col)}${stray}${text.slice(col)}`;
+    lines[1] = broken;
     return {
-      goal: 'transform', goalText: 'Delete the ink.', lines, cursor: { line: 1, col: 0 },
-      keys: [...repeat('w', stops(lines[1], 'w', 0).indexOf(col) + 1), ...repeat('x', ink.length)],
+      goal: 'transform', goalText, lines, cursor: { line: 1, col: 0 },
+      keys: [...repeat('w', stops(broken, 'w', 0).indexOf(col) + 1), ...repeat('x', stray.length)],
     };
   }
-  const col = int(rng, 2, text.length - 3);
-  lines[1] = `${text.slice(0, col)}${blot(rng, length)}${text.slice(col)}`;
-  return { goal: 'transform', goalText: 'Delete the ink.', lines, cursor: { line: 1, col }, keys: repeat('x', length) };
+  const col = pick(rng, letterCols(text));
+  lines[1] = `${text.slice(0, col)}${stray}${text.slice(col)}`;
+  return { goal: 'transform', goalText, lines, cursor: { line: 1, col }, keys: repeat('x', stray.length) };
 };
 
 const replaceChar: Design = (rng, difficulty) => {
@@ -226,20 +233,17 @@ const replaceChar: Design = (rng, difficulty) => {
   return { goal: 'transform', goalText: difficulty === 3 ? 'Fix both typos.' : 'Fix the typo.', lines, cursor: { line: 1, col: 0 }, keys };
 };
 
-function blotLine(rng: Rng): string {
-  return blot(rng, int(rng, 12, 20));
-}
-
 const deleteLine: Design = (rng, difficulty) => {
   const text = corpusLines(rng, 4);
-  const blots = difficulty === 2 ? int(rng, 3, 4) : 1;
+  const count = difficulty === 2 ? int(rng, 3, 4) : 1;
+  const extra = forgotten(rng, fileNameOf(text[0] ?? ''), count);
   const at = difficulty === 3 ? int(rng, 2, 4) : int(rng, 0, 3);
-  const lines = [...text.slice(0, at), ...Array.from({ length: blots }, () => blotLine(rng)), ...text.slice(at)];
+  const lines = [...text.slice(0, at), ...extra.rows, ...text.slice(at)];
   const startLine = difficulty === 3 ? 0 : at;
   return {
-    goal: 'transform', goalText: blots > 1 ? 'Delete the rows of ink.' : 'Delete the row of ink.',
+    goal: 'transform', goalText: count > 1 ? `Delete the ${count} ${extra.what}s that were left in.` : `Delete the ${extra.what} that was left in.`,
     lines, cursor: { line: startLine, col: 0 },
-    keys: [...repeat('j', at - startLine), ...(blots > 1 ? [String(blots)] : []), 'd', 'd'],
+    keys: [...repeat('j', at - startLine), ...(count > 1 ? [String(count)] : []), 'd', 'd'],
   };
 };
 
@@ -258,26 +262,20 @@ const undo: Design = (rng, difficulty) => {
 
 const dot: Design = (rng, difficulty) => {
   const text = corpusLines(rng, 4);
-  const lines: string[] = [];
-  const blotRows: number[] = [];
-  const pushBlot = (): void => { blotRows.push(lines.length); lines.push(blotLine(rng)); };
-  lines.push(text[0] ?? '');
-  pushBlot();
-  if (difficulty === 1) pushBlot();
-  else lines.push(text[1] ?? '');
-  if (difficulty >= 2) pushBlot();
-  if (difficulty === 3) { lines.push(text[2] ?? ''); pushBlot(); }
-  lines.push(text[3] ?? '');
+  const extra = forgotten(rng, fileNameOf(text[0] ?? ''), 3);
+  const [first = '', second = '', third = ''] = extra.rows;
+  const [one = '', two = '', three = '', four = ''] = text;
+  const lines = difficulty === 1 ? [one, first, second, four]
+    : difficulty === 2 ? [one, first, two, second, four] : [one, first, two, second, three, third, four];
   const keys: Key[] = difficulty === 1 ? ['.'] : difficulty === 2 ? ['j', '.'] : ['j', '.', 'j', '.'];
   return {
-    goal: 'transform', goalText: 'You deleted one row of ink. Repeat it on the others.',
-    lines, cursor: { line: blotRows[0] ?? 1, col: 0 }, setup: ['d', 'd'], keys,
+    goal: 'transform', goalText: `You deleted one ${extra.what}. Repeat it on the ${difficulty === 3 ? 'other two' : 'other one'}.`,
+    lines, cursor: { line: 1, col: 0 }, setup: ['d', 'd'], keys,
   };
 };
 
-/** A folio line with one word taken out; `col` is where it goes back in. */
-function missingWord(rng: Rng): { original: string; broken: string; word: string; col: number } {
-  const original = corpusLines(rng, 1, folio)[0] ?? '';
+/** A sentence with one word taken out; `col` is where it goes back in. */
+function missingWord(rng: Rng, original: string): { original: string; broken: string; word: string; col: number } {
   const words = original.split(' ');
   const index = int(rng, 1, words.length - 2);
   const removed = words[index] ?? '';
@@ -295,8 +293,8 @@ function moveTo(text: string, from: number, col: number): Key[] {
 }
 
 const insert: Design = (rng, difficulty) => {
-  const lines = corpusLines(rng, 3, folio);
-  const gap = missingWord(rng);
+  const lines = corpusLines(rng, 3, prose);
+  const gap = missingWord(rng, lines[1] ?? '');
   lines[1] = gap.broken;
   const from = difficulty === 1 ? gap.col : difficulty === 2 ? 0 : gap.broken.length - 1;
   return {
@@ -306,7 +304,7 @@ const insert: Design = (rng, difficulty) => {
 };
 
 const append: Design = (rng, difficulty) => {
-  const lines = corpusLines(rng, 3, folio);
+  const lines = corpusLines(rng, 3, prose);
   const target = difficulty === 3 ? 2 : 1;
   const text = lines[target] ?? '';
   const words = text.split(' ');
@@ -331,7 +329,7 @@ const append: Design = (rng, difficulty) => {
 const INDENT = '    ';
 
 const edges: Design = (rng, difficulty) => {
-  const lines = corpusLines(rng, 3, folio);
+  const lines = corpusLines(rng, 3, prose);
   const endLine = lines[0] ?? '';
   const trimmed = endLine.slice(0, -1);
   const startText = lines[1] ?? '';
@@ -359,10 +357,10 @@ const edges: Design = (rng, difficulty) => {
   };
 };
 
-const SHORT_LINES: readonly string[] = ['Turn back.', 'Keep going.', 'The end.', 'return rows', 'break', 'save(page)', 'pass', 'Not yet.'];
+const SHORT_LINES: readonly string[] = ['See you on Monday.', 'Thank you, Ana.', 'More next week.', 'Please say yes.', 'Any questions?'];
 
 const open: Design = (rng, difficulty) => {
-  const text = corpusLines(rng, 4);
+  const text = corpusLines(rng, 4, prose);
   const first = pick(rng, SHORT_LINES);
   const second = pick(rng, SHORT_LINES.filter(entry => entry !== first));
   if (difficulty === 3) {
@@ -378,28 +376,29 @@ const open: Design = (rng, difficulty) => {
   };
 };
 
-/** A line that ends in a letter, so ink stuck to its end is a separate Vim word. */
+/** A line that ends in a letter, so what is stuck to its end is a separate Vim word. */
 function plainEnd(text: string): string {
   return text.endsWith('.') ? text.slice(0, -1) : text;
 }
 
 const deleteToEnd: Design = (rng, difficulty) => {
-  const lines = corpusLines(rng, 3, folio).map(plainEnd);
-  const inked = (row: number): number => {
+  const lines = corpusLines(rng, 3, prose).map(plainEnd);
+  const goalText = 'Somebody doubted this row. Delete the question marks at its end.';
+  const doubt = (row: number): number => {
     const clean = lines[row] ?? '';
-    lines[row] = `${clean}${blot(rng, int(rng, 3, 6))}`;
+    lines[row] = `${clean}${'?'.repeat(int(rng, 3, 6))}`;
     return clean.length;
   };
   if (difficulty === 1) {
-    const col = inked(1);
-    return { goal: 'transform', goalText: 'Delete the ink, up to the end of the row.', lines, cursor: { line: 1, col }, keys: ['D'] };
+    const col = doubt(1);
+    return { goal: 'transform', goalText, lines, cursor: { line: 1, col }, keys: ['D'] };
   }
-  inked(1);
+  doubt(1);
   if (difficulty === 2) {
-    return { goal: 'transform', goalText: 'Delete the ink, up to the end of the row.', lines, cursor: { line: 1, col: 0 }, keys: ['$', 'b', 'D'] };
+    return { goal: 'transform', goalText, lines, cursor: { line: 1, col: 0 }, keys: ['$', 'b', 'D'] };
   }
   return {
-    goal: 'transform', goalText: 'Delete the ink, up to the end of the row.', lines, cursor: { line: 0, col: int(rng, 2, 12) },
+    goal: 'transform', goalText, lines, cursor: { line: 0, col: int(rng, 2, 12) },
     keys: ['j', '$', 'b', 'D'],
   };
 };
@@ -551,10 +550,10 @@ function leadingPair(text: string): { open: number; close: number } | undefined 
 const match: Design = (rng, difficulty) => {
   if (difficulty === 2) {
     // From the line start, % looks right for the first bracket, then jumps to its partner.
-    const lines = corpusLines(rng, 3, entry => entry.kind === 'code' && leadingPair(entry.text) !== undefined);
+    const lines = corpusLines(rng, 3, entry => entry.kind === 'code' && leadingPair(entry.text) !== undefined, 1);
     return { goal: 'reach', goalText: 'Jump to the bracket that closes the first one in this row.', lines, cursor: { line: 1, col: 0 }, keys: ['%'] };
   }
-  const lines = corpusLines(rng, 3, entry => entry.kind === 'code' && bracketPairs(entry.text, 4).length > 0);
+  const lines = corpusLines(rng, 3, entry => entry.kind === 'code' && bracketPairs(entry.text, 4).length > 0, 1);
   const pair = pick(rng, bracketPairs(lines[1] ?? '', 4));
   const back = difficulty === 3;
   return {
@@ -567,44 +566,47 @@ const match: Design = (rng, difficulty) => {
 // World 4: d with a motion, y p, registers, c C, yy P
 // ---------------------------------------------------------------------------
 
-/** Ink this long is a word no count of `x` deletes in two keys (`10x` is three). */
-const INK_WORD = 9;
 /** C rewrites at most this many characters: long enough to mean the line end, short enough to type. */
 const MAX_REWRITE = 18;
 
-/** A corpus line with an ink word of its own before word `index` (a word that follows a space). */
-function inkedWord(rng: Rng, text: string, ink: string, minPresses = 1): { line: string; col: number } {
-  // `minPresses` w presses from the line start reach the ink at the earliest: one press would beat finding it.
-  const afterSpace = stops(text, 'w', 0).filter((col, index) => text[col - 1] === ' ' && index + 1 >= minPresses);
+/** A sentence with words it does not need before one of its own (a word that follows a space). */
+function padded(rng: Rng, text: string, extra: string): { line: string; col: number } {
+  const afterSpace = stops(text, 'w', 0).filter(col => text[col - 1] === ' ');
   const col = pick(rng, afterSpace.slice(0, 6));
-  return { line: `${text.slice(0, col)}${ink} ${text.slice(col)}`, col };
+  return { line: `${text.slice(0, col)}${extra} ${text.slice(col)}`, col };
+}
+
+/** The first comma of a call with one more thing after it and no bracket in between: what `dt)` cuts there. */
+function secondArgument(text: string): number | undefined {
+  const found = /\(([^(),]+)(, [^(),]+)\)/.exec(text);
+  return found === null ? undefined : found.index + 1 + (found[1]?.length ?? 0);
 }
 
 const deleteMotion: Design = (rng, difficulty) => {
-  const lines = corpusLines(rng, 3, folio);
-  const text = lines[1] ?? '';
+  if (difficulty === 2 && rng() < 0.5) {
+    const lines = corpusLines(rng, 3, line => secondArgument(line.text) !== undefined, 1);
+    return {
+      goal: 'transform', goalText: 'Only the first thing in the brackets is needed. Delete from the comma up to the ")": `dt)`.', lines,
+      cursor: { line: 1, col: secondArgument(lines[1] ?? '') ?? 0 }, keys: ['d', 't', ')'],
+    };
+  }
+  const lines = corpusLines(rng, 3, prose);
+  const extra = pick(rng, difficulty === 2 ? FILLER_PAIRS : FILLER_WORDS);
+  const wordy = padded(rng, lines[1] ?? '', extra);
+  lines[1] = wordy.line;
   if (difficulty === 1) {
-    const inked = inkedWord(rng, text, blot(rng, INK_WORD + int(rng, 0, 3)));
-    lines[1] = inked.line;
-    return { goal: 'transform', goalText: 'Delete the ink with `d` and a move, such as `dw`.', lines, cursor: { line: 1, col: inked.col }, keys: ['d', 'w'] };
+    return { goal: 'transform', goalText: `The sentence does not need "${extra}". Delete it with \`d\` and a move, such as \`dw\`.`, lines, cursor: { line: 1, col: wordy.col }, keys: ['d', 'w'] };
   }
   if (difficulty === 2) {
-    const two = `${blot(rng, INK_WORD)} ${blot(rng, INK_WORD)}`;
-    const inked = inkedWord(rng, text, two);
-    lines[1] = inked.line;
-    return { goal: 'transform', goalText: 'Delete both words of ink at once, with a number inside: `d2w`.', lines, cursor: { line: 1, col: inked.col }, keys: ['d', '2', 'w'] };
+    return { goal: 'transform', goalText: `The sentence does not need "${extra}". Delete both words at once: \`d2w\`.`, lines, cursor: { line: 1, col: wordy.col }, keys: ['d', '2', 'w'] };
   }
-  // Find the ink from the line start, then delete it: the ink's first character occurs nowhere else.
-  const ink = blot(rng, INK_WORD + int(rng, 0, 3));
-  const inked = inkedWord(rng, text, ink, 2);
-  lines[1] = inked.line;
   return {
-    goal: 'transform', goalText: 'Find the ink from the start of the row, then delete it.', lines, cursor: { line: 1, col: 0 },
-    keys: ['f', ink[0] ?? '#', 'd', 'w'],
+    goal: 'transform', goalText: `The sentence does not need "${extra}". Go to it, then delete it.`, lines, cursor: { line: 1, col: 0 },
+    keys: [...moveTo(wordy.line, 0, wordy.col), 'd', 'w'],
   };
 };
 
-/** A word of at least `min` letters in a folio line, with the column where it starts. */
+/** A word of at least `min` letters in a sentence, with the column where it starts. */
 function longWord(rng: Rng, text: string, min: number): { word: string; col: number } {
   const options = stops(text, 'w', 0).flatMap(col => {
     const word = /^[a-z]+/.exec(text.slice(col))?.[0] ?? '';
@@ -624,77 +626,60 @@ function longWords(text: string, min: number): Array<{ word: string; col: number
   });
 }
 
-/** Words `ye` copies whole (each ends in a space; never the line's last), and for y2e, back-to-back pairs of them. */
-function copyTargets(source: string, two: boolean): Array<{ word: string; col: number }> {
-  const options = longWords(source, 5);
-  // `e` stops on punctuation, so a copied word, and for y2e the word after it, must end in a space.
-  const spaced = (entry: { word: string; col: number }): boolean => source[entry.col + entry.word.length] === ' ';
-  return options.filter((entry, index) => {
-    if (!spaced(entry)) return false;
-    if (!two) return index < options.length - 1;
-    const next = options[index + 1];
-    return next !== undefined && next.col === entry.col + entry.word.length + 1 && spaced(next);
-  });
+const valueCol = (field: FormField): number => field.label.length;
+/** Down one row and to its end: from far enough right, `j` alone lands on the end of a shorter row. */
+function downToEnd(col: number, below: string): Key[] {
+  return col >= below.length - 1 ? ['j'] : ['j', '$'];
 }
 
 const yankPut: Design = (rng, difficulty) => {
-  const two = difficulty === 3;
-  const lines = corpusLines(rng, 3, line => line.kind === 'folio' && copyTargets(plainEnd(line.text), two).length > 0).map(plainEnd);
-  const source = lines[0] ?? '';
-  const pickWord = pick(rng, copyTargets(source, two));
-  // Copies start on the space before a word, so the put text brings its own space and never glues to the line end.
-  const cursor = { line: 0, col: pickWord.col - 1 };
-  if (difficulty === 1) {
+  const form = pick(rng, FORMS);
+  const field = pick(rng, form.fields);
+  const [near, far] = field.blanks;
+  const cursor = { line: 1, col: valueCol(field) };
+  const filled = `${field.label}${field.value}`;
+  if (difficulty === 3) {
+    const first = downToEnd(cursor.col, near);
     return {
-      goal: 'transform', goalText: `Copy " ${pickWord.word}" from the space with \`ye\`. Put it at the end of the row.`, lines,
-      cursor, keys: ['y', 'e', '$', 'p'],
+      goal: 'transform', goalText: `Copy "${field.value}" once and put it in both empty rows.`, file: form.file,
+      lines: [form.head, filled, near, far, form.foot], cursor,
+      keys: ['y', 'w', ...first, 'p', ...downToEnd(near.length + field.value.length - 1, far), 'p'],
     };
   }
-  if (difficulty === 2) {
-    return {
-      goal: 'transform', goalText: `Copy " ${pickWord.word}" and put it at the end of the next row.`, lines,
-      cursor, keys: ['y', 'e', 'j', '$', 'p'],
-    };
-  }
+  const blank = difficulty === 1 ? near : far;
   return {
-    goal: 'transform', goalText: 'Copy the next two words from the space with `y2e`. Put them at the end of the next row.', lines,
-    cursor, keys: ['y', '2', 'e', 'j', '$', 'p'],
+    goal: 'transform', goalText: `The next row wants the same: copy "${field.value}" with \`yw\` and put it there.`, file: form.file,
+    lines: [form.head, filled, blank, form.foot], cursor, keys: ['y', 'w', ...downToEnd(cursor.col, blank), 'p'],
   };
 };
 
 const register: Design = (rng, difficulty) => {
-  const lines = corpusLines(rng, 4, line => line.kind === 'folio' && longWords(plainEnd(line.text), 5).length >= 2).map(plainEnd);
-  const blotRow = int(rng, 2, 3);
-  lines[blotRow] = blotLine(rng);
-  const source = lines[0] ?? '';
-  const [first, other] = longWords(source, 5);
-  if (first === undefined || other === undefined) throw new Error(`register: too few long words in "${source}"`);
-  // Deleting the ink line fills the unnamed register, so plain p would put the ink: only "a keeps the word.
-  const clearInk: Key[] = [...repeat('j', blotRow), 'd', 'd', 'g', 'g'];
-  if (difficulty === 1) {
+  const form = pick(rng, FORMS);
+  const [first, second] = form.fields;
+  const note = pick(rng, leftovers(form.file).rows);
+  const wide = int(rng, 0, 1);
+  const forFirst = first.blanks[wide] ?? '';
+  const forSecond = second.blanks[wide] ?? '';
+  const lines = [`${first.label}${first.value}`, `${second.label}${second.value}`, note, forFirst, forSecond, form.foot];
+  // Deleting the note fills the unnamed register, so plain p would put the note: only the names keep the values.
+  const copyBoth: Key[] = ['"', 'a', 'y', 'w', 'j', '0', ...moveTo(lines[1] ?? '', 0, valueCol(second)), '"', 'b', 'y', 'w', 'j', 'd', 'd'];
+  const cursor = { line: 0, col: valueCol(first) };
+  const held = `Place a holds "${first.value}", place b holds "${second.value}".`;
+  if (difficulty === 3) {
     return {
-      goal: 'transform', goalText: `Place a holds " ${first.word}". Put it at the end of row 1 with \`"ap\`.`,
-      lines, cursor: { line: 0, col: first.col - 1 }, setup: ['"', 'a', 'y', 'e', ...clearInk, '$'],
-      keys: ['"', 'a', 'p'],
+      goal: 'transform', goalText: `${held} Fill in both rows.`, file: form.file, lines, cursor, setup: [...copyBoth, '$'],
+      keys: ['"', 'a', 'p', ...downToEnd(forFirst.length + first.value.length - 1, forSecond), '"', 'b', 'p'],
     };
   }
-  if (difficulty === 2) {
-    return {
-      goal: 'transform', goalText: `Place a holds " ${first.word}". Put it at the end of row 2.`,
-      lines, cursor: { line: 0, col: first.col - 1 }, setup: ['"', 'a', 'y', 'e', ...clearInk, 'j', '$'],
-      keys: ['"', 'a', 'p'],
-    };
-  }
+  const last = difficulty === 2;
   return {
-    goal: 'transform', goalText: `Place a holds " ${first.word}", place b holds " ${other.word}". Put a, then b, at the end of row 1.`,
-    lines, cursor: { line: 0, col: first.col - 1 },
-    setup: ['"', 'a', 'y', 'e', ...moveTo(source, first.col - 1, other.col), 'h', '"', 'b', 'y', 'e', ...clearInk, '$'],
-    keys: ['"', 'a', 'p', '"', 'b', 'p'],
+    goal: 'transform', goalText: `${held} Fill in this row with the right one.`, file: form.file, lines, cursor,
+    setup: [...copyBoth, ...(last ? ['j'] : []), '$'], keys: ['"', last ? 'b' : 'a', 'p'],
   };
 };
 
 const change: Design = (rng, difficulty) => {
-  const lines = corpusLines(rng, 3, line => line.kind === 'folio' && longWords(plainEnd(line.text), 5).some(entry => entry.col + entry.word.length < plainEnd(line.text).length)).map(plainEnd);
+  const lines = corpusLines(rng, 3, line => prose(line) && longWords(plainEnd(line.text), 5).some(entry => entry.col + entry.word.length < plainEnd(line.text).length), 1).map(plainEnd);
   const text = lines[1] ?? '';
   const right = longWord(rng, text, 5);
   const wrong = pick(rng, WORDS.filter(entry => entry !== right.word && entry.length >= 3));
@@ -707,7 +692,7 @@ const change: Design = (rng, difficulty) => {
     const tail = text.slice(col);
     const bad = /^[a-z]+/.exec(tail)?.[0] ?? '';
     const typo = pick(rng, WORDS.filter(entry => entry !== bad));
-    lines[1] = `${text.slice(0, col)}${typo} ${blot(rng, 4)}`;
+    lines[1] = `${text.slice(0, col)}${typo} ???`;
     return {
       goal: 'transform', goalText: `Everything from "${typo}" on is wrong. Change it to "${tail}".`, lines,
       cursor: { line: 1, col }, keys: ['C', ...chars(tail), '<Esc>'],
@@ -724,7 +709,7 @@ const lineCopy: Design = (rng, difficulty) => {
   const lines = corpusLines(rng, difficulty === 2 ? 6 : 4);
   if (difficulty === 1) {
     const row = int(rng, 0, 2);
-    return { goal: 'transform', goalText: 'Copy this row and put the copy below it.', lines, cursor: { line: row, col: int(rng, 2, 12) }, keys: ['y', 'y', 'p'] };
+    return { goal: 'transform', goalText: 'Copy this row and put the copy below it, ready to edit.', lines, cursor: { line: row, col: int(rng, 2, 12) }, keys: ['y', 'y', 'p'] };
   }
   if (difficulty === 2) {
     // P puts above: one line up, then P, beats two lines up and p.
@@ -794,12 +779,19 @@ function tagSpans(text: string, minInner: number): Span[] {
 /** A code line with a span of the right kind, and a cursor inside it (never on its first inner character). */
 function spanRep(rng: Rng, spans: (text: string) => Span[]): { lines: string[]; span: Span; col: number } {
   const usable = (text: string): Span[] => spans(text).filter(span => innerCols(span, allSpans(text), text).length > 0);
-  // Only the edited middle line needs the span; the lines around it are any other code.
-  const text = corpusLines(rng, 1, entry => entry.kind === 'code' && usable(entry.text).length > 0)[0] ?? '';
-  const around = corpusLines(rng, 2, entry => entry.kind === 'code' && entry.text !== text);
-  const lines = [around[0] ?? '', text, around[1] ?? ''];
+  // Only the edited middle row needs the span; its neighbours come from the same file.
+  const lines = corpusLines(rng, 3, entry => entry.kind === 'code' && usable(entry.text).length > 0, 1);
+  const text = lines[1] ?? '';
   const span = pick(rng, usable(text));
   return { lines, span, col: pick(rng, innerCols(span, allSpans(text), text)) };
+}
+
+/** One of these snippets, with the cursor somewhere inside the brackets or quotes of its middle row, and the text that belongs there. */
+function snippetRep(rng: Rng, snippets: readonly Snippet[], spans: (text: string) => Span[]): Pick<RepDesign, 'file' | 'lines' | 'cursor'> & { text: string } {
+  const { file, rows, to } = pick(rng, snippets);
+  const span = spans(rows[1])[0];
+  if (span === undefined) throw new Error(`Nothing to stand in: ${rows[1]}`);
+  return { file, lines: rows, cursor: { line: 1, col: int(rng, span.open + 2, span.close - 1) }, text: to };
 }
 
 /**
@@ -811,8 +803,16 @@ function unlike(options: readonly string[], old: string): string[] {
 }
 
 const wordObject: Design = (rng, difficulty) => {
+  if (difficulty === 3) {
+    const list = pick(rng, STATUS_LISTS);
+    return {
+      goal: 'transform', goalText: `All three are "${list.to}" now. Change the first "${list.from}" with \`ciw\`, then repeat it with \`.\`.`, file: list.file,
+      lines: list.rows.map(row => `${list.from}: ${row}`), cursor: { line: 0, col: int(rng, 1, list.from.length - 1) },
+      keys: ['c', 'i', 'w', ...chars(list.to), '<Esc>', 'j', '.', 'j', '.'],
+    };
+  }
   const changeable = (text: string): boolean => longWords(text, 5).some(entry => entry.col + entry.word.length < text.length);
-  const lines = corpusLines(rng, 3, line => line.kind === 'folio' && changeable(plainEnd(line.text))).map(plainEnd);
+  const lines = corpusLines(rng, 3, line => prose(line) && changeable(plainEnd(line.text)), 1).map(plainEnd);
   const text = lines[1] ?? '';
   if (difficulty === 2) {
     // A wrong word: change it from anywhere inside it.
@@ -824,77 +824,84 @@ const wordObject: Design = (rng, difficulty) => {
       cursor: { line: 1, col: right.col + int(rng, 1, wrong.length - 1) }, keys: ['c', 'i', 'w', ...chars(right.word), '<Esc>'],
     };
   }
-  const ink = difficulty === 1 ? blot(rng, INK_WORD) : `${blot(rng, INK_WORD)} ${blot(rng, INK_WORD)}`;
-  const inked = inkedWord(rng, text, ink);
-  lines[1] = inked.line;
+  const extra = pick(rng, FILLER_WORDS);
+  const wordy = padded(rng, text, extra);
+  lines[1] = wordy.line;
   return {
-    goal: 'transform', goalText: difficulty === 1 ? 'Delete the word of ink and its space: `daw`.' : 'Delete both words of ink at once: `d2aw`.',
-    lines, cursor: { line: 1, col: inked.col + int(rng, 2, INK_WORD - 2) },
-    keys: difficulty === 1 ? ['d', 'a', 'w'] : ['d', '2', 'a', 'w'],
+    goal: 'transform', goalText: `The sentence does not need "${extra}". You are in the middle of it: \`daw\` deletes the word and its space.`,
+    lines, cursor: { line: 1, col: wordy.col + int(rng, 2, extra.length - 2) }, keys: ['d', 'a', 'w'],
   };
 };
 
 const parenObject: Design = (rng, difficulty) => {
-  const { lines, span, col } = spanRep(rng, text => spansOf(text, '(', 3));
-  const text = lines[1] ?? '';
-  if (difficulty === 2) {
-    const value = pick(rng, unlike(['rows', 'page', 'path', 'name', 'data', 'list'], text.slice(span.open + 1, span.close)));
+  if (difficulty === 3) {
+    const text = pick(rng, CLASSES);
+    const open = text.indexOf('(');
     return {
-      goal: 'transform', goalText: `Change what is inside the brackets to "${value}": \`ci(\`.`, lines,
-      cursor: { line: 1, col }, keys: ['c', 'i', '(', ...chars(value), '<Esc>'],
+      goal: 'transform', goalText: 'The class needs no parent any more. Delete the brackets and the name in them: `da(`.', file: 'reports.py',
+      lines: ['from shop.base import everything', text, 'currency = "EUR"'],
+      cursor: { line: 1, col: int(rng, open + 2, text.indexOf(')') - 1) }, keys: ['d', 'a', '('],
     };
   }
-  const inside = difficulty === 1;
-  return {
-    goal: 'transform', goalText: inside ? `Delete what is inside the brackets: "${text.slice(span.open + 1, span.close)}".` : 'Delete the brackets and everything in them: `da(`.',
-    lines, cursor: { line: 1, col }, keys: ['d', inside ? 'i' : 'a', '('],
-  };
+  const { text, ...shown } = snippetRep(rng, difficulty === 1 ? EMPTY_CALLS : CHANGED_CALLS, row => spansOf(row, '(', 2));
+  return difficulty === 1
+    ? { goal: 'transform', goalText: 'This call needs nothing in its brackets now. Empty them with `di(`; the ( ) stay.', ...shown, keys: ['d', 'i', '('] }
+    : { goal: 'transform', goalText: `It should say "${text}" in the brackets. Change what is there with \`ci(\`.`, ...shown, keys: ['c', 'i', '(', ...chars(text), '<Esc>'] };
 };
+
+const OLD_PARAGRAPH: readonly string[] = ['OLD TEXT, take out before printing.', 'It says what the part above says.', 'It was written for the first edition.'];
 
 const paragraphObject: Design = (rng, difficulty) => {
   const sizes = Array.from({ length: 4 }, () => int(rng, 2, 3));
   const { lines, blanks } = paragraphs(rng, sizes);
-  // Ink paragraphs replace text ones; the cursor stands inside the first of them.
-  const inkFirst = difficulty === 3 ? sizes.length - 1 : int(rng, 1, sizes.length - (difficulty === 2 ? 2 : 1));
-  const count = difficulty === 2 ? 2 : 1;
   const starts = [0, ...blanks.map(row => row + 1)];
-  for (let index = inkFirst; index < inkFirst + count; index += 1) {
-    const start = starts[index] ?? 0;
-    for (let row = start; row < start + (sizes[index] ?? 0); row += 1) lines[row] = blotLine(rng);
+  // A paragraph to move needs an empty row after the next one to put it on.
+  const at = difficulty === 3 ? int(rng, 0, sizes.length - 3) : difficulty === 1 ? int(rng, 1, sizes.length - 1) : sizes.length - 1;
+  const first = starts[at] ?? 0;
+  const size = sizes[at] ?? 2;
+  // Never the first row of it: from there a counted dd deletes the same rows in as many keys.
+  const cursor = { line: first + int(rng, 1, size - 1), col: int(rng, 2, 8) };
+  if (difficulty === 3) {
+    return {
+      goal: 'transform', goalText: 'This paragraph belongs after the next one. Cut it with `dap`, go down with `}`, put it with `p`.',
+      lines, cursor, keys: ['d', 'a', 'p', '}', 'p'],
+    };
   }
-  const first = starts[inkFirst] ?? 0;
+  for (let row = 0; row < size; row += 1) lines[first + row] = OLD_PARAGRAPH[row] ?? '';
   return {
-    goal: 'transform', goalText: count === 2 ? 'Delete both paragraphs of ink and the empty rows next to them: `d2ap`.' : 'Delete the paragraph of ink and one empty row next to it: `dap`.',
-    // Never the first ink line: from there a counted dd (7dd) deletes the same lines in fewer keys.
-    lines, cursor: { line: first + int(rng, 1, (sizes[inkFirst] ?? 2) - 1), col: int(rng, 2, 8) },
-    keys: count === 2 ? ['d', '2', 'a', 'p'] : ['d', 'a', 'p'],
+    goal: 'transform', goalText: 'Delete the paragraph marked OLD TEXT and one empty row next to it: `dap`.', lines, cursor, keys: ['d', 'a', 'p'],
   };
 };
 
 const bracketObject: Design = (rng, difficulty) => {
-  const kind = difficulty === 1 ? '[' : difficulty === 2 ? '{' : 't';
-  const spans = (text: string): Span[] => (kind === 't' ? tagSpans(text, 3) : spansOf(text, kind, 3));
-  const { lines, col } = spanRep(rng, spans);
+  if (difficulty === 3) {
+    const { lines, span, col } = spanRep(rng, text => tagSpans(text, 3));
+    const value = pick(rng, unlike(['Sign up', 'Contact', 'Read more', 'New books'], (lines[1] ?? '').slice(span.open + 1, span.close)));
+    return {
+      goal: 'transform', goalText: `The page should say "${value}" here. Change the text between the tags: \`cit\`.`, lines,
+      cursor: { line: 1, col }, keys: ['c', 'i', 't', ...chars(value), '<Esc>'],
+    };
+  }
+  const kind = difficulty === 1 ? '[' : '{';
+  const { lines, col } = spanRep(rng, text => spansOf(text, kind, 3));
   return {
-    goal: 'transform', goalText: kind === 't' ? 'Delete the text between the tags. The tags stay: `dit`.' : `Delete what is inside the ${kind === '[' ? 'square' : 'curly'} brackets: \`di${kind}\`.`,
+    goal: 'transform', goalText: `Start again with nothing in the ${kind === '[' ? 'square' : 'curly'} brackets: \`di${kind}\`.`,
     lines, cursor: { line: 1, col }, keys: ['d', 'i', kind],
   };
 };
 
 const quoteObject: Design = (rng, difficulty) => {
-  const { lines, span, col } = spanRep(rng, text => quoteSpans(text, 3));
-  if (difficulty === 2) {
-    const value = pick(rng, unlike(['done', 'saved', 'rows', 'none', 'empty'], (lines[1] ?? '').slice(span.open + 1, span.close)));
+  if (difficulty === 3) {
+    const list = pick(rng, QUOTED_LISTS);
     return {
-      goal: 'transform', goalText: `Change the text inside the quotes to "${value}": \`ci"\`.`, lines,
-      cursor: { line: 1, col }, keys: ['c', 'i', '"', ...chars(value), '<Esc>'],
+      goal: 'transform', goalText: `All three should say "${list.to}". \`ci"\` finds the quotes from the start of the row; \`.\` repeats it.`, file: list.file,
+      lines: list.rows, cursor: { line: 0, col: 0 }, keys: ['c', 'i', '"', ...chars(list.to), '<Esc>', 'j', '.', 'j', '.'],
     };
   }
-  const inside = difficulty === 1;
-  return {
-    goal: 'transform', goalText: inside ? 'Delete the text inside the quotes. The quotes stay: `di"`.' : 'Delete the quotes and everything in them: `da"`.',
-    lines, cursor: { line: 1, col }, keys: ['d', inside ? 'i' : 'a', '"'],
-  };
+  const { text, ...shown } = snippetRep(rng, difficulty === 1 ? SECRETS : CHANGED_QUOTES, row => quoteSpans(row, 3));
+  return difficulty === 1
+    ? { goal: 'transform', goalText: 'A secret has no place in this file. Empty the quotes with `di"`; the quotes stay.', ...shown, keys: ['d', 'i', '"'] }
+    : { goal: 'transform', goalText: `It should say "${text}" in the quotes. Change what is there with \`ci"\`.`, ...shown, keys: ['c', 'i', '"', ...chars(text), '<Esc>'] };
 };
 
 // ---------------------------------------------------------------------------
@@ -993,13 +1000,21 @@ function shorterSearch(lines: readonly string[], cursor: { line: number; col: nu
 
 const MAX_SEARCH_DRAWS = 40;
 
-/** Says what a search route does, so the prompt always matches the par. */
-function searchText(route: readonly Key[]): string {
+/** The whole word around a cell. */
+function wordAt(text: string, col: number): string {
+  return `${/\w*$/.exec(text.slice(0, col))?.[0] ?? ''}${/^\w*/.exec(text.slice(col))?.[0] ?? ''}`;
+}
+
+/** Says what a search route does, so the prompt always matches the par: the word to find, and how little of it is enough. */
+function searchText(design: Pick<RepDesign, 'lines' | 'cursor'>, route: readonly Key[]): string {
+  const [line = 0, col = 0] = (landing(design.lines, design.cursor, route) ?? '0:0').split(':').map(Number);
+  const word = wordAt(design.lines[line] ?? '', col);
   const close = route.indexOf('<CR>');
   const pattern = route.slice(1, close).join('');
   const again = route.slice(close + 1);
   const repeat = again.length === 0 ? '' : `, then \`${again.join('')}\``;
-  return `Search ${route[0] === '?' ? 'back up ' : ''}for "${pattern}" with \`${route[0]}\`${repeat}.`;
+  const search = `earch ${route[0] === '?' ? 'back up ' : ''}for "${pattern}" with \`${route[0]}\`${repeat}.`;
+  return word === '' || word === pattern ? `S${search}` : `Find the word "${word}". A part of it is enough: s${search}`;
 }
 
 const searchPattern: Design = (rng, difficulty) => {
@@ -1013,7 +1028,7 @@ const searchPattern: Design = (rng, difficulty) => {
   }
   if (design === null) throw new Error(`search: no rep in ${MAX_SEARCH_DRAWS} draws`);
   const shortest = shorterSearch(design.lines, design.cursor, design.keys);
-  return shortest === null ? design : { ...design, keys: shortest, goalText: searchText(shortest) };
+  return { ...design, keys: shortest ?? design.keys, goalText: searchText(design, shortest ?? design.keys) };
 };
 
 function searchDraw(rng: Rng, difficulty: Difficulty): RepDesign | null {
@@ -1031,7 +1046,7 @@ function searchDraw(rng: Rng, difficulty: Difficulty): RepDesign | null {
     const second = matchesOf(lines, choice.pattern)[1]?.line ?? 0;
     if (second < Math.max(SEARCH_DISTANCE, FIRST_FAR_ROW) || second >= SEARCH_ROWS - SEARCH_BOTTOM_MARGIN) return null;
     return {
-      goal: 'reach', goalText: `Search for "${choice.pattern}", then \`n\`: stop on the second one.`, lines,
+      goal: 'reach', goalText: '', lines,
       cursor, keys: ['/', ...chars(choice.pattern), '<CR>', 'n'],
     };
   }
@@ -1044,37 +1059,28 @@ function searchDraw(rng: Rng, difficulty: Difficulty): RepDesign | null {
   if (found.length === 0) return null;
   const choice = pick(rng, found);
   return {
-    goal: 'reach', goalText: back ? `Search back up for "${choice.pattern}" with \`?\`.` : `Search for "${choice.pattern}" with \`/\`.`, lines,
+    goal: 'reach', goalText: '', lines,
     cursor, keys: [back ? '?' : '/', ...chars(choice.pattern), '<CR>'],
   };
 }
 
-/** Words that repeat across the corpus, for * and #. */
-const REPEATED_WORDS: readonly string[] = ['page', 'rows', 'path', 'save', 'road', 'open', 'name'];
-
-/** Columns where `word` stands as a whole word on a line. */
-function wholeWordCols(text: string, word: string): number[] {
-  return [...text.matchAll(new RegExp(`(?<![\\w])${word}(?![\\w])`, 'g'))].map(found => found.index ?? 0);
-}
-
 const searchWord: Design = (rng, difficulty) => {
-  const word = pick(rng, REPEATED_WORDS);
-  const needed = difficulty === 3 ? 3 : 2;
-  const holders = corpusLines(rng, needed, entry => wholeWordCols(entry.text, word).length > 0);
-  const others = corpusLines(rng, 4, entry => wholeWordCols(entry.text, word).length === 0 && !entry.text.includes(word));
-  // Lines with the word, spaced out between lines without it.
-  const lines = [others[0] ?? '', holders[0] ?? '', others[1] ?? '', others[2] ?? '', holders[1] ?? '', others[3] ?? '', ...holders.slice(2)];
-  const firstRow = 1;
-  const lastRow = lines.length - 1 === 5 ? 4 : lines.length - 1;
-  if (difficulty === 2) {
+  const program = pick(rng, RENAMES);
+  const word = program.from;
+  const lines = program.rows.map(row => row.replaceAll('@', word));
+  const places = matchesOf(lines, word);
+  const [first, second, third] = places;
+  if (first === undefined || second === undefined || third === undefined || places.length !== 3) throw new Error(`${program.file} must name ${word} three times`);
+  if (difficulty === 3) {
     return {
-      goal: 'reach', goalText: `Jump back to the "${word}" before this one: \`#\`.`, lines,
-      cursor: { line: lastRow, col: wholeWordCols(lines[lastRow] ?? '', word)[0] ?? 0 }, keys: ['#'],
+      goal: 'transform', goalText: `Rename "${word}" to "${program.to}": \`*\` finds the next one, \`ciw\` changes it, then \`n\` and \`.\` for each one left.`,
+      file: program.file, lines, cursor: first, keys: ['*', 'c', 'i', 'w', ...chars(program.to), '<Esc>', 'n', '.', 'n', '.'],
     };
   }
+  const forward = difficulty === 1;
   return {
-    goal: 'reach', goalText: difficulty === 3 ? `Jump to the second "${word}" after this one: \`*\`, then \`n\`.` : `Jump to the next "${word}": \`*\`.`, lines,
-    cursor: { line: firstRow, col: wholeWordCols(lines[firstRow] ?? '', word)[0] ?? 0 }, keys: difficulty === 3 ? ['*', 'n'] : ['*'],
+    goal: 'reach', goalText: forward ? `Where is "${word}" used next? \`*\` jumps there.` : `Where was "${word}" named before this? \`#\` jumps back.`,
+    file: program.file, lines, cursor: forward ? pick(rng, [first, second]) : pick(rng, [second, third]), keys: [forward ? '*' : '#'],
   };
 };
 
@@ -1101,26 +1107,26 @@ const markJump: Design = (rng, difficulty) => {
 };
 
 const BLOCK_PREFIX = '- ';
+/** Rows of these files can be switched off with //. */
+const SLASH_FILE = /\.js$/;
 
 const visualSelect: Design = (rng, difficulty) => {
   if (difficulty === 1) {
-    // Part of one line and part of the next: no single operator and motion deletes that span.
-    const lines = corpusLines(rng, 3, folio);
     return {
-      goal: 'transform', goalText: 'Select from here to the same place on the next row, then delete it: `v`, `j`, `d`.', lines,
-      cursor: { line: 0, col: int(rng, 6, 20) }, keys: ['v', 'j', 'd'],
+      goal: 'transform', goalText: 'Take the ">" off the first three rows at once: `Ctrl-v`, `jj`, `d`.', file: 'reply.txt',
+      lines: pick(rng, QUOTED_MAIL), cursor: { line: 0, col: 0 }, keys: ['<C-v>', 'j', 'j', 'd'],
     };
   }
   if (difficulty === 2) {
-    const lines = corpusLines(rng, 5, entry => entry.kind === 'code');
+    const lines = corpusLines(rng, 5, entry => SLASH_FILE.test(entry.file));
     return {
-      goal: 'transform', goalText: 'Put // and a space before the first three rows at once: `Ctrl-v`, `jj`, `I`, type them, then `Esc`.', lines,
+      goal: 'transform', goalText: 'Switch off the first three rows with "// " before each: `Ctrl-v`, `jj`, `I`, type it once, then `Esc`.', lines,
       cursor: { line: 0, col: 0 }, keys: ['<C-v>', 'j', 'j', 'I', '/', '/', ' ', '<Esc>'], keepEsc: true,
     };
   }
-  const lines = corpusLines(rng, 5, folio).map((text, row) => (row < 4 ? `${BLOCK_PREFIX}${text}` : text));
+  const lines = corpusLines(rng, 5, prose).map((text, row) => (row < 4 ? `${BLOCK_PREFIX}${text}` : text));
   return {
-    goal: 'transform', goalText: `Remove the "${BLOCK_PREFIX.trim()} " from the first four rows as one block: \`Ctrl-v\`, \`3j\`, \`l\`, \`d\`.`, lines,
+    goal: 'transform', goalText: `These four are sentences, not a list. Cut the "${BLOCK_PREFIX}" off all of them: \`Ctrl-v\`, \`3j\`, \`l\`, \`d\`.`, lines,
     cursor: { line: 0, col: 0 }, keys: ['<C-v>', '3', 'j', 'l', 'd'],
   };
 };
@@ -1140,6 +1146,19 @@ export function hasGenerator(skill: SkillId): boolean {
   return Object.hasOwn(DESIGNS, skill);
 }
 
+/** The few snippets come up again and again: each is searched once. Only answers of a pure function are kept. */
+const solved = new Map<string, readonly Key[] | null>();
+function shorterWay(rep: DrillRep): readonly Key[] | null {
+  const { startLines, startCursor, solution, goals, par } = rep.level;
+  const task = JSON.stringify([rep.skill, startLines, startCursor, solution, goals]);
+  const known = solved.get(task);
+  if (known !== undefined) return known;
+  const keys = solve(rep.level, { maxKeys: par - 1 })?.keys ?? null;
+  if (solved.size >= MAX_SOLVED) solved.clear();
+  solved.set(task, keys);
+  return keys;
+}
+
 /**
  * Deterministic: the same skill, seed and difficulty always give the same rep. Every rep the solver can
  * afford (`solverAffordable`) is checked with the solver (a few ms) and redrawn from the same stream
@@ -1153,10 +1172,10 @@ export function generateRep(skill: SkillId, seed: number, difficulty: Difficulty
   let rep = buildRep(skill, difficulty, seed, design(rng, difficulty));
   if (!solverAffordable(rep)) return rep;
   for (let attempt = 0; attempt < MAX_REDRAWS; attempt += 1) {
-    const shorter = solve(rep.level, { maxKeys: rep.level.par - 1 });
+    const shorter = shorterWay(rep);
     if (shorter === null) return rep;
     rep = attempt + 1 < MAX_REDRAWS ? buildRep(skill, difficulty, seed, design(rng, difficulty))
-      : { ...rep, level: { ...rep.level, par: shorter.keys.length, solution: shorter.keys } };
+      : { ...rep, level: { ...rep.level, par: shorter.length, solution: shorter } };
   }
   return rep;
 }

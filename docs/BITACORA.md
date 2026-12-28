@@ -3,6 +3,26 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-28 · Practice on real files, with a reason for every key
+**Who:** Renzo (playtest: "the keys are not really connected to anything"), Opus (review, texts, code, tests), Codex (review).
+
+- `docs/LEARNING-REVIEW.md` compares what the game teaches with what people do in Vim at work, and orders what is missing.
+- Copybook exercises take neighbouring rows of 15 whole files (a log, a letter, code, settings, a web page) in place of random sentences. The file name stands over the text, and the task says what is wrong with it: a forgotten test print, a name to change, a form to fill.
+- The sheets after a level ("On paper") are real files too, each with the moment you would use the key.
+- Counted text objects are gone. `d2aw` and `d2ap` left the Copybook, and a test keeps them out. The Reading Room no longer asks for `d2a(` and `d3a(`: it teaches that where you stand picks the pair of brackets. They still work there for whoever knows them. Its shortest taught way is now 12 moves instead of 10.
+- `ciw` with `.`, and `*` with `ciw`, `n` and `.`, are practised for the first time.
+- The solver that checks every exercise keeps its answers, because the same snippets return.
+- The engine learned the everyday keys it lacked: indent (`>` `<`), capitals (`gu` `gU` `g~` `~`), `s` and `S`, count up and down (`Ctrl-a` `Ctrl-x`), join a selection, and replace (`:s`, `:%s`, a range or a selection). No stage teaches them yet. 436 new cases were answered by Neovim 0.11 and compared.
+- Codex found a list exercise that glued two words together, a sheet whose shown keys missed the word, and that marks did not move when rows were added above them. All three are fixed, the last one in the engine. The new cases also showed that `2dd` on the last row must do nothing, as in Vim.
+- A second Codex review, of the engine alone, found eight differences from Vim. Seven are fixed, among them `.` after a change to a selection, and the cursor after redo. Checking those also showed that undo after `A`, `I` or `a` put the cursor in the wrong place since the start of the project; that is fixed too.
+- Known gap: undoing the deletion of a marked row does not bring its mark back. The history in the frozen contract has no place for marks.
+- **Agentic lesson:** every exercise was correct Vim and passed its tests, and still made no sense to a person. Correct and useful need separate checks; the second one started with the player saying so.
+
+## 2026-12-28 · The out-of-hearts card has whole edges
+**Who:** Renzo (asked), Opus (code).
+
+- The card still had the torn bottom edge of the old paper look, and the map showed through its notches. It now has the same ground and frame as every other box.
+
 ## 2026-12-28 · The whole game in fine pixels
 **Who:** Renzo (asked for a full pass), Opus (design, art, code, tests), Codex (review).
 

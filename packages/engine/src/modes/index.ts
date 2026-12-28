@@ -1,5 +1,6 @@
 import { applyTextEdits, offsetAt } from '../edits.js';
 import type { CommandLineOutcome, ModeDeps } from '../modules.js';
+import { isSubstitute, parseSubstitute, substitute } from '../reshape.js';
 import type { EngineState, Key, Position } from '../types.js';
 
 type InsertCommand = 'i' | 'a' | 'I' | 'A' | 'o' | 'O';
@@ -98,13 +99,21 @@ export function enterVisual(state: EngineState, kind: 'visual' | 'visual-line'):
   return { ...state, mode: kind, visualAnchor: { ...state.cursor } };
 }
 
-export function enterCommandLine(state: EngineState, prompt: Prompt): EngineState {
+export function enterCommandLine(state: EngineState, prompt: Prompt, typed = ''): EngineState {
   // The contract includes the prompt in commandLine.
-  return { ...state, mode: 'command-line', commandLine: prompt };
+  return { ...state, mode: 'command-line', commandLine: prompt + typed };
 }
 
 function executeEx(state: EngineState, input: string): CommandLineOutcome {
   const command = input.trim();
+  // The new words may end in a space: only what stands before the command is trimmed.
+  if (isSubstitute(input.trimStart())) {
+    // Levels allow or switch off replacing as one command, whatever the range and the words.
+    const replaced = { id: ':s', kind: 'ex' as const };
+    const order = parseSubstitute(state, input.trimStart());
+    return 'problem' in order ? { state, completed: replaced, error: { code: 'invalid-range', message: order.problem } }
+      : { ...substitute(state, order), completed: replaced };
+  }
   const completed = { id: `:${command}`, kind: 'ex' as const };
   if (command === 'q' && state.modified) {
     return {

@@ -16,7 +16,8 @@ In a sandbox that blocks the tsx CLI's local IPC socket, the equivalent command 
 `node --import tsx tools/golden/generate.ts [--force] [file.json ...]`.
 The generator itself uses stdin/stdout RPC, without network or Unix sockets.
 
-Each file is an array of `{ name, lines, cursor: [line, col], keys, expect? }`.
+Each file is an array of `{ name, lines, cursor: [line, col], keys, indent?, expect? }`.
+`indent: 2` sets `shiftwidth=2 expandtab` for cases that use `>` or `<`, as the engine does.
 `expect` contains `{ lines, cursor: [line, col], mode }`. Lines and positions are
 zero-based. Both input and output columns count UTF-16 code units, matching the
 engine contract; the generator converts Neovim's UTF-8 byte columns in both
