@@ -10,7 +10,7 @@ import { createSession } from '../play2/session.js';
 import { content, legend, stage } from '../play2/content.js';
 import { clearedForCopybook, copybookSkills, nextSkill, skillStatus } from './Copybook.js';
 import { focusedButton } from './focusedButton.js';
-import { keyLabel } from './DrillScreen.js';
+import { keyLabel, KeySlots } from './DrillScreen.js';
 import { DRILLS_KEY, EMPTY_DRILLS, nextSeed, readDrills, saveDrills, type DrillProgress } from './store.js';
 
 const NOW = '2026-11-26T10:00:00.000Z';
@@ -78,6 +78,15 @@ describe('drill screen', () => {
   it('shows a space as a visible key', () => {
     expect(keyLabel(' ')).toBe('␣');
     expect(keyLabel('<C-r>')).toBe('Ctrl-r');
+  });
+});
+
+describe('key slots', () => {
+  const states = (keys: readonly string[], par: number) => [...renderToStaticMarkup(createElement(KeySlots, { keys, par })).matchAll(/data-state="(\w+)"/g)].map(match => match[1]);
+  it('has a box for every key of the shortest way, and marks keys past it', () => {
+    expect(states([], 2)).toEqual(['empty', 'empty']);
+    expect(states(['j'], 2)).toEqual(['typed', 'empty']);
+    expect(states(['j', 'j', 'l'], 2)).toEqual(['typed', 'typed', 'over']);
   });
 });
 

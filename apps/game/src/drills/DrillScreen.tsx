@@ -40,6 +40,18 @@ function KeyRow({ keys, label }: { readonly keys: readonly Key[]; readonly label
   </span>;
 }
 
+/** One box for each key of the shortest way, filled as the player types; keys past it stand outside in red. */
+export function KeySlots({ keys, par }: { readonly keys: readonly Key[]; readonly par: number }) {
+  const over = keys.length - par;
+  return <p className="key-slots" aria-label={`${keys.length} keys typed. The shortest way takes ${par}.`}>
+    <span className="key-slots__row" aria-hidden="true">{Array.from({ length: Math.max(par, keys.length) }, (_, index) => {
+      const key = keys[index];
+      return <kbd key={index} data-state={key === undefined ? 'empty' : index < par ? 'typed' : 'over'}>{key === undefined ? '' : keyLabel(key)}</kbd>;
+    })}</span>
+    <span aria-hidden="true">{over > 0 ? `${over} more than you need` : `It takes ${par} ${par === 1 ? 'key' : 'keys'}`}</span>
+  </p>;
+}
+
 export function BoxDots({ box }: { readonly box: number }) {
   return <span className="drill-box" aria-label={`Box ${box} of ${MAX_BOX}`}>
     {Array.from({ length: MAX_BOX }, (_, index) => <span key={index} data-filled={index < box} />)}
@@ -65,6 +77,14 @@ function Target({ rep, engineState }: { readonly rep: DrillRep; readonly engineS
 function Replay({ rep, onContinue }: { readonly rep: DrillRep; readonly onContinue: () => void }) {
   const frames = useMemo(() => solutionFrames(rep), [rep]);
   const { index, playing, reduced, replay } = useReplay(frames.length, frames);
+  useEffect(() => {
+    const listen = (event: KeyboardEvent): void => {
+      if (event.key !== 'r' || event.repeat || playing || event.metaKey || event.ctrlKey || event.altKey) return;
+      event.preventDefault(); replay();
+    };
+    window.addEventListener('keydown', listen);
+    return () => window.removeEventListener('keydown', listen);
+  }, [playing, replay]);
   const frame = frames[index] ?? frames[0];
   if (frame === undefined) return null;
   const goal = rep.level.goals[0];
@@ -78,7 +98,7 @@ function Replay({ rep, onContinue }: { readonly rep: DrillRep; readonly onContin
       <Target rep={rep} engineState={frame} />
     </div>
     <div className="drill-actions">
-      <button onClick={replay} disabled={playing}>{reduced ? 'Next key' : 'Watch again'}</button>
+      <button onClick={replay} disabled={playing}><kbd>r</kbd> {reduced ? 'next key' : 'watch again'}</button>
       <button autoFocus onClick={onContinue}><kbd>Enter</kbd> try it</button>
     </div>
   </>;
@@ -219,7 +239,7 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
           <output className="script-mode" aria-label="Vim mode">
             {SHOWN_MODES.has(drill.run.state.mode) ? `-- ${drill.run.state.mode.replaceAll('-', ' ').toUpperCase()} --` : ''}
           </output>
-          <p className="drill-count" data-over={drill.keys.length > rep.level.par}>Keys: {drill.keys.length} · shortest way: {rep.level.par}</p>
+          <KeySlots keys={drill.keys} par={rep.level.par} />
         </div>
         <Target rep={rep} engineState={drill.run.state} />
       </div>

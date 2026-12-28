@@ -16,6 +16,7 @@ export function HelpHere({ stage, restartTaught, sound }: {
       {helpKeyFor(stage) === '?' && <li><kbd>?</kbd> this help</li>}
       <li><kbd>:h</kbd> <kbd>Enter</kbd> this help, in every stage</li>
       <li><kbd>:hint</kbd> <kbd>Enter</kbd> a hint for what to do now</li>
+      <li><kbd>:menu</kbd> <kbd>Enter</kbd> restart, settings and the main menu</li>
       {stage.type !== 'text' && <li>Hold <kbd>Tab</kbd> to see the stage as a text file</li>}
       {isScoredStage(stage) && <li>{threeStarRule(stage)}. Stars unlock nothing: they show how well you did</li>}
       {stage.type !== 'text' && <li>{isScoredStage(stage) && `${HEART_STAR_RULE}. `}With no hearts left, you go back to where the game last saved</li>}

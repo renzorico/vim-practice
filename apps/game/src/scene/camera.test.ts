@@ -84,6 +84,10 @@ it('draws a map that fits larger, in whole steps, and a big one at the usual sca
   expect(stageZoom({ map: map(14, 7) }, view)).toBe(5);
   expect(stageZoom({ map: map(19, 10) }, view)).toBe(4);
   expect(stageZoom({ map: map(40, 13) }, view)).toBe(3);
+  // A map that is only walked keeps its size, so it needs no spare row to be drawn larger.
+  const wide = { width: 2010, height: 1141 };
+  expect(stageZoom({ map: map(21, 15), world: 'quarry' }, wide)).toBe(3);
+  expect(stageZoom({ map: map(21, 15), world: 'lowlands' }, wide)).toBe(4);
   expect(stageZoom({ map: map(14, 7) }, { width: 390, height: 620 })).toBe(3);
   expect(stageZoom({ map: map(14, 7), windowHeight: 12 }, { width: 900, height: 0 })).toBe(3);
 });

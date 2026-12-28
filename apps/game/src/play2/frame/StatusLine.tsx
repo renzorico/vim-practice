@@ -16,11 +16,12 @@ interface StatusLineProps {
   readonly page?: boolean;
   readonly helpCommand?: string | null | undefined;
   readonly onOpenHelp?: (() => void) | undefined;
+  readonly onOpenMenu?: (() => void) | undefined;
   /** Given only while a hint is worth offering. */
   readonly onAskHint?: (() => void) | undefined;
 }
 /** The two bottom corners: what Vim is waiting for, only while it waits, and the way to help. */
-export function StatusLine({ engine, prompt, helpKey, page = false, helpCommand, onOpenHelp, onAskHint }: StatusLineProps) {
+export function StatusLine({ engine, prompt, helpKey, page = false, helpCommand, onOpenHelp, onOpenMenu, onAskHint }: StatusLineProps) {
   const command = helpCommand ?? (engine.mode === 'command-line' ? engine.commandLine : null);
   const pending = engine.pendingKeys.map(keyLabel).join('');
   const named = !page && !QUIET_MODES.has(engine.mode);
@@ -34,6 +35,7 @@ export function StatusLine({ engine, prompt, helpKey, page = false, helpCommand,
     <div className="play-corners__help">
       {onAskHint && <button className="status-hint" tabIndex={-1} onClick={onAskHint} onMouseDown={event => event.preventDefault()}>stuck? <kbd>:hint</kbd></button>}
       {onOpenHelp && <button className="help-button" tabIndex={-1} onClick={onOpenHelp} onMouseDown={event => event.preventDefault()}><kbd>{helpKey}</kbd> help</button>}
+      {onOpenMenu && <button className="menu-button" tabIndex={-1} aria-label="Menu" onClick={onOpenMenu} onMouseDown={event => event.preventDefault()}><kbd>:menu</kbd></button>}
     </div>
   </footer>;
 }

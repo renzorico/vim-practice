@@ -1,9 +1,9 @@
 import type { Key } from '@escape/engine';
 import { keySequence } from './keys.js';
 
-export type AppCommand = 'help' | 'hint';
+export type AppCommand = 'help' | 'hint' | 'menu';
 /** Commands the app answers itself; everything else belongs to the engine. */
-const COMMANDS: Readonly<Record<string, AppCommand>> = { ':h': 'help', ':help': 'help', ':hint': 'hint' };
+const COMMANDS: Readonly<Record<string, AppCommand>> = { ':h': 'help', ':help': 'help', ':hint': 'hint', ':menu': 'menu' };
 
 /** Hold only a possible app command. Other command lines return to the real engine. */
 export function routeHelpCommand(pending: string | null, key: Key): { pending: string | null; open: AppCommand | null; forward: readonly Key[] } {

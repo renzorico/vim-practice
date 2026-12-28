@@ -47,6 +47,8 @@ export function DraftSheet({ draft, suspended, onClose, onOpenHelp }: DraftSheet
       return;
     }
     askToLeave(false);
+    // Every letter belongs to Vim here; Backspace is never taught as a move, so at rest it starts over.
+    if (key === '<BS>' && resting) { latest.current.again(); return; }
     // As on a stage: `?` is help until the player knows it as a search.
     if (key === '?' && resting && !commands.includes('?')) { latest.current.onOpenHelp(); return; }
     const next = draftKey(draft, last, key, commands);
@@ -54,8 +56,13 @@ export function DraftSheet({ draft, suspended, onClose, onOpenHelp }: DraftSheet
     setState(next);
     if (draftDone(draft, next)) markPractised(draft.stage);
   };
-  const latest = useRef({ press, suspended, onOpenHelp });
-  latest.current = { press, suspended, onOpenHelp };
+  const again = (): void => {
+    const fresh = openDraft(draft);
+    now.current = { state: fresh, leaving: false };
+    setState(fresh); setLeaving(false); dialog.current?.focus();
+  };
+  const latest = useRef({ press, suspended, onOpenHelp, again });
+  latest.current = { press, suspended, onOpenHelp, again };
   useEffect(() => {
     let open = true;
     const handle = (event: KeyboardEvent): void => {
@@ -85,18 +92,13 @@ export function DraftSheet({ draft, suspended, onClose, onOpenHelp }: DraftSheet
     return () => { open = false; window.removeEventListener('keydown', handle, true); };
   }, [onOpenHelp]);
   const goTo = done ? undefined : goToCell(draft, state);
-  const again = (): void => {
-    const fresh = openDraft(draft);
-    now.current = { state: fresh, leaving: false };
-    setState(fresh); setLeaving(false); dialog.current?.focus();
-  };
   return <div ref={dialog} tabIndex={-1} className="draft-sheet" role="dialog" aria-modal="true" aria-label={`On paper: ${draft.title}`} hidden={suspended}>
     <Sheet id={`draft.${draft.stage}`} title={draft.title} tasks={draft.tasks.map(task => ({ task: task.task, how: task.how, done: taskDone(draft, state, task) }))}
       engine={state.engine} {...(draft.target ? { target: { name: 'text', lines: draft.target } } : {})} {...(goTo ? { goTo } : {})}
       {...(done ? { finished: <>On paper too. Press <kbd>Enter</kbd> to go on.</> } : {})}
       aside={<p className="draft-sheet__aside"><span>On paper: the same keys, on real text.</span>
         {done ? <button type="button" onClick={leave}><kbd>Enter</kbd> go on</button>
-          : <span className="draft-sheet__buttons"><button type="button" onClick={again}>Start again</button>
+          : <span className="draft-sheet__buttons"><button type="button" onClick={again}><kbd>Backspace</kbd> start again</button>
             <button type="button" onClick={leave}><kbd>Esc</kbd> {leaving ? 'again to skip' : 'skip'}</button></span>}</p>}>
       <p className="draft-sheet__note" role="status">{state.error ?? (reachedOtherwise(draft, state) ? 'You are there. Now get there with the key above: step away and try again.' : '')}</p>
     </Sheet>

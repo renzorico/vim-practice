@@ -6,8 +6,8 @@ import type { FieldFrame } from './FieldScene.js';
 import { LABEL_HEIGHT, cellBox, labelArea, labelScale, labelWidth, layoutLabels, obstaclesFor, overlap, type FieldSign } from './labelLayout.js';
 import { TILE_SIZE } from './palette.js';
 
-/** Where the scene's camera is now; `follow` is set by the labels and called at every move. */
-export interface LabelCamera { x: number; y: number; follow: (() => void) | null }
+/** Where the scene's camera is now; `follow` and `rulers` are set by the layers over the canvas and called at every move. */
+export interface LabelCamera { x: number; y: number; follow: (() => void) | null; rulers?: (() => void) | null }
 
 const EDGE = 4;
 const GUIDE_COST = 40;

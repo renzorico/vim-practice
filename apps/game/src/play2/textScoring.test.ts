@@ -35,7 +35,7 @@ function toClearCard(session: Session): Session {
   return next;
 }
 const card = (session: Session) => plainText(renderToStaticMarkup(createElement(StageClearCard, {
-  session, stage: ledger, onContinue: () => {}, onReplay: () => {} })));
+  session, stage: ledger, details: true, onContinue: () => {}, onReplay: () => {} })));
 
 it('scores every text stage in keys against its script par', () => {
   for (const { stage } of stages.filter(entry => entry.stage.type === 'text')) {
