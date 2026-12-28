@@ -41,7 +41,9 @@ export function stopRecording(state: EngineState): EngineState {
   const name = register.toLowerCase();
   const text = textOf(keys);
   const kept = state.registers[name];
-  const value = APPENDS.test(register) && kept !== undefined
-    ? { text: kept.text + text, linewise: kept.linewise } : { text, linewise: false };
+  // Added keys go on the last row of copied rows, before the break that ends it.
+  const value = !APPENDS.test(register) || kept === undefined ? { text, linewise: false }
+    : kept.linewise ? { text: `${kept.text.replace(/\n$/u, '')}${text}\n`, linewise: true }
+      : { text: kept.text + text, linewise: false };
   return { ...state, recording: null, registers: { ...state.registers, [name]: value } };
 }

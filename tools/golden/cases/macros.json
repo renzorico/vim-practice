@@ -2609,5 +2609,208 @@
       ],
       "mode": "n"
     }
+  },
+  {
+    "name": "q skipped in a run",
+    "lines": [
+      "qx",
+      "abcdef",
+      "ghijkl"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"ayyj@a",
+    "expect": {
+      "lines": [
+        "qx",
+        "bcdef",
+        "ghijkl"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "q after a count skipped in a run",
+    "lines": [
+      "3qx",
+      "abcdef",
+      "ghijkl"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"ayyj@a",
+    "expect": {
+      "lines": [
+        "3qx",
+        "bcdef",
+        "ghijkl"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "q skipped in a run while selecting",
+    "lines": [
+      "vqld",
+      "abcdef",
+      "ghijkl"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"ayyj@a",
+    "expect": {
+      "lines": [
+        "vqld",
+        "cdef",
+        "ghijkl"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "q to find in a run",
+    "lines": [
+      "fqx",
+      "abqdef",
+      "ghijkl"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"ayyj@a",
+    "expect": {
+      "lines": [
+        "fqx",
+        "abdef",
+        "ghijkl"
+      ],
+      "cursor": [
+        2,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "dq in a run stops",
+    "lines": [
+      "dqx",
+      "abcdef",
+      "ghijkl"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"ayyj@a",
+    "expect": {
+      "lines": [
+        "dqx",
+        "abcdef",
+        "ghijkl"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "append to a copied row",
+    "lines": [
+      "x",
+      "abcdef",
+      "ghijkl"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"ayyjqAxq@a",
+    "expect": {
+      "lines": [
+        "x",
+        "def",
+        "ghijkl"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "append to a copied row and put",
+    "lines": [
+      "x",
+      "abcdef",
+      "ghijkl"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"ayyjqAxq\"ap",
+    "expect": {
+      "lines": [
+        "x",
+        "bcdef",
+        "xx",
+        "ghijkl"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "append to two copied rows",
+    "lines": [
+      "x",
+      "x",
+      "abcdef",
+      "ghijkl"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"a2yyjjqAxq@a",
+    "expect": {
+      "lines": [
+        "x",
+        "x",
+        "cdef",
+        "ijkl"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
   }
 ]

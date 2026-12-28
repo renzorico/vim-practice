@@ -519,6 +519,8 @@ function runMacro(state: EngineState, name: string, count: number, keys: readonl
     run.next += 1;
     const typing = current.mode === 'insert' || current.mode === 'command-line';
     const key = raw === '\n' ? (typing ? '<CR>' : 'j') : raw;
+    // A running macro neither starts nor ends a recording: Vim skips the `q` and reads on.
+    if (key === 'q' && startsCommand(current)) { current = { ...current, pendingKeys: [] }; continue; }
     const inner = current.mode === 'normal' ? parseNormal([...current.pendingKeys, key]) : INCOMPLETE;
     if (inner.kind === 'command' && inner.id === '@' && isAllowed('@', options)) {
       const called = inner.arg === '@' ? current.lastMacro : (inner.arg ?? '').toLowerCase();
@@ -733,17 +735,16 @@ function stepInternal(state: EngineState, key: Key, options?: EngineOptions): St
   }
 }
 
-/** Whether `q` ends the recording here, not a letter to find, type or select with. */
-function endsRecording(state: EngineState, key: Key): boolean {
-  if (state.recording === null || key !== 'q') return false;
+/** Whether the next key is a command, not a letter to find, type or select with. */
+function startsCommand(state: EngineState): boolean {
   if (state.mode === 'insert' || state.mode === 'command-line' || state.mode === 'operator-pending') return false;
   return readCount(state.pendingKeys, 0).next === state.pendingKeys.length;
 }
 
 /** One key typed by hand: also keeps it when a macro is being recorded. */
 export function step(state: EngineState, key: Key, options?: EngineOptions): StepResult {
-  if (endsRecording(state, key)) {
-    const register = state.recording?.register ?? null;
+  if (state.recording !== null && key === 'q' && startsCommand(state)) {
+    const { register } = state.recording;
     return result({ ...stopRecording(state), pendingKeys: [] }, [record('q', 'register', [key], null, register, null)]);
   }
   const outcome = stepKey(state, key, options);
