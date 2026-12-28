@@ -14,6 +14,11 @@ export function commandsIn(keys: readonly Key[], known: ReadonlySet<string>): st
       if (key === '<CR>' || key === '<Esc>') typing = false;
       continue;
     }
+    if (key === ':') {
+      const end = keys.indexOf('<CR>', index);
+      const typed = keys.slice(index, end < 0 ? undefined : end).join('');
+      if (/^:[^a-z]*s\//.test(typed)) commands.push(':s');
+    }
     if (key === '/' || key === '?' || key === ':') { commands.push(key); typing = true; continue; }
     if (/^\d$/.test(key) && key !== '0') continue;
     const pair = `${key}${keys[index + 1] ?? ''}`;

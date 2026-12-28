@@ -144,7 +144,7 @@ it('shows the index beside its target and the visual lesson keys', () => {
   expect(learnedKeycaps({}, true, 'study')).toEqual(expect.arrayContaining(['<C-v>', 'V', 'v', 'I', '$c']));
 });
 
-it('keeps the exact study story and presents End of World 6 before the Last Page', () => {
+it('keeps the exact study story and leads on to the program under the index', () => {
   expect(content.dialogues.find(item => item.id === 'study.intro')?.lines.map(line => line.text)).toEqual([
     "The Scribe's study: a desk, a lamp, a chair. You\nneed the index fixed: it says 'lost' everywhere.",
     'Press `Ctrl-v`, then move: a block of columns\nacross every row. Then `d`, `c` or `I`.',
@@ -155,8 +155,7 @@ it('keeps the exact study story and presents End of World 6 before the Last Page
     { type: 'line', line: { speaker: 'scribe', text: "Page 6. I read it aloud to the empty room. The\nroom answered. Most company I've had in years." } },
     { type: 'line', line: { speaker: 'system', text: "'Recover. I'll be on the last page.'" } },
     { type: 'line', line: { speaker: 'npc', name: 'Echo', text: '...last page. ...last page.' } },
-    { type: 'line', line: { speaker: 'npc', name: 'Dot', text: 'Go! ...go.' } },
-    { type: 'line', line: { speaker: 'system', text: 'End of World 6.' } },
+    { type: 'line', line: { speaker: 'npc', name: 'Dot', text: 'Wait! ...wait. Something is under the\nindex. ...index.' } },
   ]);
   let session = keys(start(), SHORTER);
   for (const beat of ending.beats) {
@@ -166,14 +165,14 @@ it('keeps the exact study story and presents End of World 6 before the Last Page
   }
   expect(session.clearCard).toBe(true);
   session = controller.reduce(session, '<CR>');
-  expect(session.world.stage).toBe('last-page');
-  expect(session.queue[0]).toMatchObject({ cutscene: 'last-page.intro' });
+  expect(session.world.stage).toBe('program');
+  expect(session.queue[0]).toMatchObject({ dialogue: 'program.intro' });
   expect(session.story.clearedStages).toContain('study');
 });
 
 it('validates content and replays every stage with its own commands', () => {
   expect(validateContent(content, { skills: [...SKILL_IDS], worldFlags: [] })).toEqual([]);
-  expect(content.worlds.find(world => world.id === 'echo-caves')?.stages.at(-1)).toBe('study');
+  expect(content.worlds.find(world => world.id === 'echo-caves')?.stages.at(-1)).toBe('program');
   for (const { stage, legend } of stages) {
     expect(stageReplayIssue(sessionSolver({ sim, storyEngine, content, stage, legend }), stage, legend,
       { learnedCommands: stageCommands(stage), flags: {} }), stage.id).toBeNull();

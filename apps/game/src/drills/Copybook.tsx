@@ -1,7 +1,7 @@
 import { KeyFace } from '../ui/KeyFace.js';
 import { MenuHeader } from '../ui/MenuHeader.js';
 import { isGroupKey, stepInGroups } from '../ui/groupNav.js';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { DRILL_SKILLS, effectiveBox, type DrillSkill, type SkillId } from '@escape/curriculum';
 import type { Progress } from '../play2/progress.js';
 import { content } from '../play2/content.js';
@@ -67,6 +67,26 @@ function groupByWorld(skills: readonly DrillSkill[]): readonly WorldGroup[] {
     .filter(group => group.skills.length > 0);
 }
 
+const COLUMNS = 4;
+/** Height of a world's name with the space around it, measured in rows of keys. */
+const HEADING_ROWS = 1.2;
+
+/**
+ * The worlds set over the columns so that the tallest column is as short as it can be and the page never scrolls:
+ * the longest lists are placed first, each in the shortest column. Inside a column, and from left to right, worlds keep their order.
+ */
+export function copybookColumns(skills: readonly DrillSkill[]): readonly (readonly WorldGroup[])[] {
+  const groups = groupByWorld(skills);
+  const columns = Array.from({ length: COLUMNS }, (): WorldGroup[] => []);
+  const height = (column: readonly WorldGroup[]): number => column.reduce((sum, group) => sum + group.skills.length + HEADING_ROWS, 0);
+  for (const group of groups.slice().sort((left, right) => right.skills.length - left.skills.length)) {
+    columns.reduce((shortest, column) => height(column) < height(shortest) ? column : shortest).push(group);
+  }
+  const byWorld = (left: WorldGroup, right: WorldGroup): number => groups.indexOf(left) - groups.indexOf(right);
+  return columns.filter(column => column.length > 0).map(column => column.sort(byWorld))
+    .sort((left, right) => byWorld(left[0]!, right[0]!));
+}
+
 interface CopybookProps {
   readonly skills: readonly DrillSkill[];
   readonly progress: DrillProgress;
@@ -78,6 +98,7 @@ interface CopybookProps {
 /** Every skill the player has met, on one screen: the chosen one on the meadow, the rest under their worlds. */
 export function Copybook({ skills, progress, now, onPlay, onBack }: CopybookProps) {
   const next = nextSkill(skills, progress, now);
+  const columns = useMemo(() => copybookColumns(skills), [skills]);
   const [chosen, setChosen] = useState<SkillId | null>(next?.id ?? null);
   const current = skills.find(skill => skill.id === chosen) ?? skills[0];
   // The chosen key is the focused one, so Enter, the mouse and a screen reader all mean the same key.
@@ -89,7 +110,7 @@ export function Copybook({ skills, progress, now, onPlay, onBack }: CopybookProp
       if (event.key === 'Escape' || event.key === 'q') { event.preventDefault(); onBack(); }
       else if (isGroupKey(event.key)) {
         event.preventDefault();
-        setChosen(stepInGroups(groupByWorld(skills).map(group => group.skills), current ?? null, event.key)?.id ?? null);
+        setChosen(stepInGroups(columns.map(column => column.flatMap(group => group.skills)), current ?? null, event.key)?.id ?? null);
       }
       // Another focused button answers Enter itself. A held Enter, as from the title menu, opens nothing.
       else if (event.key === 'Enter' && current && (event.target === active.current || !focusedButton(event))) {
@@ -99,7 +120,7 @@ export function Copybook({ skills, progress, now, onPlay, onBack }: CopybookProp
     };
     window.addEventListener('keydown', listen);
     return () => window.removeEventListener('keydown', listen);
-  }, [skills, current, onPlay, onBack]);
+  }, [columns, current, onPlay, onBack]);
 
   return <main className="night-menu copybook" aria-label="Copybook">
     <MenuHeader title="The Copybook" choose="a key" enter="practise" onBack={onBack} />
@@ -114,7 +135,7 @@ export function Copybook({ skills, progress, now, onPlay, onBack }: CopybookProp
             <p className="copybook__status"><BoxDots box={boxOf(current, progress, now)} /> {statusText(current, progress, now)}{current === next && ' This is the best one to practise now.'}</p>
           </div>
         </section>
-        <div className="copybook__worlds">{groupByWorld(skills).map(group => <section key={group.id} aria-labelledby={`copybook-${group.id}`}>
+        <div className="copybook__worlds">{columns.map(column => <div key={column[0]?.id}>{column.map(group => <section key={group.id} aria-labelledby={`copybook-${group.id}`}>
           <h3 id={`copybook-${group.id}`}>{group.name}</h3>
           <ol>{group.skills.map(skill => <li key={skill.id}>
             <button type="button" ref={skill === current ? active : undefined} aria-current={skill === current ? 'true' : undefined}
@@ -123,7 +144,7 @@ export function Copybook({ skills, progress, now, onPlay, onBack }: CopybookProp
               <span className="copybook__name" data-next={skill === next || undefined}>{skill.name}<BoxDots box={boxOf(skill, progress, now)} /></span>
             </button>
           </li>)}</ol>
-        </section>)}</div>
+        </section>)}</div>)}</div>
       </>}
   </main>;
 }

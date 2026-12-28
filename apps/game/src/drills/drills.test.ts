@@ -4,11 +4,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createEngine } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
 import { createWorldSim } from '@escape/world';
-import { applySetResult } from '@escape/curriculum';
+import { applySetResult, DRILL_SKILLS } from '@escape/curriculum';
 import { StageClearCard } from '../play2/StageClearCard.js';
 import { createSession } from '../play2/session.js';
 import { content, legend, stage } from '../play2/content.js';
-import { clearedForCopybook, copybookSkills, nextSkill, skillStatus } from './Copybook.js';
+import { clearedForCopybook, copybookColumns, copybookSkills, nextSkill, skillStatus } from './Copybook.js';
 import { focusedButton } from './focusedButton.js';
 import { keyLabel, KeySlots } from './DrillScreen.js';
 import { DRILLS_KEY, EMPTY_DRILLS, nextSeed, readDrills, saveDrills, type DrillProgress } from './store.js';
@@ -103,4 +103,15 @@ describe('stage clear card', () => {
   it('hides the button for stages with nothing to drill', () => {
     expect(render()).not.toContain('practise');
   });
+});
+
+it('sets every skill in four columns short enough for one screen, worlds in order', () => {
+  const columns = copybookColumns(DRILL_SKILLS);
+  const placed = columns.flatMap(column => column.flatMap(group => group.skills));
+  expect(columns).toHaveLength(4);
+  expect(placed.map(skill => skill.id).sort()).toEqual(DRILL_SKILLS.map(skill => skill.id).sort());
+  // 11 rows of keys, or 9 with three headings, is what a 1440 by 820 window holds.
+  for (const column of columns) expect(column.reduce((rows, group) => rows + group.skills.length + 1, 0)).toBeLessThanOrEqual(12);
+  expect(columns.map(column => column.map(group => group.id))[0]?.[0]).toBe('margin');
+  expect(copybookColumns(DRILL_SKILLS.slice(0, 1))).toHaveLength(1);
 });

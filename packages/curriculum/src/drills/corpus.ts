@@ -372,3 +372,52 @@ export const CHANGED_QUOTES: readonly Snippet[] = [
   snippet('orders.py', 'if not rows:', '  raise ValueError("oops")', 'total = sum(rows)', 'no rows left'),
   snippet('index.html', '<nav>', '  <a href="/shop-old">Shop</a>', '</nav>', 'books.html'),
 ];
+
+/** One word that is wrong in the whole file. `lines` holds it more than once on some row, or `g` would not matter. */
+export interface Swap { readonly file: string; readonly why: string; readonly from: string; readonly to: string; readonly lines: readonly string[] }
+export const SWAPS: readonly Swap[] = [
+  { file: 'invitation.txt', why: 'The party moves to Sunday', from: 'Friday', to: 'Sunday',
+    lines: ['Dear all, the party is on Friday.', 'Friday at eight, not Friday at nine.', 'Bring food on Friday, not before.'] },
+  { file: 'manual.txt', why: 'The button got a new name', from: 'Send', to: 'Share',
+    lines: ['Press Send when the page is ready.', 'If Send is grey, save first, then Send.', 'You can Send a page only once.'] },
+  { file: 'links.html', why: 'The site is safe now', from: 'http:', to: 'https:',
+    lines: ['<a href="http://shop.example.com">Shop</a>', '<a href="http://a.example">http://a.example</a>', '<a href="http://maps.example">Maps</a>'] },
+  { file: 'config.yml', why: 'The test server is called next', from: 'beta', to: 'next',
+    lines: ['server: beta.example.com', 'copy: beta/pages to beta/old', 'mail: beta@example.com'] },
+];
+
+/** Blocks of code with their right indent, two spaces a step. The exercises take some of it away. */
+export const BLOCKS: readonly { readonly file: string; readonly lines: readonly string[] }[] = [
+  { file: 'cart.js', lines: ['function addToCart(item) {', '  cart.push(item);', '  showTotal(cart);', '  save(cart);', '}'] },
+  { file: 'menu.css', lines: ['.menu {', '  display: flex;', '  gap: 8px;', '  color: navy;', '}'] },
+  { file: 'list.html', lines: ['<ul>', '  <li>Maps</li>', '  <li>Books</li>', '  <li>Lamps</li>', '</ul>'] },
+  { file: 'deploy.yml', lines: ['steps:', '  - install', '  - test', '  - publish', 'notify: true'] },
+];
+
+/** Names written in small letters that the rest of the file writes in capitals. */
+export const CONSTANTS: readonly { readonly file: string; readonly name: string; readonly lines: readonly [string, string, string] }[] = [
+  { file: 'limits.js', name: 'max_pages', lines: ['const @ = 40;', 'if (pages > MAX_PAGES) stop();', 'show(pages, "of", MAX_PAGES);'] },
+  { file: 'shop.py', name: 'tax_rate', lines: ['@ = 21', 'tax = total * TAX_RATE / 100', 'print(TAX_RATE, tax)'] },
+  { file: 'mail.js', name: 'sender', lines: ['const @ = "ana@example.com";', 'send(SENDER, letter);', 'log("sent by", SENDER);'] },
+];
+/** Words somebody typed with Caps Lock on. */
+export const SHOUTED: readonly { readonly file: string; readonly lines: readonly [string, string, string]; readonly word: string }[] = [
+  { file: 'notice.txt', word: 'PLEASE', lines: ['The library is closed on Monday.', 'So PLEASE bring your books on Tuesday.', 'Thank you for your patience.'] },
+  { file: 'chat.txt', word: 'TOMORROW', lines: ['The boat is late again.', 'It leaves TOMORROW at six, they say.', 'I will wait at the jetty.'] },
+  { file: 'review.txt', word: 'REALLY', lines: ['I read it in one evening.', 'The ending is REALLY good, and sad.', 'My brother has it now.'] },
+];
+
+/** A row cut in two by a narrow window or a mail program. `parts` join with one space. */
+export const CUT_ROWS: readonly { readonly file: string; readonly before: string; readonly parts: readonly [string, string, string]; readonly after: string }[] = [
+  { file: 'mail.txt', before: 'Hi Tom,', parts: ['the keys are with', 'the neighbour, and the', 'plants need water.'], after: 'See you on Sunday.' },
+  { file: 'colours.js', before: '// for the shop', parts: ['const colours = ["red",', '  "green", "blue",', '  "yellow"];'], after: 'paint(colours);' },
+  { file: 'steps.md', before: 'How to publish', parts: ['Run the tests, then', 'build the site, then', 'push it.'], after: 'Ask Ana if it fails.' },
+];
+
+/** Numbers one or a few steps away from right. */
+export const COUNTERS: readonly { readonly file: string; readonly why: string; readonly lines: readonly [string, string, string]; readonly by: number }[] = [
+  { file: 'package.json', why: 'A new version goes out', lines: ['"name": "harbour-books",', '"version": 99,', '"private": true,'], by: 1 },
+  { file: 'minutes.txt', why: 'This is the next meeting', lines: ['Notes by Marta', 'Meeting number 109', 'Six people came.'], by: 1 },
+  { file: 'stock.csv', why: 'Three lamps were sold', lines: ['maps, 12', 'lamps, 101', 'books, 40'], by: -3 },
+  { file: 'layout.css', why: 'The picture is 5 too narrow', lines: ['.photo {', '  width: 398px;', '}'], by: 5 },
+];

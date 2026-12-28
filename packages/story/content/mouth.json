@@ -9,7 +9,8 @@
         "gallery",
         "marked",
         "labyrinth",
-        "study"
+        "study",
+        "program"
       ],
       "castle": "labyrinth",
       "statue": "A"

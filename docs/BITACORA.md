@@ -3,6 +3,18 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-28 · The Scribe's Program: the everyday keys, on code that has to run
+**Who:** Renzo (asked for 0 to 100), Opus (design, texts, code, tests), Codex (review).
+
+- New last stage of World 6. Under the index lies a small JavaScript program that does not run: a constant in small letters, a limit one short, a list cut in two, a name to change everywhere, a function that is not indented. The player mends it with `:%s`, `>`, `gU`, `Ctrl-a` and `J`. A test runs the program before and after: it fails, then it works.
+- The stage opens with the two keys its first two tasks need, so each lesson is used at once.
+- Five new Copybook exercises on real files: replace everywhere, move rows in and out, capitals, join rows, count up and down.
+- Help, lessons and hints know the nine new keys. Help, Stages and Copybook still fit one screen. The Copybook now spreads the worlds over its columns by height, because the new exercises made it scroll.
+- The "Look" line under a task no longer points at rows the player has not touched while there is a task to do.
+- Saves that had reached the Last Page find the new stage open in Stages.
+- Codex found the locked stage in old saves and an instruction that failed when followed from the end of the row. Both are fixed.
+- **Agentic lesson:** adding content to a finished list breaks things at its ends: the save of whoever was past the end, and the page that was exactly full.
+
 ## 2026-12-28 · Practice on real files, with a reason for every key
 **Who:** Renzo (playtest: "the keys are not really connected to anything"), Opus (review, texts, code, tests), Codex (review).
 

@@ -99,13 +99,13 @@ const rows = (numbers: readonly number[]): string => numbers.length === 1 ? `Row
 
 /**
  * What an eye misses: spaces, capitals, an empty row too many. Null when the difference can be seen,
- * or when the text is right.
+ * or when the text is right. Rows in `given` came that way: work still to do, not a slip.
  */
-export function nearMiss(lines: readonly string[], target: readonly string[], pairs = alignRows(lines, target)): string | null {
+export function nearMiss(lines: readonly string[], target: readonly string[], pairs = alignRows(lines, target), given: readonly string[] = []): string | null {
   for (const pair of pairs) {
     if (pair.buffer === null || pair.target === null) continue;
     const line = lines[pair.buffer] ?? ''; const wanted = target[pair.target] ?? '';
-    if (line === wanted) continue;
+    if (line === wanted || given.includes(line)) continue;
     const row = `Row ${pair.buffer + 1}`;
     if (line.trimEnd() === wanted.trimEnd()) return line.length > wanted.length
       ? `${row}: a space too many at the end. There, \`$\` then \`x\` removes it.` : `${row}: a space is missing at the end.`;

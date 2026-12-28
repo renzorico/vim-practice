@@ -107,14 +107,7 @@
           "line": {
             "speaker": "npc",
             "name": "Dot",
-            "text": "Go! ...go."
-          }
-        },
-        {
-          "type": "line",
-          "line": {
-            "speaker": "system",
-            "text": "End of World 6."
+            "text": "Wait! ...wait. Something is under the\nindex. ...index."
           }
         }
       ],

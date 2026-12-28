@@ -197,7 +197,7 @@ it('marked leads into labyrinth, keeping story and starting the main quest; Cont
   const end = dismiss(route(session, labyrinth.solution));
   expect(end.story.quests['caves.labyrinth']?.done).toBe(true);
   expect(content.worlds.find(world => world.id === 'echo-caves')).toMatchObject({
-    stages: ['mouth', 'gallery', 'marked', 'labyrinth', 'study'], castle: 'labyrinth', statue: 'A',
+    stages: ['mouth', 'gallery', 'marked', 'labyrinth', 'study', 'program'], castle: 'labyrinth', statue: 'A',
   });
 });
 it('inherits the marked commands and keycaps, uses darker caves, and supplies distinct rune art', () => {

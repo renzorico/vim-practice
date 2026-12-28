@@ -4,8 +4,8 @@ import { createRng, int, pick, type Rng } from '../generators/rng.js';
 import type { Difficulty } from '../phase3.js';
 import type { SkillId } from '../types.js';
 import {
-  CHANGED_CALLS, CHANGED_QUOTES, CLASSES, CORPUS, EMPTY_CALLS, SECRETS, type Snippet, type CorpusLine, FILES, FILLER_PAIRS, FILLER_WORDS, type FormField, FORMS, leftovers, QUOTED_LISTS, QUOTED_MAIL,
-  RENAMES, STATUS_LISTS, STRAY_KEYS, WORDS,
+  BLOCKS, CHANGED_CALLS, CHANGED_QUOTES, CLASSES, CONSTANTS, CORPUS, COUNTERS, CUT_ROWS, EMPTY_CALLS, SECRETS, type Snippet, type CorpusLine, FILES, FILLER_PAIRS, FILLER_WORDS, type FormField, FORMS, leftovers, QUOTED_LISTS, QUOTED_MAIL,
+  RENAMES, SHOUTED, STATUS_LISTS, STRAY_KEYS, SWAPS, WORDS,
 } from './corpus.js';
 import { solve } from '../solver/index.js';
 import { buildRep, type RepDesign } from './rep.js';
@@ -1131,6 +1131,82 @@ const visualSelect: Design = (rng, difficulty) => {
   };
 };
 
+const substituteAll: Design = (rng, difficulty) => {
+  const { file, why, from, to, lines } = pick(rng, SWAPS);
+  const typed = [':', '%', 's', '/', ...chars(from), '/', ...chars(to), '/', 'g', '<CR>'];
+  return {
+    goal: 'transform', file, lines, cursor: { line: difficulty === 1 ? 0 : int(rng, 0, 2), col: 0 }, keys: typed,
+    goalText: difficulty === 1 ? `${why}: every "${from}" becomes "${to}". Type \`:%s/${from}/${to}/g\`, then \`Enter\`.`
+      : `${why}. Turn every "${from}" in the file into "${to}" with one command.`,
+  };
+};
+
+const INDENTED = /^ {2}/;
+const indent: Design = (rng, difficulty) => {
+  const { file, lines } = pick(rng, BLOCKS);
+  if (difficulty === 3) {
+    return {
+      goal: 'transform', goalText: 'The three rows in the middle belong inside. Move them all in: `>2j`.', file,
+      lines: lines.map(row => row.replace(INDENTED, '')), cursor: { line: 1, col: 0 }, keys: ['>', '2', 'j'],
+    };
+  }
+  const row = int(rng, 1, 3);
+  if (difficulty === 1) {
+    return {
+      goal: 'transform', goalText: 'This row belongs inside, like the rows next to it. Move it in with `>>`.', file,
+      lines: lines.map((text, index) => index === row ? text.replace(INDENTED, '') : text), cursor: { line: row, col: 0 }, keys: ['>', '>'],
+    };
+  }
+  return {
+    goal: 'transform', goalText: 'This row stands too far in. Move it out with `<<`.', file,
+    lines: lines.map((text, index) => index === row ? `  ${text}` : text), cursor: { line: row, col: 4 }, keys: ['<', '<'],
+  };
+};
+
+const letterCase: Design = (rng, difficulty) => {
+  if (difficulty === 1) {
+    const lines = corpusLines(rng, 3, prose);
+    const text = lines[1] ?? '';
+    lines[1] = `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
+    return { goal: 'transform', goalText: 'A sentence starts with a capital. `~` switches the letter you stand on.', lines, cursor: { line: 1, col: 0 }, keys: ['~'] };
+  }
+  if (difficulty === 2) {
+    const { file, name, lines } = pick(rng, CONSTANTS);
+    const col = lines[0].indexOf('@') + int(rng, 1, name.length - 2);
+    return {
+      goal: 'transform', goalText: `The other rows call it ${name.toUpperCase()}, and a program sees the difference. Turn this word to capitals with \`gUiw\`.`, file,
+      lines: lines.map(row => row.replace('@', name)), cursor: { line: 0, col }, keys: ['g', 'U', 'i', 'w'],
+    };
+  }
+  const { file, word, lines } = pick(rng, SHOUTED);
+  return {
+    goal: 'transform', goalText: `No need to shout "${word}". Turn it to small letters with \`guiw\`.`, file, lines,
+    cursor: { line: 1, col: lines[1].indexOf(word) + int(rng, 1, word.length - 2) }, keys: ['g', 'u', 'i', 'w'],
+  };
+};
+
+const join: Design = (rng, difficulty) => {
+  const { file, before, parts, after } = pick(rng, CUT_ROWS);
+  const [first, second, third] = parts;
+  const lines = difficulty === 1 ? [before, first, `${second} ${third.trimStart()}`, after] : [before, first, second, third, after];
+  return {
+    goal: 'transform', file, lines, cursor: { line: 1, col: int(rng, 0, 4) }, keys: repeat('J', difficulty === 1 ? 1 : 2),
+    goalText: difficulty === 1 ? 'This sentence is cut in two. Join the next row to it with `J`.' : 'This was one row once. Join the next two rows to it: `J` twice.',
+  };
+};
+
+const countUp: Design = (rng, difficulty) => {
+  const one = difficulty === 1;
+  const { file, why, lines, by } = pick(rng, COUNTERS.filter(entry => (entry.by === 1) === one));
+  const key = by > 0 ? '<C-a>' : '<C-x>';
+  const steps = Math.abs(by);
+  return {
+    goal: 'transform', file, lines, cursor: { line: 1, col: difficulty === 3 ? 2 : 0 }, keys: [...(steps > 1 ? chars(String(steps)) : []), key],
+    goalText: one ? `${why}: add one to the number on this row. \`Ctrl-a\` finds it by itself.`
+      : `${why}. ${by > 0 ? '`Ctrl-a` adds' : '`Ctrl-x` takes away'}; the number you type first says how much: \`${steps}\`.`,
+  };
+};
+
 const DESIGNS: Readonly<Record<SkillId, Design>> = {
   'motion.hjkl': hjkl, 'motion.count': count, 'motion.word': word, 'motion.line': line,
   'edit.x': deleteChar, 'edit.r': replaceChar, 'edit.dd': deleteLine, 'edit.undo': undo, 'edit.dot': dot,
@@ -1140,6 +1216,7 @@ const DESIGNS: Readonly<Record<SkillId, Design>> = {
   'textobj.word': wordObject, 'textobj.paren': parenObject, 'textobj.paragraph': paragraphObject,
   'textobj.bracket': bracketObject, 'textobj.quote': quoteObject,
   'search.pattern': searchPattern, 'search.word': searchWord, 'mark.jump': markJump, 'visual.select': visualSelect,
+  'ex.substitute': substituteAll, 'edit.indent': indent, 'edit.case': letterCase, 'edit.join': join, 'edit.number': countUp,
 };
 
 export function hasGenerator(skill: SkillId): boolean {
