@@ -59,7 +59,7 @@ it('replays the best-known route in par keys with the real engine and clears wit
     expect(result.error).toBeNull();
     buffer = result.state;
   }
-  expect(checkGoals(book.goals, buffer)).toEqual([true]);
+  expect(checkGoals(book.goals, buffer)).toEqual([true, true]);
   let session = start();
   for (const key of book.solution) session = controller.reduce(session, key);
   expect(session.world.status).toBe('cleared');

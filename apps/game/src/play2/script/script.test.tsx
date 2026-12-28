@@ -18,7 +18,7 @@ const targetOf = (id: string): readonly string[] => {
 
 /** Each task done the way its instructions say, starting from row 1 or wherever the last one ended. */
 const DONE_AS_TOLD: Readonly<Record<string, readonly string[]>> = {
-  'log.book': ['3G03wistill <Esc>', 'j03wino <Esc>', 'jA light<Esc>', 'jA lit by Tilde<Esc>', ':w<CR>'],
+  'log.book': ['3G03wistill <Esc>', 'j03wino <Esc>', 'jA light<Esc>', 'jA lit by Tilde<Esc>'],
   'ledger.book': ['gg0iTHE <Esc>A, SETTLED<Esc>', 'ggjdd3j.j.', '3G0ai<Esc>', 'ggj013l2xj.j.j.', '4G0llra', '5G013l4lD', 'Godoor<Esc>'],
   'manifest.book': ['ggfo;x', 'gg2G$i, Shut, Ope<Esc>', '6G0f2r4', 'jdd', '9G$i, on three<Esc>', 'G0f:lDa today.<Esc>'],
   'harbour.book': ['2G02wct,Ream<Esc>', 'GddggP', '6Gddp', '6G$bcwreal<Esc>j$b.j$b.', '11G02wCthe ferry, today<Esc>', 'yyp03wct,rope boat<Esc>', 'G02wCTilde, for Ream<Esc>'],
@@ -30,8 +30,9 @@ const DONE_AS_TOLD: Readonly<Record<string, readonly string[]>> = {
 };
 
 for (const script of scripts) it(`${script.id}: the instructions, followed, finish each task and then the script`, () => {
-  const routes = DONE_AS_TOLD[script.id];
-  if (!routes) throw new Error(`No route for ${script.id}`);
+  const told = DONE_AS_TOLD[script.id];
+  if (!told) throw new Error(`No route for ${script.id}`);
+  const routes = [...told, ':w<CR>'];
   expect(tasksFor(script.id, engine.init(script.startLines, script.startCursor)).map(task => task.done)).toEqual(routes.map(() => false));
   let state = engine.init(script.startLines, script.startCursor);
   routes.forEach((route, index) => {
@@ -81,7 +82,7 @@ it('tells the player to press Esc when only Insert mode is left, and shows trail
   const ledger = scripts.find(script => script.id === 'ledger.book')!;
   const typing = type(engine.init(targetOf('ledger.book').slice(0, -1), { line: 4, col: 0 }), 'odoor');
   const html = renderToStaticMarkup(createElement(ScriptPanel, { script: ledger, engine: typing }));
-  expect(html.replace(/<[^>]+>/g, '')).toContain('Every row is right. Press Esc to finish.');
+  expect(html.replace(/<[^>]+>/g, '')).toContain('Every row is right. Press Esc.');
   const spaced = renderToStaticMarkup(createElement(ScriptPanel, { script: ledger, engine: type(typing, ' <Esc>') }));
   expect(spaced).toContain('cell--trailing');
   expect(spaced.replace(/<[^>]+>/g, '')).toContain('Row 6: a space too many at the end.');

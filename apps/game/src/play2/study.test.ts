@@ -18,9 +18,9 @@ const storyEngine = createStoryEngine();
 const controller = createSession({ sim, storyEngine, content, stages, stage: study, legend: studyLegend });
 const book = study.scripts[0]!;
 const target = book.goals.find(goal => goal.type === 'transform')!.targetLines;
-const PROVIDED = '2jf|<C-v>7j9ld$b<C-v>7j$cfound<Esc>0<C-v>7jI* <Esc>}j$bvjdjVd';
-const SHORTER = '2jf|<C-v>7j9ldw<C-v>7j$cfound<Esc>0<C-v>7jI* <Esc>}j3wd12wjdd';
-const OLD_TOOLS = '2jf|d10lj.j.j.j.j.j.j.7k$bcwfound<Esc>jb.jb.jb.jb.jb.jb.jb.7k0I* <Esc>j.j.j.j.j.j.j.}j3wd12wjdd';
+const PROVIDED = '2jf|<C-v>7j9ld$b<C-v>7j$cfound<Esc>0<C-v>7jI* <Esc>}j$bvjdjVd:w<CR>';
+const SHORTER = '2jf|<C-v>7j9ldw<C-v>7j$cfound<Esc>0<C-v>7jI* <Esc>}j3wd12wjdd:w<CR>';
+const OLD_TOOLS = '2jf|d10lj.j.j.j.j.j.j.7k$bcwfound<Esc>jb.jb.jb.jb.jb.jb.jb.7k0I* <Esc>j.j.j.j.j.j.j.}j3wd12wjdd:w<CR>';
 const OLD_COMMANDS = [...CONTRACT_COMMANDS, '/', '?', 'n', 'N', '*', '#', 'm', '`', "'"];
 function dismiss(session: Session): Session {
   let next = session;
@@ -102,7 +102,7 @@ it('changes every row end and inserts a star on all eight rows after Escape', ()
   const starred = keys(changed, '0<C-v>7jI* <Esc>');
   expect(starred.world.script?.engine.lines.slice(2, 10)).toEqual(target.slice(2, 10));
   expect(starred.world.status).toBe('playing');
-  expect(keys(starred, '}j$bvjdjVd').world.status).toBe('cleared');
+  expect(keys(starred, '}j$bvjdjVd:w<CR>').world.status).toBe('cleared');
 });
 
 it('allows visual and insert modes here, while the castle rejects insert and change', () => {

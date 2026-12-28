@@ -56,9 +56,9 @@ export const LABYRINTH_COMMANDS = MARKED_COMMANDS;
 export const LAST_PAGE_COMMANDS = LABYRINTH_COMMANDS;
 /** Taught in the lamp log (1-3): the fields after it do not take typing. */
 export const LOG_COMMANDS = [...LOWLANDS_COMMANDS, 'i', 'A', 'I', '<Esc>', ':w'] as const;
-export const LEDGER_COMMANDS = [...QUARRY_COMMANDS, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>'] as const;
-export const MANIFEST_COMMANDS = [...GATES_COMMANDS, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>'] as const;
-export const HARBOUR_COMMANDS = [...COUNTER_COMMANDS, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>', 'c', 'C', 'P', 'yy'] as const;
+export const LEDGER_COMMANDS = [...QUARRY_COMMANDS, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>', ':w'] as const;
+export const MANIFEST_COMMANDS = [...GATES_COMMANDS, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>', ':w'] as const;
+export const HARBOUR_COMMANDS = [...COUNTER_COMMANDS, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>', 'c', 'C', 'P', 'yy', ':w'] as const;
 export const CONTRACT_COMMANDS = [...HARBOUR_COMMANDS, 'iw', 'aw', 'i(', 'a(', 'ib', 'ab', 'ip', 'ap', 'i[', 'a[', 'i{', 'a{', 'iB', 'aB', 'it', 'at', 'i"', 'a"', "i'", "a'"] as const;
 export const STUDY_COMMANDS = [...CONTRACT_COMMANDS, '/', '?', 'n', 'N', '*', '#', 'm', '`', "'", 'v', 'V', '<C-v>'] as const;
 export const PROGRAM_COMMANDS = [...STUDY_COMMANDS, '>', '<', 'gU', 'gu', '~', 'J', '<C-a>', '<C-x>', ':s'] as const;

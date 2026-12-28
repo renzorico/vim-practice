@@ -19,6 +19,7 @@ export function commandsIn(keys: readonly Key[], known: ReadonlySet<string>): st
       const end = keys.indexOf('<CR>', index);
       const typed = keys.slice(index, end < 0 ? undefined : end).join('');
       if (/^:[^a-z]*s\//.test(typed)) commands.push(':s');
+      if (typed === ':w') commands.push(':w');
     }
     if (key === '/' || key === '?' || key === ':') { commands.push(key); typing = true; continue; }
     if (/^\d$/.test(key) && key !== '0') continue;

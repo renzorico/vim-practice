@@ -53,9 +53,12 @@
             "Sails at the turn of the tide, on three.",
             "Last checked: today."
           ]
+        },
+        {
+          "type": "saved"
         }
       ],
-      "par": 53,
+      "par": 56,
       "solution": [
         "f",
         "o",
@@ -109,7 +112,10 @@
         "r",
         "e",
         "e",
-        "<Esc>"
+        "<Esc>",
+        ":",
+        "w",
+        "<CR>"
       ],
       "hints": [
         "Title: `fo` jumps to an o, `;` to the next o. Press `x` on the extra o in Wordwoood.",
@@ -183,7 +189,10 @@
     "r",
     "e",
     "e",
-    "<Esc>"
+    "<Esc>",
+    ":",
+    "w",
+    "<CR>"
   ],
   "hints": [
     "Title: `fo` jumps to an o, `;` to the next o. Press `x` on the extra o in Wordwoood.",

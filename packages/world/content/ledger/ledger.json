@@ -46,9 +46,12 @@
             "Mira ....... paid",
             "door"
           ]
+        },
+        {
+          "type": "saved"
         }
       ],
-      "par": 52,
+      "par": 55,
       "solution": [
         "i",
         "T",
@@ -101,7 +104,10 @@
         "o",
         "o",
         "r",
-        "<Esc>"
+        "<Esc>",
+        ":",
+        "w",
+        "<CR>"
       ],
       "hints": [
         "`i` types before the cursor and `A` at the end of the row: the title needs both. `Esc` stops typing.",
@@ -174,7 +180,10 @@
     "o",
     "o",
     "r",
-    "<Esc>"
+    "<Esc>",
+    ":",
+    "w",
+    "<CR>"
   ],
   "hints": [
     "`i` types before the cursor and `A` at the end of the row: the title needs both. `Esc` stops typing.",

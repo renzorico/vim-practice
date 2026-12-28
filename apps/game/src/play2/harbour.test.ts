@@ -16,12 +16,12 @@ const sim = createWorldSim(createEngine());
 const storyEngine = createStoryEngine();
 const controller = createSession({ sim, storyEngine, content, stages, stage: harbour, legend: harbourLegend });
 const book = harbour.scripts[0]!;
-const PROVIDED = 'j2wct,Ream<Esc>GddggP5jddp$bcwreal<Esc>kb.2jb.}2j2wCthe ferry, today<Esc>yyp2wct,the rope boat<Esc>j02wCTilde, for Ream<Esc>';
-const SHORTER = 'j2wct,Ream<Esc>GddggP5jddp$bcwreal<Esc>kb.2jb.}2j2wCthe ferry, today<Esc>yyp3wct,rope boat<Esc>j02wCTilde, for Ream<Esc>';
-const OLD_TOOLS = 'j2wdt,iReam<Esc>Gddggpkddp4jddp$bDareal<Esc>kbDareal<Esc>2jbDareal<Esc>}2j2wDathe ferry, today<Esc>oExpected: the rope boat, today<Esc>j02wDaTilde, for Ream<Esc>';
+const PROVIDED = 'j2wct,Ream<Esc>GddggP5jddp$bcwreal<Esc>kb.2jb.}2j2wCthe ferry, today<Esc>yyp2wct,the rope boat<Esc>j02wCTilde, for Ream<Esc>:w<CR>';
+const SHORTER = 'j2wct,Ream<Esc>GddggP5jddp$bcwreal<Esc>kb.2jb.}2j2wCthe ferry, today<Esc>yyp3wct,rope boat<Esc>j02wCTilde, for Ream<Esc>:w<CR>';
+const OLD_TOOLS = 'j2wdt,iReam<Esc>Gddggpkddp4jddp$bDareal<Esc>kbDareal<Esc>2jbDareal<Esc>}2j2wDathe ferry, today<Esc>oExpected: the rope boat, today<Esc>j02wDaTilde, for Ream<Esc>:w<CR>';
 // Fix the signature and ships first, then keeper, order and crates.
 const REORDERED = '11G02wCTilde, for Ream<Esc>k02wCthe ferry, today<Esc>yyp2wct,the rope boat<Esc>gg0' +
-  'j2wct,Ream<Esc>GddggP5jddp$bcwreal<Esc>kb.2jb.';
+  'j2wct,Ream<Esc>GddggP5jddp$bcwreal<Esc>kb.2jb.:w<CR>';
 function dismiss(session: Session): Session {
   let next = session;
   for (let count = 0; (next.queue.length || next.clearCard); count += 1) {
@@ -64,7 +64,7 @@ it.each([PROVIDED, SHORTER, REORDERED, OLD_TOOLS])('accepts the exact target thr
     buffer = result.state;
   }
   expect(buffer.lines).toEqual(book.goals.find(goal => goal.type === 'transform')?.targetLines);
-  expect(checkGoals(book.goals, buffer)).toEqual([true]);
+  expect(checkGoals(book.goals, buffer)).toEqual([true, true]);
   const clear = keys(start(), route);
   expect(clear.world.status).toBe('cleared');
   expect(clear.world.turn).toBe(0);

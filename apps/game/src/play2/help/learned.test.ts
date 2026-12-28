@@ -15,6 +15,8 @@ it('retains old lessons in later stages and gates save and restore by teaching',
   const flags = { 'quarry.knows-x': true, 'lowlands.knows-w': true, 'ledger.knows-o': true, 'ledger.intro-seen': true };
   const learned = learnedReference({ ...story, flags }, 'mouth').entries.map(entry => entry.key);
   expect(learned).toEqual(expect.arrayContaining(['w', 'x', 'o', 'i', ':e!', ':q', '/']));
-  expect(learned).not.toContain(':w');
+  // Every page asks for `:w`, so a save from before the Lamp Log learns it at its first page.
+  expect(learned).toContain(':w');
+  expect(learnedReference({ ...story, flags: { 'lowlands.knows-w': true } }, 'lighthouse').entries.map(entry => entry.key)).not.toContain(':w');
   expect(learnedReference({ ...story, flags: { 'last.recover': true } }, 'last-page').entries.map(entry => entry.key)).toContain(':w');
 });
