@@ -1,15 +1,16 @@
-import { treeArt, treeMask, treeVariant } from './forest.js';
-import { findBuildings, intactBuildings, smokeArt, type Building } from './buildings.js';
+import { findBuildings, intactBuildings, type Building } from './buildings.js';
 import Phaser from 'phaser';
 import type { Position } from '@escape/engine';
 import type { FieldFrame } from '../FieldScene.js';
+import { bakeFine } from '../fine/bake.js';
+import { fineSurrounding, fineTop } from '../fine/stages.js';
+import { puff } from '../fine/marks.js';
 import { stageZoom } from '../camera.js';
-import { darknessAlpha, FIND_LIGHT, ROCK_LIGHT, falloffPattern, FALLOFF_LEVELS } from '../darkness.js';
+import { darknessAlpha, drawnAlpha, FIND_LIGHT, ROCK_LIGHT, entitySprite, falloffPattern, FALLOFF_LEVELS, litSprite } from '../darkness.js';
 import { tileAt } from './edges.js';
-import { overhangArt } from '../sprites/tall.js';
 import type { PixelRect } from './art.js';
-import { GLOW_SPRITES, glowStrength, mapContains, roomExtent, meadowFades, overhangVisible, surroundingArt, surroundingFor, surroundingVariant, forestDistance } from './atmosphere.js';
-import { WORLD_PALETTES } from '../palette.js';
+import { GLOW_SPRITES, glowStrength, mapContains, roomExtent } from './atmosphere.js';
+import { EARTH } from '../fine/ground.js';
 import { positionHash } from './life.js';
 
 /** How much of a crown is left over someone standing behind it. */
@@ -21,7 +22,6 @@ export const GLOW_ALPHA = 0.45;
 /** All images and generated art are retained; idle ticks only update glow opacity. */
 export class AtmosphereLayer {
   private exterior: Slot[] = [];
-  private edges: Slot[] = [];
   private glows: Slot[] = [];
   private darkness: Slot[] = [];
   private tops: Slot[] = [];
@@ -50,14 +50,12 @@ export class AtmosphereLayer {
   private cursor?: Position;
   private fadedAt?: Position;
   private extent: readonly string[] = [];
-  private meadow: readonly number[] = [];
-  private foamFrames = new Map<string, readonly [string, string]>();
   private readonly at = { line: 0, col: 0 };
   private readonly exteriorAt = { line: 0, col: 0 };
   private readonly above = { line: 0, col: 0 };
   private readonly pattern = { level: 0, horizontal: 1, vertical: 1 };
 
-  constructor(private readonly scene: Phaser.Scene, private readonly actors: Phaser.GameObjects.Container) {}
+  constructor(private readonly scene: Phaser.Scene & { screen(): { readonly width: number; readonly height: number } }, private readonly actors: Phaser.GameObjects.Container) {}
 
   private texture(key: string, pixels: () => readonly PixelRect[], width = 16, height = 16): string {
     if (!this.scene.textures.exists(key)) {
@@ -83,41 +81,33 @@ export class AtmosphereLayer {
 
   sync(frame: FieldFrame, x: number, y: number): void {
     const { scene } = this;
-    const zoom = stageZoom(frame.stage, scene.scale);
-    const width = scene.scale.width / zoom; const height = scene.scale.height / zoom;
+    const view = scene.screen();
+    const zoom = stageZoom(frame.stage, view);
+    const width = view.width / zoom; const height = view.height / zoom;
     const left = Math.floor((x - width / 2) / 16); const right = Math.ceil((x + width / 2) / 16);
     const top = Math.floor((y - height / 2) / 16); const bottom = Math.ceil((y + height / 2) / 16);
     const changed = this.rows !== frame.state.engine.lines || this.stage !== frame.stage;
     const darknessChanged = this.sight !== frame.darkness;
-    if (this.stage !== frame.stage) this.meadow = frame.stage.world === 'lowlands' ? meadowFades(frame.stage.map) : [];
     if (changed) this.extent = roomExtent(frame.stage.id, frame.stage.map, frame.state.engine.lines, frame.legend.emptyRow !== undefined);
     if (changed || darknessChanged || this.viewLeft !== left || this.viewRight !== right || this.viewTop !== top || this.viewBottom !== bottom
       || this.viewWidth !== width || this.viewHeight !== height) {
-      const kind = surroundingFor(frame.stage.world, frame.stage.id);
       let exterior = 0;
       if (!frame.darkness) for (let line = top; line < bottom; line++) for (let col = left; col < right; col++) {
         if (mapContains(this.extent, line, col)) continue;
         const at = this.exteriorAt; at.line = line; at.col = col;
         const index = exterior++;
-        const variant = surroundingVariant(kind, at.line, at.col);
-        const fade = kind === 'forest' ? forestDistance(this.extent, at.line, at.col) : kind === 'meadow' ? this.meadow[Math.max(0, Math.min(this.meadow.length - 1, at.col))] ?? 0 : 0;
-        const texture = this.texture(`atmosphere:${frame.stage.world}:${kind}:${variant}:${fade}`, () => surroundingArt(kind, frame.stage.world, variant, 0, fade));
-        this.place(this.exterior, index, at, texture, -3).setAlpha(1);
+        const fine = fineSurrounding(frame.stage.world, frame.stage.id, frame.stage.map, line, col);
+        const still = bakeFine(scene, `fine:${fine.key}`, fine.art, 16, 16);
+        const moved = fine.animated ? fineSurrounding(frame.stage.world, frame.stage.id, frame.stage.map, line, col, 1) : undefined;
+        const frames = moved ? [still, bakeFine(scene, `fine:${moved.key}`, moved.art, 16, 16)] as const : undefined;
+        this.place(this.exterior, index, at, frames?.[this.foamPhase === 0 ? 0 : 1] ?? still, -3).setAlpha(1);
         const slot = this.exterior[index];
-        if (slot) {
-          let frames = this.foamFrames.get(texture);
-          if (!frames && kind === 'sea' && variant === 0) {
-            frames = [texture, this.texture(`${texture}:foam`, () => surroundingArt(kind, frame.stage.world, variant, 1))];
-            this.foamFrames.set(texture, frames);
-          }
-          slot.frames = frames;
-          if (slot.frames) slot.image.setTexture(slot.frames[this.foamPhase === 0 ? 0 : 1]);
-        }
+        if (slot) slot.frames = frames;
       }
       this.trim(this.exterior, exterior);
       this.viewLeft = left; this.viewRight = right; this.viewTop = top; this.viewBottom = bottom;
       this.viewWidth = width; this.viewHeight = height;
-      this.syncVignette(frame, zoom);
+      this.syncVignette(frame);
     }
     const lightingChanged = changed || this.entities !== frame.state.entities || this.flags !== frame.state.flags || this.source !== frame.showSource
       || this.sight !== frame.darkness || Boolean(frame.darkness && (this.cursor?.line !== frame.state.engine.cursor.line || this.cursor?.col !== frame.state.engine.cursor.col));
@@ -140,7 +130,7 @@ export class AtmosphereLayer {
     }
   }
 
-  private syncVignette(frame: FieldFrame, zoom: number): void {
+  private syncVignette(frame: FieldFrame): void {
     const world = frame.stage.world;
     if (world === 'last-page') { this.vignette?.setVisible(false); return; }
     this.vignette?.setVisible(true);
@@ -155,20 +145,17 @@ export class AtmosphereLayer {
     }, 64, 64);
     this.vignette ??= this.scene.add.image(0, 0, key).setScrollFactor(0).setDepth(2.6);
     this.vignette.setTexture(key).setPosition(this.scene.scale.width / 2, this.scene.scale.height / 2)
-      .setDisplaySize(this.scene.scale.width / zoom, this.scene.scale.height / zoom);
+      .setDisplaySize(this.viewWidth, this.viewHeight);
   }
 
-  private placeTop(frame: FieldFrame, sprite: string, at: Position, index: number): void {
+  /** Draws the part of a tall tile over the row behind it, if it has one. Gives back the next free place. */
+  private placeTop(frame: FieldFrame, sprite: string, at: Position, index: number): number {
     const { line, col } = at;
-    const tree = sprite === 'tree';
-    const mask = tree ? treeMask(frame.state.engine.lines, line, col, frame.legend, surroundingFor(frame.stage.world, frame.stage.id) === 'forest') : 0;
-    const variant = treeVariant(line, col);
-    const texture = tree ? this.texture(`overhang:tree:${frame.stage.world}:${mask}:${variant}`,
-      () => treeArt(frame.stage.world, mask, variant, true), 16, 8)
-      : this.texture(`overhang:${sprite}`, () => overhangArt(sprite), 16, 8);
-    this.above.line = line - 1; this.above.col = col;
-    const alpha = Math.min(darknessAlpha(at, frame.state.engine.cursor, frame.darkness),
-      darknessAlpha(this.above, frame.state.engine.cursor, frame.darkness));
+    const top = fineTop(frame.stage.id, frame.state.engine.lines, line, col, frame.legend, sprite);
+    if (!top) return index;
+    const texture = bakeFine(this.scene, `fine:${top.key}`, top.art, 16, 8);
+    // A cave out of sight still shows what stands in it, so its top shows with it.
+    const alpha = drawnAlpha(at, frame.state.engine.cursor, frame.darkness);
     const newSlot = !this.tops[index];
     const image = this.place(this.tops, index, at, texture, line * 16 + 7)
       .setPosition(col * 16 + 8, line * 16 - 4).setAlpha(alpha)
@@ -176,11 +163,12 @@ export class AtmosphereLayer {
     const slot = this.tops[index];
     if (slot) slot.coveredAlpha = alpha;
     if (newSlot) this.actors.add(image);
+    return index + 1;
   }
 
   private syncMap(frame: FieldFrame): void {
     const rows = frame.state.engine.lines;
-    let edges = 0; let tops = 0; let darkness = 0; let glows = 0; let paper = 0;
+    let tops = 0; let darkness = 0; let glows = 0; let paper = 0;
     const liveWidth = Math.max(frame.legend.emptyRow ? 1 : 0, ...rows.map(row => row.length));
     // Gather sources during the map's only pass; emit each bounded halo at its source.
     for (let line = 0; line < this.extent.length; line++) for (let col = 0; col < (this.extent[line]?.length ?? 0); col++) {
@@ -188,38 +176,16 @@ export class AtmosphereLayer {
       const tile = tileAt(rows, at, frame.legend);
       if (col === (line >= rows.length ? 0 : liveWidth)
         && col < (frame.stage.map[line]?.length ?? 0)) {
-        const texture = this.texture(`atmosphere:paper:${frame.stage.world}`, () => [
-          { x: 0, y: 0, width: 16, height: 16, color: WORLD_PALETTES[frame.stage.world].paper, alpha: 1 },
+        const texture = this.texture('atmosphere:paper', () => [
+          { x: 0, y: 0, width: 16, height: 16, color: EARTH.paper, alpha: 1 },
         ]);
         const columns = (frame.stage.map[line]?.length ?? 0) - col;
         this.place(this.paper, paper++, at, texture, -2)
           .setDisplaySize(columns * 16, 16).setPosition(col * 16 + columns * 8, line * 16 + 8);
       }
-      let sprite = tile?.sprite ?? '';
-      if (sprite === 'lamp' && frame.state.flags['lighthouse.lit']) sprite = 'lamp-lit';
-      if (sprite === 'crystal-dark' && frame.darkness?.lights.some(light => light.line === line && light.col === col)) sprite = 'crystal-lit';
+      const sprite = litSprite(tile?.sprite ?? '', frame.stage, frame.state.flags, line, col);
       if (GLOW_SPRITES.has(sprite) && (sprite !== 'lamp' || frame.stage.id !== 'lighthouse')) glows = this.placeGlow(frame, line, col, glows);
-      let mask = 0;
-      if (!frame.darkness) {
-        if (!mapContains(this.extent, line - 1, col)) mask |= 1;
-        if (!mapContains(this.extent, line, col + 1)) mask |= 2;
-        if (!mapContains(this.extent, line + 1, col)) mask |= 4;
-        if (!mapContains(this.extent, line, col - 1)) mask |= 8;
-      }
-      // Trees draw their own outline; a straight line through their crowns would cut them.
-      if (mask && frame.stage.world !== 'last-page' && sprite !== 'tree') {
-        const texture = this.texture(`atmosphere:outline:${mask}`, () => {
-          const pixels: PixelRect[] = [];
-          if (mask & 1) pixels.push({ x: 0, y: 0, width: 16, height: 2, color: 0x11151e, alpha: 1 });
-          if (mask & 2) pixels.push({ x: 14, y: 0, width: 2, height: 16, color: 0x11151e, alpha: 1 });
-          if (mask & 4) pixels.push({ x: 0, y: 14, width: 16, height: 2, color: 0x11151e, alpha: 1 });
-          if (mask & 8) pixels.push({ x: 0, y: 0, width: 2, height: 16, color: 0x11151e, alpha: 1 });
-          return pixels;
-        });
-        this.place(this.edges, edges++, at, texture, 0.6).setAlpha(1);
-      }
-      this.above.line = line - 1; this.above.col = col;
-      if (overhangVisible(sprite, tileAt(rows, this.above, frame.legend)?.sprite, frame.showSource)) this.placeTop(frame, sprite, at, tops++);
+      if (!frame.showSource) tops = this.placeTop(frame, sprite, at, tops);
       if (frame.darkness) {
         falloffPattern(line, col, frame.state.engine.cursor, frame.darkness, this.pattern);
         const { level, horizontal, vertical } = this.pattern;
@@ -237,18 +203,16 @@ export class AtmosphereLayer {
       }
     }
     for (const entity of frame.state.entities) {
-      const sprite = entity.def.sprite === 'lamp-lit' && (frame.stage.id === 'glades' || frame.stage.id === 'gates') ? 'glade-lamp-lit' : entity.def.sprite;
-      if (GLOW_SPRITES.has(sprite)) glows = this.placeGlow(frame, entity.at.line, entity.at.col, glows);
-      if (overhangVisible(sprite, undefined, frame.showSource)) this.placeTop(frame, sprite, entity.at, tops++);
+      if (GLOW_SPRITES.has(entitySprite(frame.stage.id, entity.def.sprite))) glows = this.placeGlow(frame, entity.at.line, entity.at.col, glows);
     }
-    this.trim(this.paper, paper); this.trim(this.edges, edges); this.trim(this.tops, tops); this.trim(this.glows, glows); this.trim(this.darkness, darkness);
+    this.trim(this.paper, paper); this.trim(this.tops, tops); this.trim(this.glows, glows); this.trim(this.darkness, darkness);
     let smoke = 0;
     if (!frame.showSource && !frame.darkness) {
       if (this.builtRows !== rows || this.stage !== frame.stage) this.buildings = intactBuildings(findBuildings(frame.stage.map, frame.legend), frame.stage.map, rows);
       this.builtRows = rows;
       const buildings = this.buildings;
       if (buildings.length) {
-        const texture = this.texture('village:smoke', smokeArt);
+        const texture = bakeFine(this.scene, 'village:smoke', puff, 16, 16);
         for (const building of buildings) for (let puff = 0; puff < 3; puff++) {
           const at = { line: building.line, col: building.col + (building.roof % 2 ? building.width - 1 : 0) };
           this.place(this.smoke, smoke++, at, texture, 1.5).setVisible(!this.reducedMotion);
@@ -281,7 +245,7 @@ export class AtmosphereLayer {
 
   setHiddenRows(rows: ReadonlySet<number>): void {
     this.hiddenRows = rows;
-    this.hideRows(this.paper); this.hideRows(this.edges); this.hideRows(this.glows);
+    this.hideRows(this.paper); this.hideRows(this.glows);
     for (const slot of this.smoke) slot.image.setVisible(slot.active && !this.reducedMotion && !rows.has(slot.at.line));
     for (const slot of this.tops) slot.image.setVisible(slot.active && (slot.coveredAlpha ?? 0) > 0
       && !rows.has(slot.at.line) && !rows.has(slot.at.line - 1));

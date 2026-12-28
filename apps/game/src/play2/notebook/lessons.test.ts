@@ -5,7 +5,8 @@ import { HELP_KEYS } from '../help/keys.js';
 import { AUTHORED_LESSONS, lessonFor, notebookLessons } from './lessons.js';
 import { exampleFrames, openPage, pressKey } from './pageModel.js';
 import { stripLayout } from './TileStrip.js';
-import { SPRITES } from '../../scene/sprites/index.js';
+import { tileGrid } from '../../scene/tiles.js';
+import { fineTile } from '../../scene/fine/stages.js';
 
 for (const authored of AUTHORED_LESSONS) it(`practises ${authored.keycaps.join(' ')} on its own stage's tiles`, () => {
   const entry = HELP_KEYS.find(item => item.key === authored.key)!;
@@ -17,7 +18,7 @@ for (const authored of AUTHORED_LESSONS) it(`practises ${authored.keycaps.join('
   else for (const row of authored.rows) for (const char of row) {
     const tile = legend.tiles.find(tile => tile.char === char);
     expect(tile, `unknown ${JSON.stringify(char)} in ${lesson.stageId}`).toBeDefined();
-    expect(SPRITES[tile!.sprite]).toBeDefined();
+    expect(fineTile(lesson.stageId, [char], 0, 0, legend, 0, tileGrid([char], legend)[0]?.[0])?.key).not.toMatch(/^unknown:/);
   }
   let page = openPage(lesson, true);
   const commands = [];

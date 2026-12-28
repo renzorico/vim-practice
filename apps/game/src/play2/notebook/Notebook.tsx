@@ -1,7 +1,8 @@
+import { KeyFace } from '../../ui/KeyFace.js';
 import { useEffect, useRef, useState } from 'react';
 import type { HelpKey } from '../help/keys.js';
 import { routeHelpCommand } from '../help/command.js';
-import { Portrait } from '../../scene/sprites/Portrait.js';
+import { Portrait } from '../../scene/Portrait.js';
 import { useDialogueSound } from '../../audio/hooks.js';
 import { exampleFrames, belongsToDemo, expectedKey, openPage, pressKey, skipWatching, watchStep } from './pageModel.js';
 import { newDeadKeyMemory, readKey, resolveDeadKey } from '../../input/keyReader.js';
@@ -108,16 +109,16 @@ export function NotebookPage({ entry: helpEntry, index, total, suspended = false
       <header className="notebook__header"><h2 id="notebook-title">From the Scribe's notebook</h2><Portrait sprite="scribe" /></header>
       <div className="notebook__lesson"><LessonKeycaps lesson={entry} typed={typed} /><div><p className="notebook__does">{entry.description}</p><p className="notebook__task">{entry.instruction}</p></div></div>
       <TileStrip state={shown} lesson={entry} typed={typed} />
-      <div className="notebook__typed" aria-label="Example keys">{entry.example.keys.map((key, at) => <kbd key={at} data-typed={at < typed}>{keyLabel(key)}</kbd>)}</div>
+      <div className="notebook__typed" aria-label="Example keys">{entry.example.keys.map((key, at) => <KeyFace key={at} name={key} data-typed={at < typed} />)}</div>
       <p className="notebook__prompt" aria-live="polite"><span key={page.misses} className={page.expected ? 'notebook__prompt--miss' : undefined}>
         {page.phase === 'watch' ? 'Watch first, then try it.' : page.phase === 'done' ? <><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2 8 4 4 8-9" /></svg> That's it.</>
-          : <>{page.expected ? 'Try again: press ' : 'Your turn: press '}<kbd>{keyLabel(expectedKey(page) ?? '')}</kbd>.</>}
+          : <>{page.expected ? 'Try again: press ' : 'Your turn: press '}<KeyFace name={expectedKey(page) ?? ''} />.</>}
       </span></p>
       <footer className="notebook__footer">
         {total > 1 && <span className="notebook__dots" aria-label={`Page ${index + 1} of ${total}`}>{Array.from({ length: total }, (_, dot) => <i key={dot} data-current={dot === index} />)}</span>}
-        {page.phase === 'watch' && <button type="button" onClick={() => setPage(skipWatching)}><kbd>Enter</kbd>: try it now</button>}
-        {page.phase === 'done' && <button data-complete type="button" onClick={() => guarded(onNext)}><kbd>Enter</kbd>: on you go</button>}
-        {(index + 1 < total || page.phase !== 'done') && <button type="button" onClick={() => guarded(onSkip)}>{!belongsToDemo(page, '<Esc>') && <><kbd>Esc</kbd>: </>}{index + 1 < total ? 'skip the rest' : 'skip'}</button>}
+        {page.phase === 'watch' && <button type="button" onClick={() => setPage(skipWatching)}><kbd>Enter</kbd> try it now</button>}
+        {page.phase === 'done' && <button data-complete type="button" onClick={() => guarded(onNext)}><kbd>Enter</kbd> on you go</button>}
+        {(index + 1 < total || page.phase !== 'done') && <button type="button" onClick={() => guarded(onSkip)}>{!belongsToDemo(page, '<Esc>') && <><kbd>Esc</kbd> </>}{index + 1 < total ? 'skip the rest' : 'skip'}</button>}
       </footer>
     </section>
   </div>;
@@ -126,7 +127,7 @@ export function NotebookPage({ entry: helpEntry, index, total, suspended = false
 function LessonKeycaps({ lesson, typed }: { readonly lesson: Lesson; readonly typed: number }) {
   const used = lesson.example.keys.slice(0, typed).join('');
   return <div className="notebook__keycaps" data-grouped={lesson.keycaps.length > 1}>
-    {lesson.keycaps.map(key => <kbd className="notebook__key" key={key} data-long={keyLabel(key).length > 2}
-      data-used={used.includes(key)}>{keyLabel(key)}</kbd>)}
+    {lesson.keycaps.map(key => <KeyFace className="notebook__key" key={key} name={key} data-long={keyLabel(key).length > 2}
+      data-used={used.includes(key)} />)}
   </div>;
 }

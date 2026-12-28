@@ -26,6 +26,11 @@ export function litSprite(sprite: string, stage: Stage, flags: Readonly<Record<s
   return sprite === 'crystal-dark' ? 'crystal-lit' : `${sprite}-lit`;
 }
 
+/** Some stages show an entity in the look of the place: the wood's lamps hang from a branch. */
+export function entitySprite(stage: string, sprite: string): string {
+  return (stage === 'glades' || stage === 'gates') && sprite === 'lamp-lit' ? 'glade-lamp-lit' : sprite;
+}
+
 /** The darkness to draw for a stage and the current flags, or undefined for a lit stage. */
 export function darknessFor(stage: Stage, flags: Readonly<Record<string, boolean>>): Darkness | undefined {
   const radius = DARK_STAGES[stage.id];

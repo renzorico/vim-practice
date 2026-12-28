@@ -13,21 +13,17 @@ it('disables both entrance and mistake animation with reduced motion', () => {
   expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\).*animation: none/s);
 });
 
-it('uses readable ink on paper and gold, including lit keys and letter tiles', async () => {
-  const { contrastRatio, WORLD_PALETTES } = await import('../../scene/palette.js');
-  const ink = Number.parseInt(css.match(/--notebook-ink: #([0-9a-f]+)/)![1]!, 16);
-  const paper = Number.parseInt(css.match(/--notebook-paper: #([0-9a-f]+)/)![1]!, 16);
-  const gold = Number.parseInt(css.match(/--notebook-gold: #([0-9a-f]+)/)![1]!, 16);
-  expect(contrastRatio(ink, paper)).toBeGreaterThanOrEqual(4.5);
-  expect(contrastRatio(ink, gold)).toBeGreaterThanOrEqual(4.5);
-  // Faint rules composite the rule pigment at 8% onto the paper.
-  const ruled = [16, 8, 0].reduce((color, shift) => color | Math.round(
-    ((0x51432f >> shift) & 255) * (20 / 255) + ((paper >> shift) & 255) * (235 / 255)) << shift, 0);
-  expect(contrastRatio(ink, ruled)).toBeGreaterThanOrEqual(4.5);
-  for (const palette of Object.values(WORLD_PALETTES)) expect(contrastRatio(palette.ink, palette.paper)).toBeGreaterThanOrEqual(4.5);
+it('uses readable letters on the night, on moss and on stone', async () => {
+  const { contrastRatio, PAGE } = await import('../../scene/palette.js');
+  const tokens = readFileSync(new URL('../../ui/tokens.css', import.meta.url), 'utf8');
+  const token = (name: string): number => Number.parseInt(tokens.match(new RegExp(`--${name}: #([0-9a-f]{6});`))![1]!, 16);
+  for (const ground of ['night', 'night-deep']) {
+    expect(contrastRatio(token('night-text'), token(ground))).toBeGreaterThanOrEqual(7);
+    for (const quiet of ['night-soft', 'moss-light']) expect(contrastRatio(token(quiet), token(ground))).toBeGreaterThanOrEqual(4.5);
+  }
+  for (const ground of ['moss', 'moss-light', 'meadow']) expect(contrastRatio(token('meadow-ink'), token(ground))).toBeGreaterThanOrEqual(4.5);
+  expect(contrastRatio(token('key-ink'), token('key-face'))).toBeGreaterThanOrEqual(7);
+  expect(contrastRatio(PAGE.ink, PAGE.paper)).toBeGreaterThanOrEqual(4.5);
   expect(css).not.toContain('opacity:');
-  expect(css).toContain('border: 2px solid var(--notebook-ink)');
-  expect(css).toContain('border-bottom-width: 4px');
-  expect(css).toContain('23px 24px');
   expect(css).toContain('width: 48px; height: 48px');
 });

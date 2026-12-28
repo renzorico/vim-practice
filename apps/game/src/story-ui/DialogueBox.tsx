@@ -1,8 +1,8 @@
 import { KeyText, keyParts, keyTextLength } from '../play2/KeyText.js';
 import { useDialogueSound } from '../audio/hooks.js';
 import { useEffect, useState } from 'react';
-import { Portrait } from '../scene/sprites/Portrait.js';
-import { portraitId } from '../scene/sprites/portraits/speakers.js';
+import { Portrait } from '../scene/Portrait.js';
+import { portraitId } from '../scene/speakers.js';
 import type { Line } from '@escape/story';
 import { isWaitingPress, speakerName } from './advance';
 import { moodFor } from './mood.js';
@@ -94,15 +94,18 @@ function DialogueLine({ line, mood, onAdvance }: {
   if (line === undefined) return null;
   const name = speakerName(line);
   const speaker = line.speaker === 'npc' ? line.name ?? '' : line.speaker;
+  const instruction = keyParts(line.text).some(part => part.keycap);
   return (
-    <div className={`dialogue dialogue--${line.speaker}${keyParts(line.text).some(part => part.keycap) ? ' dialogue--instruction' : ''}`} data-narration={!name} role="dialog" aria-label={name || 'Message'}>
+    <div className={`dialogue dialogue--${line.speaker}${instruction ? ' dialogue--instruction' : ''}`} data-narration={!name} role="dialog" aria-label={name || 'Message'}>
       {name && <Portrait sprite={speaker} mood={mood} />}
-      {name !== '' && <div className="dialogue__name" data-speaker={portraitId(speaker)}>{name}</div>}
-      {keyParts(line.text).some(part => part.keycap) && <div className="dialogue__try">Try this</div>}
+      {(name !== '' || instruction) && <div className="dialogue__tabs">
+        {name !== '' && <div className="dialogue__name" data-speaker={portraitId(speaker)}>{name}</div>}
+        {instruction && <div className="dialogue__try">Try this</div>}
+      </div>}
       <p className="dialogue__text"><RevealedText text={line.text} speaker={speaker} /></p>
       <button type="button" className="dialogue__hint" aria-label="Enter to go on" onClick={onAdvance}>
-        {nudges === 0 ? <span className="dialogue__triangle" aria-hidden="true">▾</span> : 'First press'}
-        {' '}<kbd key={nudges} className={`keycap${nudges > 0 ? ' dialogue__nudge' : ''}`}>Enter</kbd>
+        {nudges > 0 && <span className="dialogue__first">First press</span>}
+        {' '}<kbd key={nudges} className={nudges > 0 ? 'dialogue__nudge' : undefined}>Enter</kbd>
       </button>
     </div>
   );

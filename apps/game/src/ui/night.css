@@ -1,0 +1,51 @@
+/* The look of everything the game says and every menu: the night of the blank field, stone keys, moss for the choice,
+   and the meadow under the one thing explained. Both grounds and
+   their colours are those of one world (worldLook.ts); tokens.css holds Lowlands, where the look began. */
+:root {
+  --art-size: 512px;
+  --night-ground: var(--art-night, none) 0 0 / var(--art-size), var(--night);
+}
+
+.play-screen { --tab-gold: var(--moss); }
+
+/* Boxes over the field: inside them the paper names stand for night colours. */
+.dialogue, .objective-hud__strip, .objective-hud__stats, .register-row, .heart-note, .hint-slip, .action-toast, .play-panel, .play-title__menu, .world-banner__card, .story-scene__caption, .story-scene__chapter, .notebook, .script-panel {
+  color: var(--night-text); image-rendering: pixelated;
+  --paper: var(--night); --paper-secondary: var(--night-deep); --paper-edge: var(--night-line);
+  --ink: var(--night-text); --ink-muted: var(--night-soft); --green-ink: var(--moss-light); --red-ink: var(--blossom); --tab-gold: var(--moss);
+  --paper-frame: 0 -3px 0 var(--key-side), 0 3px 0 var(--key-side), -3px 0 0 var(--key-side), 3px 0 0 var(--key-side),
+    0 -6px 0 var(--key-ink), 0 6px 0 var(--key-ink), -6px 0 0 var(--key-ink), 6px 0 0 var(--key-ink),
+    -3px -3px 0 var(--key-ink), 3px -3px 0 var(--key-ink), -3px 3px 0 var(--key-ink), 3px 3px 0 var(--key-ink);
+}
+.play-panel.play-card:not(.play-card--death), .notebook { background: var(--night-ground); }
+
+/* A menu that takes the screen. It never scrolls: every size is in em, and the em follows the window, so what fits once
+   fits on any screen. The least size lets browser zoom enlarge the text; only then can the page scroll. */
+.night-menu {
+  position: fixed; inset: 0; z-index: 50; box-sizing: border-box; display: flex; flex-direction: column; gap: 1em; overflow-y: auto;
+  padding: 1.4em 2.5em; font: max(0.85rem, min(1.25vw, 2.2vh)) var(--font-ui); color: var(--night-text); background: var(--night-ground); image-rendering: pixelated;
+}
+.night-menu:focus { outline: none; }
+.night-menu :is(h1, h2, h3, p, dl, dd, ul, ol) { margin: 0; }
+.night-menu :is(ul, ol) { padding: 0; list-style: none; }
+.night-menu h1 { font-size: 2em; font-weight: 400; }
+.night-menu h2 { font-size: 1.5em; font-weight: 400; }
+.night-menu h3 { font-size: 1em; font-weight: 400; color: var(--night-soft); }
+.night-menu p { line-height: 1.4; }
+.night-menu button { padding: 0.4em 0.9em; font-size: 1em; color: var(--night-text); background: var(--night-deep); border: 0; }
+.night-menu button:hover { background: var(--night-hover); }
+.night-menu button:focus-visible { outline-color: var(--night-text); }
+.night-menu__header { flex: none; display: flex; align-items: center; justify-content: space-between; }
+.night-menu__header p { margin: 0 2.4em 0 auto; color: var(--night-soft); }
+/* The chosen thing, on the meadow, with Tilde at its far end. */
+.night-menu__chosen { flex: none; position: relative; display: grid; align-items: center; box-sizing: border-box; margin-bottom: 14px; color: var(--meadow-ink);
+  background: var(--art-grass, none) 0 0 / var(--art-size), var(--meadow); box-shadow: 0 6px 0 var(--earth), 0 14px 0 var(--night-deep); }
+.night-menu__chosen::after { content: ''; position: absolute; right: 2em; bottom: 0; width: 80px; height: 96px; background: var(--art-tilde, none) 0 0 / 100% 100%; }
+
+/* A large screen: the pictures grow with the words. Boxes over the field are already enlarged by a third there. */
+@media (min-width: 1600px) and (min-height: 820px) {
+  :root { --art-size: 768px; }
+  .night-menu__chosen::after { width: 120px; height: 144px; }
+}
+/* In a narrow window the words need the whole meadow. */
+@media (max-width: 1099px) { .night-menu__chosen::after { display: none; } }

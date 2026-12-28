@@ -27,8 +27,9 @@ Edits retain their choreography on a shared 180 ms clock. Actor idle phases are
 stable by id on a 600 ms cycle; water and animated tiles share a 900 ms clock.
 Reduced motion removes spatial effects and snaps to authoritative state immediately.
 
-The canvas uses 16 px generated textures and an integer camera zoom of 3.
-Unknown sprite keys use the fallback palette color while retaining distinct keys.
+The world is measured in tiles of 16; its art is drawn with 32 by 32 fine pixels per
+tile and 40 by 48 per figure (`fine/grid.ts`). A stage without a drawing of its own for a
+sprite borrows the Lowlands one, then the unknown tile (`fine/stages.ts`).
 
 Integration decisions:
 - The contract has no buffer filename. Source view uses `.folio.txt.swp` from

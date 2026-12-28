@@ -1,8 +1,11 @@
+import { KeyFace } from '../ui/KeyFace.js';
+import { MenuHeader } from '../ui/MenuHeader.js';
+import { isGroupKey, stepInGroups } from '../ui/groupNav.js';
 import { useEffect, useRef, useState } from 'react';
 import { DRILL_SKILLS, effectiveBox, type DrillSkill, type SkillId } from '@escape/curriculum';
 import type { Progress } from '../play2/progress.js';
 import { content } from '../play2/content.js';
-import { BoxDots, keyLabel } from './DrillScreen.js';
+import { BoxDots } from './DrillScreen.js';
 import { focusedButton } from './focusedButton.js';
 import type { DrillProgress } from './store.js';
 import './drills.css';
@@ -46,6 +49,16 @@ export function skillStatus(skill: DrillSkill, progress: DrillProgress, now: str
   return box >= MAX_BOX ? 'kept' : '';
 }
 
+/** The same, in a sentence, for the chosen skill. */
+function statusText(skill: DrillSkill, progress: DrillProgress, now: string): string {
+  switch (skillStatus(skill, progress, now)) {
+    case 'new': return 'You have not practised this yet.';
+    case 'fading': return 'It is fading. Practise it again to keep it.';
+    case 'kept': return 'You know this one by heart.';
+    default: return 'Pass it again to fill the next square.';
+  }
+}
+
 interface WorldGroup { readonly id: string; readonly name: string; readonly skills: readonly DrillSkill[] }
 
 function groupByWorld(skills: readonly DrillSkill[]): readonly WorldGroup[] {
@@ -62,56 +75,55 @@ interface CopybookProps {
   readonly onBack: () => void;
 }
 
+/** Every skill the player has met, on one screen: the chosen one on the meadow, the rest under their worlds. */
 export function Copybook({ skills, progress, now, onPlay, onBack }: CopybookProps) {
   const next = nextSkill(skills, progress, now);
-  const [selected, setSelected] = useState(() => Math.max(0, next === undefined ? 0 : skills.indexOf(next)));
+  const [chosen, setChosen] = useState<SkillId | null>(next?.id ?? null);
+  const current = skills.find(skill => skill.id === chosen) ?? skills[0];
+  // The chosen key is the focused one, so Enter, the mouse and a screen reader all mean the same key.
   const active = useRef<HTMLButtonElement>(null);
-  useEffect(() => { active.current?.scrollIntoView({ block: 'nearest' }); }, [selected]);
+  useEffect(() => { active.current?.focus(); }, [current]);
   useEffect(() => {
     const listen = (event: KeyboardEvent): void => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === 'Escape' || event.key === 'q') { event.preventDefault(); onBack(); }
-      else if (event.key === 'j') { event.preventDefault(); setSelected(value => Math.min(skills.length - 1, value + 1)); }
-      else if (event.key === 'k') { event.preventDefault(); setSelected(value => Math.max(0, value - 1)); }
-      // A focused button answers Enter itself; the shortcut is only for the j/k choice.
-      else if (event.key === 'Enter' && !event.repeat && !focusedButton(event)) {
-        const skill = skills[selected];
-        if (skill) { event.preventDefault(); onPlay(skill.id); }
+      else if (isGroupKey(event.key)) {
+        event.preventDefault();
+        setChosen(stepInGroups(groupByWorld(skills).map(group => group.skills), current ?? null, event.key)?.id ?? null);
+      }
+      // Another focused button answers Enter itself. A held Enter, as from the title menu, opens nothing.
+      else if (event.key === 'Enter' && current && (event.target === active.current || !focusedButton(event))) {
+        event.preventDefault();
+        if (!event.repeat) onPlay(current.id);
       }
     };
     window.addEventListener('keydown', listen);
     return () => window.removeEventListener('keydown', listen);
-  }, [skills, selected, onPlay, onBack]);
+  }, [skills, current, onPlay, onBack]);
 
-  return <main className="copybook-desk" aria-label="Copybook">
-    <article className="copybook-page">
-      <header className="copybook-head">
-        <h1>The Copybook</h1>
-        <p>Practise a key in ten short exercises. Do them the shortest way to fill its dots.</p>
-      </header>
-      {skills.length === 0
-        ? <p className="copybook-empty">The pages are blank. Clear The Margin, and the keys it teaches are written here.</p>
-        : groupByWorld(skills).map(group => <section key={group.id} className="copybook-world" aria-labelledby={`copybook-${group.id}`}>
-          <h2 id={`copybook-${group.id}`}>{group.name}</h2>
-          <ol>{group.skills.map(skill => {
-            const index = skills.indexOf(skill);
-            const isNext = skill === next;
-            return <li key={skill.id}>
-              {isNext && <span className="copybook-next" aria-hidden="true">next</span>}
-              <button ref={index === selected ? active : undefined} aria-current={index === selected ? 'true' : undefined} onClick={() => onPlay(skill.id)}>
-                <span className="copybook-keys">{skill.keys.map(key => <kbd key={key}>{keyLabel(key)}</kbd>)}</span>
-                <span className="copybook-name">{skill.name}</span>
-                <BoxDots box={boxOf(skill, progress, now)} />
-                <span className="copybook-status">{skillStatus(skill, progress, now)}</span>
-                {isNext && <span className="frame-accessible">Practise this next.</span>}
-              </button>
-            </li>;
-          })}</ol>
-        </section>)}
-      <footer className="copybook-foot">
-        <p><kbd>j</kbd> <kbd>k</kbd> choose · <kbd>Enter</kbd> practise · <kbd>Esc</kbd> back</p>
-        <button onClick={onBack}>Back to title</button>
-      </footer>
-    </article>
+  return <main className="night-menu copybook" aria-label="Copybook">
+    <MenuHeader title="The Copybook" choose="a key" enter="practise" onBack={onBack} />
+    {current === undefined
+      ? <p className="copybook__empty">The pages are blank. Clear The Margin, and the keys it teaches are written here.</p>
+      : <>
+        <section className="night-menu__chosen copybook__chosen" aria-label="Chosen key">
+          <span className="copybook-keys">{current.keys.map(key => <KeyFace key={key} name={key} />)}</span>
+          <div>
+            <h2>{current.name}</h2>
+            <p>Ten short exercises. Do them the shortest way to fill a square.</p>
+            <p className="copybook__status"><BoxDots box={boxOf(current, progress, now)} /> {statusText(current, progress, now)}{current === next && ' This is the best one to practise now.'}</p>
+          </div>
+        </section>
+        <div className="copybook__worlds">{groupByWorld(skills).map(group => <section key={group.id} aria-labelledby={`copybook-${group.id}`}>
+          <h3 id={`copybook-${group.id}`}>{group.name}</h3>
+          <ol>{group.skills.map(skill => <li key={skill.id}>
+            <button type="button" ref={skill === current ? active : undefined} aria-current={skill === current ? 'true' : undefined}
+              onClick={() => onPlay(skill.id)} onFocus={() => setChosen(skill.id)} onMouseMove={() => setChosen(skill.id)}>
+              <span className="copybook-keys">{skill.keys.map(key => <KeyFace key={key} name={key} />)}</span>
+              <span className="copybook__name" data-next={skill === next || undefined}>{skill.name}<BoxDots box={boxOf(skill, progress, now)} /></span>
+            </button>
+          </li>)}</ol>
+        </section>)}</div>
+      </>}
   </main>;
 }

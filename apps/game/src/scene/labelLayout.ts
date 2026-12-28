@@ -28,6 +28,9 @@ export const labelScale = (view: { readonly width: number }): number => view.wid
 export const labelWidth = (text: string, scale = 1): number => Math.ceil((text.length * LABEL_ADVANCE + LABEL_PADDING) * scale);
 export const cellBox = (line: number, from: number, to: number, tile: number): Box =>
   ({ x: from * tile, y: line * tile, width: (to - from + 1) * tile, height: tile });
+/** Whoever stands on a cell is half a cell taller than it. */
+export const figureBox = (line: number, col: number, tile: number): Box =>
+  ({ x: col * tile, y: (line - 0.5) * tile, width: tile, height: tile * 1.5 });
 export const overlap = (a: Box, b: Box): number =>
   Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x))
   * Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
@@ -46,7 +49,7 @@ export function obstaclesFor(lines: readonly string[], entities: WorldState['ent
     return cost === 0 ? [] : [{ box: cellBox(line, col, col, tile), cost }];
   }));
   return [...cells,
-    ...entities.map(entity => ({ box: cellBox(entity.at.line, entity.at.col, entity.at.col, tile), cost: COST.person }))];
+    ...entities.map(entity => ({ box: figureBox(entity.at.line, entity.at.col, tile), cost: COST.person }))];
 }
 
 /** Where a label may hang: the field, or the whole view when the field is smaller. */

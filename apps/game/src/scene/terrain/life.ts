@@ -1,15 +1,11 @@
-import type { WorldId, TileDef, Legend } from '@escape/world';
-import { terrainGroup, tileAt } from './edges.js';
+import type { WorldId, Legend } from '@escape/world';
+import { isOpen, tileAt } from './edges.js';
 
 export const PARTICLE_CAP = 24;
 export function positionHash(line: number, col: number): number {
   let hash = Math.imul(line + 1, 73856093) ^ Math.imul(col + 1, 19349663);
   hash = Math.imul(hash ^ hash >>> 16, 0x45d9f3b);
   return (hash ^ hash >>> 16) >>> 0;
-}
-export function groundVariant(line: number, col: number): number { return positionHash(line, col) % 4; }
-export function decorationAt(tile: TileDef | undefined, line: number, col: number): boolean {
-  return tile?.walkable === true && terrainGroup(tile) === 'ground' && positionHash(line, col) % 100 < 5;
 }
 export function particleCount(reducedMotion: boolean, dark: boolean, world: WorldId): number {
   return reducedMotion || dark || world === 'last-page' ? 0 : PARTICLE_CAP;
@@ -37,7 +33,7 @@ export function particleInside(rows: readonly string[], x: number, y: number, le
     if (right >= (rows[line]?.length ?? 0)) return false;
     if (legend) for (let col = left; col <= right; col++) {
       particleCell.line = line; particleCell.col = col;
-      if (terrainGroup(tileAt(rows, particleCell, legend)) === 'open') return false;
+      if (isOpen(tileAt(rows, particleCell, legend))) return false;
     }
   }
   return true;

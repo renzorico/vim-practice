@@ -1,3 +1,4 @@
+import { KeyFace } from '../ui/KeyFace.js';
 import type { ReactNode } from 'react';
 import { keyLabel } from '../play2/keyLabel.js';
 import { keyParts, KeyText } from '../play2/KeyText.js';
@@ -47,7 +48,7 @@ export function ObjectiveHud({ objectives, hearts, maxHearts, guide, positioned,
         <div className="objective-hud__guide">
       {guide && !named && <div className={`objective-guide${positioned ? ' objective-guide--ready' : ''}`}>
         {positioned || !guide.standAt ? 'Press' : <>Stand on <svg aria-label="the marker" width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor" strokeDasharray="2 2" /></svg> then</>}
-        {guide.keys.map((key, index) => <kbd key={index}>{keyLabel(key)}</kbd>)}
+        {guide.keys.map((key, index) => <KeyFace key={index} name={key} />)}
       </div>}
         </div>
       </div>

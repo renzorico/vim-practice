@@ -1,6 +1,7 @@
+import { KeyFace } from '../ui/KeyFace.js';
 import { useState } from 'react';
 import type { EngineState, RegisterValue } from '@escape/engine';
-import { Portrait } from '../scene/sprites/Portrait.js';
+import { Portrait } from '../scene/Portrait.js';
 
 const ICONS: Readonly<Record<string, string>> = { o: 'oil-icon', r: 'rope-icon', n: 'nets' };
 const FLOOR = '.';
@@ -29,7 +30,7 @@ function RegisterRow({ name, value, expanded }: {
     setChange({ signature, text, old: change.text, revision: change.revision + 1 });
   }
   return <div className="register-row" aria-label={`${putKeys} puts: ${text || 'nothing'}${value?.linewise ? ' (whole lines)' : ''}`}>
-    <span><kbd>{putKeys}</kbd> puts</span>
+    <span><KeyFace name={putKeys} /> puts</span>
     <span className="yanked-slot__cargo" key={change.revision} data-changed={change.revision > 0}>
       {expanded && name === '"' && change.old && <span className="register-row__old" aria-hidden="true"><Cargo text={change.old} /></span>}
       <span className="register-row__current"><Cargo text={text} /></span>

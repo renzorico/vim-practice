@@ -9,7 +9,7 @@ import { sessionSolver } from './solver.js';
 import { learnedKeycaps } from './PlayScreen.js';
 import { readProgress, saveProgress } from './progress.js';
 import { darknessFor } from '../scene/darkness.js';
-import { SPRITES } from '../scene/sprites/index.js';
+import { loose } from '../scene/fine/tiles.js';
 
 vi.mock('../scene/FieldView.js', () => ({ FieldView: () => null }));
 const sim = createWorldSim(createEngine());
@@ -196,8 +196,8 @@ it('lints marked and replays every bundled stage', () => {
     { learnedCommands: stageCommands(stage), flags: {} }), stage.id).toBeNull();
 });
 it('draws the oil jar and lights both item cells once collected', () => {
-  expect(SPRITES['lamp-oil']).toBeDefined();
-  expect(SPRITES['mark-flag']).toBeDefined();
+  expect(loose('lamp-oil')?.rects()).toBeDefined();
+  expect(loose('mark-flag')?.rects()).toBeDefined();
   expect(darknessFor(marked, {})).toEqual({ radius: 3, lights: [] });
   expect(darknessFor(marked, { 'marked.crystal': true, 'marked.oil': true })).toEqual({ radius: 3, lights: [{ line: 5, col: 2 }, { line: 3, col: 1 }] });
 });

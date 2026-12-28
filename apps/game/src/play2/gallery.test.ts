@@ -10,7 +10,7 @@ import { learnedKeycaps } from './PlayScreen.js';
 import { readProgress, saveProgress } from './progress.js';
 import { darknessAlpha, darknessFor } from '../scene/darkness.js';
 import { tileGrid } from '../scene/tiles.js';
-import { SPRITES } from '../scene/sprites/index.js';
+import { loose } from '../scene/fine/tiles.js';
 
 vi.mock('../scene/FieldView.js', () => ({ FieldView: () => null }));
 const sim = createWorldSim(createEngine());
@@ -133,7 +133,7 @@ it('draws carved letters and darkness without lights', () => {
   expect(darknessAlpha({ line: 7, col: 2 }, gallery.start, darkness)).toBe(0);
   const grid = tileGrid(gallery.map, galleryLegend);
   for (const tile of galleryLegend.tiles.filter(tile => tile.sprite === 'echo-rune')) {
-    expect(SPRITES[`echo-rune-${tile.char}`]).toBeDefined();
+    expect(loose(`echo-rune-${tile.char}`)?.rects()).toBeDefined();
   }
   expect(grid[1]?.[2]).toBe('echo-rune-i');
 });

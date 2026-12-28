@@ -4,7 +4,7 @@ import type { Legend, WorldState } from '@escape/world';
  * Index by UTF-16 code unit, matching Engine.Position columns.
  */
 export function tileGrid(lines: WorldState['engine']['lines'], legend: Legend): string[][] {
-  const sprites = new Map(legend.tiles.map(tile => [tile.char, ['warehouse', 'customs', 'counter'].includes(legend.id) && tile.sprite === 'rope' ? 'cargo-rope' : legend.id === 'port' && tile.sprite === 'water' ? 'port-water' : legend.id === 'glades' && tile.sprite === 'fern' ? 'fern-fronds' : tile.sprite]));
+  const sprites = new Map(legend.tiles.map(tile => [tile.char, ['warehouse', 'customs', 'counter'].includes(legend.id) && tile.sprite === 'rope' ? 'cargo-rope' : legend.id === 'counter' && tile.sprite.startsWith('crate-') ? `counter-${tile.sprite}` : legend.id === 'port' && tile.sprite === 'water' ? 'port-water' : legend.id === 'glades' && tile.sprite === 'fern' ? 'fern-fronds' : legend.id === 'wordwood' && tile.sprite === 'ladder' ? 'wood-ladder' : tile.sprite]));
   const width = Math.max(legend.emptyRow === undefined ? 0 : 1, ...lines.map(row => row.length));
   if (legend.id === 'stacks') return lines.map(row => Array.from({ length: width }, (_, col) => stacksSprite(row, col, width, sprites) ?? legend.fallback.sprite));
   if (legend.id === 'reading') return lines.map(row => Array.from({ length: width }, (_, col) => readingSprite(row, col, width, sprites) ?? legend.fallback.sprite));
@@ -65,14 +65,4 @@ function jettySprite(row: string, col: number, width: number, sprites: ReadonlyM
   if (col === width - 1 && char !== '#' && char !== '~') return 'pier-post';
   if (col >= row.length) return 'boards-bare';
   return char === '=' && col > 0 ? 'boards' : sprites.get(char);
-}
-
-/** Top, right, bottom, left. A ragged row's missing cells never become land. */
-export function blankEdges(lines: readonly string[], line: number, col: number): number {
-  return [[line - 1, col], [line, col + 1], [line + 1, col], [line, col - 1]]
-    .reduce((mask, position, side) => {
-      const row = position[0]; const column = position[1];
-      const char = row === undefined || column === undefined ? undefined : lines[row]?.[column];
-      return char !== undefined && char !== '\t' ? mask | (1 << side) : mask;
-    }, 0);
 }

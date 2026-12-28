@@ -2,8 +2,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 const hooks = vi.hoisted(() => ({
   cursor: 0, values: new Map<number, unknown>(),
+  rows: [0, 1, 2],
   pending: [] as (() => void)[], cleanups: [] as (() => void)[],
-  focus: vi.fn(), scroll: vi.fn(),
+  focus: vi.fn(), keyFocus: vi.fn(),
 }));
 vi.mock('react', async original => ({
   ...await original<typeof import('react')>(),
@@ -14,21 +15,21 @@ vi.mock('react', async original => ({
   },
   useRef: () => {
     hooks.cursor++;
-    return { current: { focus: hooks.focus, scrollBy: hooks.scroll, querySelectorAll: () => [] } };
+    return { current: { focus: hooks.focus, querySelectorAll: () => hooks.rows.map((left, at) => ({ getBoundingClientRect: () => ({ left, top: 0, width: 1 }), focus: () => hooks.keyFocus(at) })) } };
   },
   useEffect: (effect: () => (() => void) | undefined) => {
     hooks.pending.push(() => { const cleanup = effect(); if (cleanup) hooks.cleanups.push(cleanup); });
   },
 }));
 import { HelpOverlay } from './HelpOverlay.js';
+import { groupKeys } from './groups.js';
 import { HELP_KEYS } from './keys.js';
-import { content } from '../content.js';
 const close = vi.fn();
 let html = '';
 function render(): void {
   hooks.cleanups.splice(0).forEach(cleanup => cleanup());
   hooks.cursor = 0;
-  html = renderToStaticMarkup(HelpOverlay({ entries: HELP_KEYS, newKeys: new Set(['w']), worlds: content.worlds, onClose: close }));
+  html = renderToStaticMarkup(HelpOverlay({ entries: HELP_KEYS, newKeys: new Set(['w']), onClose: close }));
   hooks.pending.splice(0).forEach(effect => effect());
 }
 function key(value: string, repeat = false): void {
@@ -50,25 +51,25 @@ beforeEach(() => {
   render();
 });
 afterEach(() => { hooks.cleanups.splice(0).forEach(cleanup => cleanup()); vi.unstubAllGlobals(); });
-it('groups newest worlds first, marks new keys, and scrolls with j/k', () => {
-  expect(html.indexOf('Echo')).toBeLessThan(html.indexOf('Margin'));
-  expect(html).toContain('>new</span>');
-  key('j'); expect(hooks.scroll).toHaveBeenLastCalledWith({ top: 120 });
-  key('k'); expect(hooks.scroll).toHaveBeenLastCalledWith({ top: -120 });
+it('puts new keys first, groups the rest by use, and explains only the first', () => {
+  const titles = [...html.matchAll(/<h3>([^<]+)</g)].map(match => match[1]);
+  expect(titles.slice(0, 3)).toEqual(['New in this stage', 'Move', 'Jump']);
+  expect(html).toContain('<p>Jump to the start of the next word.</p>');
+  expect(html).not.toContain('<p>Move left.</p>');
+  expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
 });
-it.each(['q', 'Escape'])('%s closes outside the filter', value => {
-  key(value); expect(close).toHaveBeenCalledOnce();
+it('explains the chosen key', () => {
+  // The chosen key is slot 1, after the panel's ref.
+  hooks.values.set(1, 'h'); render();
+  expect(html).toContain('<p>Move left.</p>');
+  expect(html).toMatch(/data-key="h"[^>]*aria-pressed="true"/);
 });
-it('slash focuses filtering, typing filters, Escape clears before closing', () => {
-  key('/'); expect(hooks.focus).toHaveBeenCalled();
-  // The controlled input's value is slot 3 (two refs, then filtering and query).
-  hooks.values.set(3, 'rectangle'); render();
-  expect(html).toContain('Start selecting a rectangle');
-  expect(html).not.toContain('Move one character left.');
-  key('q'); expect(close).not.toHaveBeenCalled();
-  key('Escape'); expect(html).toContain('Move one character left.');
+it.each([['l', 1], ['ArrowRight', 1], ['h', 0]] as const)('%s moves to key %i', (name, at) => {
+  key(name); expect(hooks.keyFocus).toHaveBeenLastCalledWith(at);
   expect(close).not.toHaveBeenCalled();
-  key('Escape'); expect(close).toHaveBeenCalledOnce();
+});
+it.each(['q', 'Escape'])('%s closes', value => {
+  key(value); expect(close).toHaveBeenCalledOnce();
 });
 it.each(['q', 'Escape'])('a repeating %s does not close', value => {
   key(value, true); expect(close).not.toHaveBeenCalled();
@@ -81,4 +82,8 @@ it.each([['BUTTON', 'blur'], ['DIV', 'focus']] as const)('closing after opening 
   hooks.cleanups.splice(0).forEach(cleanup => cleanup());
   expect(previous[expected]).toHaveBeenCalledOnce();
   expect(previous[expected === 'blur' ? 'focus' : 'blur']).not.toHaveBeenCalled();
+});
+it('files every key of the reference under one title', () => {
+  const grouped = groupKeys(HELP_KEYS, new Set()).flatMap(group => group.entries.map(entry => entry.key));
+  expect([...grouped].sort()).toEqual(HELP_KEYS.map(entry => entry.key).sort());
 });

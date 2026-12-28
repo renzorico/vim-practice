@@ -14,7 +14,8 @@ import { hoofprints } from './HoofprintGauge.js';
 import { readProgress, saveProgress } from './progress.js';
 import { darknessFor } from '../scene/darkness.js';
 import { tileGrid } from '../scene/tiles.js';
-import { SPRITES } from '../scene/sprites/index.js';
+import { figureFrames } from '../scene/fine/people.js';
+import { loose } from '../scene/fine/tiles.js';
 import { plainText, visibleText } from '../test-utils/visibleText';
 
 vi.mock('../scene/FieldView.js', () => ({ FieldView: () => null }));
@@ -211,16 +212,17 @@ it('inherits the marked commands and keycaps, uses darker caves, and supplies di
   const tiles = tileGrid(labyrinth.map, labyrinthLegend);
   for (const [line, col, rune] of [[2, 9, 'x'], [2, 2, 'y'], [16, 3, 'z'], [10, 2, 'u'], [12, 8, 'v'], [14, 5, 'w']] as const) {
     expect(tiles[line]?.[col]).toBe(`rune-lever-${rune}`);
-    expect(SPRITES[`rune-lever-${rune}-lit`]).toBeDefined();
+    expect(loose(`rune-lever-${rune}-lit`)?.rects()).toBeDefined();
   }
-  expect(SPRITES['rune-lever-x']).not.toEqual(SPRITES['rune-lever-y']);
-  expect(SPRITES['rune-lever-y']).not.toEqual(SPRITES['rune-lever-z']);
-  expect(new Set(['x', 'y', 'z', 'u', 'v', 'w'].map(rune => JSON.stringify(SPRITES[`rune-lever-${rune}`]))).size).toBe(6);
+  expect(loose('rune-lever-x')?.rects()).not.toEqual(loose('rune-lever-y')?.rects());
+  expect(loose('rune-lever-y')?.rects()).not.toEqual(loose('rune-lever-z')?.rects());
+  expect(new Set(['x', 'y', 'z', 'u', 'v', 'w'].map(rune => JSON.stringify(loose(`rune-lever-${rune}`)?.rects()))).size).toBe(6);
 });
 it('lints labyrinth with no errors and replays every bundled stage', () => {
   expect(lintStage(labyrinth, labyrinthLegend)).toEqual([]);
   for (const sprite of [...labyrinthLegend.tiles.map(tile => tile.sprite), ...labyrinth.entities.map(entity => entity.sprite)]) {
-    expect(SPRITES[sprite], sprite).toBeDefined();
+    // A lever shows its own letter; the minotaur is only heard.
+    if (sprite !== 'rune-lever' && sprite !== 'minotaur') expect(loose(sprite) !== undefined || figureFrames(sprite) > 0, sprite).toBe(true);
   }
   for (const { stage, legend } of stages) expect(stageReplayIssue(
     sessionSolver({ sim, storyEngine, content, stage, legend }), stage, legend,

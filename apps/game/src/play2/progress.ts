@@ -101,11 +101,26 @@ export function storeStageEntry(progress: Progress, stageId: string, story: Stor
   return { ...progress, entries: { ...progress.entries, [stageId]: story } };
 }
 
+/** Saves a clear: the next stage opens at once, and Continue moves to it unless this was a replay. */
+export function clearProgressTo(saved: Progress | null, entry: Progress, next: Progress, replay: boolean): Progress {
+  if (replay) {
+    const progress = updateProgress(saved, entry, true);
+    // The stage Continue points at is open already; its own story is the canonical one.
+    return progress.stage === next.stage ? progress : storeStageEntry(progress, next.stage, next.story);
+  }
+  if (saved?.stage === next.stage && saved.best === next.best) return saved;
+  return updateProgress(updateProgress(saved, entry, false), next, false);
+}
+
 /** Replays can improve records without moving Continue away from the story. */
 export function updateProgress(saved: Progress | null, entry: Progress, replay: boolean): Progress {
   if (replay && saved) {
     return !entry.best || saved.best === entry.best ? saved : { ...saved, best: entry.best };
   }
   if (saved?.stage === entry.stage && saved.story === entry.story && saved.best === entry.best) return storeStageEntry(saved, entry.stage, entry.story);
-  return storeStageEntry({ ...entry, ...(saved?.entries ? { entries: saved.entries } : {}) }, entry.stage, entry.story);
+  // An entry saved from a clear card waits with its introduction unseen; once shown, the entry says so.
+  const seen = `${entry.stage}.intro-seen`;
+  const entries = saved?.entries?.[entry.stage]?.flags[seen] === false && entry.story.flags[seen]
+    ? { ...saved.entries, [entry.stage]: entry.story } : saved?.entries;
+  return storeStageEntry({ ...entry, ...(entries ? { entries } : {}) }, entry.stage, entry.story);
 }

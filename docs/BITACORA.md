@@ -3,6 +3,64 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-28 · The whole game in fine pixels
+**Who:** Renzo (asked for a full pass), Opus (design, art, code, tests), Codex (review).
+
+- Every stage of every world is drawn in fine pixels: Quarry, Wordwood, Copper Port, Library, Echo Caves and Last Page, with all their people, creatures and things (`scene/fine/`). A stage that lacks a drawing of its own borrows the Lowlands one. The old 16-pixel art and its palettes are deleted.
+- Portraits, stage pictures and the pictures in lessons come from the same drawings as the field.
+- The written stages (ledger, manifest, harbour, contract) lose the cream paper: dark slates on the ground of their world, larger type on large screens, and Tilde on a strip of floor. Rows that are right are green, so right and wrong no longer look alike in the Library.
+- Labels on the field are dark slates and stay clear of people's heads.
+- Checked in the browser at 1440 by 820, and the main pages at 2000 by 1136.
+- Codex found crystals without their tips in lessons, and a test of the row flash that no longer checked any tile. Looking at the first showed the same missing tips on the cave maps, where they were hidden with the unlit row above. All three are fixed.
+- **Agentic lesson:** tests that name every cell, person and mood of every stage found the missing drawings; looking at the lesson page found the cut-off head that no test had named.
+
+## 2026-12-28 · The village, the title page and the intro in fine pixels; menus in the colours of their world
+**Who:** Renzo (chose "each world"), Opus (design, art, code, tests), Codex (review).
+
+- Every box and menu takes the colours and the ground of the world being played: stone in the Quarry, planks in Copper Port, ruled paper in the Last Page (`ui/worldLook.ts`). In Stages they change with the chosen stage. The layout and the stone keys stay the same. A test checks the contrast of every word in all eight worlds.
+- The Margin is drawn in fine pixels: three houses, the well, the Save Stone, the gate, the pond, worn paths, the deleted row, and the Elder, Mira, Pell and Bram (`scene/fine/village.ts`, `people.ts`). The old village art is deleted.
+- The title page and the intro are painted by the same code from the same letters (`scene/fine/picture.ts`), so they cannot drift from the game again.
+- The intro fills the screen. Its words stand on the four empty rows under the village, where Vim would show `~`. The Unwriter now crosses the page and deletes rows; the eight worlds are strips of their real stages.
+- **Agentic lesson:** the title and the intro had their own copy of the village, so a new art style left both behind. One painter for every picture of a place is what keeps them together.
+
+## 2026-12-28 · Every menu in the look of the stage
+**Who:** Renzo (chose the look), Opus (design, code, tests), Codex (review).
+
+- The text box, the note above the field, `:menu`, the title menu, the key lesson and the stage cards now have the night ground, stone keys and moss for the choice. They still name paper and ink; `ui/night.css` says what those names mean inside a box over the field.
+- Stages shows all eight worlds and their stages at once, as stones. The chosen one stands on the meadow with its picture. The Copybook is the same page with keys in place of stages. `h j k l` or the mouse chooses in both (`ui/groupNav.ts`).
+- Neither page scrolls with everything unlocked, measured from 1100 by 900 to 2560 by 1300.
+- Pages of real text keep the paper: the text stages, and the labels on the field.
+- **Agentic lesson:** colours named by their role made this one block of overrides. Where a colour was named by its looks, each rule had to be found by hand.
+
+## 2026-12-28 · A new Help page
+**Who:** Renzo (playtest), Opus (design, texts, code, tests), Codex (review).
+
+- The stage stands on the left and the player's keys on the right. The star rule is three rows of stars with the moves each one allows, in place of one long sentence.
+- Keys are grouped by what they are for (Move, Jump, Fix, Type) and new ones come first. They used to be grouped by world, which only helps someone who remembers where they learned a key.
+- Second pass the same day: one screen, no scroll, no search. All known keys stand as keys, and the chosen one is explained above them. `h j k l` or the mouse chooses. Sizes follow the window, so it fits every screen.
+- Third pass: the look. Cream paper with thin boxes and an amber highlight belonged to no game in particular. Renzo chose "stepping stones" from three samples: the ground is the night of the blank field, keys are the pale stones, the chosen one is explained on a strip of meadow beside Tilde. The ground and Tilde are painted by the stage's own art code (`ui/menuArt.ts`).
+- Every key has a shorter explanation and a picture: the text, the keys pressed, the text after. The tests still type each example into the real engine.
+- No phone layout: the game needs a keyboard. Laptop and large desktop are the two sizes to check.
+- **Agentic lesson:** a rule that is correct can still teach nothing. The old star line had every fact in it; the player needed to see it.
+
+## 2026-12-28 · The text box, the keys and the corner buttons
+**Who:** Renzo (playtest), Opus (diagnosis, code, tests), Codex (review).
+
+- Keys were drawn by a dozen separate style rules in the code font, where `w` alone looks like `W`. There is one key now (`ui/keys.css`, `KeyFace`), in the game's own letters. A capital also shows the Shift arrow.
+- The text box is as large as its words. The speaker is written on its top edge and Enter is a key on its bottom edge. Paper has a wooden frame, and help and `:menu` are two planks.
+- The black box behind Enter was the hover of the plain dark button, which outranked the button's own style. It is now weaker than any button with a class.
+- **Agentic lesson:** new art made the old interface look wrong without a line of it changing. A style change is finished when everything on the same screen shares it.
+
+## 2026-12-28 · Fine pixels: Tilde and Lowlands
+**Who:** Renzo (chose the style from three samples), Opus (samples, art, code, tests), Codex (review).
+
+- Three samples of one scene are in `docs/art-samples/index.html`: fine pixels, storybook ink, paper cut-out. Renzo chose fine pixels: 32 by 32 to a tile where the rest of the game has 16 by 16.
+- Lowlands is drawn whole in it, and reads as what it teaches. The wiped ground is a drop with a torn edge. A word of stones is one slab, closed at its first and last letter, where `w` and `e` land. A ladder leans on the slab it leaves and stands on the one it reaches.
+- Tilde, Wren, Gull and the note are drawn in it too, in every stage. They stand half a tile taller, so the cursor box is now behind them. The other people and stages keep the old art until their turn.
+- Playtest: Lowlands stayed locked after The Margin was cleared. The next stage was saved only when it started, so leaving from the clear card lost it. It is saved at the clear now.
+- The canvas has two pixels for each screen pixel, so fine art stays even at a scale of 3.
+- **Agentic lesson:** one new texture size could have meant a scale on every image in a 1,500-line scene. The size lives in the texture's frame instead, and no caller had to know.
+
 ## 2026-12-28 · Playtest, first pass: menu, step numbers, a calmer clear card
 **Who:** Renzo (playtest), Opus (diagnosis, code, tests).
 

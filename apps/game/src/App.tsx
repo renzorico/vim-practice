@@ -23,13 +23,15 @@ import { modalOpen, shouldLeaveToBrowser } from './input/capture.js';
 import { useKeyCapture } from './input/useKeyCapture.js';
 import { content, legend, stage, stages } from './play2/content.js';
 import { createSession, type Session } from './play2/session.js';
-import { endingProgress, readProgress, saveProgress, updateProgress, type Progress } from './play2/progress.js';
+import { clearProgressTo, endingProgress, readProgress, saveProgress, updateProgress, type Progress } from './play2/progress.js';
 import { isScoredStage } from './play2/feedback.js';
 import { currentObjectives } from './play2/currentQuest.js';
 import { DraftSheet } from './play2/draft/DraftSheet.js';
 import { draftFor, type Draft } from './play2/draft/drafts.js';
 import { clearPractised, readPractised } from './play2/draft/practised.js';
 import { StageSelect } from './play2/StageSelect.js';
+import { useWorldLook } from './ui/worldLook.js';
+import { isGroupKey, stepInGroups } from './ui/groupNav.js';
 import { PlayScreen } from './play2/PlayScreen.js';
 import { drillSkillsForStage, type SkillId } from '@escape/curriculum';
 import { DrillScreen } from './drills/DrillScreen.js';
@@ -37,6 +39,8 @@ import { Copybook, clearedForCopybook, copybookSkills } from './drills/Copybook.
 import { readDrills, saveDrills, type DrillProgress } from './drills/store.js';
 import './ui/fonts.css';
 import './ui/tokens.css';
+import './ui/keys.css';
+import './ui/night.css';
 import './story-ui/story-ui.css';
 import './play2/play.css';
 
@@ -100,6 +104,9 @@ export function App() {
   const drilling = practice !== null || copybookOpen;
   const stageDrills = drillSkillsForStage(session.world.stage);
   const currentWorld = stages.find(item => item.stage.id === session.world.stage)?.stage.world ?? 'margin';
+  // The intro tells of The Margin. Then: the stage being chosen, else the one being played, else the one a saved game stands in.
+  const lookStage = intro ? 'margin' : selecting ? selectedStage : started ? session.world.stage : saved?.stage;
+  useWorldLook(stages.find(item => item.stage.id === lookStage)?.stage.world ?? 'margin');
   const banner = useWorldBanner(currentWorld, started);
   const sound = useSound(session, started);
   const scriptStamp = useScriptStamp(session);
@@ -213,17 +220,17 @@ export function App() {
       if (helpOpen || menuOpen || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === 'F1') { event.preventDefault(); event.stopImmediatePropagation(); openHelp(); return; }
       if (selecting) {
-        if (['j', 'k', 'Enter', 'Escape', 'q'].includes(event.key)) {
+        if (isGroupKey(event.key) || ['Enter', 'Escape', 'q'].includes(event.key)) {
           const target = event.target instanceof HTMLElement ? event.target : null;
           if (target && shouldLeaveToBrowser(event.key, target, true) && event.key !== 'Escape') return;
           event.preventDefault(); event.stopImmediatePropagation();
           if (event.repeat && event.key === 'Enter') return;
           if (event.key === 'Escape' || event.key === 'q') backToTitle();
           else if (event.key === 'Enter' && selectedStage) playStage(selectedStage);
-          else if (event.key === 'j' || event.key === 'k') {
-            const reached = stageIds.filter(id => id === content.openingStage || id === saved?.stage || saved?.entries?.[id]);
-            const index = Math.max(0, reached.indexOf(selectedStage ?? ''));
-            setSelectedStage(reached[Math.max(0, Math.min(reached.length - 1, index + (event.key === 'j' ? 1 : -1)))] ?? null);
+          else if (isGroupKey(event.key)) {
+            const reached = (id: string): boolean => id === content.openingStage || id === saved?.stage || Boolean(saved?.entries?.[id]);
+            const worlds = content.worlds.slice().sort((left, right) => left.order - right.order).map(world => world.stages.filter(reached));
+            setSelectedStage(stepInGroups(worlds, selectedStage, event.key) ?? null);
           }
         }
         return;
@@ -261,7 +268,11 @@ export function App() {
   useEffect(() => {
     if (!started) return;
     const entry = replayStage ? session.stageEntry : endingProgress(session.stageEntry, session.story);
-    const progress = updateProgress(saved, entry, replayStage !== null);
+    // Playing a stage again from its clear card: Continue already points past it and stays there.
+    const again = saved !== null && entry.stage === session.world.stage && stageIds.indexOf(entry.stage) < stageIds.indexOf(saved.stage);
+    const next = controller.nextEntry(session);
+    const progress = next ? clearProgressTo(saved, entry, next, replayStage !== null)
+      : updateProgress(saved, entry, replayStage !== null || again);
     if (saved === progress || (saved?.story === progress.story && saved?.stage === progress.stage && saved?.best === progress.best && saved?.entries === progress.entries)) return;
     saveProgress(storage, progress);
     setSaved(progress);
@@ -289,7 +300,7 @@ export function App() {
   const helpStage = stages.find(item => item.stage.id === session.world.stage)?.stage;
   const withHelp = (view: ReactNode): ReactNode => <SoundModeContext.Provider value={sound.mode}>
     <div hidden={helpOpen}>{view}</div>
-    {reference && <HelpOverlay {...reference} worlds={content.worlds} onClose={closeHelp}
+    {reference && <HelpOverlay {...reference} onClose={closeHelp}
       here={started && helpStage ? <HelpHere stage={helpStage} restartTaught={Boolean(session.story.flags['quarry.knows-x']) || !['margin', 'lowlands', 'quarry'].includes(helpStage.world)}
         sound={<SoundButton enabled={sound.enabled} onToggle={sound.toggle} />} /> : null} />}
   </SoundModeContext.Provider>;

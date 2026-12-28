@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
 import { FieldScene, type FieldFrame } from './FieldScene.js';
 import { stageZoom } from './camera.js';
-import { StepRulers } from './StepRulers.js';
+import { isPaleGround, StepRulers } from './StepRulers.js';
 import { FieldLabels, type LabelCamera } from './FieldLabels.js';
 import type { FieldSign } from './labelLayout.js';
 import { BACKGROUND } from './palette.js';
 
+/** Canvas pixels for each screen pixel: fine art has two for every field pixel, and a map may be drawn at an odd scale. */
+const DENSITY = 2;
 const NO_SIGNS: readonly FieldSign[] = [];
 
 /** React owns input and simulation. This component only presents snapshots. */
@@ -33,24 +35,26 @@ export function FieldView({ signs = NO_SIGNS, stepNumbers = false, ...props }: F
       Object.assign(camera.current, { x, y });
       camera.current.follow?.();
       camera.current.rulers?.();
-    });
+    }, DENSITY);
     scene.current = field;
     const game = new Phaser.Game({
       type: Phaser.AUTO, parent: host.current, backgroundColor: BACKGROUND,
       pixelArt: true, roundPixels: true, antialias: false,
       input: { keyboard: false, mouse: false, touch: false, gamepad: false },
       audio: { noAudio: true },
-      scale: { mode: Phaser.Scale.NONE, width: host.current.clientWidth, height: host.current.clientHeight },
+      scale: { mode: Phaser.Scale.NONE, width: host.current.clientWidth * DENSITY, height: host.current.clientHeight * DENSITY },
       scene: field,
     });
     // Keep the canvas's intrinsic size out of its host's layout measurements.
-    Object.assign(game.canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%' });
+    Object.assign(game.canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%',
+      // Where the screen has fewer pixels than the canvas, average them: dropping every other one tears odd scales.
+      imageRendering: window.devicePixelRatio >= DENSITY ? 'pixelated' : 'auto' });
     const changeMotion = (): void => field.setReducedMotion(media.matches);
     media.addEventListener('change', changeMotion);
     const resize = new ResizeObserver(() => {
       if (!host.current) return;
       const { clientWidth: width, clientHeight: height } = host.current;
-      game.scale.resize(width, height);
+      game.scale.resize(width * DENSITY, height * DENSITY);
       setView(last => last.width === width && last.height === height ? last : { width, height });
     });
     resize.observe(host.current);
@@ -76,6 +80,6 @@ export function FieldView({ signs = NO_SIGNS, stepNumbers = false, ...props }: F
   return <div style={{ position: 'relative', width: '100%', height: '100%', minWidth: 0, minHeight: 'min(360px, 60svh)', overflow: 'hidden' }}>
     <div ref={host} role="img" aria-label={`${props.stage.title}. ${props.stage.goalText}`} style={{ position: 'absolute', inset: 0 }} />
     <FieldLabels frame={props} signs={signs} named={named} view={view} camera={camera.current} />
-    {stepNumbers && <StepRulers world={props.stage.world} lines={props.state.engine.lines} cursor={props.state.engine.cursor} zoom={stageZoom(props.stage, view)} view={view} camera={camera.current} />}
+    {stepNumbers && <StepRulers pale={isPaleGround(props.stage)} lines={props.state.engine.lines} cursor={props.state.engine.cursor} zoom={stageZoom(props.stage, view)} view={view} camera={camera.current} />}
   </div>;
 }

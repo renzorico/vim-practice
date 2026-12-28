@@ -328,5 +328,17 @@ export function createSession({ sim, storyEngine, stage, legend, content, stages
   function startAt(stageId: string, story: StoryState): Session {
     return enter(entry(stageId), story);
   }
-  return { init, resume, startAt, reduce };
+  /**
+   * The save of the stage behind a clear card, so clearing a stage opens the next one even if the
+   * player leaves from the card. Its introduction has not been shown yet, so it stays unseen.
+   */
+  function nextEntry(session: Session): Progress | null {
+    if (!session.clearCard) return null;
+    const { stageEntry } = transition({ ...session, clearCard: false, clearAccepted: true, lastEvents: [] });
+    if (stageEntry.stage === session.world.stage) return null;
+    const seen = `${stageEntry.stage}.intro-seen`;
+    return { ...stageEntry, story: { ...stageEntry.story,
+      flags: { ...stageEntry.story.flags, [seen]: session.story.flags[seen] ?? false } } };
+  }
+  return { init, resume, startAt, reduce, nextEntry };
 }

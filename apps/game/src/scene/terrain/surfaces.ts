@@ -1,24 +1,21 @@
-import type { Legend, TileDef } from '@escape/world';
+import type { Legend } from '@escape/world';
 import type { Position } from '@escape/engine';
 import { tileAtCoordinates } from './edges.js';
 
-/** Every shipped ground sprite is assigned deliberately; only natural soil is replaced. */
-export const SURFACES = {
-  grass: 'natural', dirt: 'natural', clearing: 'preserve', moss: 'preserve',
-  'stone-floor': 'preserve', 'warehouse-floor': 'preserve', 'customs-floor': 'preserve',
-  'counter-floor': 'preserve', 'reading-floor': 'preserve', 'vault-floor': 'preserve',
-  'cave-floor': 'preserve', 'archive-aisle': 'preserve', 'shelf-gap': 'preserve',
-  boards: 'preserve', branch: 'preserve', ledge: 'preserve', 'crystal-ledge': 'preserve',
-  mortar: 'preserve', scaffold: 'preserve', gallery: 'preserve', platform: 'preserve',
-  jetty: 'preserve', plank: 'preserve', road: 'preserve', gravel: 'preserve',
+/** What a thing can stand on. A sprite that is not here is a thing itself and says nothing about the floor. */
+const SURFACES = {
+  grass: 'floor', dirt: 'floor', clearing: 'floor', moss: 'floor',
+  'stone-floor': 'floor', 'warehouse-floor': 'floor', 'customs-floor': 'floor',
+  'counter-floor': 'floor', 'reading-floor': 'floor', 'vault-floor': 'floor',
+  'cave-floor': 'floor', 'archive-aisle': 'floor', 'shelf-gap': 'floor',
+  boards: 'floor', branch: 'floor', ledge: 'floor', 'crystal-ledge': 'floor',
+  mortar: 'floor', scaffold: 'floor', gallery: 'floor', platform: 'floor',
+  jetty: 'floor', plank: 'floor', road: 'floor', gravel: 'floor',
   blank: 'paper', 'page-paper': 'paper', 'page-blank': 'paper', 'page-void': 'paper',
-  'clause-gap': 'preserve', air: 'preserve', chasm: 'preserve', 'cave-rock': 'preserve',
+  'clause-gap': 'floor', air: 'floor', chasm: 'floor', 'cave-rock': 'floor',
 } as const;
-export function surface(sprite: string): 'natural' | 'preserve' | 'paper' | undefined {
+function surface(sprite: string): 'floor' | 'paper' | undefined {
   return Object.prototype.hasOwnProperty.call(SURFACES, sprite) ? SURFACES[sprite as keyof typeof SURFACES] : undefined;
-}
-export function replacesGround(tile: TileDef | undefined): boolean {
-  return tile !== undefined && surface(tile.sprite) === 'natural';
 }
 /** Four-neighbour majority, with paper winning ties. Objects never vote for themselves. */
 export function substrate(rows: readonly string[], at: Position, legend: Legend): string {
@@ -31,7 +28,7 @@ export function substrate(rows: readonly string[], at: Position, legend: Legend)
     if (count > majority || count === majority && sprite === 'paper') { winner = sprite; majority = count; }
   }
   return majority ? winner : legend.tiles.find(tile => tile.kind === 'ground' && tile.walkable)?.sprite
-    ?? legend.tiles.find(tile => tile.walkable && surface(tile.sprite) === 'preserve')?.sprite ?? 'paper';
+    ?? legend.tiles.find(tile => tile.walkable && surface(tile.sprite) === 'floor')?.sprite ?? 'paper';
 }
 function neighbourSurface(rows: readonly string[], at: Position, legend: Legend, side: number): string | undefined {
   const tile = tileAtCoordinates(rows, at.line + (side === 0 ? -1 : side === 2 ? 1 : 0),
