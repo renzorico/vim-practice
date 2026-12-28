@@ -3,6 +3,7 @@ import type { EngineState, Key, Position } from '@escape/engine';
 import { skillSlug } from '../catalog.js';
 import type { Difficulty } from '../phase3.js';
 import type { Goal, Level, RegionId, SkillId } from '../types.js';
+import { CORPUS } from './corpus.js';
 import { drillSkill } from './skills.js';
 import type { DrillRep, DrillSkill } from './types.js';
 
@@ -13,6 +14,8 @@ export interface RepDesign {
   readonly goal: 'reach' | 'transform';
   readonly goalText: string;
   readonly lines: readonly string[];
+  /** The file the rows come from; left out when they are rows of the corpus, which know their file. */
+  readonly file?: string;
   readonly cursor: Position;
   /** Applied before the player starts (an edit to undo or repeat). */
   readonly setup?: readonly Key[];
@@ -51,6 +54,11 @@ function trimEsc(keys: readonly Key[]): readonly Key[] {
   return keys[keys.length - 1] === '<Esc>' ? keys.slice(0, -1) : keys;
 }
 
+/** The corpus file these rows come from. An edit may have broken some of them, so the first one it knows answers. */
+function corpusFile(lines: readonly string[]): string {
+  return CORPUS.find(line => lines.some(text => text !== '' && line.text.startsWith(text.replace(/\.$/, ''))))?.file ?? '';
+}
+
 export function buildRep(skillId: SkillId, difficulty: Difficulty, seed: number, design: RepDesign): DrillRep {
   const skill = requireSkill(skillId);
   const setup = design.setup ?? [];
@@ -65,7 +73,7 @@ export function buildRep(skillId: SkillId, difficulty: Difficulty, seed: number,
     region: region(skillId),
     type: design.goal === 'reach' ? 'reach' : 'transform',
     title: skill.name,
-    intro: '',
+    intro: design.file ?? corpusFile(design.lines),
     goalText: design.goalText,
     startLines: design.lines,
     startCursor: design.cursor,
