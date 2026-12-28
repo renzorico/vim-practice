@@ -79,7 +79,7 @@ The land of **Folio** was written into being by the **Scribe**, who vanished one
 | **Tilde** | Player. Silent, stubborn. | n/a |
 | **Dot** | Small companion found in World 2. Repeats your last change (`.`). Sometimes repeats things you never did. | One or two words, a beat late |
 | **The Scribe** | The missing author. Left the Save Stones and the teaching notes. | Warm, precise, a little guilty |
-| **The Unwriter** | Deletes rows. Flees every castle. | Never speaks until the finale |
+| **The Unwriter** | Deletes rows. Flees every castle. It is the Scribe's own hand | Never speaks until the finale |
 | **The Elder** | Margin village. Keeps the Festival of the Last Saving. | Slow, ceremonial |
 | **Blots** | Common enemies: ink that moves one tile per turn. | n/a |
 | Castle keepers | One per world, each corrupted by a missing row. Cured, not killed. | One distinct voice each |
@@ -96,7 +96,7 @@ Worlds numbered 1-1 to 6-5. Stage 5 of each world is a castle. In every castle t
 | 4 | **Copper Port** | `d c y` + motion, `p P`, registers | Restock a blockaded port by copying cargo | The Counterfeiter (out-duplicate him) |
 | 5 | **The Library** | `iw aw i" a( ip it`, `ci"`, `dap` | Rewrite the contracts that bind the librarians | The Notary (beaten by editing his own clauses) |
 | 6 | **Echo Caves** | `/ ? n N * #`, marks, `v V <C-v>` | Find the Scribe's study in the dark | The Minotaur (found by search, never by walking) |
-| F | **The Last Page** | everything, plus a first `:s` | Section 3.5 | The Unwriter |
+| F | **The Last Page** | everything | Section 3.5 | The Unwriter |
 
 Quests chain: the Lighthouse keeper's letter is the port's manifest in World 4; the Quarry road you reopen is the shortcut in World 6; the contract you rewrite in World 5 names the Minotaur.
 
@@ -115,8 +115,8 @@ Found a swap file by the name ".folio.txt.swp"
 
 The Scribe thinks the swap file is junk from a crash. Their finger is over **D**. The Unwriter is that finger. It is not evil. It is tidying up.
 
-**Seeded from the first minute, never stated:**
-- The Margin is the only place the Unwriter never touches (it is saved).
+**Seeded from the first minute, stated only on the Last Page (3.5):**
+- The Margin is the last place the Unwriter reaches (it is saved).
 - People say "unsaved" the way we say "cursed". The Elder's festival celebrates the Last Saving.
 - Through cracks in the world you see an older, emptier Folio (the file on disk).
 - Six statues, six letters, one lit per castle.
@@ -125,16 +125,16 @@ The Scribe thinks the swap file is junk from a crash. Their finger is over **D**
 - Dying sends you back to your last `:w`. The game has been teaching the twist as a rule.
 
 ### 3.5 The ending is played, not watched
-The Last Page is the dialog itself: six doors marked O E R D Q A. The Unwriter deletes the page under you while you repair it with every skill in the game; `u` brings back the rows it takes. Then you choose a door.
+Rewritten on 2026-12-29, after Renzo finished the game and found the first ending (six doors marked O E R D Q A) flat: it gave back nobody he had met.
 
-| Door | What happens |
-|---|---|
-| **R**ecover, then `:w` | True ending. Folio is written to disk. The swap file, and Tilde with it, is no longer needed: Tilde is not erased, Tilde is *written*. Last screen: `"folio.txt" 4096L written`. |
-| **D**elete | The world folds back to the Margin. The Elder is alone at the festival. Restart from the last stage. |
-| **Q** / **A** | Nothing is decided. The dialog returns. A joke ending for people who know Vim. |
-| O, E | Secret endings, after v1. |
+1. **Folio falls.** The Unwriter walks back through every world, erasing it. The people Tilde helped get out, each carrying one row.
+2. **Hold the page.** The rows are damaged. Each is mended with the key its person taught (`A`, `dd`, `f` and `x`, `dd` and `p`, `daw`, `/` and `r`), and that person appears. Every fifth turn the last row is torn off, and `u` brings it back.
+3. **The low point.** The page is whole for a moment. Then `:%d`: every row and every person is gone. "Nobody has read this in years. I'm only tidying up."
+4. **The question.** On the one empty row the player types what the brother asked every night: *What happens next?*
+5. **The answer.** The Unwriter stops. It is the Scribe's own hand, over **D**. The Scribe puts everything back and asks the player to save it.
+6. **`:w`.** `"folio.txt" 4096L written`. The hand that erased the worlds writes them again, everybody is home, and far away the brother opens the file and adds a row.
 
-v1 ships R and D. The lesson under the story is real and useful: what a swap file is, what E325 means, and why you save.
+There is one ending. The lesson under the story is real and useful: what a swap file is, what E325 means, and why you save.
 
 ### 3.6 Tone
 1. The Scribe teaches the *why*: "You could press `l` forty times. Or `$` once."
@@ -156,8 +156,8 @@ The Scribe wrote Folio for one reader: their little brother, who asked for the n
 | Library | 5: the year he stopped asking, the Scribe kept writing | `stacks.down` |
 | Echo Caves | 6: the Scribe reads it aloud to an empty room, and the room answers | `study.end` |
 
-- The twist is never stated (3.4): no "file", "swap", "crash" or "Vim" said as an explanation. Every seed stays where it is.
-- The Last Page pays it off: when the page is whole the Scribe realises someone has been reading (`last.whole`, `last.door-r`).
+- The twist is not stated before the Last Page (3.4): until then no "file", "swap", "crash" or "Vim" said as an explanation. Every seed stays where it is.
+- The Last Page pays it off: the player types the brother's question, and the Scribe answers (`last.answer`, `last.saved`).
 - The Margin's first minute gives Tilde a stake: a row of the village is gone this morning, and Mira's well wall still has room for a third person who is never named.
 - Each world's first box says what Tilde needs there, in one sentence. Each world's last box answers it and opens the next question.
 
@@ -214,7 +214,7 @@ Ollama's limits are known (Phase 2 pilot: 2 of 6 drafts valid). It never plans a
 | **B Vertical slice** | The Margin + stages 1-1 to 1-3 + the Lamplighter castle, placeholder art, sound, saves | 1 week | **Renzo plays 15 minutes and wants more.** If not, redesign before any content. |
 | **C Systems** | Quests, script panel, world map, fail flow, Unwrite storms, Source view | 1 week | Slice replays in CI; deep audit |
 | **D Worlds 2-6** | One world per pass: Fable designs, Codex and Sonnet build, Ollama fills, Renzo plays | 5 weeks | Playtest per world |
-| **E Finale and polish** | The Last Page, both endings, art pass, audio, onboarding, a11y | 2 weeks | Deep audit + full playthrough |
+| **E Finale and polish** | The Last Page, the ending, art pass, audio, onboarding, a11y | 2 weeks | Deep audit + full playthrough |
 
 Total: about 10 weeks part-time. Phase B is the only one that matters right now.
 

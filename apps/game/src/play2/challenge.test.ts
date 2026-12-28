@@ -31,18 +31,20 @@ describe.each(REDESIGNED)('%s', id => {
 });
 
 // The Last Page teaches `:w`, an Ex command outside the stage's command list, so the rule above can't see it. Its clear
-// rule needs the story beats instead: the repaired page opens the doors, only the R door sets last.recover, and
-// `saved` only holds after `:w` (in either order).
+// rule needs the story beats instead: the question typed on the emptied page sets last.asked, and `saved` only holds after `:w`.
 describe('last-page', () => {
   const entry = stages.find(item => item.stage.id === 'last-page');
   if (entry === undefined) throw new Error('No stage last-page');
   const { stage } = entry;
 
-  it('clears only on Recover and a write', () => {
-    expect(stage.clear).toEqual([{ type: 'flag', flag: 'last.recover' }, { type: 'saved' }]);
-    expect(stage.triggers.find(trigger => trigger.id === 'last.door-r')).toMatchObject({ onlyIf: 'last.whole' });
-    const recover = content.reactions.filter(reaction => reaction.then.some(effect => effect.type === 'set-flag' && effect.flag === 'last.recover'));
-    expect(recover.map(reaction => reaction.when)).toEqual([{ type: 'trigger', trigger: 'last.door-r' }]);
+  it('clears only on the question and a write', () => {
+    expect(stage.clear).toEqual([{ type: 'flag', flag: 'last.asked' }, { type: 'saved' }]);
+    const asked = content.reactions.filter(reaction => reaction.then.some(effect => effect.type === 'set-flag' && effect.flag === 'last.asked'));
+    expect(asked).toHaveLength(4);
+    for (const { when } of asked) {
+      if (when.type !== 'trigger') throw new Error('The question is a trigger');
+      expect(stage.triggers.find(trigger => trigger.id === when.trigger)).toMatchObject({ onlyIf: 'last.gone' });
+    }
   });
   it('writes with `:w` on its par route', () => {
     expect(stage.solution.join('')).toContain(':w<CR>');

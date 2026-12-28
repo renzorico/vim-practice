@@ -1,5 +1,7 @@
 # The Last Page (finale, design draft, Opus, 2026-11-23)
 
+> Superseded on 2026-12-29: the doors are gone. The ending that ships is in MASTERPLAN 3.5.
+
 MASTERPLAN 3.4-3.5. The world is a swap file. The Scribe has reopened `folio.txt` and Vim shows E325; the Unwriter is the Scribe's finger over D, tidying up. The Last Page is that dialog, played: six doors O E R D Q A, one per statue (Lowlands O, Quarry E, Twin Gates R, Counterfeiter D, Notary Q, Minotaur A).
 
 ## Shape

@@ -609,6 +609,174 @@
       "walkable": true,
       "fixed": false,
       "label": "ink"
+    },
+    {
+      "char": "!",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "#",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "$",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "%",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "&",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "*",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "+",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "/",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": ";",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "<",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "=",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": ">",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "?",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "@",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "\\",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "^",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "_",
+      "kind": "object",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "`",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "{",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "|",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
+    },
+    {
+      "char": "}",
+      "kind": "barrier",
+      "sprite": "page-ink",
+      "walkable": true,
+      "fixed": false,
+      "label": "ink"
     }
   ]
 }

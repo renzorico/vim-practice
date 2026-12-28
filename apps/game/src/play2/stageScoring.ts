@@ -1,7 +1,7 @@
 import type { Script, Stage } from '@escape/world';
 
-/** Hubs have no par, stars or best result. */
-export const UNSCORED_STAGES: ReadonlySet<string> = new Set(['margin']);
+/** The hub and the ending have no par, stars or best result. */
+export const UNSCORED_STAGES: ReadonlySet<string> = new Set(['margin', 'last-page']);
 export function isScoredStage(stage: Stage): boolean {
   return !UNSCORED_STAGES.has(stage.id);
 }

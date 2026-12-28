@@ -31,9 +31,9 @@ const NIGHT_ROWS = 4;
 export const WIDTH = COLUMNS * TILE;
 export const HEIGHT = (ROWS + NIGHT_ROWS) * TILE;
 export const VIGNETTE = 5 * TILE;
-const VILLAGE_HEIGHT = ROWS * TILE;
+export const VILLAGE_HEIGHT = ROWS * TILE;
 const CELLS = ROWS * COLUMNS;
-const STRIP_COLUMNS = COLUMNS / WORLDS.length;
+export const STRIP_COLUMNS = COLUMNS / WORLDS.length;
 const WRITE_MS = 1800;
 const DELETE_MS = 4000;
 /** Rows the Unwriter deletes in front of us, and those that are gone when it reaches Tilde. */
@@ -76,12 +76,12 @@ function layer(width: number, height: number, paint: (context: CanvasRenderingCo
   paint(context);
   return canvas;
 }
-interface Layers {
+export interface Layers {
   readonly night: HTMLCanvasElement; readonly letters: HTMLCanvasElement; readonly ground: HTMLCanvasElement; readonly tops: HTMLCanvasElement;
   readonly strips: HTMLCanvasElement; readonly windows: readonly Spot[];
 }
 let layers: Layers | null = null;
-function prepare(): Layers | null {
+export function prepare(): Layers | null {
   if (layers) return layers;
   const night = layer(WIDTH, HEIGHT, context => {
     paintNight(context, WIDTH, HEIGHT);
@@ -112,7 +112,7 @@ export function drawVignette(context: CanvasRenderingContext2D, world: WorldId, 
   if (current) paintFigure(context, personArt('player'), 2 * TILE, 3 * TILE);
 }
 
-function copy(context: CanvasRenderingContext2D, source: HTMLCanvasElement, x: number, y: number, width: number, height: number): void {
+export function copy(context: CanvasRenderingContext2D, source: HTMLCanvasElement, x: number, y: number, width: number, height: number): void {
   if (width <= 0 || height <= 0) return;
   context.drawImage(source, x * FINE_DETAIL, y * FINE_DETAIL, width * FINE_DETAIL, height * FINE_DETAIL, x, y, width, height);
 }
@@ -129,7 +129,7 @@ function revealTops(context: CanvasRenderingContext2D, tops: HTMLCanvasElement, 
     copy(context, tops, 0, line * TILE - TILE / 2, Math.min(COLUMNS, count - line * COLUMNS) * TILE, TILE / 2);
   }
 }
-function paintVillage(context: CanvasRenderingContext2D, art: Layers, people: boolean): void {
+export function paintVillage(context: CanvasRenderingContext2D, art: Layers, people: boolean): void {
   copy(context, art.ground, 0, 0, WIDTH, VILLAGE_HEIGHT); copy(context, art.tops, 0, 0, WIDTH, VILLAGE_HEIGHT);
   if (people) for (const [name, line, col] of PEOPLE) paintFigure(context, personArt(name), col * TILE, line * TILE);
 }

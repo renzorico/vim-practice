@@ -12,7 +12,7 @@ import { objectiveTarget } from './objectiveTarget.js';
 import { signsFor } from './stageGuides.js';
 import { currentQuest } from './currentQuest.js';
 import { useMotionUses } from './useMotionUses.js';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, type MutableRefObject } from 'react';
 import { StatusLine } from './frame/StatusLine.js';
 import { ActionToast } from './frame/ActionToast.js';
 import { DialoguePlacement } from './frame/DialoguePlacement.js';
@@ -21,6 +21,7 @@ import { useHeartNote } from './hearts/heartNote.js';
 import { HintSlip } from './hints/HintSlip.js';
 import { useHints } from './hints/useHints.js';
 import { CutsceneView } from './CutsceneView.js';
+import type { FinishPicture } from '../finale/FinaleScene.js';
 import { StageClearCard } from './StageClearCard.js';
 import { isScoredStage, landingMarkers } from './feedback.js';
 import { stages } from './content.js';
@@ -71,8 +72,9 @@ interface PlayScreenProps {
   /** Keys the Copybook can drill after this stage; empty hides the clear card's practise button. */
   readonly practiseKeys?: readonly string[];
   readonly onPractise?: () => void;
+  readonly finishPicture?: MutableRefObject<FinishPicture | null>;
 }
-export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearDetails = false, onClearDetails, hintRequests = 0, onAskHint, helpCommand, helpOpen = false, clearedStages, session, stage, legend, content, objectives, showSource, onAdvance, onReplay, practiseKeys = [], onPractise, scriptStamp = false }: PlayScreenProps) {
+export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearDetails = false, onClearDetails, hintRequests = 0, onAskHint, helpCommand, helpOpen = false, clearedStages, session, stage, legend, content, objectives, showSource, onAdvance, onReplay, practiseKeys = [], onPractise, scriptStamp = false, finishPicture }: PlayScreenProps) {
   const { world } = session;
   // A text stage scores the keys typed into its script; after the solve the script is closed, so use the kept count.
   const score = stage.type === 'text' ? session.clearedKeys ?? world.script?.keys ?? 0 : world.turn;
@@ -148,7 +150,7 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
       <h2>You were unwritten.</h2><p>No hearts left. You go back to where the game last saved.</p><p><KeyText text={deathHint(content, world.stage)} /></p>
       <button onClick={onAdvance}>Press any key to return</button>
     </section> : scriptStamp ? null : <>
-      {cutscene && presentation && <CutsceneView id={cutscene.id} index={presentation.index} beat={cutscene.beats[presentation.index]} stage={stage} legend={legend} world={world} onAdvance={onAdvance} />}
+      {cutscene && presentation && <CutsceneView id={cutscene.id} index={presentation.index} beat={cutscene.beats[presentation.index]} stage={stage} legend={legend} world={world} finishPicture={finishPicture} onAdvance={onAdvance} />}
       {presentation?.type === 'teach' && <section className="play-panel" role="dialog" aria-label="Lesson">
         <h2>{presentation.skill}</h2><p>Lesson practice is coming in a later stage.</p><button onClick={onAdvance}>Continue</button>
       </section>}
@@ -162,8 +164,8 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
         <div className="play-title__menu">
           <p className="play-title__file">folio.txt written</p>
           <h1 aria-label="Saved"><s aria-hidden="true">UN</s><span aria-hidden="true">SAVED</span></h1>
-          <p>The lamp is lit. Every row is there.</p>
-          <p>{result.keys} keys typed since you opened the file. {result.hearts} of {stage.hearts} hearts left.</p>
+          <p>The lamp is lit. Every row is there, and somebody is waiting for the next one.</p>
+          <p>Thank you for reading.</p>
           <button onClick={onAdvance}>Enter to return to title</button>
         </div>
       </section>}

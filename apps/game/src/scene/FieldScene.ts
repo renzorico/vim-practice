@@ -77,6 +77,7 @@ const WORLD_ACCENTS: Readonly<Record<WorldId, number>> = {
 /** The puff at a wall is a small one. */
 /** The strip of nothing along the bottom of the view: its height on the screen, and the tiles in it. */
 const DANGER_SIZE = 32;
+const TEARER_COL = 13;
 const DANGER_TILES = 96;
 const BUMP_PUFF = 0.4;
 const HAZARD_SHADE = 0x1b2a3a;
@@ -132,6 +133,8 @@ export class FieldScene extends Phaser.Scene {
   private decoratedStage: string | null = null;
   private deletion: JettyDeletion | null = null;
   private danger: Phaser.GameObjects.Image | undefined;
+  /** On the Last Page the Unwriter stands under the last row, whichever that is. */
+  private tearer: Phaser.GameObjects.Image | undefined;
   private gateMarks: Phaser.GameObjects.Container | undefined;
   private threads: Phaser.GameObjects.Container | undefined;
   private shownThreads = '';
@@ -685,15 +688,15 @@ export class FieldScene extends Phaser.Scene {
     this.updateAmbient(0);
   }
 
-  private glyphTexture(char: string, door = false): string {
+  private glyphTexture(char: string): string {
     const paper = this.frame.stage.id === 'last-page';
-    const key = `glyph:${paper ? (door ? 'door:' : 'ink:') : ''}${char.charCodeAt(0)}`;
+    const key = `glyph:${paper ? 'ink:' : ''}${char.charCodeAt(0)}`;
     if (!this.textures.exists(key)) {
       const size = TILE_SIZE * GLYPH_DETAIL;
       const texture = this.textures.createCanvas(key, size, size);
       if (!texture) throw new Error('Could not create source glyph texture');
       const context = texture.context;
-      context.font = door ? `bold ${14 * GLYPH_DETAIL}px ${GLYPH_FONT}` : `${12 * GLYPH_DETAIL}px ${GLYPH_FONT}`;
+      context.font = `${12 * GLYPH_DETAIL}px ${GLYPH_FONT}`;
       context.textAlign = 'center';
       context.textBaseline = 'middle';
       context.strokeStyle = '#182523';
@@ -714,10 +717,6 @@ export class FieldScene extends Phaser.Scene {
       const key = `${line}:${col}`;
       const char = this.frame.state.engine.lines[line]?.charAt(col) ?? '';
       const page = this.frame.stage.id === 'last-page';
-      const door = page && this.frame.state.flags['last.whole'] === true
-        && this.frame.stage.triggers.some(trigger => trigger.on === 'enter'
-          && trigger.area.from.line === line && trigger.area.from.col === col);
-      if (door) sprite = 'page-door';
       const glyphChar = page && line === 0 && !this.frame.showSource ? ' ' : char || ' ';
       sprite = litSprite(sprite, this.frame.stage, this.frame.state.flags, line, col);
       if (!this.frame.showSource && stairsAt(this.frame.stage.id, this.frame.state.engine.lines, this.frame.legend, line, col)) sprite = 'stairs';
@@ -729,20 +728,19 @@ export class FieldScene extends Phaser.Scene {
       if (cell) {
         if (cell.textureKey !== texture) cell.tile.setTexture(texture);
         cell.textureKey = texture;
-        // Only swap the glyph when its character or door state changed: this runs per cell per render.
-        const glyphKey = `${glyphChar}:${door ? 1 : 0}`;
-        if (cell.glyphKey !== glyphKey) { cell.glyph.setTexture(this.glyphTexture(glyphChar, door)); cell.glyphKey = glyphKey; }
+        // Only swap the glyph when its character changed: this runs per cell per render.
+        if (cell.glyphKey !== glyphChar) { cell.glyph.setTexture(this.glyphTexture(glyphChar)); cell.glyphKey = glyphChar; }
         cell.glyph.setVisible(char !== '');
         cell.frames = frames;
         cell.sprite = sprite;
         cell.char = char;
       } else {
         const tile = this.add.image(center(col), center(line), texture);
-        const glyph = this.add.image(center(col), center(line), this.glyphTexture(glyphChar, door)).setScale(1 / GLYPH_DETAIL);
+        const glyph = this.add.image(center(col), center(line), this.glyphTexture(glyphChar)).setScale(1 / GLYPH_DETAIL);
         this.tiles?.add(tile);
         glyph.setVisible(char !== '');
         this.source?.add(glyph);
-        this.cells.set(key, { char, sprite, tile, glyph, line, textureKey: texture, glyphKey: `${glyphChar}:${door ? 1 : 0}`, frames });
+        this.cells.set(key, { char, sprite, tile, glyph, line, textureKey: texture, glyphKey: glyphChar, frames });
       }
     }));
     for (const [key, cell] of this.cells) {
@@ -1050,7 +1048,18 @@ export class FieldScene extends Phaser.Scene {
     }, DANGER_TILES * TILE_SIZE, TILE_SIZE);
   }
 
+  private positionTearer(): void {
+    const { stage, state } = this.frame;
+    const every = stage.id !== 'last-page' ? undefined : state.entities.find(entity => entity.def.kind === 'unwriter')?.def.every;
+    if (every === undefined) { this.tearer?.setVisible(false); return; }
+    this.tearer ??= this.add.image(0, 0, this.texture('unwriter')).setDepth(3);
+    // The turn before it tears, it leans over the row.
+    const leans = state.turn % every === every - 1;
+    this.tearer.setVisible(true).setPosition(center(TEARER_COL), center(state.engine.lines.length) + (leans ? 0 : TILE_SIZE / 2));
+  }
+
   private positionDanger(): void {
+    this.positionTearer();
     const page = this.frame.stage.id === 'last-page';
     const active = this.frame.state.entities.some(entity => entity.def.kind === 'unwriter')
       && (!page || this.frame.events.some(event => event.type === 'rows-changed' && event.by === 'entity' && event.lineDelta < 0));

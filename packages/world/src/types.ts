@@ -106,6 +106,7 @@ export type EntityKind = 'blot' | 'npc' | 'keeper' | 'dot' | 'unwriter' | 'prop'
  *   - patrol: next waypoint in `path`, looping. Blocked: wait.
  *   - follow: like chase, but stops when adjacent and never deals damage (Dot).
  *   - unwrite: deletes the buffer row at `path[n]`'s line each time it acts (the Unwriter, finale).
+ *              A line past the end of the text means its last row, whichever that is by then (finale, 2026-12-29).
  *              If it stands on that row it removes itself, like any entity on a deleted tile.
  *   - build:  inserts `rows[n]` as a new buffer row directly above its own row each time it acts
  *             (the Mason). The entity, and everything from its row down, moves one row down.

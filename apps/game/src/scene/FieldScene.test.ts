@@ -34,6 +34,7 @@ const fake = vi.hoisted(() => {
     scale: { width: 900, height: 600 }, centerOn: vi.fn(), on: vi.fn(), off: vi.fn(), once: vi.fn(), textures: new Set<string>() };
 });
 import { FIND_LIGHT } from './darkness.js';
+import { TILE_SIZE } from './palette.js';
 vi.mock('phaser', () => ({ default: {
   BlendModes: { ADD: 1 },
   Scenes: { Events: { SHUTDOWN: 'shutdown' } }, Scale: { Events: { RESIZE: 'resize' } },
@@ -1000,7 +1001,7 @@ it('draws the labyrinth lair and three rune variants, lights only pulled levers,
   expect(fake.images.some(image => shows(image, 'minotaur'))).toBe(false);
 });
 
-it('draws the Last Page as ink without Source, boxes repaired doors, and shows a faceless tear smear', () => {
+it('draws the Last Page as ink without Source, with the Unwriter under the last row, and shows its tear smear', () => {
   const sim = createWorldSim(createEngine());
   const state = sim.init(lastPage, lastPageLegend, { learnedCommands: LAST_PAGE_COMMANDS, flags: {} });
   const frame = { state, stage: lastPage, legend: lastPageLegend, events: [], showSource: false };
@@ -1008,9 +1009,11 @@ it('draws the Last Page as ink without Source, boxes repaired doors, and shows a
   expect(fake.strokeText).not.toHaveBeenCalled();
   expect(fake.fillText.mock.calls.some(call => call[0] === 'E')).toBe(true);
   expect(fake.containers[2]?.visible).toBe(true);
-  expect(fake.images.some(image => shows(image, 'unwriter'))).toBe(false);
-  scene.present({ ...frame, state: { ...state, flags: { 'last.whole': true } } });
-  expect(fake.images.filter(image => shows(image, 'page-door'))).toHaveLength(6);
+  const hand = () => fake.images.find(image => shows(image, 'unwriter') && image.visible);
+  const waiting = hand()?.y ?? 0;
+  expect(waiting).toBeGreaterThan(lastPage.map.length * TILE_SIZE);
+  scene.present({ ...frame, state: { ...state, turn: 4 } });
+  expect(hand()?.y).toBeLessThan(waiting);
   scene.present({ ...frame, state: { ...state, turn: 3 }, events: [
     { type: 'rows-changed', fromLine: 6, toLine: 6, lineDelta: -1, by: 'entity' },
   ] });

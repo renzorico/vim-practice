@@ -33,8 +33,10 @@ export function actEntities(state: WorldState, legend: Legend, events: WorldEven
       continue;
     }
     if (behaviour.type === 'unwrite') {
-      const target = behaviour.path[entity.pathIndex];
-      if (target === undefined) continue;
+      const step = behaviour.path[entity.pathIndex];
+      if (step === undefined) continue;
+      // Past the end of the text means the row that is last by now.
+      const target = { line: Math.min(step.line, next.engine.lines.length - 1) };
       const lines = next.engine.lines.filter((_, index) => index !== target.line);
       next = changeBuffer(next, lines.length === 0 ? [''] : lines, legend, events, 'entity', deleteRowEdit(next.engine.lines, target.line));
       next = { ...next, entities: next.entities.map((entry) => entry.id === id

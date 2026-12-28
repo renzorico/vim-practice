@@ -5,10 +5,11 @@ import { createEngine, parseKeys } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
 import { createWorldSim, stageReplayIssue } from '@escape/world';
 import { content, lastPage, lastPageLegend, stages, roll } from './content.js';
-import { createSession, LAST_PAGE_COMMANDS, LABYRINTH_COMMANDS, stageCommands, type Session } from './session.js';
+import { createSession, stageCommands, type Session } from './session.js';
 import { activeGuide } from './guides.js';
-import { endingProgress, readProgress, saveProgress } from './progress.js';
+import { endingProgress, PROGRESS_KEY, readProgress, saveProgress } from './progress.js';
 import { PlayScreen } from './PlayScreen.js';
+import { FINALE_SCENES, FOLIO_TEXT, isFinaleScene } from '../finale/data.js';
 import { lintStage } from '../../../../tools/maps/lint.js';
 import { sessionSolver } from './solver.js';
 vi.mock('../scene/FieldView.js', () => ({ FieldView: () => null }));
@@ -26,66 +27,98 @@ function dismiss(session: Session): Session {
 function keys(session: Session, route: string | readonly string[]): Session {
   return (typeof route === 'string' ? parseKeys(route) : route).reduce((next, key) => controller.reduce(dismiss(next), key), session);
 }
-/** Every repair and every tear undone, up to the moment the page is whole. The third tear misses: `dd` has just moved the bottom row up. */
-const REPAIR = 'fOxpu/the<CR>dawujddp';
+/** Every row mended; the third row torn off is put back by the same `u` as the others. */
+const MEND = 'jAlit<Esc>jddjuftxjddupjfidawu/@<CR>ra';
+const ASK = 'iWhat happens next?<Esc>';
+const PEOPLE = ['The Lamplighter', 'Foreman Ash', 'Fern', 'Ream', 'Quire', 'Echo'] as const;
 const start = () => dismiss(controller.init());
-const whole = () => keys(start(), REPAIR);
+const mended = () => keys(start(), MEND);
+/** The page is empty and everybody is gone. */
+const emptied = () => dismiss(mended());
 function screen(session: Session): string {
   return renderToStaticMarkup(createElement(PlayScreen, { session, stage: lastPage, legend: lastPageLegend,
     content, objectives: [], showSource: false, onAdvance: () => {} }));
 }
-it('replays the provided solution in 12 turns with three hearts and delays recover until dismissal', () => {
+const speakers = (session: Session): readonly string[] => {
+  const heard: string[] = [];
+  for (let next = session; next.queue[0]; next = controller.reduce(next, '<CR>')) {
+    const beat = next.queue[0];
+    if (beat.type === 'dialogue') {
+      const line = content.dialogues.find(item => item.id === beat.dialogue)?.lines[beat.index];
+      heard.push(line?.name ?? line?.speaker ?? '');
+    }
+  }
+  return heard;
+};
+
+it('the solution clears in par with three hearts, and the ending waits until every picture has been seen', () => {
   const solved = keys(start(), lastPage.solution);
-  expect(solved.world.status).toBe('cleared');
-  expect(solved.world.turn).toBe(12);
-  expect(solved.world.hearts).toBe(3);
-  expect(solved.queue[0]).toMatchObject({ type: 'cutscene', cutscene: 'last.recover' });
-  expect(solved.story.ending).toBeNull();
+  expect(solved.world).toMatchObject({ status: 'cleared', turn: lastPage.parTurns, hearts: 3 });
+  expect(solved.queue[0]).toMatchObject({ type: 'cutscene', cutscene: 'last.saved' });
+  const beats = content.cutscenes.find(cutscene => cutscene.id === 'last.saved')?.beats ?? [];
   let next = solved;
-  for (let index = 0; index < 5; index++) {
+  for (const _beat of beats) {
     expect(next.story.ending).toBeNull();
     next = controller.reduce(next, '<CR>');
   }
   expect(next.story.ending).toBe('recover');
   expect(next.queue[0]).toMatchObject({ type: 'ending', ending: 'recover' });
-  expect(next.clearCard).toBe(true);
-  expect(screen(next)).toContain('cleared');
-  next = controller.reduce(next, '<CR>');
+  // The end is the end: no card about turns after it.
+  expect(next.clearCard).toBeFalsy();
   expect(screen(next)).toContain('folio.txt written');
-  expect(screen({ ...next, queue: [{ type: 'ending', ending: 'quit', index: 0 }] })).not.toContain('folio.txt written');
   expect(endingProgress(next.stageEntry, next.story).story.ending).toBe('recover');
 });
-it('undo immediately restores torn doors; late undo restores the player’s doubled word', () => {
-  const torn = keys(start(), 'fOxp');
-  expect(torn.world.engine.lines).toHaveLength(7);
-  expect(keys(torn, 'u').world.engine.lines[7]).toBe(lastPage.map[7]);
-  const late = keys(start(), 'fOxpu/the<CR>dawuu');
-  expect(late.world.engine.lines[2]).toBe(lastPage.map[2]);
+it('the person who taught the key comes when their row is mended, and the last one empties the page', () => {
+  let session = start();
+  const heard: string[] = [];
+  for (const key of parseKeys(MEND)) {
+    session = controller.reduce(session, key);
+    heard.push(...speakers(session));
+    if (heard.length < 10) session = dismiss(session);
+  }
+  expect(heard.filter(name => (PEOPLE as readonly string[]).includes(name))).toEqual([...PEOPLE]);
+  const after = dismiss(session);
+  expect(after.story.flags['last.gone']).toBe(true);
+  expect(after.world.engine.lines.slice(1)).toEqual(['']);
+  expect(after.world.entities.map(entity => entity.id).sort()).toEqual(['dot', 'hand', 'margin']);
 });
-it('locks doors until whole, then removes the Unwriter and allows R followed by write', () => {
-  expect(LAST_PAGE_COMMANDS).toBe(LABYRINTH_COMMANDS);
-  expect(stageCommands(lastPage)).toBe(LAST_PAGE_COMMANDS);
-  const early = keys(start(), '/R<CR>:w<CR>');
-  expect(early.world.engine.saved).toBe(true);
-  expect(early.world.status).toBe('playing');
-  expect(early.story.flags['last.recover']).toBeUndefined();
-  const repaired = whole();
-  expect(repaired.world.turn).toBe(10);
-  expect(repaired.story.flags['last.whole']).toBe(true);
-  expect(repaired.world.entities.some(entity => entity.id === 'unwriter')).toBe(false);
-  expect(keys(repaired, ':w<CR>').world.status).toBe('playing');
-  const recovered = keys(repaired, '/R<CR>');
-  expect(recovered.story.flags['last.recover']).toBe(true);
-  expect(keys(recovered, ':w<CR>').world.status).toBe('cleared');
+it('the page the player mends is the page the brother reads', () => {
+  expect(mended().world.engine.lines.slice(1)).toEqual([...FOLIO_TEXT]);
 });
-it.each(['Q', 'A', 'O', 'E'])('door %s returns its repeatable dialogue', letter => {
-  const chosen = keys(whole(), `7k${'DQA'.includes(letter) ? 7 : 6}j0f${letter}`);
-  expect(chosen.queue[0]).toMatchObject({ dialogue: 'QA'.includes(letter) ? 'last.dialog-returns' : 'last.not-yet' });
-  expect(chosen.story.ending).toBeNull();
-  const again = keys(chosen, `h l`.replaceAll(' ', ''));
-  expect(again.queue[0]).toMatchObject({ dialogue: 'QA'.includes(letter) ? 'last.dialog-returns' : 'last.not-yet' });
+it('tears the last row off every fifth turn, and `u` puts it back', () => {
+  const torn = keys(start(), 'jAlit<Esc>jddj');
+  expect(torn.world.engine.lines).not.toContain(lastPage.map.at(-1));
+  expect(keys(torn, 'u').world.engine.lines.at(-1)).toBe(lastPage.map.at(-1));
 });
-it('enters the Last Page after roll.end, keeping story, quest and a persisted return point', () => {
+it('tears the bottom row off however many rows the player has added', () => {
+  const grown = keys(start(), 'yyppjj');
+  expect(grown.world.turn).toBe(5);
+  expect(grown.world.engine.lines).toEqual([lastPage.map[0], lastPage.map[1], lastPage.map[1], lastPage.map[1], ...lastPage.map.slice(2, -1)]);
+});
+it('undoing the empty page brings back rows for a moment, and the hand takes them again', () => {
+  const again = controller.reduce(emptied(), 'u');
+  expect(again.queue[0]).toMatchObject({ dialogue: 'last.again' });
+  const after = dismiss(again);
+  expect(after.world.engine.lines.slice(1)).toEqual(['']);
+  expect(dismiss(controller.reduce(after, 'u')).world.engine.lines.slice(1)).toEqual(['']);
+});
+it.each(['What happens next?', 'what happens next?', 'What happens next', 'what happens next'])('accepts "%s"', question => {
+  const asked = keys(emptied(), `i${question}<Esc>`);
+  expect(asked.story.flags['last.asked']).toBe(true);
+  expect(keys(asked, ':w<CR>').world.status).toBe('cleared');
+});
+it('something else is no question, and saving before asking does not end it', () => {
+  const other = keys(emptied(), 'iHello<Esc>:w<CR>');
+  expect(other.story.flags['last.asked']).toBeUndefined();
+  expect(other.world.status).toBe('playing');
+});
+it('while the hand is stopped the answer is told over the page, with the question still on it', () => {
+  const asked = keys(emptied(), ASK);
+  expect(asked.queue[0]).toMatchObject({ type: 'dialogue', dialogue: 'last.answer' });
+  expect(asked.world.engine.lines[1]).toBe('What happens next?');
+  expect(dismiss(asked).world.entities.some(entity => entity.id === 'hand')).toBe(false);
+});
+it('enters the Last Page after roll.end, keeping story and quest', () => {
   const incoming = controller.resume({ stage: 'roll', story: { ...storyEngine.init(content), statues: ['A'] } });
   const solved = keys(incoming, roll.solution);
   expect(solved.queue[0]).toMatchObject({ cutscene: 'roll.end' });
@@ -93,22 +126,12 @@ it('enters the Last Page after roll.end, keeping story, quest and a persisted re
   expect(entered.world.stage).toBe('last-page');
   expect(entered.story.statues).toContain('A');
   expect(entered.story.quests['last.page']).toEqual({ step: 0, done: false });
-  expect(entered.stageEntry.previous?.stage).toBe('roll');
-  const chosen = keys(entered, [...lastPage.solution.slice(0, 18), ...parseKeys('7k7j0fD')]);
-  expect(chosen.queue[0]).toMatchObject({ cutscene: 'last.delete' });
-  expect(chosen.story.ending).toBeNull();
-  expect(endingProgress(chosen.stageEntry, chosen.story).stage).toBe('last-page');
-  const ended = dismiss(chosen);
-  expect(ended.story.ending).toBe('delete');
-  const progress = endingProgress(ended.stageEntry, ended.story);
-  expect(progress.stage).toBe('roll');
-  expect(controller.resume(progress).world.stage).toBe('roll');
 });
-it('opens with the terminal E325 beat and Continue restores the Last Page mid-attempt', () => {
+it('opens on the picture of Folio, and Continue restores the Last Page mid-attempt', () => {
   const intro = controller.init();
   expect(intro.queue[0]).toMatchObject({ cutscene: 'last-page.intro' });
-  expect(screen(intro)).toContain('E325: ATTENTION');
-  const playing = keys(intro, 'fOxp');
+  expect(screen(intro)).toContain('This is Folio');
+  const playing = keys(intro, 'jAlit<Esc>');
   let stored = '';
   const storage = { getItem: () => stored, setItem: (_key: string, value: string) => { stored = value; }, removeItem: () => {} };
   expect(saveProgress(() => storage, playing.stageEntry)).toBe(true);
@@ -116,24 +139,41 @@ it('opens with the terminal E325 beat and Continue restores the Last Page mid-at
   if (!progress) throw new Error('Missing save');
   expect(controller.resume(progress).world.stage).toBe('last-page');
 });
+it('reads an old save that still carries the stage before', () => {
+  const story = storyEngine.init(content);
+  const stored = JSON.stringify({ stage: 'last-page', story, previous: { stage: 'roll', story } });
+  const storage = { getItem: (key: string) => key === PROGRESS_KEY ? stored : null, setItem: () => {}, removeItem: () => {} };
+  const progress = readProgress(() => storage, stages.map(entry => entry.stage.id));
+  expect(progress?.stage).toBe('last-page');
+  expect(progress).not.toHaveProperty('previous');
+});
+it('a save finished with the first ending plays the new one from its own beginning', () => {
+  const story = storyEngine.init(content);
+  const finished = { ...story, ending: 'recover', clearedStages: ['roll', 'last-page'], flags: { 'last-page.intro-seen': true, 'last.whole': true, 'last.recover': true },
+    firedReactions: ['last.start', 'last.whole', 'last.door-r', 'last.cleared'], quests: { 'last.page': { step: 2, done: true } } };
+  const stored = JSON.stringify({ stage: 'last-page', story: finished, entries: { 'last-page': finished } });
+  const progress = readProgress(() => ({ getItem: () => stored, setItem: () => {}, removeItem: () => {} }), stages.map(entry => entry.stage.id));
+  expect(progress?.story.ending).toBe('recover');
+  const start = progress?.entries?.['last-page'];
+  if (!start) throw new Error('Missing start');
+  expect(start.clearedStages).toEqual(['roll']);
+  const opened = controller.resume({ stage: 'last-page', story: start });
+  expect(opened.queue[0]).toMatchObject({ cutscene: 'last-page.intro' });
+  expect(dismiss(keys(opened, lastPage.solution)).story.ending).toBe('recover');
+});
 it('passes stageReplayIssue for every stage with real story content', () => {
   for (const { stage, legend } of stages) expect(stageReplayIssue(
     sessionSolver({ sim, storyEngine, content, stage, legend }), stage, legend,
     { learnedCommands: stageCommands(stage), flags: {} }), stage.id).toBeNull();
 });
-
-it.each(['O', 'E', 'R', 'D', 'Q', 'A'])('door %s has no story effect before repair', letter => {
-  const chosen = keys(start(), `${'DQA'.includes(letter) ? 6 : 5}jf${letter}`);
-  expect(chosen.queue).toEqual([]);
-  expect(chosen.story.ending).toBeNull();
-  expect(chosen.story.flags['last.recover']).toBeUndefined();
-});
-it.each([['an extra blank row', '4jyyp'], ['a repair undone once the page was whole', `${REPAIR}u/R<CR>`], ['a letter cut once the page was whole', `${REPAIR}x`],
-  ['damage saved', `${REPAIR}x:w<CR>`], ['damage saved and reloaded', `${REPAIR}x:w<CR>:e!<CR>`], ['an undo saved', `${REPAIR}uu:w<CR>`], ['an undo, then an edit, saved', `${REPAIR}uuux:w<CR>`]])(
+it.each([['nothing', ''], ['an extra blank row', '4jyyp'], ['a row mended, then undone', `${MEND.slice(0, 12)}uu`], ['a letter cut from a whole row', 'jjjx'],
+  ['the wrong row deleted', 'dd'], ['rows left torn off', 'jkjkjkjkjkjk'], ['every row torn off', 'jk'.repeat(30)], ['damage saved', 'x:w<CR>'], ['damage saved and reloaded', 'x:w<CR>:e!<CR>'],
+  ['typing left half done', 'jAl'], ['the question misspelt', `${MEND}iWhy<Esc>`], ['the question left half typed', `${MEND}iWhat hap`], ['the empty page undone', `${MEND}u`],
+  ['a step onto the margin', `${MEND}k`], ['typing begun on the margin', `${MEND}ki`], ['the question typed on the margin', `${MEND}kiWhat<Esc>`]])(
   'the note leads out after %s', (_, route) => {
     const opened = start();
     let session = keys({ ...opened, story: { ...opened.story, quests: { 'last.page': { step: 0, done: false } } } }, route);
-    for (let count = 0; count < 40 && session.world.status === 'playing'; count++) {
+    for (let count = 0; count < 60 && session.world.status === 'playing'; count++) {
       session = dismiss(session);
       session = keys(session, (activeGuide(content, session.story, session.world)?.keys ?? []).flatMap(cap => parseKeys(cap)));
     }
@@ -142,24 +182,9 @@ it.each([['an extra blank row', '4jyyp'], ['a repair undone once the page was wh
 it('keeps the supplied map and legend free of lint errors', () => {
   expect(lintStage(lastPage, lastPageLegend)).toEqual([]);
 });
-
-it(':e! after the page is whole keeps it whole: the repair was saved when the Unwriter was removed (S-1)', () => {
-  // The whole-page batch removes the Unwriter, which stores a checkpoint; story and world restore together.
-  const whole = dismiss(keys(start(), REPAIR));
-  expect(whole.story.flags['last.whole']).toBe(true);
-  expect(whole.world.entities.some(entity => entity.id === 'unwriter')).toBe(false);
-  const restored = dismiss(keys(whole, ':e!<CR>'));
-  expect(restored.world.stage).toBe('last-page');
-  expect(restored.story.flags['last.whole']).toBe(true);
-  expect(restored.world.flags['last.whole']).toBe(true);
-  expect(restored.world.entities.some(entity => entity.id === 'unwriter')).toBe(false);
-  expect(restored.world.engine.lines[1]).toBe('E325: ATTENTION');
-});
-
-it(':e! before the page is whole restores a torn, unrepaired page and closed doors (S-1)', () => {
-  const partial = dismiss(keys(start(), 'fOxpu'));
-  const restored = dismiss(keys(partial, ':e!<CR>'));
-  expect(restored.world.engine.lines[1]).toBe('E325: ATTENTOIN');
-  expect(restored.story.flags['last.whole']).not.toBe(true);
-  expect(restored.world.entities.some(entity => entity.id === 'unwriter')).toBe(true);
+it('every finale picture is used once by the story, and every picture the story asks for there exists', () => {
+  const used = content.cutscenes.flatMap(cutscene => cutscene.beats.flatMap(beat => beat.type === 'image' && isFinaleScene(beat.image) ? [beat.image] : []));
+  expect([...used].sort()).toEqual(Object.keys(FINALE_SCENES).sort());
+  for (const cutscene of content.cutscenes.filter(item => item.id.startsWith('last')))
+    for (const beat of cutscene.beats) if (beat.type === 'image') expect(isFinaleScene(beat.image), beat.image).toBe(true);
 });

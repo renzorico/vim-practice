@@ -128,6 +128,7 @@ export function portraitArt(name: string, mood: Mood): readonly PixelRect[] | un
   if (who) drawPerson(grid, who, CLOSE, Math.round(PORTRAIT / 2 - 16 * CLOSE), 3, 0, mood);
   else if (name === 'scribe') page(grid);
   else if (name === 'dot') dot(grid, mood);
+  else if (name === 'unwriter') hood(grid);
   else return undefined;
   const art = grid.rects(); faces.set(key, art);
   return art;
@@ -138,6 +139,13 @@ function page(grid: FineGrid): void {
   for (const [y, width] of [[12, 22], [17, 24], [22, 18], [27, 23], [32, 10]] as const) grid.rect(9, y, 0x594332, width, 2);
   grid.figure([{ shape: part(box(22, 2, 46, 40), (x, y) => Math.abs(x + y * 0.62 - 44.5) < 3.4 * Math.min(1, (40 - y) / 14)), ramp: WHITE_HAIR }], INK);
   for (let y = 10; y < 38; y++) grid.rect(Math.round(44.5 - y * 0.62), y, WHITE_HAIR[0]);
+}
+/** The Unwriter up close: a hood, and nobody in it. */
+function hood(grid: FineGrid): void {
+  grid.figure([{ shape: ellipse(24, 46, 23, 12), ramp: CLOAK }, { shape: part(ellipse(24, 24, 18, 21), (x, y) => y > 3 + Math.abs(x - 24) * 0.5), ramp: CLOAK }], INK);
+  const face = ellipse(24, 26, 12, 13);
+  for (let y = 12; y < 40; y++) for (let x = 11; x < 38; x++) if (face.has(x, y)) grid.rect(x, y, HOLLOW);
+  for (const x of [17, 27]) grid.rect(x, 25, 0xd3d8d6, 4, 3);
 }
 const PAPER_PAGE = [0xd6cba8, 0xeae0c2, 0xf6efd4, 0xfffbec] as const;
 function dot(grid: FineGrid, mood: Mood): void {
