@@ -1,7 +1,10 @@
+import type { MutableRefObject } from 'react';
 import type { Beat } from '@escape/story';
 import type { Legend, Stage, WorldState } from '@escape/world';
 import { StagePicture } from '../scene/StagePicture.js';
 import { DialogueBox } from '../story-ui/DialogueBox.js';
+import { FinaleScene, type FinishPicture } from '../finale/FinaleScene.js';
+import { isFinaleScene } from '../finale/data.js';
 import { KeyText } from './KeyText.js';
 
 const PICTURE_ROWS = 10;
@@ -17,11 +20,14 @@ function Advance({ onAdvance }: { readonly onAdvance: () => void }) {
 }
 
 /** A story beat over the place it happens in: speech as dialogue, carvings as stone, the end of a world as a page. */
-export function CutsceneView({ id, index, beat, stage, legend, world, onAdvance }: {
+export function CutsceneView({ id, index, beat, stage, legend, world, finishPicture, onAdvance }: {
   readonly id: string; readonly index: number; readonly beat: Beat | undefined;
-  readonly stage: Stage; readonly legend: Legend; readonly world: WorldState; readonly onAdvance: () => void;
+  readonly stage: Stage; readonly legend: Legend; readonly world: WorldState;
+  /** Enter shows a moving picture's end before it goes on. */
+  readonly finishPicture?: MutableRefObject<FinishPicture | null> | undefined; readonly onAdvance: () => void;
 }) {
   if (!beat) return null;
+  if (beat.type === 'image' && isFinaleScene(beat.image)) return <FinaleScene key={`${id}:${index}`} scene={beat.image} finish={finishPicture} onAdvance={onAdvance} />;
   const chapter = beat.type === 'line' && CHAPTER.test(beat.line.text);
   const picture = stage.type !== 'text' && <StagePicture stage={stage} legend={legend} world={world} rows={PICTURE_ROWS} cols={PICTURE_COLS} className="story-scene__picture" />;
   // The dialogue box is the dialog for a spoken line; every other beat is one itself.

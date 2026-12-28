@@ -26,6 +26,7 @@ import { createSession, type Session } from './play2/session.js';
 import { clearProgressTo, endingProgress, readProgress, saveProgress, updateProgress, type Progress } from './play2/progress.js';
 import { isScoredStage } from './play2/feedback.js';
 import { currentObjectives } from './play2/currentQuest.js';
+import type { FinishPicture } from './finale/FinaleScene.js';
 import { DraftSheet } from './play2/draft/DraftSheet.js';
 import { draftFor, type Draft } from './play2/draft/drafts.js';
 import { clearPractised, readPractised } from './play2/draft/practised.js';
@@ -75,6 +76,7 @@ export function App() {
   const [helpOpen, setHelpOpen] = useState(false);
   /** The written exercise between a clear card and what comes after it. */
   const [draft, setDraft] = useState<Draft | null>(null);
+  const finishPicture = useRef<FinishPicture | null>(null);
   const [helpCommand, setHelpCommand] = useState<string | null>(null);
   // A held q or Esc keeps repeating after the overlay closes; swallow those repeats until the next real press.
   const swallowRepeats = useRef(false);
@@ -170,6 +172,7 @@ export function App() {
   const onKey = useCallback((key: Key) => {
     if (!started || intro || helpOpen || menuOpen || banner.visible || draft) return;
     if (scriptStamp) return;
+    if ((key === '<CR>' || key === '<Space>' || key === ' ') && finishPicture.current?.()) return;
     const active = session.world.script?.engine ?? session.world.engine;
     if (helpCommand !== null || (key === ':' && active.mode === 'normal' && active.pendingKeys.length === 0)) {
       const routed = routeHelpCommand(helpCommand, key);
@@ -199,9 +202,9 @@ export function App() {
   }, [started, intro, terminal, ending, scriptStamp, replayStage, session.clearCard, session.world, helpCommand, helpOpen, openHelp, menuOpen, openMenu, toggleClearDetails, banner.visible, draft, leaveReplay, stageDrills]);
   /** As Continue does: the stage from its beginning, with the stars and learned keys kept. */
   const restartStage = useCallback(() => {
-    const { stage: id, story, best, previous } = session.stageEntry;
+    const { stage: id, story, best } = session.stageEntry;
     dispatch({ type: 'continue', progress: { stage: id, story: { ...story, learnedSkills: session.story.learnedSkills },
-      ...(best ? { best } : {}), ...(previous ? { previous } : {}) } });
+      ...(best ? { best } : {}) } });
     closeMenu();
   }, [session.stageEntry, session.story.learnedSkills, closeMenu]);
   const leaveToTitle = useCallback(() => { closeMenu(); setReplayStage(null); setShowSource(false); setStarted(false); setChoice(0); }, [closeMenu]);
@@ -286,9 +289,6 @@ export function App() {
     setClearedSince(known => cleared.every(id => known.includes(id)) ? known : [...new Set([...known, ...cleared])]);
   }, [session.story.clearedStages]);
   useEffect(() => {
-    if (started && ending === 'delete') { setStarted(false); setChoice(0); }
-  }, [started, ending]);
-  useEffect(() => {
     const release = (event: KeyboardEvent): void => {
       if (event.key === 'Tab') { event.preventDefault(); setShowSource(false); }
     };
@@ -348,7 +348,7 @@ export function App() {
     {banner.visible && <WorldBanner world={banner.visible} stage={current.stage} legend={current.legend} onDismiss={() => { banner.dismiss(); }} />}
     {/* While a drill or the written exercise is open, the game under it is inert: no focus, no clicks, no native Enter on its buttons. */}
     <div className="play-behind" {...(draft || practice || menuOpen ? { inert: '' } : {})}>
-    <PlayScreen clearedStages={clearedStages} helpOpen={helpOpen} session={session} stage={current.stage} legend={current.legend} content={content}
+    <PlayScreen finishPicture={finishPicture} clearedStages={clearedStages} helpOpen={helpOpen} session={session} stage={current.stage} legend={current.legend} content={content}
     onOpenHelp={openHelp} onOpenMenu={openMenu} stepNumbers={stepNumbers} clearDetails={clearDetails} onClearDetails={toggleClearDetails} hintRequests={hintRequests} onAskHint={askHint} helpCommand={helpCommand} objectives={currentObjectives(content, session.story)} showSource={showSource} scriptStamp={scriptStamp} onAdvance={advance} onReplay={replay}
     practiseKeys={stageDrills.flatMap(skill => skill.keys)} onPractise={() => onKey('p')} /></div>
     {draft && <DraftSheet key={draft.stage} draft={draft} suspended={helpOpen} onClose={closeDraft} onOpenHelp={openHelp} />}

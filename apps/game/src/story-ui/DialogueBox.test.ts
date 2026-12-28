@@ -134,7 +134,8 @@ it('renders crisp 96px mood portraits, one for everybody, and hides faceless spe
   expect(portrait('elder', 'worried')).not.toEqual(portrait('elder'));
   expect(portrait('Fern', 'glad')).not.toEqual(portrait('Fern'));
   expect(portrait('blot')).toContain('viewBox="0 0 16 16"');
-  for (const speaker of ['system', 'sign', 'unwriter', 'unknown speaker']) expect(portrait(speaker)).toBe('');
+  expect(portrait('unwriter')).toContain('<svg');
+  for (const speaker of ['system', 'sign', 'unknown speaker']) expect(portrait(speaker)).toBe('');
 });
 
 it('blips every three revealed characters and cancels when the line advances', () => {

@@ -3,6 +3,19 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-29 · A new ending
+**Who:** Renzo (finished the game, chose the ending first), Opus (story, stage, pictures, tests), Codex (review).
+
+**Why:** Renzo played to the end and found nothing there: the intro is strong, but the last stage was a dialog of six doors, and none of the people met on the way came back.
+
+- **The Last Page** is a new stage. The people of the six worlds and the Elder arrive with one damaged row each. Mending a row with the key its person taught brings them onto the page, while the Unwriter tears off the last row every fifth turn. Then it takes the whole page, and the player types the question the Scribe's brother asked every night. MASTERPLAN 3.5 has the beats.
+- **Eight moving pictures** in the look of the intro tell the fall of Folio, its return, and the brother reading it. Enter first shows the end of a picture, then goes on.
+- **Fixed:** finishing the game overwrote the saved start of the Last Page with the finished story, so playing it again from Stages did nothing. Saves that already have this are repaired when they load.
+- The twist is now said out loud on the last page: the Unwriter is the Scribe's own hand. The doors, the delete ending and the return point it needed are gone. Old saves still load.
+- The Last Page is not scored, so the total is 84 stars, not 87. No card about turns follows the ending.
+- **Contract change** (`packages/world/src/types.ts`, design lead): an `unwrite` path row past the end of the text means the row that is last by then. The hand always takes the end of the page, however many rows are left.
+- **Agentic lesson:** every part of the old ending passed its tests and its review. Only a person playing the whole game could say that it paid nothing back.
+
 ## 2026-12-28 · Every page is saved
 **Who:** Renzo (chose it), Opus (build, tests), Codex (review).
 

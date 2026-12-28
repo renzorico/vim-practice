@@ -53,8 +53,9 @@ export function checkWalkableCell(
 
 /**
  * A patrol waypoint must be a walkable cell. An unwrite waypoint only picks a row to delete, so only
- * its line matters: the line must be a row of the map.
+ * its line matters: the line must be a row of the map, or LAST_ROW for whichever row is last by then.
  */
+const LAST_ROW = 999;
 function waypointIssues(
   stage: Stage,
   legend: Legend,
@@ -63,7 +64,7 @@ function waypointIssues(
   waypoint: Position,
 ): LintIssue[] {
   if (behaviour === 'unwrite') {
-    return stage.map[waypoint.line] === undefined
+    return waypoint.line !== LAST_ROW && stage.map[waypoint.line] === undefined
       ? [errorIssue('waypoint-cell', `${label} waypoint is on line ${waypoint.line}, which is not a row of the map.`)]
       : [];
   }

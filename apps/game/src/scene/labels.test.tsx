@@ -8,7 +8,7 @@ import { signsFor } from '../play2/stageGuides.js';
 import { stageZoom } from './camera.js';
 import { interactionLabel, reachedEntity } from './characters.js';
 import { FieldLabels } from './FieldLabels.js';
-import { LABEL_HEIGHT, cellBox, labelArea, labelWidth, layoutLabels, obstaclesFor, overlap } from './labelLayout.js';
+import { LABEL_HEIGHT, cellBox, grow, labelArea, labelWidth, layoutLabels, obstaclesFor, overlap } from './labelLayout.js';
 import { TILE_SIZE } from './palette.js';
 
 const sim = createWorldSim(createEngine());
@@ -52,20 +52,22 @@ it.each(VIEWS)('last-page: no label covers a letter, whatever is still broken (%
   const start = sim.init(stage, legend, { learnedCommands: [], flags: {} });
   const tile = stageZoom(stage, view) * TILE_SIZE;
   const mend = (lines: readonly string[], row: number, text: string): readonly string[] => lines.map((line, index) => index === row ? text : line);
-  const titled = mend(stage.map, 1, 'E325: ATTENTION');
-  const single = mend(titled, 2, 'Found the swap file.');
-  const texts = [stage.map, titled, single].map((lines, index) => {
-    const world: WorldState = { ...start, engine: { ...start.engine, lines } };
-    const signs = signsFor(world, 'repair');
+  const lit = mend(stage.map, 2, 'The lamp is lit');
+  const cleared = lit.filter(line => !line.startsWith('rubble'));
+  const sails = mend(cleared, 4, 'The ferry sails at dawn');
+  const texts = [stage.map, lit, cleared, sails].map((lines, index) => {
+    const world: WorldState = { ...start, turn: 4, engine: { ...start.engine, lines } };
+    const signs = signsFor(world, 'hold');
     const labels = layoutLabels(signs.map(sign => ({ id: sign.text, names: cellBox(sign.line, sign.from, sign.to, tile), width: labelWidth(sign.text), height: LABEL_HEIGHT })),
       obstaclesFor(lines, [], legend, tile), labelArea(lines, tile, view), tile);
-    expect(labels, String(index)).toHaveLength(1);
-    lines.forEach((text, line) => [...text].forEach((char, col) => {
-      if (char !== ' ') expect(overlap(labels[0]!, cellBox(line, col, col, tile)), `${signs[0]!.text} on ${char}`).toBe(0);
+    expect(labels, String(index)).toHaveLength(2);
+    for (const label of labels) lines.forEach((text, line) => [...text].forEach((char, col) => {
+      // A letter leaves a tenth of its cell free on every side: a label may graze that, never the ink.
+      if (char !== ' ' && char !== '~') expect(overlap(label, grow(cellBox(line, col, col, tile), -tile / 10)), `${label.id} on ${char}`).toBe(0);
     }));
-    return signs[0]!.text;
+    return signs.map(sign => sign.text);
   });
-  expect(texts).toEqual(['swapped letters', '"the" twice', 'swapped rows']);
+  expect(texts).toEqual(['write: lit', 'rubble: delete the row', 'one t too many', 'swapped rows'].map(text => [text, 'torn off next turn']));
 });
 
 const standing = (id: string, cursor: Position): WorldState => {

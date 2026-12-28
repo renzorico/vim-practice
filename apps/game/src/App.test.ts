@@ -277,7 +277,7 @@ it('Continue restores a Lowlands save and j / Enter chooses New game and replace
   vi.advanceTimersByTime(400); flush(); dismiss();
   expect(session().world.stage).toBe('last-page');
   play(lastPage.solution);
-  expect(session().queue[0]).toMatchObject({ cutscene: 'last.recover' });
+  expect(session().queue[0]).toMatchObject({ cutscene: 'last.saved' });
   expect(savedProgress().story.ending).toBeNull();
   dismiss();
   expect(savedProgress().story.ending).toBe('recover');
@@ -415,23 +415,19 @@ function reload(): void {
   hooks.values.clear(); hooks.effects.clear(); hooks.pending.length = 0; hooks.session = undefined;
   flush();
 }
-it('delete waits for the real cutscene and Continue restores the stage before even after reloading the Last Page', () => {
+it.each([['at once', false], ['after a break at the door', true]])('the start of the Last Page stays its start when the game is finished %s', (_, leaves) => {
   values.set(PROGRESS_KEY, JSON.stringify({ stage: 'roll', story: createStoryEngine().init(content) }));
   flush(); key('Enter'); dismiss(); play(roll.solution);
-  vi.advanceTimersByTime(400); flush(); dismiss();
-  expect(savedProgress().stage).toBe('last-page');
-  reload(); key('Enter'); dismiss();
-  play(lastPage.solution.slice(0, 18));
-  play([...'7k7j0fD']);
-  expect(session().queue[0]).toMatchObject({ cutscene: 'last.delete', index: 0 });
-  expect(savedProgress().stage).toBe('last-page');
-  key('Enter');
-  expect(savedProgress().stage).toBe('last-page');
-  key('Enter');
-  expect(savedProgress().stage).toBe('roll');
-  reload(); key('Enter');
-  expect(session().world.stage).toBe('roll');
-  expect(session().story.ending).toBeNull();
+  vi.advanceTimersByTime(400); flush();
+  while (!session().clearCard) key('Enter');
+  if (leaves) { reload(); key('Enter'); }
+  dismiss();
+  expect(session().world.stage).toBe('last-page');
+  play(lastPage.solution); dismiss();
+  expect(savedProgress().story.ending).toBe('recover');
+  const start = savedProgress().entries?.['last-page'];
+  expect(start).toMatchObject({ ending: null, quests: { 'last.page': { step: 0, done: false } } });
+  expect(start?.firedReactions.filter(id => id.startsWith('last.'))).toEqual(['last.start']);
 });
 it('finished recover saves offer a fresh game after reload', () => {
   values.set(PROGRESS_KEY, JSON.stringify({ stage: 'last-page', story: createStoryEngine().init(content) }));
@@ -448,7 +444,7 @@ it('shows saved total stars on the title after a reload', () => {
   flush();
   hooks.cursor = 0;
   const html = renderToStaticMarkup(App());
-  expect(html).toContain('Stars: 2 / 87');
+  expect(html).toContain('Stars: 2 / 84');
   expect(html).toContain('Continue');
 });
 

@@ -79,14 +79,10 @@ const margin: Paint = grid => {
   page(grid, () => 0);
   for (let x = 0; x < T; x++) { const depth = 6 + tear(x >> 1) * 2; grid.rect(x, 0, 0x2b2e36, 1, depth); grid.rect(x, depth, INK, 1, 2); grid.rect(x, depth + 2, 0xfffbec, 1, 2); grid.rect(x, depth + 4, EARTH.torn, 1); }
 };
-const door: Paint = grid => {
-  grid.rect(0, 0, EARTH.paper, T, T);
-  for (const [inset, color] of [[1, INK], [3, BRASS[2]], [5, INK], [6, 0xfffbec]] as const) grid.rect(inset, inset, color, T - inset * 2, T - inset * 2);
-};
 export const CAVE_FLOORS: Readonly<Record<string, FloorArt>> = {
   'cave-floor': plain(cave), 'cave-rock': rock, 'crystal-ledge': plain(paving), ...RUNES, ...Object.fromEntries(Object.keys(LEVERS).flatMap(letter => [[`rune-lever-${letter}`, lever(letter, false)], [`rune-lever-${letter}-lit`, lever(letter, true)]])),
   'minotaur-lair': lair, hoofprint,
-  'page-ink': plain(page, false), 'page-paper': plain(page, false), 'page-blank': plain(page, false), 'page-void': plain(page, false), 'page-margin': plain(margin, false), 'page-door': plain(door, false),
+  'page-ink': plain(page, false), 'page-paper': plain(page, false), 'page-blank': plain(page, false), 'page-void': plain(page, false), 'page-margin': plain(margin, false),
 };
 function crystal(grid: FineGrid, bright: boolean): void {
   const tones = bright ? LIT_CRYSTAL : DARK_CRYSTAL;

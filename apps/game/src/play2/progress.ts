@@ -8,7 +8,7 @@ export const PROGRESS_KEY = 'unsaved.progress.v1';
 export interface BestResult { readonly turns: number; readonly stars: 1 | 2 | 3 }
 export type StageBests = Readonly<Record<string, BestResult>>;
 export type StageEntries = Readonly<Record<string, StoryState>>;
-export interface Progress { readonly entries?: StageEntries; readonly best?: StageBests; readonly stage: string; readonly story: StoryState; readonly previous?: Progress }
+export interface Progress { readonly entries?: StageEntries; readonly best?: StageBests; readonly stage: string; readonly story: StoryState }
 export interface ProgressStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
@@ -23,6 +23,7 @@ const storySchema = z.object({
 }).strict();
 const bestSchema = z.record(z.object({ turns: z.number().int().nonnegative(), stars: z.union([z.literal(1), z.literal(2), z.literal(3)]) }).strict());
 const entrySchema = z.object({ stage: z.string(), story: storySchema, best: bestSchema.optional() }).strict();
+// `previous` is in older saves: the stage a deleted page went back to.
 const progressSchema = entrySchema.extend({ previous: entrySchema.optional(), entries: z.record(storySchema).optional() }).strict();
 
 // Resolve storage inside the guard: even reading window.localStorage can throw.
@@ -31,13 +32,10 @@ export function readProgress(storage: () => ProgressStorage, stageIds: readonly 
     const value = storage().getItem(PROGRESS_KEY);
     if (value === null) return null;
     const parsed = progressSchema.safeParse(JSON.parse(value));
-    if (!parsed.success || !stageIds.includes(parsed.data.stage)
-      || (parsed.data.previous && !stageIds.includes(parsed.data.previous.stage))) return null;
-    return withLampLog(withLateStages({ stage: parsed.data.stage, story: parsed.data.story,
+    if (!parsed.success || !stageIds.includes(parsed.data.stage)) return null;
+    return withLastPageStart(withLampLog(withLateStages({ stage: parsed.data.stage, story: parsed.data.story,
       ...(parsed.data.best ? { best: parsed.data.best } : {}),
-      ...(parsed.data.entries ? { entries: Object.fromEntries(Object.entries(parsed.data.entries).filter(([id]) => stageIds.includes(id))) } : {}),
-      ...(parsed.data.previous ? { previous: { stage: parsed.data.previous.stage, story: parsed.data.previous.story,
-        ...(parsed.data.previous.best ? { best: parsed.data.previous.best } : {}) } } : {}) }, stageIds), stageIds);
+      ...(parsed.data.entries ? { entries: Object.fromEntries(Object.entries(parsed.data.entries).filter(([id]) => stageIds.includes(id))) } : {}) }, stageIds), stageIds));
   } catch { return null; } // Storage is optional; blocked or corrupt saves mean a fresh game.
 }
 /** Saves that had left World 1 before the Lamp Log existed: it opens there, and Continue stays where it was. */
@@ -56,8 +54,6 @@ function withLampLog(progress: Progress, stageIds: readonly string[]): Progress 
 }
 /** Stages added before the Last Page after players had already reached it, each with the stage it follows. */
 const LATE_STAGES = [{ id: 'program', after: 'study' }, { id: 'roll', after: 'program' }] as const;
-/** The stage right before the Last Page. */
-const LAST_LESSON = 'roll';
 /** Saves that reached the Last Page before one of these stages existed: it opens, as if just arrived at. */
 function withLateStages(progress: Progress, stageIds: readonly string[]): Progress {
   const arrival = progress.entries?.['last-page'];
@@ -73,6 +69,18 @@ function withLateStages(progress: Progress, stageIds: readonly string[]): Progre
     firedReactions: [...story.firedReactions, `${id}.start`],
   });
 }
+/** Finishing the game used to overwrite the start of the Last Page with the finished story; played again, nothing on it would happen. */
+function withLastPageStart(progress: Progress): Progress {
+  const start = progress.entries?.['last-page'];
+  if (!start || (start.ending === null && !start.clearedStages.includes('last-page'))) return progress;
+  const story = withoutFinale(start, 'last-page');
+  return { ...progress, entries: { ...progress.entries, 'last-page': {
+    ...story, ending: null,
+    flags: { ...story.flags, 'last-page.intro-seen': false },
+    quests: { ...story.quests, 'last.page': { step: 0, done: false } },
+    firedReactions: [...story.firedReactions, 'last.start'],
+  } } };
+}
 export function saveProgress(storage: () => ProgressStorage, progress: Progress): boolean {
   try { storage().setItem(PROGRESS_KEY, JSON.stringify(progress)); return true; }
   catch { return false; }
@@ -82,18 +90,12 @@ export function clearProgress(storage: () => ProgressStorage): boolean {
   catch { return false; }
 }
 
-/** Endings update storage only after their final cutscene beat is dismissed. */
+/** The ending updates storage only after its final beat is dismissed. */
 export function endingProgress(progress: Progress, story: StoryState): Progress {
-  if (story.ending === 'recover') return { ...progress, story };
-  if (story.ending === 'delete') return { ...(progress.previous ?? { stage: LAST_LESSON, story: withoutFinale({
-    ...progress.story, ending: null,
-    flags: { ...progress.story.flags, [`${LAST_LESSON}.intro-seen`]: false },
-  }, LAST_LESSON) }), ...(progress.best ? { best: progress.best } : {}),
-    ...(progress.entries ? { entries: progress.entries } : {}) };
-  return progress;
+  return story.ending === 'recover' ? { ...progress, story } : progress;
 }
 
-/** A delete with no stored save from before it must not carry the finale's flags, quest or reactions back. `replayed` is the stage to stand in. */
+/** The story as it was before the finale, for a stage added before it. `replayed` is the stage to stand in. */
 function withoutFinale(story: StoryState, replayed: string): StoryState {
   const finale = (id: string): boolean => id.startsWith('last.') || id.startsWith('last-page');
   return {
@@ -150,10 +152,10 @@ export function updateProgress(saved: Progress | null, entry: Progress, replay: 
   if (replay && saved) {
     return !entry.best || saved.best === entry.best ? saved : { ...saved, best: entry.best };
   }
-  if (saved?.stage === entry.stage && saved.story === entry.story && saved.best === entry.best) return storeStageEntry(saved, entry.stage, entry.story);
-  // An entry saved from a clear card waits with its introduction unseen; once shown, the entry says so.
+  // An entry saved from a clear card waits with its introduction unseen; once shown, the entry says so. A finished story is never a start.
   const seen = `${entry.stage}.intro-seen`;
-  const entries = saved?.entries?.[entry.stage]?.flags[seen] === false && entry.story.flags[seen]
+  const entries = saved?.entries?.[entry.stage]?.flags[seen] === false && entry.story.flags[seen] && entry.story.ending === null
     ? { ...saved.entries, [entry.stage]: entry.story } : saved?.entries;
+  if (saved && saved.stage === entry.stage && saved.story === entry.story && saved.best === entry.best && saved.entries === entries) return storeStageEntry(saved, entry.stage, entry.story);
   return storeStageEntry({ ...entry, ...(entries ? { entries } : {}) }, entry.stage, entry.story);
 }

@@ -6,7 +6,7 @@ import { portraitId } from './speakers.js';
 import type { PixelRect } from './terrain/art.js';
 import { TILE_SIZE } from './palette.js';
 
-const FACELESS: ReadonlySet<string> = new Set(['system', 'sign', 'unwriter']);
+const FACELESS: ReadonlySet<string> = new Set(['system', 'sign']);
 interface Picture { readonly art: readonly PixelRect[]; readonly width: number; readonly height: number }
 /** A face for whoever has one, else the thing itself as it stands on the field. */
 function pictureOf(id: string, mood: Mood): Picture | undefined {

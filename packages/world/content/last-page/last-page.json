@@ -3,16 +3,18 @@
   "world": "last-page",
   "type": "field",
   "title": "The Last Page",
-  "goalText": "Repair the page, then write it from the R of Recover.",
+  "goalText": "Hold the page together, then ask the hand your question.",
   "map": [
-    "~~~~~~~~~~~~~~~~",
-    "E325: ATTENTOIN",
-    "Found the the swap file.",
-    "(2) This session crashed.",
-    "(1) Another one is open.",
-    "",
-    "[O]pen  (E)dit  (R)ecover",
-    "(A)bort  (D)elete  (Q)uit"
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+    "Once someone wrote a world",
+    "The lamp is ",
+    "rubble rubble rubble",
+    "The road is open",
+    "The ferry sails att dawn",
+    "The nets come back full",
+    "The boats go out early",
+    "Every name is is in a book",
+    "The dark answers if you c@ll"
   ],
   "legend": "last-page",
   "start": {
@@ -27,7 +29,37 @@
       "sprite": "page-corner",
       "at": {
         "line": 0,
-        "col": 0
+        "col": 27
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 0,
+      "solid": false
+    },
+    {
+      "id": "elder",
+      "kind": "npc",
+      "sprite": "elder",
+      "at": {
+        "line": 0,
+        "col": 2
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 0,
+      "solid": false
+    },
+    {
+      "id": "dot",
+      "kind": "dot",
+      "sprite": "dot",
+      "at": {
+        "line": 0,
+        "col": 23
       },
       "behaviour": {
         "type": "still"
@@ -42,288 +74,116 @@
       "sprite": "unwriter",
       "at": {
         "line": 0,
-        "col": 15
+        "col": 26
       },
       "behaviour": {
         "type": "unwrite",
         "path": [
           {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
-            "col": 0
-          },
-          {
-            "line": 7,
+            "line": 999,
             "col": 0
           }
         ]
       },
-      "every": 3,
+      "every": 5,
       "damage": 0,
       "solid": false
     }
   ],
   "triggers": [
     {
-      "id": "last.whole",
+      "id": "last.lamp",
       "once": true,
       "on": "text",
       "anchor": "margin",
-      "text": "~~~~~~~~~~~~~~~\nE325: ATTENTION\nFound the swap file.\n(1) Another one is open.\n(2) This session crashed.\n\n[O]pen  (E)dit  (R)ecover\n(A)bort  (D)elete  (Q)uit"
+      "text": "\nOnce someone wrote a world\nThe lamp is lit"
     },
     {
-      "id": "last.door-o",
-      "once": false,
-      "on": "enter",
-      "area": {
-        "from": {
-          "line": 6,
-          "col": 1
-        },
-        "to": {
-          "line": 6,
-          "col": 1
-        }
-      },
-      "onlyIf": "last.whole"
-    },
-    {
-      "id": "last.door-e",
-      "once": false,
-      "on": "enter",
-      "area": {
-        "from": {
-          "line": 6,
-          "col": 9
-        },
-        "to": {
-          "line": 6,
-          "col": 9
-        }
-      },
-      "onlyIf": "last.whole"
-    },
-    {
-      "id": "last.door-r",
+      "id": "last.road",
       "once": true,
-      "on": "enter",
-      "area": {
-        "from": {
-          "line": 6,
-          "col": 17
-        },
-        "to": {
-          "line": 6,
-          "col": 17
-        }
-      },
-      "onlyIf": "last.whole"
+      "on": "text",
+      "anchor": "margin",
+      "text": "\nOnce someone wrote a world\nThe lamp is lit\nThe road is open"
     },
     {
-      "id": "last.door-d",
+      "id": "last.ferry",
       "once": true,
-      "on": "enter",
-      "area": {
-        "from": {
-          "line": 7,
-          "col": 10
-        },
-        "to": {
-          "line": 7,
-          "col": 10
-        }
-      },
-      "onlyIf": "last.whole"
+      "on": "text",
+      "anchor": "margin",
+      "text": "\nOnce someone wrote a world\nThe lamp is lit\nThe road is open\nThe ferry sails at dawn"
     },
     {
-      "id": "last.door-q",
-      "once": false,
-      "on": "enter",
-      "area": {
-        "from": {
-          "line": 7,
-          "col": 20
-        },
-        "to": {
-          "line": 7,
-          "col": 20
-        }
-      },
-      "onlyIf": "last.whole"
+      "id": "last.nets",
+      "once": true,
+      "on": "text",
+      "anchor": "margin",
+      "text": "\nOnce someone wrote a world\nThe lamp is lit\nThe road is open\nThe ferry sails at dawn\nThe boats go out early\nThe nets come back full"
     },
     {
-      "id": "last.door-a",
+      "id": "last.name",
+      "once": true,
+      "on": "text",
+      "anchor": "margin",
+      "text": "\nOnce someone wrote a world\nThe lamp is lit\nThe road is open\nThe ferry sails at dawn\nThe boats go out early\nThe nets come back full\nEvery name is in a book"
+    },
+    {
+      "id": "last.dark",
+      "once": true,
+      "on": "text",
+      "anchor": "margin",
+      "text": "\nOnce someone wrote a world\nThe lamp is lit\nThe road is open\nThe ferry sails at dawn\nThe boats go out early\nThe nets come back full\nEvery name is in a book\nThe dark answers if you call"
+    },
+    {
+      "id": "last.again",
       "once": false,
-      "on": "enter",
-      "area": {
-        "from": {
-          "line": 7,
-          "col": 1
-        },
-        "to": {
-          "line": 7,
-          "col": 1
-        }
-      },
-      "onlyIf": "last.whole"
+      "on": "text",
+      "anchor": "margin",
+      "text": "\nOnce someone wrote a world",
+      "onlyIf": "last.gone",
+      "unless": "last.asked"
+    },
+    {
+      "id": "last.ask-1",
+      "once": true,
+      "on": "text",
+      "anchor": "margin",
+      "text": "\nWhat happens next",
+      "onlyIf": "last.gone",
+      "unless": "last.asked"
+    },
+    {
+      "id": "last.ask-2",
+      "once": true,
+      "on": "text",
+      "anchor": "margin",
+      "text": "\nwhat happens next",
+      "onlyIf": "last.gone",
+      "unless": "last.asked"
+    },
+    {
+      "id": "last.ask-3",
+      "once": true,
+      "on": "text",
+      "anchor": "margin",
+      "text": "\n What happens next",
+      "onlyIf": "last.gone",
+      "unless": "last.asked"
+    },
+    {
+      "id": "last.ask-4",
+      "once": true,
+      "on": "text",
+      "anchor": "margin",
+      "text": "\n what happens next",
+      "onlyIf": "last.gone",
+      "unless": "last.asked"
     }
   ],
   "scripts": [],
   "clear": [
     {
       "type": "flag",
-      "flag": "last.recover"
+      "flag": "last.asked"
     },
     {
       "type": "saved"
@@ -331,36 +191,66 @@
   ],
   "teaches": [],
   "requires": [],
-  "parTurns": 12,
+  "parTurns": 20,
   "solution": [
-    "f",
-    "O",
-    "x",
-    "p",
-    "u",
-    "/",
+    "j",
+    "A",
+    "l",
+    "i",
     "t",
-    "h",
-    "e",
-    "<CR>",
+    "<Esc>",
+    "j",
+    "d",
+    "d",
+    "j",
+    "u",
+    "f",
+    "t",
+    "x",
+    "j",
+    "d",
+    "d",
+    "u",
+    "p",
+    "j",
+    "f",
+    "i",
     "d",
     "a",
     "w",
     "u",
-    "j",
-    "d",
-    "d",
-    "p",
     "/",
-    "R",
+    "@",
     "<CR>",
+    "r",
+    "a",
+    "i",
+    "W",
+    "h",
+    "a",
+    "t",
+    " ",
+    "h",
+    "a",
+    "p",
+    "p",
+    "e",
+    "n",
+    "s",
+    " ",
+    "n",
+    "e",
+    "x",
+    "t",
+    "?",
+    "<Esc>",
     ":",
     "w",
     "<CR>"
   ],
   "hints": [
-    "The grey thing tears the bottom row off every third turn. Press `u` right after: the row comes back.",
-    "Repair in the two turns between. `xp` swaps two letters, `daw` deletes a word, `ddp` swaps two rows.",
-    "When the page is whole, stand on the R of Recover and write: `:w`."
+    "Mend the rows from top to bottom. The note on the page says what is wrong with the next one.",
+    "Every fifth turn the hand tears off the bottom row. Press `u` right after: the row comes back.",
+    "When your row is the only one left, press `i` and type the question Dot repeats. Then `Esc` and `:w`."
   ]
 }

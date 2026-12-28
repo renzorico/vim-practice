@@ -53,7 +53,6 @@ export const MOUTH_COMMANDS = [...NOTARY_COMMANDS, '/', '?', 'n', 'N'] as const;
 export const GALLERY_COMMANDS = [...MOUTH_COMMANDS, '*', '#'] as const;
 export const MARKED_COMMANDS = [...GALLERY_COMMANDS, 'm', '`', "'"] as const;
 export const LABYRINTH_COMMANDS = MARKED_COMMANDS;
-export const LAST_PAGE_COMMANDS = LABYRINTH_COMMANDS;
 /** Taught in the lamp log (1-3): the fields after it do not take typing. */
 export const LOG_COMMANDS = [...LOWLANDS_COMMANDS, 'i', 'A', 'I', '<Esc>', ':w'] as const;
 export const LEDGER_COMMANDS = [...QUARRY_COMMANDS, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>', ':w'] as const;
@@ -63,6 +62,8 @@ export const CONTRACT_COMMANDS = [...HARBOUR_COMMANDS, 'iw', 'aw', 'i(', 'a(', '
 export const STUDY_COMMANDS = [...CONTRACT_COMMANDS, '/', '?', 'n', 'N', '*', '#', 'm', '`', "'", 'v', 'V', '<C-v>'] as const;
 export const PROGRAM_COMMANDS = [...STUDY_COMMANDS, '>', '<', 'gU', 'gu', '~', 'J', '<C-a>', '<C-x>', ':s'] as const;
 export const ROLL_COMMANDS = [...PROGRAM_COMMANDS, 'q', '@'] as const;
+/** The only field that takes typing: the player's own row is written there. */
+export const LAST_PAGE_COMMANDS = [...LABYRINTH_COMMANDS, 'i', 'a', 'A', 'I', 'o', 'D', '<Esc>', 'c', 'C'] as const;
 const WORLD_COMMANDS: Partial<Record<Stage['world'], readonly string[]>> = {
   margin: LEARNED_COMMANDS, lowlands: LOWLANDS_COMMANDS, quarry: QUARRY_COMMANDS, wordwood: WORDWOOD_COMMANDS,
   'copper-port': PORT_COMMANDS,
@@ -106,13 +107,12 @@ export function createSession({ sim, storyEngine, stage, legend, content, stages
   }
   function transition(session: Session): Session {
     if (session.world.status !== 'cleared' || (session.queue.length > 0 && session.queue[0]?.type !== 'ending')) return session;
-    if (!session.clearAccepted) return { ...session, clearCard: true };
+    // The ending is not a result: no clear card comes between the last picture and it.
+    if (!session.clearAccepted && session.queue[0]?.type !== 'ending') return { ...session, clearCard: true };
     const following = stages[stages.findIndex(item => item.stage.id === session.world.stage) + 1];
     if (!following) return session;
     const entered = enter(following, session.story, session.keys);
-    const next = { ...entered, stageEntry: { ...entered.stageEntry, ...(session.stageEntry.best ? { best: session.stageEntry.best } : {}) } };
-    return following.stage.id === 'last-page'
-      ? { ...next, stageEntry: { ...next.stageEntry, previous: session.stageEntry } } : next;
+    return { ...entered, stageEntry: { ...entered.stageEntry, ...(session.stageEntry.best ? { best: session.stageEntry.best } : {}) } };
   }
 
   function settle(session: Session, initial: StoryStepResult): Session {
@@ -184,7 +184,7 @@ export function createSession({ sim, storyEngine, stage, legend, content, stages
   }
   function resume(progress: Progress): Session {
     const session = enter(entry(progress.stage), progress.story);
-    return { ...session, stageEntry: { ...session.stageEntry, ...(progress.best ? { best: progress.best } : {}), ...(progress.previous ? { previous: progress.previous } : {}) } };
+    return { ...session, stageEntry: { ...session.stageEntry, ...(progress.best ? { best: progress.best } : {}) } };
   }
 
   function presentEnd(session: Session): Session {

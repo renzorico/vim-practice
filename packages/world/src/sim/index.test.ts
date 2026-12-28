@@ -241,6 +241,11 @@ describe('entity actions and damage', () => {
     expect(result.state.engine.lines).toHaveLength(6);
     expect(keysFrom(result.state, 'u', value).state.engine.lines).toHaveLength(7);
   });
+  it('unwrite past the end of the text takes the row that is last by then', () => {
+    const value = flat({ entities: [blot({ line: 2, col: 0 }, { every: 1, behaviour: { type: 'unwrite', path: [{ line: 99, col: 0 }] }, damage: 0 })] });
+    const before = sim.init(value, legend, options).engine.lines;
+    expect(run('ll', value).state.engine.lines).toEqual(before.slice(0, -2));
+  });
   it('filters conditional stage spawns', () => {
     const value = stage({ entities: [blot(undefined, { spawnIf: 'ready' }), blot(undefined, { id: 'other', spawnUnless: 'ready' })] });
     expect(sim.init(value, legend, options).entities.map((entity) => entity.id)).toEqual(['other']);
