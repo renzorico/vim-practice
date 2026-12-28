@@ -2,12 +2,13 @@ import { KeyFace } from '../ui/KeyFace.js';
 import { MenuHeader } from '../ui/MenuHeader.js';
 import { isGroupKey, stepInGroups } from '../ui/groupNav.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DRILL_SKILLS, effectiveBox, type DrillSkill, type SkillId } from '@escape/curriculum';
+import { DRILL_SKILLS, effectiveBox, JOBS, type DrillSkill, type SkillId } from '@escape/curriculum';
 import type { Progress } from '../play2/progress.js';
 import { content } from '../play2/content.js';
 import { BoxDots } from './DrillScreen.js';
 import { focusedButton } from './focusedButton.js';
 import type { DrillProgress } from './store.js';
+import { WHOLE_JOBS } from './jobs.js';
 import './drills.css';
 
 const MAX_BOX = 5;
@@ -26,7 +27,8 @@ export function clearedForCopybook(saved: Progress | null, stageIds: readonly st
 
 /** Skills whose teaching stage the player has cleared, in the order the game teaches them. */
 export function copybookSkills(clearedStages: readonly string[]): readonly DrillSkill[] {
-  return DRILL_SKILLS.filter(skill => clearedStages.includes(skill.stage));
+  return [...DRILL_SKILLS.filter(skill => clearedStages.includes(skill.stage)),
+    ...(JOBS.some(job => clearedStages.includes(job.stage)) ? [WHOLE_JOBS] : [])];
 }
 
 function boxOf(skill: DrillSkill, progress: DrillProgress, now: string): number {
@@ -62,9 +64,10 @@ function statusText(skill: DrillSkill, progress: DrillProgress, now: string): st
 interface WorldGroup { readonly id: string; readonly name: string; readonly skills: readonly DrillSkill[] }
 
 function groupByWorld(skills: readonly DrillSkill[]): readonly WorldGroup[] {
-  return content.worlds.slice().sort((left, right) => left.order - right.order)
+  const worlds = content.worlds.slice().sort((left, right) => left.order - right.order)
     .map(world => ({ id: world.id, name: world.name, skills: skills.filter(skill => world.stages.includes(skill.stage)) }))
     .filter(group => group.skills.length > 0);
+  return skills.includes(WHOLE_JOBS) ? [...worlds, { id: WHOLE_JOBS.id, name: 'Real work', skills: [WHOLE_JOBS] }] : worlds;
 }
 
 const COLUMNS = 4;
@@ -131,7 +134,7 @@ export function Copybook({ skills, progress, now, onPlay, onBack }: CopybookProp
           <span className="copybook-keys">{current.keys.map(key => <KeyFace key={key} name={key} />)}</span>
           <div>
             <h2>{current.name}</h2>
-            <p>Ten short exercises. Do them the shortest way to fill a square.</p>
+            <p>{current === WHOLE_JOBS ? 'One file with several things wrong. No key is named. Mend it your way to fill a square.' : 'Ten short exercises. Do them the shortest way to fill a square.'}</p>
             <p className="copybook__status"><BoxDots box={boxOf(current, progress, now)} /> {statusText(current, progress, now)}{current === next && ' This is the best one to practise now.'}</p>
           </div>
         </section>

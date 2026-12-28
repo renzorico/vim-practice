@@ -72,3 +72,10 @@ main.copybook-desk {
 .drill-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: auto 0 0; padding-top: 24px; font-size: 18px; color: var(--ink-muted); }
 .drill-summary h2 { margin: 0 0 8px; font-size: 40px; font-weight: 400; }
 .drill-summary p { max-width: 60ch; margin: 0 0 8px; font-size: 20px; line-height: 1.8; }
+
+/* A whole job: the desk of the exercises on paper, by itself on the screen. */
+.job-sheet { z-index: 40; overflow: auto; }
+.job-sheet__count { margin-left: 0.8em; color: var(--ink-muted); }
+.job-sheet__keys { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; max-width: var(--desk-width); margin: 16px auto 0; }
+.job-sheet__keys kbd { margin: 0; opacity: 0.45; }
+.job-sheet__keys kbd[data-pressed='true'] { opacity: 1; }

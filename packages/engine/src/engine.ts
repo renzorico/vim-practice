@@ -166,6 +166,14 @@ function firstNonBlankCol(line: string): number {
 }
 
 /** Builds an operator Range from a motion, applying Vim's :help exclusive-linewise rule. */
+/** Whether the cursor stands on the last letter of a word: `e` from the cell before it comes no further. */
+function endsWord(state: EngineState, end: string): boolean {
+  const { line, col } = state.cursor;
+  // A space in front gives the first letter a cell before it too.
+  const row = { ...state, lines: [` ${state.lines[line] ?? ''}`], cursor: { line: 0, col } };
+  return runMotion(row, end, null, null)?.target.col === col + 1;
+}
+
 export function rangeFromMotion(state: EngineState, motion: MotionResult): Range {
   const forward = comparePositions(state.cursor, motion.target) <= 0;
   const start = forward ? state.cursor : motion.target;
@@ -278,7 +286,10 @@ function runOperator(
     const onWord = /\S/.test((state.lines[state.cursor.line] ?? '')[state.cursor.col] ?? '');
     const motionId = operator === 'c' && onWord && (id === 'w' || id === 'W') ? (id === 'w' ? 'e' : 'E') : id;
     const pending: EngineState = { ...state, mode: 'operator-pending' };
-    const motion = runMotion(pending, motionId, count, arg);
+    // Unlike ce, cw on the last letter of a word counts that word: the first step stays where it is.
+    const here = motionId !== id && endsWord(pending, motionId);
+    const steps = here ? (count ?? 1) - 1 : count;
+    const motion = steps === 0 ? { target: state.cursor, inclusive: true, linewise: false } : runMotion(pending, motionId, steps, arg);
     if (motion === null) return null;
     range = rangeFromMotion(state, motion);
     patched = { ...state, ...motion.statePatch };

@@ -4,11 +4,12 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createEngine } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
 import { createWorldSim } from '@escape/world';
-import { applySetResult, DRILL_SKILLS } from '@escape/curriculum';
+import { applySetResult, DRILL_SKILLS, JOBS, jobRoute } from '@escape/curriculum';
 import { StageClearCard } from '../play2/StageClearCard.js';
 import { createSession } from '../play2/session.js';
 import { content, legend, stage } from '../play2/content.js';
 import { clearedForCopybook, copybookColumns, copybookSkills, nextSkill, skillStatus } from './Copybook.js';
+import { jobCommands, jobDone, openJobs, WHOLE_JOBS } from './jobs.js';
 import { focusedButton } from './focusedButton.js';
 import { keyLabel, KeySlots } from './DrillScreen.js';
 import { DRILLS_KEY, EMPTY_DRILLS, nextSeed, readDrills, saveDrills, type DrillProgress } from './store.js';
@@ -106,12 +107,30 @@ describe('stage clear card', () => {
 });
 
 it('sets every skill in four columns short enough for one screen, worlds in order', () => {
-  const columns = copybookColumns(DRILL_SKILLS);
+  const every = [...DRILL_SKILLS, WHOLE_JOBS];
+  const columns = copybookColumns(every);
   const placed = columns.flatMap(column => column.flatMap(group => group.skills));
   expect(columns).toHaveLength(4);
-  expect(placed.map(skill => skill.id).sort()).toEqual(DRILL_SKILLS.map(skill => skill.id).sort());
+  expect(placed.map(skill => skill.id).sort()).toEqual(every.map(skill => skill.id).sort());
   // 11 rows of keys, or 9 with three headings, is what a 1440 by 820 window holds.
   for (const column of columns) expect(column.reduce((rows, group) => rows + group.skills.length + 1, 0)).toBeLessThanOrEqual(12);
   expect(columns.map(column => column.map(group => group.id))[0]?.[0]).toBe('margin');
   expect(copybookColumns(DRILL_SKILLS.slice(0, 1))).toHaveLength(1);
+});
+
+it('offers a job once its keys are taught, and every key learned since', () => {
+  expect(openJobs(['margin'])).toEqual([]);
+  expect(copybookSkills(['margin'])).not.toContain(WHOLE_JOBS);
+  expect(copybookSkills(['harbour']).at(-1)).toBe(WHOLE_JOBS);
+  expect(openJobs(['harbour']).every(job => job.stage === 'harbour')).toBe(true);
+  expect(openJobs(['harbour', 'contract', 'study', 'program'])).toEqual(JOBS);
+  expect(jobCommands(['harbour', 'program'])).toContain(':s');
+  expect(jobCommands(['harbour'])).not.toContain('i(');
+});
+it('a job is done only in Normal mode, with every row right', () => {
+  const engine = createEngine();
+  const job = JOBS[0]!;
+  let state = engine.init(job.lines, { line: 0, col: 0 });
+  const route = jobRoute(job);
+  route.forEach((key, index) => { state = engine.step(state, key).state; expect(jobDone(job, state)).toBe(index === route.length - 1); });
 });

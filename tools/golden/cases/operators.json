@@ -1329,5 +1329,1546 @@
       ],
       "mode": "n"
     }
+  },
+  {
+    "name": "cw at word end: cwZ<Esc> at 0,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "Z(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: 2cwZ<Esc> at 0,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "2cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "Za, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: c3wZ<Esc> at 0,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "c3wZ<Esc>",
+    "expect": {
+      "lines": [
+        "Z, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: cwZ<Esc> at 0,2",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(Z, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: 2cwZ<Esc> at 0,2",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "2cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(Z 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: c3wZ<Esc> at 0,2",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "c3wZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(Z);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: cwZ<Esc> at 0,5",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      0,
+      5
+    ],
+    "keys": "cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, Z);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: 2cwZ<Esc> at 0,5",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      0,
+      5
+    ],
+    "keys": "2cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, Z",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: c3wZ<Esc> at 0,5",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      0,
+      5
+    ],
+    "keys": "c3wZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, Z b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: cwZ<Esc> at 1,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      1,
+      0
+    ],
+    "keys": "cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "Z b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: 2cwZ<Esc> at 1,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      1,
+      0
+    ],
+    "keys": "2cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "Z c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: c3wZ<Esc> at 1,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      1,
+      0
+    ],
+    "keys": "c3wZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "Z",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: cwZ<Esc> at 1,4",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b Z",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: 2cwZ<Esc> at 1,4",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "2cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b Z",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: c3wZ<Esc> at 1,4",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      1,
+      4
+    ],
+    "keys": "c3wZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b Z)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: cwZ<Esc> at 2,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "Z",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: 2cwZ<Esc> at 2,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "2cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "Z)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: c3wZ<Esc> at 2,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "c3wZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "Zb",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: cwZ<Esc> at 3,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      3,
+      0
+    ],
+    "keys": "cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "Z)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: 2cwZ<Esc> at 3,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      3,
+      0
+    ],
+    "keys": "2cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "Zb",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: c3wZ<Esc> at 3,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      3,
+      0
+    ],
+    "keys": "c3wZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "Z",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: cwZ<Esc> at 3,1",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      3,
+      1
+    ],
+    "keys": "cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "aZb",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        3,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: 2cwZ<Esc> at 3,1",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      3,
+      1
+    ],
+    "keys": "2cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "aZ",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        3,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: c3wZ<Esc> at 3,1",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      3,
+      1
+    ],
+    "keys": "c3wZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "aZ two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        3,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: cwZ<Esc> at 4,2",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      4,
+      2
+    ],
+    "keys": "cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "onZ two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        4,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: 2cwZ<Esc> at 4,2",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      4,
+      2
+    ],
+    "keys": "2cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "onZ  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        4,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: c3wZ<Esc> at 4,2",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      4,
+      2
+    ],
+    "keys": "c3wZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "onZ",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        4,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: cwZ<Esc> at 4,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      4,
+      0
+    ],
+    "keys": "cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "Z two  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: 2cwZ<Esc> at 4,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      4,
+      0
+    ],
+    "keys": "2cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "Z  three",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: c3wZ<Esc> at 4,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      4,
+      0
+    ],
+    "keys": "c3wZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "Z",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: cwZ<Esc> at 4,7",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      4,
+      7
+    ],
+    "keys": "cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one twoZthree",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        4,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: 2cwZ<Esc> at 4,7",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      4,
+      7
+    ],
+    "keys": "2cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one twoZ",
+        "0  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        4,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: c3wZ<Esc> at 4,7",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      4,
+      7
+    ],
+    "keys": "c3wZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one twoZ1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        4,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: cwZ<Esc> at 5,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      5,
+      0
+    ],
+    "keys": "cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "Z  1",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: 2cwZ<Esc> at 5,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      5,
+      0
+    ],
+    "keys": "2cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "Z",
+        "a",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: c3wZ<Esc> at 5,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      5,
+      0
+    ],
+    "keys": "c3wZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "Z",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: cwZ<Esc> at 6,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      6,
+      0
+    ],
+    "keys": "cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "Z",
+        "",
+        "tail a"
+      ],
+      "cursor": [
+        6,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: 2cwZ<Esc> at 6,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      6,
+      0
+    ],
+    "keys": "2cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "Z a"
+      ],
+      "cursor": [
+        6,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: c3wZ<Esc> at 6,0",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      6,
+      0
+    ],
+    "keys": "c3wZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "Z"
+      ],
+      "cursor": [
+        6,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: cwZ<Esc> at 8,5",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      8,
+      5
+    ],
+    "keys": "cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail Z"
+      ],
+      "cursor": [
+        8,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: 2cwZ<Esc> at 8,5",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      8,
+      5
+    ],
+    "keys": "2cwZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail Z"
+      ],
+      "cursor": [
+        8,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "cw at word end: c3wZ<Esc> at 8,5",
+    "lines": [
+      "f(a, 0);",
+      "a b c",
+      "x",
+      "a)b",
+      "one two  three",
+      "0  1",
+      "a",
+      "",
+      "tail a"
+    ],
+    "cursor": [
+      8,
+      5
+    ],
+    "keys": "c3wZ<Esc>",
+    "expect": {
+      "lines": [
+        "f(a, 0);",
+        "a b c",
+        "x",
+        "a)b",
+        "one two  three",
+        "0  1",
+        "a",
+        "",
+        "tail Z"
+      ],
+      "cursor": [
+        8,
+        5
+      ],
+      "mode": "n"
+    }
   }
 ]

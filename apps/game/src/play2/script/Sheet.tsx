@@ -28,6 +28,7 @@ function keepCursorVisible(viewport: HTMLDivElement): void {
   else if (cell.right > right) viewport.scrollLeft += Math.max(cell.right - right, step);
 }
 
+/** `how` is empty when the player has to find the way alone. */
 export interface SheetTask { readonly task: string; readonly how: string; readonly done: boolean }
 interface SheetProps {
   readonly id: string;
@@ -87,7 +88,7 @@ export function Sheet({ id, title, className = '', goal, tasks, engine, target, 
   // While a word is being typed every row is briefly "nearly right": the note waits for Normal mode.
   const note = target === undefined || engine.mode === 'insert' ? null : nearMiss(engine.lines, targetLines, pairs, current ? given : NO_LINES);
   const instructions = <>
-    {current && <p key={current.how}><b>How</b><span><HowText text={current.how} /></span></p>}
+    {current && current.how !== '' && <p key={current.how}><b>How</b><span><HowText text={current.how} /></span></p>}
     {!current && tasks.length > 0 && target && !textIsRight && note === null
       && <p key="else"><b>Look</b><span><HowText text="Something else changed too: see what is underlined. `u` takes back your last change." /></span></p>}
     {note !== null && <p key={note}><b>Look</b><span><HowText text={note} /></span></p>}
