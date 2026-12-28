@@ -573,6 +573,18 @@ it('a cleared stage opens the next one even when the player leaves from the clea
   expect(session().queue[0]).toMatchObject({ dialogue: 'lowlands.intro' });
   expect(savedProgress().entries?.lowlands?.flags['lowlands.intro-seen']).toBe(true);
 });
+it('playing a stage again from its clear card keeps Continue on the next stage', () => {
+  flush(); key('Enter'); play(stage.solution);
+  while (!session().clearCard) key('Enter');
+  key('r');
+  expect(session().world).toMatchObject({ stage: 'margin', status: 'playing' });
+  expect(savedProgress().stage).toBe('lowlands');
+  play(stage.solution); dismiss();
+  expect(session().world.stage).toBe('lowlands');
+  expect(savedProgress().stage).toBe('lowlands');
+  reload(); key('Enter');
+  expect(session().world.stage).toBe('lowlands');
+});
 it('mouse selection of the furthest stage continues the story after its clear card', () => {
   values.set(PROGRESS_KEY, JSON.stringify(reachedSave()));
   flush(); openStageMenu();

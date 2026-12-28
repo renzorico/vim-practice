@@ -261,9 +261,11 @@ export function App() {
   useEffect(() => {
     if (!started) return;
     const entry = replayStage ? session.stageEntry : endingProgress(session.stageEntry, session.story);
+    // Playing a stage again from its clear card: Continue already points past it and stays there.
+    const again = saved !== null && entry.stage === session.world.stage && stageIds.indexOf(entry.stage) < stageIds.indexOf(saved.stage);
     const next = controller.nextEntry(session);
     const progress = next ? clearProgressTo(saved, entry, next, replayStage !== null)
-      : updateProgress(saved, entry, replayStage !== null);
+      : updateProgress(saved, entry, replayStage !== null || again);
     if (saved === progress || (saved?.story === progress.story && saved?.stage === progress.stage && saved?.best === progress.best && saved?.entries === progress.entries)) return;
     saveProgress(storage, progress);
     setSaved(progress);
