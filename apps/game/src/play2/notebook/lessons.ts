@@ -174,8 +174,8 @@ interface LessonText { readonly does: string; readonly task: string }
 const text = (does: string, task: string): LessonText => ({ does, task });
 /** Lessons that play on the reference examples in `HELP_KEYS`: what the key does, then what to do in the example. */
 const REFERENCE_LESSONS: Readonly<Record<string, LessonText>> = {
-  ':w': text('Save your place.', 'Type :w, then Enter.'),
-  ':e!': text('Go back to the last place you saved.', 'Type :e!, then Enter.'),
+  ':w': text('Save what you wrote.', 'Type :w, then Enter.'),
+  ':e!': text('Go back to the start, or to the last safe place.', 'Type :e!, then Enter.'),
   ':q': text('Leave a page you have not changed.', 'Type :q, then Enter.'),
   '<Esc>': text('Stop typing, or cancel a half-typed command.', 'i starts typing. Esc stops it.'),
   I: text('Type at the start of the row, after its spaces.', 'Put an x before a, then Esc.'),

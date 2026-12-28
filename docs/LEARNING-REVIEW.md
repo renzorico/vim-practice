@@ -24,7 +24,7 @@ This compares what the game teaches with what people do in Vim at work. Every cl
 | Change with text objects | World 5 | Good keys, artificial tasks |
 | Search, same word, marks | World 6 | Good |
 | Blocks and selections | The study | Good |
-| Save | The Lamp Log (stage 4), then as a way back in the Quarry | Good |
+| Save | The Lamp Log (stage 4), the last level | Good, but only two stages ask for it |
 | Replace in the whole file (`:%s`) | The Scribe's Program | Good, with practice |
 | Indent (`>>`, `<<`, `>ip`) | The Scribe's Program | Good, with practice |
 | Capitals (`~`, `gUiw`, `guiw`) | The Scribe's Program | Good, with practice |

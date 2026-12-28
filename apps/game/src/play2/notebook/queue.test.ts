@@ -11,7 +11,7 @@ import { dialogueEnded, dismissed, emptyQueue, isIdle, openIfIdle, track, type T
 it('maps each lesson to its dialogue, including counts, replacement and registers', () => {
   for (const [id, keys] of Object.entries({ 'margin.mira': ['3l'],
     'lowlands.wren': ['w'], 'lowlands.wren-again': ['b'], 'lowlands.note': ['$'],
-    'quarry.ash': [':w', ':e!', 'x'], 'quarry.note': ['r'] })) expect(keysNamedByDialogue(content, id)).toEqual(keys);
+    'quarry.ash': [':e!', 'x'], 'quarry.note': ['r'] })) expect(keysNamedByDialogue(content, id)).toEqual(keys);
   for (const [cap, key] of [['5r=', 'r'], ['10dd', 'dd'], ['"0p', '"'], ['30l', '3l'], ['diw', 'iw'], ['Esc', '<Esc>']]) expect(keyForKeycap(cap!)).toBe(key);
 });
 it('opens two pages, leaves extra keys for the next dialogue and drops them on stage change', () => {

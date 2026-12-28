@@ -80,6 +80,9 @@ export function stageCommands(stage: Stage): readonly string[] {
 }
 /** The engine's refusal names the command last: "Command not available yet: /". */
 const NOT_ALLOWED_PREFIX = 'Command not available yet: ';
+/** The Lamp Log, at the end of the Lowlands, teaches `:w`: until then it is a key for later. */
+const WORLDS_BEFORE_SAVING: readonly string[] = ['margin', 'lowlands'];
+const MAPS_ARE_NOT_SAVED = 'Only a page can be saved. On a map, :e! takes you back.';
 /**
  * A command the player has learned but this stage switches off (its allowedCommands leave it out) is not "not
  * available yet": it is off here. Anything else the engine refused keeps the engine's words.
@@ -87,6 +90,7 @@ const NOT_ALLOWED_PREFIX = 'Command not available yet: ';
 export function offHere(event: WorldEvent, stage: Stage): WorldEvent {
   if (event.type !== 'engine-error' || event.error.code !== 'not-allowed' || stage.allowedCommands === undefined) return event;
   const command = event.error.message.startsWith(NOT_ALLOWED_PREFIX) ? event.error.message.slice(NOT_ALLOWED_PREFIX.length) : '';
+  if (command === ':w' && !WORLDS_BEFORE_SAVING.includes(stage.world)) return { ...event, error: { ...event.error, message: MAPS_ARE_NOT_SAVED } };
   if (!stageCommands(stage).includes(command) || stage.allowedCommands.includes(command)) return event;
   return { ...event, error: { ...event.error, message: `${command} does nothing here.` } };
 }

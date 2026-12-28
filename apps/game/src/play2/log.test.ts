@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { createEngine, parseKeys } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
 import { createWorldSim } from '@escape/world';
-import { content, lighthouse, lighthouseLegend, log, logLegend, stages } from './content.js';
+import { content, lighthouse, lighthouseLegend, log, logLegend, quarry, quarryLegend, stages } from './content.js';
 import { readProgress, type Progress } from './progress.js';
 import { tasksFor } from './script/tasks.js';
 import { createSession, LOG_COMMANDS, type Session } from './session.js';
@@ -84,4 +84,11 @@ it('opens for a save that had already left World 1, without moving Continue', ()
   const replay = dismiss(controller.resume({ stage: 'log', story: entry }));
   expect(replay.world.script?.id).toBe('log.book');
   expect(dismiss(keys(replay, book.solution)).world.stage).toBe('quarry-road');
+});
+
+it.each([[lighthouse, lighthouseLegend, 'Command not available yet: :w'],
+  [quarry, quarryLegend, 'Only a page can be saved. On a map, :e! takes you back.']])('a map refuses :w in words that fit what was taught', (map, legend, message) => {
+  const game = createSession({ sim, storyEngine, content, stages, stage: map, legend });
+  const refused = parseKeys(':w<CR>').reduce(game.reduce, dismiss(game.init()));
+  expect(refused.lastEvents).toEqual([{ type: 'engine-error', error: { code: 'not-allowed', message } }]);
 });

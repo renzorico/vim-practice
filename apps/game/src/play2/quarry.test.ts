@@ -106,7 +106,7 @@ it('teaches retry in Ash’s first dialogue, before the closing 4x instruction',
   const lines = content.dialogues.find(dialogue => dialogue.id === 'quarry.ash')?.lines ?? [];
   expect(lines).toContainEqual({
     speaker: 'npc', name: 'Foreman Ash',
-    text: "Save with `:w`. Cut too much? `:e!` goes back\nto your last save. I've done it twice. Today.",
+    text: "Cut too much? `:e!` puts the quarry back.\nNo shame. I've done it twice. Today.",
   });
   expect(lines.at(-1)).toEqual({
     speaker: 'system',
