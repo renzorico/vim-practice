@@ -20,6 +20,7 @@ Goal: marketable as soon as possible. Findings in the order they were found.
 | 14 | Lighthouse: too much explanation before playing; no visible reason to jump; empty space | Pass 3 (map drawn larger on large screens already) |
 | 15 | Lowlands locked after clearing The Margin | Done: a clear opens the next stage at once |
 | 16 | Text box and keys do not match the new art: `w` reads as a capital, too much empty space, a black box behind Enter; same for help and `:menu` | Done: one key design, a box as large as its words, wooden frame and planks |
+| 17 | The `?` page: the stars line, the filter and the key explanations are hard to understand | Done: new Help page. Stars drawn as stars with their moves, keys grouped by use, short words and one picture per key, a search field |
 
 ## Passes
 1. **Friction** (done): 1, 7, 8, 9, 10, 11, 13.

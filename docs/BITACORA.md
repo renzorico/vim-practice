@@ -3,6 +3,15 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-28 · A new Help page
+**Who:** Renzo (playtest), Opus (design, texts, code, tests), Codex (review).
+
+- The stage stands on the left and the player's keys on the right. The star rule is three rows of stars with the moves each one allows, in place of one long sentence.
+- Keys are grouped by what they are for (Move, Jump, Fix, Type) and new ones come first. They used to be grouped by world, which only helps someone who remembers where they learned a key.
+- Every key has a shorter explanation and a picture: the text, the keys pressed, the text after. The tests still type each example into the real engine.
+- No phone layout: the game needs a keyboard. Laptop and large desktop are the two sizes to check.
+- **Agentic lesson:** a rule that is correct can still teach nothing. The old star line had every fact in it; the player needed to see it.
+
 ## 2026-12-28 · The text box, the keys and the corner buttons
 **Who:** Renzo (playtest), Opus (diagnosis, code, tests), Codex (review).
 

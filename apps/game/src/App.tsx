@@ -294,7 +294,7 @@ export function App() {
   const helpStage = stages.find(item => item.stage.id === session.world.stage)?.stage;
   const withHelp = (view: ReactNode): ReactNode => <SoundModeContext.Provider value={sound.mode}>
     <div hidden={helpOpen}>{view}</div>
-    {reference && <HelpOverlay {...reference} worlds={content.worlds} onClose={closeHelp}
+    {reference && <HelpOverlay {...reference} onClose={closeHelp}
       here={started && helpStage ? <HelpHere stage={helpStage} restartTaught={Boolean(session.story.flags['quarry.knows-x']) || !['margin', 'lowlands', 'quarry'].includes(helpStage.world)}
         sound={<SoundButton enabled={sound.enabled} onToggle={sound.toggle} />} /> : null} />}
   </SoundModeContext.Provider>;

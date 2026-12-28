@@ -8,9 +8,11 @@ export interface HelpKey {
   readonly example: { readonly before: string; readonly after: string; readonly keys: readonly Key[]; readonly setup: readonly Key[]; readonly initial?: string };
 }
 export const keySequence = (text: string): readonly Key[] => text.match(/<[^>]+>|./g) ?? [];
-function entry(world: WorldId, key: string, description: string, before: string, after: string, typed = key, setup = ''): HelpKey {
-  const initial: Readonly<Record<string, string>> = { u: '[a]bc', '.': '[a]bcd', ';': '[a]bcb', ',': '[a]bcb', '`': 'a[b]c', "'": 'a[b]c', n: '[a] a a', N: '[a] a a' };
-  return { world, key, description, example: { before, after, keys: keySequence(typed), setup: keySequence(setup), ...(initial[key] ? { initial: initial[key] } : {}) } };
+interface Before { readonly setup: string; readonly initial: string }
+/** Real words on both sides: the tests type every example into the engine. */
+function entry(world: WorldId, key: string, description: string, before: string, after: string, typed = key, first?: Before): HelpKey {
+  return { world, key, description, example: { before, after, keys: keySequence(typed), setup: keySequence(first?.setup ?? ''),
+    ...(first && first.initial !== before ? { initial: first.initial } : {}) } };
 }
 const margin = entry.bind(null, 'margin');
 const low = entry.bind(null, 'lowlands');
@@ -19,78 +21,90 @@ const wood = entry.bind(null, 'wordwood');
 const port = entry.bind(null, 'copper-port');
 const library = entry.bind(null, 'library');
 const echo = entry.bind(null, 'echo-caves');
+
+/** What stands after d, c or y. The short names (ib, iB) and i' keep the example their lesson talks about. */
+const OBJECTS: readonly (readonly [key: string, what: string, before: string, after: string])[] = [
+  ['iw', 'this word', '[o]ld boat', '[ ]boat'],
+  ['aw', 'this word and the space next to it', '[o]ld boat', '[b]oat'],
+  ['i(', 'what is between ( and )', '([o]il)', '([)]'],
+  ['a(', 'the ( ) and what is between them', '([o]il)', '[]'],
+  ['ib', 'the same as i(', '([a]bc)', '([)]'],
+  ['ab', 'the same as a(', '([a]bc)', '[]'],
+  ['ip', 'these rows, up to the next empty row', '[o]il\n\nrope', '[]\nrope'],
+  ['ap', 'these rows and the empty row after them', '[o]il\n\nrope', '[r]ope'],
+  ['i[', 'what is between [ and ]', '[[o]il]', '[[]]'],
+  ['a[', 'the [ ] and what is between them', '[[o]il]', '[]'],
+  ['i{', 'what is between { and }', '{[o]il}', '{[}]'],
+  ['a{', 'the { } and what is between them', '{[o]il}', '[]'],
+  ['iB', 'the same as i{', '{[a]bc}', '{[}]'],
+  ['aB', 'the same as a{', '{[a]bc}', '[]'],
+  ['it', 'what is between two tags', '<b>[o]il</b>', '<b>[<]/b>'],
+  ['at', 'the two tags and what is between them', '<b>[o]il</b>', '[]'],
+  ['i"', 'what is between the quotes', '"[o]il"', '"["]'],
+  ['a"', 'the quotes and what is between them', '"[o]il"', '[]'],
+  ["i'", "what is between ' and '", "'[a]bc'", "'[']"],
+  ["a'", "the ' ' and what is between them", "'[a]bc'", '[]'],
+];
+
 export const HELP_KEYS: readonly HelpKey[] = [
-  margin('h', 'Move one character left.', 'a[b]c', '[a]bc'),
-  margin('j', 'Move one row down.', '[a]b\ncd', 'ab\n[c]d'),
-  margin('k', 'Move one row up.', 'ab\n[c]d', '[a]b\ncd'),
-  margin('l', 'Move one character right.', '[a]bc', 'a[b]c'),
-  margin('3l', 'A number repeats a move in one turn.', '[a]bcd', 'abc[d]'),
-  low('w', 'Jump to the start of the next word.', '[o]ne two', 'one [t]wo'),
-  low('b', 'Jump back to the start of a word.', 'one [t]wo', '[o]ne two'),
-  low('e', 'Jump to the end of a word.', '[o]ne two', 'on[e] two'),
-  low('0', 'Move to the first character of the row.', 'ab[c]', '[a]bc'),
-  low('$', 'Move to the last character of the row.', '[a]bc', 'ab[c]'),
-  entry('last-page', ':w', 'Save the file; in the field, set a checkpoint.', '[a]bc', '[a]bc', ':w<CR>'),
-  quarry('x', 'Delete the character under you.', 'a[b]c', 'a[c]'),
-  quarry('r', 'Replace one character with the next key you type.', 'a[b]c', 'a[=]c', 'r='),
-  quarry('dd', 'Delete the whole row.', '[a]b\ncd', '[c]d'),
-  quarry('u', 'Undo the last change to the text.', '[b]c', '[a]bc', 'u', 'x'),
-  quarry('<C-r>', 'Redo a change you undid. Hold Ctrl and press r.', '[a]bc', '[b]c', '<C-r>', 'xu'),
-  quarry('.', 'Repeat your last change here.', '[b]cd', '[c]d', '.', 'x'),
-  quarry(':e!', 'Reload; in the game, return to your checkpoint.', '[a]bc', '[a]bc', ':e!<CR>'),
-  quarry('o', 'Open a new row below and start typing.', '[a]bc', 'abc\n[x]', 'ox<Esc>'),
-  quarry('D', 'Delete from here to the end of the row.', 'a[b]c', '[a]'),
-  quarry('i', 'Type new text before the cursor.', 'a[b]c', 'a[x]bc', 'ix<Esc>'),
-  quarry('a', 'Type new text after the cursor.', 'a[b]c', 'ab[x]c', 'ax<Esc>'),
-  quarry('A', 'Type new text at the end of the row.', '[a]bc', 'abc[x]', 'Ax<Esc>'),
-  quarry('I', 'Type before the first non-space character.', '  a[b]c', '  [x]abc', 'Ix<Esc>'),
-  quarry('<Esc>', 'Stop typing or cancel an unfinished command.', '[a]bc', '[a]bc', 'i<Esc>'),
-  quarry(':q', 'Close an unchanged script without solving it.', '[a]bc', '[a]bc', ':q<CR>'),
-  wood('f', 'Jump onto the next character you name.', '[a]bca', 'abc[a]', 'fa'),
-  wood('t', 'Stop just before the next character you name.', '[a]bca', 'ab[c]a', 'ta'),
-  wood(';', 'Repeat your last f or t jump forward.', 'a[b]cb', 'abc[b]', ';', 'fb'),
-  wood(',', 'Repeat your last f or t jump backward.', 'abc[b]', 'a[b]cb', ',', 'fb;'),
-  wood('{', 'Jump to the previous empty row.', 'a\n\nb\n[c]', 'a\n[]\nb\nc'),
-  wood('}', 'Jump to the next empty row.', '[a]\n\nb', 'a\n[]\nb'),
-  wood('gg', 'Jump to the first row.', 'a\n[b]', '[a]\nb'),
-  wood('G', 'Jump to the last row.', '[a]\nb', 'a\n[b]'),
-  wood('%', 'Jump between matching brackets.', '[(]ab)', '(ab[)]'),
-  wood('<C-d>', 'Move down half a screen. Hold Ctrl and press d.', '[a]\nb\nc', 'a\nb\n[c]'),
-  wood('<C-u>', 'Move up half a screen. Hold Ctrl and press u.', 'a\nb\n[c]', '[a]\nb\nc'),
-  port('d', 'Delete the text covered by the next move.', '[o]ne two', '[t]wo', 'dw'),
-  port('y', 'Copy the text covered by the next move.', '[o]ne two', '[o]ne two', 'yw'),
-  port('p', 'Put copied or deleted text after the cursor.', '[a]bc', 'a[a]bc', 'p', 'yl'),
-  port('"', 'Choose a named place to keep copied text.', '[a]bc', '[a]bc', '"ayl'),
-  port('c', 'Delete with a move, then type its replacement.', '[o]ne two', '[x] two', 'cwx<Esc>'),
-  port('C', 'Replace from here to the end of the row.', 'a[b]c', 'a[x]', 'Cx<Esc>'),
-  port('P', 'Put copied or deleted text before the cursor.', '[a]bc', '[a]abc', 'P', 'yl'),
-  port('yy', 'Copy the whole row.', '[a]bc', '[a]bc'),
-  ...(['iw', 'aw', 'i(', 'a(', 'ib', 'ab', 'ip', 'ap', 'i[', 'a[', 'i{', 'a{', 'iB', 'aB', 'it', 'at', 'i"', 'a"', "i'", "a'"] as const).map(key => {
-    const around = key.startsWith('a');
-    const shape = key.slice(1);
-    const noun = shape === 'w' ? 'word' : shape === 'p' ? 'paragraph' : shape === 't' ? 'tag pair'
-      : shape === '"' ? 'double quotes' : shape === "'" ? 'single quotes' : shape === '[' ? 'square brackets'
-        : ['{', 'B'].includes(shape) ? 'braces' : 'parentheses';
-    const before = shape === 'w' ? '[o]ne two' : shape === 'p' ? '[a]bc\n\nend' : shape === 't' ? '<b>[a]bc</b>'
-      : shape === '"' ? '"[a]bc"' : shape === "'" ? "'[a]bc'" : shape === '[' ? '[[a]bc]'
-        : ['{', 'B'].includes(shape) ? '{[a]bc}' : '([a]bc)';
-    const after = shape === 'w' ? (around ? '[t]wo' : '[ ]two') : shape === 'p' ? (around ? '[e]nd' : '[]\nend')
-      : around ? '[]' : shape === 't' ? '<b>[<]/b>' : shape === '"' ? '"["]' : shape === "'" ? "'[']"
-        : shape === '[' ? '[[]]' : ['{', 'B'].includes(shape) ? '{[}]' : '([)]';
-    return library(key, `After d, c or y: ${around ? `the ${noun} and what is inside` : `inside the ${noun}`}.`, before, after, `d${key}`);
-  }),
-  echo('/', 'Find the next matching text.', '[o]ne two', 'one [t]wo', '/two<CR>'),
-  echo('?', 'Find matching text behind you.', 'one [t]wo', '[o]ne two', '?one<CR>'),
-  echo('n', 'Repeat the last text search in its direction.', 'a [a] a', 'a a [a]', 'n', '/a<CR>'),
-  echo('N', 'Repeat the last text search the other way.', 'a [a] a', '[a] a a', 'N', '/a<CR>'),
-  echo('*', 'Find the next copy of the word under you.', '[o]ne one', 'one [o]ne'),
-  echo('#', 'Find the previous copy of the word under you.', 'one [o]ne', '[o]ne one'),
-  echo('m', 'Mark this position with a letter.', 'a[b]c', 'a[b]c', 'ma'),
-  echo('`', 'Return to the exact position of a named mark.', 'ab[c]', 'a[b]c', '`a', 'mal'),
-  echo("'", 'Return to the first text on a marked row.', 'ab[c]', '[a]bc', "'a", 'mal'),
-  echo('v', 'Start selecting characters; move to extend.', '[a]bc', 'a[b]c', 'vl'),
-  echo('V', 'Start selecting whole rows.', '[a]bc', '[a]bc'),
-  echo('<C-v>', 'Start selecting a rectangle. Hold Ctrl and press v.', '[a]bc', '[a]bc'),
+  margin('h', 'Move left.', 'lam[p]', 'la[m]p'),
+  margin('j', 'Move down.', '[l]amp\nboat', 'lamp\n[b]oat'),
+  margin('k', 'Move up.', 'lamp\n[b]oat', '[l]amp\nboat'),
+  margin('l', 'Move right.', '[l]amp', 'l[a]mp'),
+  margin('3l', 'A number first repeats the move that many times.', '[l]ighthouse', 'lig[h]thouse'),
+  low('w', 'Jump to the start of the next word.', '[o]ld red boat', 'old [r]ed boat'),
+  low('b', 'Jump back to the start of a word.', 'old [r]ed boat', '[o]ld red boat'),
+  low('e', 'Jump to the end of a word.', '[o]ld red boat', 'ol[d] red boat'),
+  low('0', 'Jump to the start of the row.', 'old red boa[t]', '[o]ld red boat'),
+  low('$', 'Jump to the end of the row.', '[o]ld red boat', 'old red boa[t]'),
+  entry('last-page', ':w', 'Save. If you lose, you come back to this moment.', '[a]bc', '[a]bc', ':w<CR>'),
+  quarry('x', 'Delete the letter you stand on.', 'la[a]mp', 'la[m]p'),
+  quarry('r', 'Change one letter: press r, then the new letter.', '[c]oat', '[b]oat', 'rb'),
+  quarry('dd', 'Delete the whole row.', '[o]ld row\nnew row', '[n]ew row'),
+  quarry('u', 'Undo: take back your last change.', '[a]mp', '[l]amp', 'u', { setup: 'x', initial: '[l]amp' }),
+  quarry('<C-r>', 'Redo what you undid. Hold Ctrl and press r.', '[l]amp', '[a]mp', '<C-r>', { setup: 'xu', initial: '[l]amp' }),
+  quarry('.', 'Do your last change again.', '[x]lamp', '[l]amp', '.', { setup: 'x', initial: '[x]xlamp' }),
+  quarry(':e!', 'Go back to the last place you saved.', '[a]bc', '[a]bc', ':e!<CR>'),
+  quarry('o', 'Add a row below and type in it.', '[o]ld row', 'old row\nne[w]', 'onew<Esc>'),
+  quarry('D', 'Delete from here to the end of the row.', 'lamp[ ]oil', 'lam[p]'),
+  quarry('i', 'Type before the letter you stand on.', 'b[a]t', 'b[o]at', 'io<Esc>'),
+  quarry('a', 'Type after the letter you stand on.', '[b]at', 'b[o]at', 'ao<Esc>'),
+  quarry('A', 'Type at the end of the row.', '[l]amp', 'lamp[s]', 'As<Esc>'),
+  quarry('I', 'Type at the start of the row, after its spaces.', '  a[b]c', '  [x]abc', 'Ix<Esc>'),
+  quarry('<Esc>', 'Stop typing, or cancel a half-typed command.', '[a]bc', '[a]bc', 'i<Esc>'),
+  quarry(':q', 'Leave a page you have not changed.', '[a]bc', '[a]bc', ':q<CR>'),
+  wood('f', 'Press f, then a letter: jump onto that letter.', '[t]he boat', 'the [b]oat', 'fb'),
+  wood('t', 'Press t, then a letter: stop just before it.', '[t]he boat', 'the[ ]boat', 'tb'),
+  wood(';', 'Repeat your last f or t jump.', 'l[o]ok out', 'lo[o]k out', ';', { setup: 'fo', initial: '[l]ook out' }),
+  wood(',', 'Repeat your last f or t jump, backwards.', 'lo[o]k out', 'l[o]ok out', ',', { setup: 'fo;', initial: '[l]ook out' }),
+  wood('{', 'Jump up to the empty row above.', 'lamp\n\nboat\n[r]ope', 'lamp\n[]\nboat\nrope'),
+  wood('}', 'Jump down to the empty row below.', '[l]amp\n\nboat', 'lamp\n[]\nboat'),
+  wood('gg', 'Jump to the first row.', 'lamp\n[b]oat', '[l]amp\nboat'),
+  wood('G', 'Jump to the last row.', '[l]amp\nboat', 'lamp\n[b]oat'),
+  wood('%', 'Jump from a bracket to its partner.', '[(]old)', '(old[)]'),
+  wood('<C-d>', 'Jump down half a screen. Hold Ctrl and press d.', '[o]ne\ntwo\nthree', 'one\ntwo\n[t]hree'),
+  wood('<C-u>', 'Jump up half a screen. Hold Ctrl and press u.', 'one\ntwo\n[t]hree', '[o]ne\ntwo\nthree'),
+  port('d', 'Delete. Then say how much: dw deletes a word.', '[o]ld boat', '[b]oat', 'dw'),
+  port('y', 'Copy. Then say how much: yw copies a word.', '[o]ld boat', '[o]ld boat', 'yw'),
+  port('p', 'Put down what you copied or deleted, after the cursor.', 'l[o]k', 'lo[o]k', 'p', { setup: 'yl', initial: 'l[o]k' }),
+  port('"', 'Name a copy with a letter: "ayw copies a word as a.', '[o]ld boat', '[o]ld boat', '"ayw'),
+  port('c', 'Delete, then type instead: cw changes a word.', '[o]ld boat', 'ne[w] boat', 'cwnew<Esc>'),
+  port('C', 'Type instead of the rest of the row.', 'old [b]oat', 'old lam[p]', 'Clamp<Esc>'),
+  port('P', 'Put down what you copied or deleted, before the cursor.', 'l[o]k', 'l[o]ok', 'P', { setup: 'yl', initial: 'l[o]k' }),
+  port('yy', 'Copy the whole row.', '[o]ld boat', '[o]ld boat'),
+  ...OBJECTS.map(([key, what, before, after]) => library(key, `After d, c or y: ${what}.`, before, after, `d${key}`)),
+  echo('/', 'Find text: press /, type it, then Enter.', '[o]ld boat', 'old [b]oat', '/boat<CR>'),
+  echo('?', 'Find text behind you: press ?, type it, then Enter.', 'old [b]oat', '[o]ld boat', '?old<CR>'),
+  echo('n', 'Go to the next place your search found.', 'a [a] a', 'a a [a]', 'n', { setup: '/a<CR>', initial: '[a] a a' }),
+  echo('N', 'Go to the place your search found before.', 'a [a] a', '[a] a a', 'N', { setup: '/a<CR>', initial: '[a] a a' }),
+  echo('*', 'Jump to the next copy of the word you stand on.', '[o]ne one', 'one [o]ne'),
+  echo('#', 'Jump to the copy before the word you stand on.', 'one [o]ne', '[o]ne one'),
+  echo('m', 'Mark this place with a letter: ma marks it a.', 'l[a]mp', 'l[a]mp', 'ma'),
+  echo('`', 'Press `, then the letter: back to that exact place.', 'la[m]p', 'l[a]mp', '`a', { setup: 'mal', initial: 'l[a]mp' }),
+  echo("'", "Press ', then the letter: back to that row.", 'la[m]p', '[l]amp', "'a", { setup: 'mal', initial: 'l[a]mp' }),
+  echo('v', 'Select letters. Each move selects more.', '[l]amp', 'l[a]mp', 'vl'),
+  echo('V', 'Select whole rows. Each move selects more.', '[l]amp', '[l]amp'),
+  echo('<C-v>', 'Select a block. Hold Ctrl and press v.', '[l]amp', '[l]amp'),
 ];
 
 /** Footer examples name arguments; the reference groups them under their command. */

@@ -21,14 +21,14 @@ vi.mock('react', async original => ({
   },
 }));
 import { HelpOverlay } from './HelpOverlay.js';
+import { groupKeys } from './groups.js';
 import { HELP_KEYS } from './keys.js';
-import { content } from '../content.js';
 const close = vi.fn();
 let html = '';
 function render(): void {
   hooks.cleanups.splice(0).forEach(cleanup => cleanup());
   hooks.cursor = 0;
-  html = renderToStaticMarkup(HelpOverlay({ entries: HELP_KEYS, newKeys: new Set(['w']), worlds: content.worlds, onClose: close }));
+  html = renderToStaticMarkup(HelpOverlay({ entries: HELP_KEYS, newKeys: new Set(['w']), onClose: close }));
   hooks.pending.splice(0).forEach(effect => effect());
 }
 function key(value: string, repeat = false): void {
@@ -50,9 +50,10 @@ beforeEach(() => {
   render();
 });
 afterEach(() => { hooks.cleanups.splice(0).forEach(cleanup => cleanup()); vi.unstubAllGlobals(); });
-it('groups newest worlds first, marks new keys, and scrolls with j/k', () => {
-  expect(html.indexOf('Echo')).toBeLessThan(html.indexOf('Margin'));
-  expect(html).toContain('>new</span>');
+it('puts new keys first, groups the rest by use, and scrolls with j/k', () => {
+  const titles = [...html.matchAll(/<h3>([^<]+)</g)].map(match => match[1]);
+  expect(titles.slice(0, 3)).toEqual(['New in this stage', 'Move', 'Jump']);
+  expect(html.match(/Jump to the start of the next word/g)).toHaveLength(1);
   key('j'); expect(hooks.scroll).toHaveBeenLastCalledWith({ top: 120 });
   key('k'); expect(hooks.scroll).toHaveBeenLastCalledWith({ top: -120 });
 });
@@ -62,11 +63,11 @@ it.each(['q', 'Escape'])('%s closes outside the filter', value => {
 it('slash focuses filtering, typing filters, Escape clears before closing', () => {
   key('/'); expect(hooks.focus).toHaveBeenCalled();
   // The controlled input's value is slot 3 (two refs, then filtering and query).
-  hooks.values.set(3, 'rectangle'); render();
-  expect(html).toContain('Start selecting a rectangle');
-  expect(html).not.toContain('Move one character left.');
+  hooks.values.set(3, 'block'); render();
+  expect(html).toContain('Select a block');
+  expect(html).not.toContain('Move left.');
   key('q'); expect(close).not.toHaveBeenCalled();
-  key('Escape'); expect(html).toContain('Move one character left.');
+  key('Escape'); expect(html).toContain('Move left.');
   expect(close).not.toHaveBeenCalled();
   key('Escape'); expect(close).toHaveBeenCalledOnce();
 });
@@ -81,4 +82,8 @@ it.each([['BUTTON', 'blur'], ['DIV', 'focus']] as const)('closing after opening 
   hooks.cleanups.splice(0).forEach(cleanup => cleanup());
   expect(previous[expected]).toHaveBeenCalledOnce();
   expect(previous[expected === 'blur' ? 'focus' : 'blur']).not.toHaveBeenCalled();
+});
+it('files every key of the reference under one title', () => {
+  const grouped = groupKeys(HELP_KEYS, new Set()).flatMap(group => group.entries.map(entry => entry.key));
+  expect([...grouped].sort()).toEqual(HELP_KEYS.map(entry => entry.key).sort());
 });
