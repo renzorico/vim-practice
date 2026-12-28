@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import { FINE_DETAIL, FINE_TILE } from '../scene/fine/grid.js';
 import { fineGround } from '../scene/fine/lowlands.js';
 import { FIGURE_HEIGHT, FIGURE_WIDTH, figureArt } from '../scene/fine/people.js';
@@ -27,13 +26,10 @@ function ground(kind: 'grass' | 'blank'): string {
   return painted(PIECE.cols * FINE_TILE, PIECE.rows * FINE_TILE, tiles);
 }
 
-let art: CSSProperties | undefined;
-/** The stage's own ground and Tilde, as CSS pictures. The colours under them in the stylesheet serve where nothing can be painted. */
-export function menuArt(): CSSProperties {
-  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return {};
-  art ??= {
+/** The stage's own ground and Tilde, as CSS pictures by property name. The colours beside them in the stylesheets serve where nothing can be painted. */
+export function menuArt(): Readonly<Record<string, string>> {
+  return {
     '--art-night': ground('blank'), '--art-grass': ground('grass'),
     '--art-tilde': painted(FIGURE_WIDTH, FIGURE_HEIGHT, [{ pixels: figureArt('player', 0), x: 0, y: 0 }]),
-  } as CSSProperties;
-  return art;
+  };
 }

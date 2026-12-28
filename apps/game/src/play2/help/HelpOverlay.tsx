@@ -1,4 +1,3 @@
-import { menuArt } from '../../ui/menuArt.js';
 import { KeyFace } from '../../ui/KeyFace.js';
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { keyLabel } from '../keyLabel.js';
@@ -63,8 +62,8 @@ export function HelpOverlay({ entries, newKeys, onClose, here }: HelpOverlayProp
     window.addEventListener('keydown', handle, true);
     return () => window.removeEventListener('keydown', handle, true);
   }, [index, onClose]);
-  return <section ref={panel} tabIndex={-1} className="help-reference" style={menuArt()} role="dialog" aria-modal="true" aria-label="Help">
-    <header className="help-reference__header"><h1>Help</h1><p className="help-reference__note"><kbd>h</kbd><kbd>j</kbd><kbd>k</kbd><kbd>l</kbd> or the mouse: choose a key</p><button onClick={onClose}><kbd>Esc</kbd> Close</button></header>
+  return <section ref={panel} tabIndex={-1} className="night-menu help-reference" role="dialog" aria-modal="true" aria-label="Help">
+    <header className="night-menu__header"><h1>Help</h1><p><kbd>h</kbd><kbd>j</kbd><kbd>k</kbd><kbd>l</kbd> or the mouse: choose a key</p><button onClick={onClose}><kbd>Esc</kbd> Close</button></header>
     <div className="help-reference__spread" data-alone={!here}>
       {here}
       <div className="help-reference__keys">
@@ -85,7 +84,7 @@ export function HelpOverlay({ entries, newKeys, onClose, here }: HelpOverlayProp
 
 /** The chosen key, large: what it does, and the text before and after. */
 function Explained({ entry }: { readonly entry: HelpKey }) {
-  return <div className="help-reference__chosen">
+  return <div className="night-menu__chosen help-reference__chosen">
     <KeyFace name={entry.key} />
     <div><p>{entry.description}</p><Shown entry={entry} /></div>
   </div>;

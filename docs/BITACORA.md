@@ -3,6 +3,15 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-28 · Every menu in the look of the stage
+**Who:** Renzo (chose the look), Opus (design, code, tests), Codex (review).
+
+- The text box, the note above the field, `:menu`, the title menu, the key lesson and the stage cards now have the night ground, stone keys and moss for the choice. They still name paper and ink; `ui/night.css` says what those names mean inside a box over the field.
+- Stages shows all eight worlds and their stages at once, as stones. The chosen one stands on the meadow with its picture. The Copybook is the same page with keys in place of stages. `h j k l` or the mouse chooses in both (`ui/groupNav.ts`).
+- Neither page scrolls with everything unlocked, measured from 1100 by 900 to 2560 by 1300.
+- Pages of real text keep the paper: the text stages, and the labels on the field.
+- **Agentic lesson:** colours named by their role made this one block of overrides. Where a colour was named by its looks, each rule had to be found by hand.
+
 ## 2026-12-28 · A new Help page
 **Who:** Renzo (playtest), Opus (design, texts, code, tests), Codex (review).
 

@@ -21,8 +21,8 @@ Goal: marketable as soon as possible. Findings in the order they were found.
 | 15 | Lowlands locked after clearing The Margin | Done: a clear opens the next stage at once |
 | 16 | Text box and keys do not match the new art: `w` reads as a capital, too much empty space, a black box behind Enter; same for help and `:menu` | Done: one key design, a box as large as its words, wooden frame and planks |
 | 17 | The `?` page: the stars line, the filter and the key explanations are hard to understand | Done: new Help page. Stars drawn as stars with their moves, keys grouped by use, short words and one picture per key, a search field |
-| 18 | The new Help looks zoomed out and needs scrolling; no menu should scroll | Help done: every key on one screen, the chosen one explained large. Stages and the Copybook still to check |
-| 19 | Help keeps the old design style, the keys are too big and the palette looks generic | Help done: "stepping stones" look, smaller keys. The text box, `:menu`, Stages and the Copybook still have the paper look |
+| 18 | The new Help looks zoomed out and needs scrolling; no menu should scroll | Help done: every key on one screen, the chosen one explained large. Stages and the Copybook follow the same plan and fit with everything unlocked |
+| 19 | Help keeps the old design style, the keys are too big and the palette looks generic | Help done: "stepping stones" look, smaller keys. The text box, `:menu`, title menu, Stages, Copybook, key lesson and stage cards share it now. The text stages (the Mason's ledger and others) still have the paper look |
 
 ## Passes
 1. **Friction** (done): 1, 7, 8, 9, 10, 11, 13.

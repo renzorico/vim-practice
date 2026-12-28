@@ -1,5 +1,5 @@
 import { StagePicture } from '../scene/StagePicture.js';
-import { WorldMap } from '../prologue/WorldMap.js';
+import { MenuHeader } from '../ui/MenuHeader.js';
 import { useEffect, useRef } from 'react';
 import type { StoryContent } from '@escape/story';
 import type { SessionStage } from './session.js';
@@ -13,67 +13,57 @@ interface StageSelectProps {
   readonly progress: Progress | null;
   readonly selected: string | null;
   readonly onSelect: (stageId: string) => void;
-  /** Moves the choice without playing: a folded world's heading chooses its first open stage. */
+  /** Moves the choice without playing. */
   readonly onChoose?: (stageId: string) => void;
   readonly onBack: () => void;
 }
 
 const PREVIEW_ROWS = 9;
 const PREVIEW_COLS = 18;
+const STARS = 3;
 
+/** Every stage of the book on one screen: the chosen one on the meadow, the rest as stones under their worlds. */
 export function StageSelect({ stages, content, progress, selected, onSelect, onChoose, onBack }: StageSelectProps) {
   const active = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    active.current?.scrollIntoView({ block: 'nearest' });
-    active.current?.focus({ preventScroll: true });
-  }, [selected]);
+  useEffect(() => { active.current?.focus(); }, [selected]);
   const reached = (id: string): boolean => id === content.openingStage || id === progress?.stage || Boolean(progress?.entries?.[id]);
   const shown = stages.find(item => item.stage.id === selected && reached(item.stage.id));
   const shownBest = shown ? progress?.best?.[shown.stage.id] : undefined;
-  const chosenStage = selected ?? content.openingStage;
-  return <main className="stage-select">
-    <header className="stage-select__header"><h1>Stages</h1><button onClick={onBack}>Back to title</button></header>
-    <WorldMap world={stages.find(item => item.stage.id === (selected ?? progress?.stage))?.stage.world ?? 'margin'}
-      visited={['margin', ...stages.filter(item => item.stage.id === progress?.stage || Boolean(progress?.entries?.[item.stage.id])).map(item => item.stage.world)]} />
-    <p><kbd>j</kbd> / <kbd>k</kbd> to choose · <kbd>Enter</kbd> to play · <kbd>Esc</kbd> / <kbd>q</kbd> to return</p>
-    <div className="stage-select__spread">
-    {shown && <aside className="stage-select__preview" aria-label="Chosen stage">
-        <StagePicture stage={shown.stage} legend={shown.legend} rows={PREVIEW_ROWS} cols={PREVIEW_COLS} className="stage-picture" />
+  return <main className="night-menu stage-select">
+    <MenuHeader title="Stages" choose="a stage" enter="play" onBack={onBack} />
+    {shown && <section className="night-menu__chosen stage-select__chosen" aria-label="Chosen stage">
+      <StagePicture stage={shown.stage} legend={shown.legend} rows={PREVIEW_ROWS} cols={PREVIEW_COLS} className="stage-picture" />
+      <div>
         <h2>{shown.stage.title}</h2>
         <p>{shown.stage.goalText}</p>
-        {isScoredStage(shown.stage) && <p className="stage-select__score">{shownBest ? `Best: ${countText(shown.stage, shownBest.turns)}` : 'Not cleared yet'} · {threeStarRule(shown.stage)}</p>}
-    </aside>}
-    <div className="stage-select__list">
-    {content.worlds.slice().sort((left, right) => left.order - right.order).map(world => {
-      // Only the chosen world lists its stages, so the whole book fits one screen; the others fold to a line.
-      if (!world.stages.includes(chosenStage)) {
-        const open = world.stages.filter(reached);
-        const scored = world.stages.flatMap(id => stages.filter(item => item.stage.id === id && isScoredStage(item.stage)).map(item => item.stage));
+        {isScoredStage(shown.stage) && <p className="stage-select__best">{shownBest ? `Your best: ${countText(shown.stage, shownBest.turns)}` : 'Not cleared yet'} · {threeStarRule(shown.stage)}</p>}
+      </div>
+    </section>}
+    <div className="stage-select__worlds">
+      {content.worlds.slice().sort((left, right) => left.order - right.order).map(world => {
+        const listed = world.stages.flatMap(id => stages.filter(item => item.stage.id === id).map(item => item.stage));
+        const scored = listed.filter(isScoredStage);
         const stars = scored.reduce((sum, stage) => sum + (progress?.best?.[stage.id]?.stars ?? 0), 0);
-        const first = open[0];
-        return <section key={world.id} className="stage-select__folded" aria-labelledby={`world-${world.id}`}>
-          <h2 id={`world-${world.id}`}><button type="button" disabled={first === undefined} onClick={() => { if (first !== undefined) onChoose?.(first); }}>
-            <span>{world.name}</span>
-            <span className="stage-select__score">{first === undefined ? 'Locked' : scored.length > 0 ? `${stars} / ${scored.length * 3} ★` : `${open.length} / ${world.stages.length}`}</span>
-          </button></h2>
+        const open = listed.some(stage => reached(stage.id));
+        return <section key={world.id} data-locked={!open || undefined} aria-labelledby={`world-${world.id}`}>
+          <h3 id={`world-${world.id}`}><span>{world.name}</span>
+            <span className="stage-select__score">{!open ? 'Locked' : scored.length > 0 ? `${stars} / ${scored.length * STARS} ★` : ''}</span></h3>
+          <ul>{listed.map(stage => <li key={stage.id}><button type="button" disabled={!reached(stage.id)}
+            ref={stage.id === selected ? active : undefined} aria-current={stage.id === selected ? 'true' : undefined}
+            onClick={() => onSelect(stage.id)} onFocus={() => onChoose?.(stage.id)} onMouseMove={() => onChoose?.(stage.id)}>
+            <span>{stage.title}</span>
+            {!reached(stage.id) ? <span className="frame-accessible">Locked</span> : <Stars stage={stage} stars={progress?.best?.[stage.id]?.stars} />}
+          </button></li>)}</ul>
         </section>;
-      }
-      return <section key={world.id} aria-labelledby={`world-${world.id}`}>
-      <h2 id={`world-${world.id}`}>{world.name}</h2>
-      <ul>{world.stages.map(id => {
-        const stage = stages.find(item => item.stage.id === id)?.stage;
-        if (!stage) return null;
-        const best = progress?.best?.[id];
-        const stars = isScoredStage(stage) && best ? <><span aria-hidden="true">{'★'.repeat(best.stars)}<span className="stage-select__missing">{'★'.repeat(3 - best.stars)}</span></span><span className="frame-accessible">{`${best.stars} / 3 stars`}</span></> : '-';
-        return <li key={id}><button type="button" disabled={!reached(id)}
-          ref={id === selected ? active : undefined} aria-current={id === selected ? 'true' : undefined}
-          onClick={() => onSelect(id)}>
-          <span>{stage.title}</span><span className="stage-select__score">{stars}</span>
-          {!reached(id) && <span className="stage-select__locked">Locked</span>}
-        </button></li>;
-      })}</ul>
-    </section>;
-    })}
-    </div></div>
+      })}
+    </div>
   </main>;
+}
+
+function Stars({ stage, stars }: { readonly stage: SessionStage['stage']; readonly stars: number | undefined }) {
+  if (!isScoredStage(stage) || stars === undefined) return null;
+  return <span className="stage-select__score">
+    <span aria-hidden="true">{'★'.repeat(stars)}<span className="stage-select__missing">{'★'.repeat(STARS - stars)}</span></span>
+    <span className="frame-accessible">{`${stars} / ${STARS} stars`}</span>
+  </span>;
 }

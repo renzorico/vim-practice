@@ -54,11 +54,12 @@
 :root {
   --contract-paper: #e1d1a6;
   --contract-sheet: #eddfbd;
-  --key-face: #fffaea;
-  --key-side: #cdbb92;
+  --key-ink: #29271f;
   /* The stage's own colours, for menus drawn as part of it: the blank field at night, the meadow, the stepping stones. */
   --night: #3d435b;
   --night-deep: #30354b;
+  --night-hover: #262a3c;
+  --night-line: #59617f;
   --night-text: #eef1f4;
   --night-soft: #bcc5df;
   --meadow: #86a35c;
@@ -67,9 +68,11 @@
   --moss-light: #a9cf80;
   --moss-side: #4d8656;
   --earth: #5c432c;
-  --stone-key: #d3d8d6;
-  --stone-key-side: #78828f;
+  --key-face: #d3d8d6;
+  --key-side: #78828f;
   --paper-white: #f3f3ea;
+  --sheet-soft: #4a5061;
+  --sheet-green: #315336;
   --coat: #b93a35;
   --blossom: #f2a7a0;
   --wood: #b5793f;
@@ -77,6 +80,7 @@
   --plank-light: #8a5833;
   /* An outline two pixels wide with its corners cut: keys, tags and planks. */
   --tag-frame: 0 -2px 0 var(--ink), 0 2px 0 var(--ink), -2px 0 0 var(--ink), 2px 0 0 var(--ink);
+  --chosen-frame: 0 -2px 0 var(--night-text), 0 2px 0 var(--night-text), -2px 0 0 var(--night-text), 2px 0 0 var(--night-text);
   /* Paper: a wooden frame inside an ink outline, its corners cut, and a hard shadow under it. */
   --paper-frame: 0 -3px 0 var(--wood), 0 3px 0 var(--wood), -3px 0 0 var(--wood), 3px 0 0 var(--wood),
     0 -6px 0 var(--ink), 0 6px 0 var(--ink), -6px 0 0 var(--ink), 6px 0 0 var(--ink),

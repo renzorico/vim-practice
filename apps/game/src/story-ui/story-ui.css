@@ -1,12 +1,12 @@
 /* Story UI. Colours and fonts come from ../ui/tokens.css only. */
 /* The box is as large as its words. Who speaks is written on its top edge, and the way on is a key on its bottom edge. */
-.dialogue { position: fixed; inset: auto 0 32px; z-index: 20; display: flex; align-items: center; gap: 18px; box-sizing: border-box; width: fit-content; min-width: min(440px, calc(100% - 44px)); max-width: calc(100% - 44px); margin-inline: auto; padding: 22px 26px 24px; color: var(--ink); background: var(--paper); box-shadow: var(--paper-frame), var(--paper-drop); font-family: var(--font-ui); }
+.dialogue { position: fixed; inset: auto 0 32px; z-index: 20; display: flex; align-items: center; gap: 18px; box-sizing: border-box; width: fit-content; min-width: min(440px, calc(100% - 44px)); max-width: calc(100% - 44px); margin-inline: auto; padding: 22px 26px 24px; color: var(--ink); background: var(--night-ground); box-shadow: var(--paper-frame), var(--paper-drop); font-family: var(--font-ui); }
 .dialogue[data-narration='true'] { justify-content: center; text-align: center; }
 .dialogue--instruction[data-narration='true'] { justify-content: flex-start; text-align: left; }
-.dialogue > .dialogue__portrait { flex: none; width: 96px; height: 96px; border: 3px solid var(--ink); box-sizing: content-box; background: var(--paper-secondary); }
+.dialogue > .dialogue__portrait { flex: none; width: 96px; height: 96px; border: 3px solid var(--key-ink); box-sizing: content-box; background: var(--paper-secondary); }
 .dialogue__tabs { position: absolute; top: -18px; left: 20px; display: flex; gap: 10px; font-size: 18px; line-height: 1.1; }
-.dialogue__name, .dialogue__try { padding: 3px 10px 4px; color: var(--ink); background: var(--paper-secondary); box-shadow: var(--tag-frame); }
-.dialogue__try { color: var(--paper); background: var(--plank); }
+.dialogue__name, .dialogue__try { padding: 3px 10px 4px; color: var(--key-ink); background: var(--key-face); box-shadow: var(--tag-frame); }
+.dialogue__try { color: var(--meadow-ink); background: var(--moss); }
 .dialogue__text { margin: 0; font-size: 20px; line-height: 1.5; white-space: pre-wrap; }
 .dialogue__unrevealed { visibility: hidden; }
 .dialogue__accessible { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
@@ -41,17 +41,12 @@ button.dialogue__hint:focus-visible > kbd { outline: 2px solid; outline-color: i
 .objective-hud__stats { justify-self: end; display: grid; gap: 6px; padding: 8px 12px; background: var(--paper); box-shadow: var(--paper-frame); }
 .objective-hud__stats:empty { display: none; }
 .dialogue__name:is([data-speaker='mira'], [data-speaker='dot'], [data-speaker='echo'], [data-speaker='shut'], [data-speaker='ope']) { background: var(--tab-blue); }
-.dialogue__name:is([data-speaker='ash'], [data-speaker='lamplighter'], [data-speaker='tare'], [data-speaker='kit'], [data-speaker='pell']) { background: var(--tab-gold); }
+.dialogue__name:is([data-speaker='ash'], [data-speaker='lamplighter'], [data-speaker='tare'], [data-speaker='kit'], [data-speaker='pell']) { background: var(--you); }
 .dialogue__name:is([data-speaker='wren'], [data-speaker='bitt'], [data-speaker='quire'], [data-speaker='notary'], [data-speaker='clerk'], [data-speaker='semi'], [data-speaker='bram']) { background: var(--tab-tan); }
 .dialogue__name:is([data-speaker='pilcrow'], [data-speaker='fern']) { background: var(--tab-green); }
 .dialogue__name[data-speaker='cleat'] { background: var(--tab-slate); color: var(--tab-light-ink); }
 @keyframes dialogue-nudge { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 @keyframes ink-in { from { opacity: 0; } to { opacity: 1; } }
-@media (max-width: 640px) {
-  .dialogue { gap: 12px; padding: 18px 14px 22px; }
-  .dialogue > .dialogue__portrait { width: 64px; height: 64px; }
-  .dialogue__text { font-size: 16px; line-height: 1.4; white-space: normal; }
-}
 @media (prefers-reduced-motion: reduce) { .dialogue__hint > kbd, .dialogue__hint > .dialogue__nudge, .objective-hud__main { animation: none; } }
 
 /* No room beside the hearts: the note takes a row of its own. */
