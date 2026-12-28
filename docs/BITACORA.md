@@ -3,6 +3,17 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-28 · The whole game in fine pixels
+**Who:** Renzo (asked for a full pass), Opus (design, art, code, tests), Codex (review).
+
+- Every stage of every world is drawn in fine pixels: Quarry, Wordwood, Copper Port, Library, Echo Caves and Last Page, with all their people, creatures and things (`scene/fine/`). A stage that lacks a drawing of its own borrows the Lowlands one. The old 16-pixel art and its palettes are deleted.
+- Portraits, stage pictures and the pictures in lessons come from the same drawings as the field.
+- The written stages (ledger, manifest, harbour, contract) lose the cream paper: dark slates on the ground of their world, larger type on large screens, and Tilde on a strip of floor. Rows that are right are green, so right and wrong no longer look alike in the Library.
+- Labels on the field are dark slates and stay clear of people's heads.
+- Checked in the browser at 1440 by 820, and the main pages at 2000 by 1136.
+- Codex found crystals without their tips in lessons, and a test of the row flash that no longer checked any tile. Looking at the first showed the same missing tips on the cave maps, where they were hidden with the unlit row above. All three are fixed.
+- **Agentic lesson:** tests that name every cell, person and mood of every stage found the missing drawings; looking at the lesson page found the cut-off head that no test had named.
+
 ## 2026-12-28 · The village, the title page and the intro in fine pixels; menus in the colours of their world
 **Who:** Renzo (chose "each world"), Opus (design, art, code, tests), Codex (review).
 

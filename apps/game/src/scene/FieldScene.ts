@@ -33,6 +33,8 @@ import { bufferSize, cameraTarget, stageZoom, viewInsets } from './camera.js';
 /** Letters are drawn this many times finer than tiles, so the buffer reads as text at any zoom. */
 const GLYPH_DETAIL = 4;
 /** The game's two faces (ui/fonts.css): pixel letters for what the game says, Vim's own letters for the buffer. */
+/** Pixels from the top of the screen to the file name: under the hearts. */
+const LABEL_TOP = 48;
 const LABEL_FONT = "'Jersey 15', monospace";
 const GLYPH_FONT = "'JetBrains Mono', monospace";
 /** Phaser.Textures.FilterMode.LINEAR. */
@@ -183,7 +185,7 @@ export class FieldScene extends Phaser.Scene {
     this.hazards = this.add.container(0, 0).setDepth(0.5);
     this.decorations = this.add.container(0, 0).setDepth(0.8);
     this.markFlags = this.add.container(0, 0).setDepth(2.5);
-    this.label = this.add.text(8, 8, '', {
+    this.label = this.add.text(8, LABEL_TOP, '', {
       fontFamily: LABEL_FONT, fontSize: '15px', color: '#ffe8b2', backgroundColor: BACKGROUND,
     }).setScrollFactor(0).setDepth(3);
     this.cameras.main.setZoom(TILE_SCALE * this.density).setRoundPixels(true);
@@ -640,9 +642,10 @@ export class FieldScene extends Phaser.Scene {
     const view = this.screen();
     const zoom = stageZoom(this.frame.stage, view);
     // Things fixed to the view are placed around the middle of the canvas, in its own pixels.
+    // The name stands under the hearts, which keep the corner.
     this.label?.setScale(1 / zoom).setPosition(
       (this.scale.width - view.width / zoom) / 2 + 8 / zoom,
-      (this.scale.height - view.height / zoom) / 2 + 8 / zoom,
+      (this.scale.height - view.height / zoom) / 2 + LABEL_TOP / zoom,
     );
   }
 

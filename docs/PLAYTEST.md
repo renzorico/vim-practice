@@ -6,7 +6,7 @@ Goal: marketable as soon as possible. Findings in the order they were found.
 |---|---|---|
 | 1 | No settings, reset or way to the main page from a stage | Done: `:menu` and its button |
 | 2 | Title page looks old; the order of its options seems random | Redrawn in the new art; the order of the options is still open |
-| 3 | Graphics quality too low, characters unclear and too pixelated | Pass 3: fine pixels chosen; Tilde, Lowlands and The Margin done, the other stages to follow |
+| 3 | Graphics quality too low, characters unclear and too pixelated | Done: every stage, person and thing is in fine pixels |
 | 4 | The Copybook does not say what it is for; the menus look AI-made | Pass 2 |
 | 5 | The Keys page explanations are not clear | Pass 2 |
 | 6 | The intro works: it feels real and the story draws you in | Keep |
@@ -22,10 +22,10 @@ Goal: marketable as soon as possible. Findings in the order they were found.
 | 16 | Text box and keys do not match the new art: `w` reads as a capital, too much empty space, a black box behind Enter; same for help and `:menu` | Done: one key design, a box as large as its words, wooden frame and planks |
 | 17 | The `?` page: the stars line, the filter and the key explanations are hard to understand | Done: new Help page. Stars drawn as stars with their moves, keys grouped by use, short words and one picture per key, a search field |
 | 18 | The new Help looks zoomed out and needs scrolling; no menu should scroll | Help done: every key on one screen, the chosen one explained large. Stages and the Copybook follow the same plan and fit with everything unlocked |
-| 19 | Help keeps the old design style, the keys are too big and the palette looks generic | Help done: "stepping stones" look, smaller keys. The text box, `:menu`, title menu, Stages, Copybook, key lesson and stage cards share it now. The text stages (the Mason's ledger and others) still have the paper look |
+| 19 | Help keeps the old design style, the keys are too big and the palette looks generic | Help done: "stepping stones" look, smaller keys. The text box, `:menu`, title menu, Stages, Copybook, key lesson and stage cards share it now. The written stages have it too |
 | 20 | The menu colours are those of Lowlands and do not stand for the whole game | Done: each world has its own colours and ground, in the text box and every menu |
 | 21 | The first animation and the intro still have the old art | Done: title page and intro redrawn from the new village, the intro fills the screen. The Margin itself is in fine pixels too |
-| 22 | Holding Tab shows `.folio.txt.swp` on top of the hearts (found while checking the Margin) | Open |
+| 22 | Holding Tab shows `.folio.txt.swp` on top of the hearts (found while checking the Margin) | Done: the name stands under the hearts |
 
 ## Passes
 1. **Friction** (done): 1, 7, 8, 9, 10, 11, 13.

@@ -162,14 +162,16 @@ it('flashes only effect-driven affected rows and restores them on completion', (
   const config = fake.tween.mock.calls[0]?.[0];
   config.targets.value = 0.5;
   config.onUpdate();
-  const tiles = fake.images.filter(image => image.texture.startsWith('field:') && image.texture !== 'field:player' && image.texture !== 'field:blot' && image.texture !== 'field:sign');
-  for (const tile of tiles) {
-    if (tile.y === 24) expect(tile.setTintFill).toHaveBeenCalledWith(0xffffff);
-    else expect(tile.setTintFill).not.toHaveBeenCalled();
-  }
+  const inMap = (image: (typeof fake.images)[number]): boolean => image.x > 0 && image.x < FIXTURE_STAGE.map[0]!.length * 16;
+  const tiles = fake.images.filter(image => image.texture.startsWith('fine:') && !image.texture.startsWith('fine:tree-top:') && inMap(image));
+  const flashed = tiles.filter(tile => tile.y === 24);
+  const others = tiles.filter(tile => tile.y === 8 || tile.y === 40);
+  expect(flashed.length).toBeGreaterThan(0); expect(others.length).toBeGreaterThan(0);
+  for (const tile of flashed) expect(tile.setTintFill).toHaveBeenCalledWith(0xffffff);
+  for (const tile of others) expect(tile.setTintFill).not.toHaveBeenCalled();
   config.onComplete();
   expect(fake.containers[0]?.alpha).toBe(1);
-  for (const tile of tiles) expect(tile.clearTint).toHaveBeenCalled();
+  for (const tile of flashed) expect(tile.clearTint).toHaveBeenCalled();
 });
 it('updates only changed cell textures and removes only vanished cells', () => {
   const scene = new FieldScene(frame, false); scene.create();
@@ -1589,7 +1591,7 @@ it('does not recompute lit map textures on cursor-only moves', () => {
   expect(scene.textures.exists).not.toHaveBeenCalled();
 });
 
-it('gates overhang alpha and row visibility by both its own and covered cell', () => {
+it('hides an overhang with its own row or the covered one, and shows it in the dark as far as its thing shows', () => {
   const rows = ['   ', ' T ', '   '];
   const initial = { ...frame, showSource: false, stage: { ...frame.stage, map: rows }, state: { ...frame.state,
     entities: [], engine: { ...frame.state.engine, lines: rows, cursor: { line: 2, col: 1 } } } };
@@ -1600,10 +1602,11 @@ it('gates overhang alpha and row visibility by both its own and covered cell', (
   layer.setHiddenRows(new Set([1])); expect(top?.visible).toBe(false);
   layer.setHiddenRows(new Set()); expect(top?.visible).toBe(true);
   layer.sync({ ...initial, darkness: { radius: 1, lights: [] } }, 24, 24);
-  expect(top?.alpha).toBe(0); expect(top?.visible).toBe(false);
-  layer.setHiddenRows(new Set()); expect(top?.visible).toBe(false);
+  expect(top?.alpha).toBe(FIND_LIGHT); expect(top?.visible).toBe(true);
+  layer.setHiddenRows(new Set([1])); expect(top?.visible).toBe(false);
+  layer.setHiddenRows(new Set());
   layer.sync({ ...initial, darkness: { radius: 2, lights: [] } }, 24, 24);
-  expect(top?.alpha).toBe(0.35); expect(top?.visible).toBe(true);
+  expect(top?.alpha).toBe(1); expect(top?.visible).toBe(true);
 });
 
 it('keeps paper where the map was after deleting columns and complete rows', () => {

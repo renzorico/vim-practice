@@ -6,7 +6,7 @@ import { bakeFine } from '../fine/bake.js';
 import { fineSurrounding, fineTop } from '../fine/stages.js';
 import { puff } from '../fine/marks.js';
 import { stageZoom } from '../camera.js';
-import { darknessAlpha, FIND_LIGHT, ROCK_LIGHT, entitySprite, falloffPattern, FALLOFF_LEVELS, litSprite } from '../darkness.js';
+import { darknessAlpha, drawnAlpha, FIND_LIGHT, ROCK_LIGHT, entitySprite, falloffPattern, FALLOFF_LEVELS, litSprite } from '../darkness.js';
 import { tileAt } from './edges.js';
 import type { PixelRect } from './art.js';
 import { GLOW_SPRITES, glowStrength, mapContains, roomExtent } from './atmosphere.js';
@@ -154,9 +154,8 @@ export class AtmosphereLayer {
     const top = fineTop(frame.stage.id, frame.state.engine.lines, line, col, frame.legend, sprite);
     if (!top) return index;
     const texture = bakeFine(this.scene, `fine:${top.key}`, top.art, 16, 8);
-    this.above.line = line - 1; this.above.col = col;
-    const alpha = Math.min(darknessAlpha(at, frame.state.engine.cursor, frame.darkness),
-      darknessAlpha(this.above, frame.state.engine.cursor, frame.darkness));
+    // A cave out of sight still shows what stands in it, so its top shows with it.
+    const alpha = drawnAlpha(at, frame.state.engine.cursor, frame.darkness);
     const newSlot = !this.tops[index];
     const image = this.place(this.tops, index, at, texture, line * 16 + 7)
       .setPosition(col * 16 + 8, line * 16 - 4).setAlpha(alpha)

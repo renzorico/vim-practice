@@ -3,7 +3,7 @@ import type { EngineState } from '@escape/engine';
 import { stages } from '../content.js';
 import { FINE_DETAIL } from '../../scene/fine/grid.js';
 import { FIGURE_OFFSET, figureArt } from '../../scene/fine/people.js';
-import { fineTile } from '../../scene/fine/stages.js';
+import { fineTile, fineTop } from '../../scene/fine/stages.js';
 import { PAGE, TILE_SIZE } from '../../scene/palette.js';
 import { paintPixels } from '../../scene/terrain/tableau.js';
 import { tileGrid } from '../../scene/tiles.js';
@@ -72,6 +72,11 @@ export function TileStrip({ state, lesson, typed }: {
         ?? fineTile(lesson.stageId, ground, 0, (px / TILE_SIZE) % columns, legend);
       if (tile) paintPixels(ctx, tile.art(), px, py);
       if (!lesson.terrain && (isHere(line, col) || (char !== undefined && char !== ' '))) letterCell(char ?? ' ', px, py, isHere(line, col));
+    });
+    // The part of a tall thing that stands over the row behind it.
+    if (lesson.terrain) eachCell((line, col, px, py) => {
+      const top = fineTop(lesson.stageId, state.lines, line, col, legend, grid[line]?.[col] ?? '');
+      if (top) paintPixels(ctx, top.art(), px, py - TILE_SIZE / 2);
     });
     // Whoever stands on a tile may be taller than it.
     eachCell((line, col, px, py) => {
