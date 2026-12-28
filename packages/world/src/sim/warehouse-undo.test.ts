@@ -32,9 +32,12 @@ it('undo/redo remove and restore pasted fixed tiles, spending turns and remappin
   expect(redone.state.engine.lines).toEqual(pasted.state.engine.lines);
   expect(redone.state.entities).toEqual(pasted.state.entities);
   expect(redone.state.turn).toBe(4);
-  const blocked = run(redone.state, 'x');
-  expect(blocked.events).toEqual([{ type: 'bump', reason: 'fixed', at: redone.state.engine.cursor }]);
-  expect(blocked.state.turn).toBe(4);
+  // Redo lands where the paste began, as in Vim. The pasted floor is still fixed.
+  expect(redone.state.engine.cursor).toEqual({ line: 1, col: 2 });
+  const onPasted = run(redone.state, 'f_');
+  const blocked = run(onPasted.state, 'x');
+  expect(blocked.events).toEqual([{ type: 'bump', reason: 'fixed', at: onPasted.state.engine.cursor }]);
+  expect(blocked.state.turn).toBe(onPasted.state.turn);
 });
 it('undo remains subject to landing validation', () => {
   // yt[ was made while standing on the nonwalkable rack lip; legal p moves off
