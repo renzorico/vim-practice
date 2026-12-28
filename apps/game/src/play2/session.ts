@@ -54,6 +54,8 @@ export const GALLERY_COMMANDS = [...MOUTH_COMMANDS, '*', '#'] as const;
 export const MARKED_COMMANDS = [...GALLERY_COMMANDS, 'm', '`', "'"] as const;
 export const LABYRINTH_COMMANDS = MARKED_COMMANDS;
 export const LAST_PAGE_COMMANDS = LABYRINTH_COMMANDS;
+/** Taught in the lamp log (1-3): the fields after it do not take typing. */
+export const LOG_COMMANDS = [...LOWLANDS_COMMANDS, 'i', 'A', 'I', '<Esc>', ':w'] as const;
 export const LEDGER_COMMANDS = [...QUARRY_COMMANDS, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>'] as const;
 export const MANIFEST_COMMANDS = [...GATES_COMMANDS, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>'] as const;
 export const HARBOUR_COMMANDS = [...COUNTER_COMMANDS, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>', 'c', 'C', 'P', 'yy'] as const;
@@ -65,7 +67,7 @@ const WORLD_COMMANDS: Partial<Record<Stage['world'], readonly string[]>> = {
   margin: LEARNED_COMMANDS, lowlands: LOWLANDS_COMMANDS, quarry: QUARRY_COMMANDS, wordwood: WORDWOOD_COMMANDS,
   'copper-port': PORT_COMMANDS,
 };
-const STAGE_COMMANDS: Readonly<Record<string, readonly string[]>> = { 'last-page': LAST_PAGE_COMMANDS, roll: ROLL_COMMANDS, program: PROGRAM_COMMANDS, study: STUDY_COMMANDS, labyrinth: LABYRINTH_COMMANDS, marked: MARKED_COMMANDS, gallery: GALLERY_COMMANDS, mouth: MOUTH_COMMANDS, contract: CONTRACT_COMMANDS, notary: NOTARY_COMMANDS, archive: ARCHIVE_COMMANDS, reading: READING_COMMANDS, stacks: STACKS_COMMANDS, harbour: HARBOUR_COMMANDS, counter: COUNTER_COMMANDS, customs: CUSTOMS_COMMANDS, warehouse: WAREHOUSE_COMMANDS, manifest: MANIFEST_COMMANDS, ledger: LEDGER_COMMANDS, glades: GLADES_COMMANDS, gates: GATES_COMMANDS };
+const STAGE_COMMANDS: Readonly<Record<string, readonly string[]>> = { 'last-page': LAST_PAGE_COMMANDS, roll: ROLL_COMMANDS, program: PROGRAM_COMMANDS, study: STUDY_COMMANDS, labyrinth: LABYRINTH_COMMANDS, marked: MARKED_COMMANDS, gallery: GALLERY_COMMANDS, mouth: MOUTH_COMMANDS, contract: CONTRACT_COMMANDS, notary: NOTARY_COMMANDS, archive: ARCHIVE_COMMANDS, reading: READING_COMMANDS, stacks: STACKS_COMMANDS, harbour: HARBOUR_COMMANDS, counter: COUNTER_COMMANDS, customs: CUSTOMS_COMMANDS, warehouse: WAREHOUSE_COMMANDS, manifest: MANIFEST_COMMANDS, ledger: LEDGER_COMMANDS, log: LOG_COMMANDS, glades: GLADES_COMMANDS, gates: GATES_COMMANDS };
 const MAX_EFFECT_ROUNDS = 32;
 
 export function resultData(session: Session) {
@@ -78,6 +80,9 @@ export function stageCommands(stage: Stage): readonly string[] {
 }
 /** The engine's refusal names the command last: "Command not available yet: /". */
 const NOT_ALLOWED_PREFIX = 'Command not available yet: ';
+/** The Lamp Log, at the end of the Lowlands, teaches `:w`: until then it is a key for later. */
+const WORLDS_BEFORE_SAVING: readonly string[] = ['margin', 'lowlands'];
+const MAPS_ARE_NOT_SAVED = 'Only a page can be saved. On a map, :e! takes you back.';
 /**
  * A command the player has learned but this stage switches off (its allowedCommands leave it out) is not "not
  * available yet": it is off here. Anything else the engine refused keeps the engine's words.
@@ -85,6 +90,7 @@ const NOT_ALLOWED_PREFIX = 'Command not available yet: ';
 export function offHere(event: WorldEvent, stage: Stage): WorldEvent {
   if (event.type !== 'engine-error' || event.error.code !== 'not-allowed' || stage.allowedCommands === undefined) return event;
   const command = event.error.message.startsWith(NOT_ALLOWED_PREFIX) ? event.error.message.slice(NOT_ALLOWED_PREFIX.length) : '';
+  if (command === ':w' && !WORLDS_BEFORE_SAVING.includes(stage.world)) return { ...event, error: { ...event.error, message: MAPS_ARE_NOT_SAVED } };
   if (!stageCommands(stage).includes(command) || stage.allowedCommands.includes(command)) return event;
   return { ...event, error: { ...event.error, message: `${command} does nothing here.` } };
 }

@@ -1,0 +1,112 @@
+{
+  "worlds": [],
+  "quests": [
+    {
+      "id": "lowlands.log",
+      "world": "lowlands",
+      "title": "Write the lamp log",
+      "kind": "main",
+      "steps": [
+        {
+          "id": "log",
+          "objective": "Fill the holes in the lamp log, sign it and save it.",
+          "completeWhen": {
+            "type": "stage-cleared",
+            "stage": "log"
+          },
+          "then": []
+        }
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "id": "log.start",
+      "when": {
+        "type": "stage-cleared",
+        "stage": "lighthouse"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "start-quest",
+          "quest": "lowlands.log"
+        },
+        {
+          "type": "unlock-stage",
+          "stage": "log"
+        }
+      ]
+    },
+    {
+      "id": "log.cleared",
+      "when": {
+        "type": "stage-cleared",
+        "stage": "log"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "cutscene",
+          "cutscene": "log.end"
+        }
+      ]
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "log.intro",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "The Lamplighter",
+          "text": "A lamp nobody writes down was never lit. Fill\nthe holes, then sign tonight. You earned it."
+        },
+        {
+          "speaker": "system",
+          "text": "`i` types before the cursor, `A` at the end of\nthe row. `Esc` stops typing."
+        },
+        {
+          "speaker": "system",
+          "text": "The page forgets until you save it: when it is\nright, type `:w`, then `Enter`."
+        }
+      ],
+      "then": []
+    }
+  ],
+  "cutscenes": [
+    {
+      "id": "log.end",
+      "beats": [
+        {
+          "type": "title",
+          "text": "Written."
+        },
+        {
+          "type": "line",
+          "line": {
+            "speaker": "npc",
+            "name": "The Lamplighter",
+            "text": "Five nights, and your name on the last. Not\neven the Unwriter takes a saved page. I hope."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "speaker": "npc",
+            "name": "The Lamplighter",
+            "text": "The road goes on, south, to a quarry. Ask\nwho is building."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "speaker": "system",
+            "text": "End of World 1."
+          }
+        }
+      ],
+      "then": []
+    }
+  ]
+}

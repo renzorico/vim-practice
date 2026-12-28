@@ -18,6 +18,8 @@ export const checkGoals: CheckGoalsFn = (goals, state) => goals.map((goal) => {
       return state.registers[goal.register]?.text === goal.text;
     case 'quit':
       return state.quitRequested && (!goal.mustSave || state.saved);
+    case 'saved':
+      return state.saved && !state.modified;
   }
 });
 

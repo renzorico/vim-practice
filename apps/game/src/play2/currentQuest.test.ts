@@ -22,7 +22,7 @@ it('a shortcut past an objective does not keep it on screen in later stages', ()
   // The 5$ route never touched the stepping stones; the next stage asks for its own part all the same.
   expect(session.world.stage).toBe('lighthouse');
   expect(currentObjectives(content, session.story)).toEqual(['Climb the Lighthouse to whoever is crying.']);
-  for (const { stage: played } of stages.slice(2, 4)) session = cross(session, played.solution);
+  for (const { stage: played } of stages.slice(2, 5)) session = cross(session, played.solution);
   expect(session.world.stage).toBe('cut');
   // A save from before that fix still has the old quest open underneath.
   const story = { ...session.story, quests: { ...session.story.quests, 'lowlands.lighthouse': { step: 0, done: false } } };

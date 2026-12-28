@@ -19,9 +19,8 @@ export function learnedReference(story: StoryState, stageId: string): { entries:
       keys.add(key);
     }
   }
-  // Writing is explicitly taught at the Recover door in the finale.
+  // The Lamp Log teaches saving; saves from before that stage learned it at the Recover door.
   if (story.flags['last.recover']) keys.add(':w');
-  else keys.delete(':w');
   if (story.flags['quarry.knows-x'] || (current && !['margin', 'lowlands', 'quarry'].includes(current.world))) keys.add(':e!');
   if (stages.some(({ stage }) => stage.type === 'text' && (stage.id === stageId || story.clearedStages.includes(stage.id) || story.flags[`${stage.id}.intro-seen`]))) keys.add(':q');
   const currentCommands = current ? new Set(stageCommands(current)) : new Set<string>();

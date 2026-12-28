@@ -207,7 +207,7 @@
       "id": "quarry.start",
       "when": {
         "type": "stage-cleared",
-        "stage": "lighthouse"
+        "stage": "log"
       },
       "once": true,
       "then": [

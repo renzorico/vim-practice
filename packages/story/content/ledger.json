@@ -64,7 +64,7 @@
         },
         {
           "speaker": "system",
-          "text": "Start at the top: `i` types before the cursor,\n`A` at the end of the row. Then `dd` the walls."
+          "text": "Type with `i` and `A`, as in the lamp log. New:\n`a` types after the cursor, `o` opens a row."
         }
       ],
       "then": [

@@ -263,15 +263,8 @@
           "type": "line",
           "line": {
             "speaker": "npc",
-            "text": "Means nothing to me. Maybe to you. The road\ngoes on, south, to a quarry. Ask who's building.",
+            "text": "Means nothing to me. Maybe to you. You can\nwrite, can you? My lamp log is full of holes.",
             "name": "The Lamplighter"
-          }
-        },
-        {
-          "type": "line",
-          "line": {
-            "speaker": "system",
-            "text": "End of World 1."
           }
         }
       ],

@@ -18,13 +18,13 @@ This compares what the game teaches with what people do in Vim at work. Every cl
 |---|---|---|
 | Move by letters, words, row ends, blocks, file ends | Worlds 0, 1, 3 | Good |
 | Fix, delete, undo, repeat | World 2 | Good |
-| Type, add rows | The ledger, stage 7 | Good, but late: the first word is typed after six levels |
+| Type, add rows | The Lamp Log (stage 4), the ledger | Good: the first word is typed after three levels |
 | Jump to a character, a bracket | World 3 | Good |
 | Cut, copy, put, named copies | World 4 | Good |
 | Change with text objects | World 5 | Good keys, artificial tasks |
 | Search, same word, marks | World 6 | Good |
 | Blocks and selections | The study | Good |
-| Save | The last level | Too late; it is what everybody asks about first |
+| Save | The Lamp Log (stage 4), the last level | Good, but only two stages ask for it |
 | Replace in the whole file (`:%s`) | The Scribe's Program | Good, with practice |
 | Indent (`>>`, `<<`, `>ip`) | The Scribe's Program | Good, with practice |
 | Capitals (`~`, `gUiw`, `guiw`) | The Scribe's Program | Good, with practice |
@@ -41,6 +41,7 @@ This compares what the game teaches with what people do in Vim at work. Every cl
 3. **The missing keys** (done): indent, capitals, join, count, replace in the whole file. The stage The Scribe's Program teaches them on a small program that does not run until it is mended, and the Copybook has practice for each.
 4. **Whole jobs** (done): nine real files with three to five things wrong and no key named, in the Copybook under Real work. The first two open after Copper Port, the last one after The Lost Pages. Any way counts; a short way can be watched. That is the test of the promise.
 5. **Record and play back** (done): The Lost Pages, on a list that has to become data.
+6. **Typing and saving early** (done): The Lamp Log ends World 1 with `i`, `A`, `Esc` and `:w`.
 
 ## Rules for new exercises
 

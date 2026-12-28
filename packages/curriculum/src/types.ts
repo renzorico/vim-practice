@@ -26,7 +26,9 @@ export type Goal =
   /** Hunt: a register must contain the key text (e.g. yank the key into "k). */
   | { readonly type: 'collect'; readonly register: string; readonly text: string }
   /** Quit: engine must report quitRequested, optionally with the buffer saved. */
-  | { readonly type: 'quit'; readonly mustSave: boolean };
+  | { readonly type: 'quit'; readonly mustSave: boolean }
+  /** Saved: the buffer must have been written (`:w`) after its last change. */
+  | { readonly type: 'saved' };
 
 export type LevelType = 'reach' | 'transform' | 'hunt' | 'golf' | 'boss' | 'review';
 

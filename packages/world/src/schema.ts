@@ -26,6 +26,7 @@ const goal = z.discriminatedUnion('type', [
   z.object({ type: z.literal('transform'), targetLines: z.array(z.string()) }).strict(),
   z.object({ type: z.literal('collect'), register: z.string(), text: z.string() }).strict(),
   z.object({ type: z.literal('quit'), mustSave: z.boolean() }).strict(),
+  z.object({ type: z.literal('saved') }).strict(),
 ]);
 
 const tileDef = z

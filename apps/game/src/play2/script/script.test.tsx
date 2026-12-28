@@ -18,6 +18,7 @@ const targetOf = (id: string): readonly string[] => {
 
 /** Each task done the way its instructions say, starting from row 1 or wherever the last one ended. */
 const DONE_AS_TOLD: Readonly<Record<string, readonly string[]>> = {
+  'log.book': ['3G03wistill <Esc>', 'j03wino <Esc>', 'jA light<Esc>', 'jA lit by Tilde<Esc>', ':w<CR>'],
   'ledger.book': ['gg0iTHE <Esc>A, SETTLED<Esc>', 'ggjdd3j.j.', '3G0ai<Esc>', 'ggj013l2xj.j.j.', '4G0llra', '5G013l4lD', 'Godoor<Esc>'],
   'manifest.book': ['ggfo;x', 'gg2G$i, Shut, Ope<Esc>', '6G0f2r4', 'jdd', '9G$i, on three<Esc>', 'G0f:lDa today.<Esc>'],
   'harbour.book': ['2G02wct,Ream<Esc>', 'GddggP', '6Gddp', '6G$bcwreal<Esc>j$b.j$b.', '11G02wCthe ferry, today<Esc>', 'yyp03wct,rope boat<Esc>', 'G02wCTilde, for Ream<Esc>'],
@@ -31,11 +32,11 @@ const DONE_AS_TOLD: Readonly<Record<string, readonly string[]>> = {
 for (const script of scripts) it(`${script.id}: the instructions, followed, finish each task and then the script`, () => {
   const routes = DONE_AS_TOLD[script.id];
   if (!routes) throw new Error(`No route for ${script.id}`);
-  expect(tasksFor(script.id, script.startLines).map(task => task.done)).toEqual(routes.map(() => false));
+  expect(tasksFor(script.id, engine.init(script.startLines, script.startCursor)).map(task => task.done)).toEqual(routes.map(() => false));
   let state = engine.init(script.startLines, script.startCursor);
   routes.forEach((route, index) => {
     state = type(state, route);
-    expect(tasksFor(script.id, state.lines)[index]?.done, `${script.id}: ${tasksFor(script.id, state.lines)[index]?.task}\n${state.lines.join('\n')}`).toBe(true);
+    expect(tasksFor(script.id, state)[index]?.done, `${script.id}: ${tasksFor(script.id, state)[index]?.task}\n${state.lines.join('\n')}`).toBe(true);
   });
   expect(state.lines).toEqual(targetOf(script.id));
   expect(nearMiss(state.lines, targetOf(script.id))).toBeNull();

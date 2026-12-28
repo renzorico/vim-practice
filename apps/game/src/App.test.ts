@@ -77,7 +77,7 @@ import { GameMenu } from './play2/menu/GameMenu.js';
 import { STEP_NUMBERS_KEY } from './play2/menu/stepNumbers.js';
 import { DraftSheet } from './play2/draft/DraftSheet.js';
 import { clearPractised, markPractised } from './play2/draft/practised.js';
-import { stages, content, stage, lowlands, lighthouse, quarry, cut, shaft, ledger, canopy, glades } from './play2/content.js';
+import { stages, content, stage, lowlands, lighthouse, log, quarry, cut, shaft, ledger, canopy, glades } from './play2/content.js';
 import { PROGRESS_KEY } from './play2/progress.js';
 import { createStoryEngine } from '@escape/story';
 
@@ -199,6 +199,9 @@ it('Continue restores a Lowlands save and j / Enter chooses New game and replace
   play(lowlands.solution); dismiss();
   expect(session().world.stage).toBe('lighthouse');
   play(lighthouse.solution); dismiss();
+  expect(session().world.stage).toBe('log');
+  play(log.solution);
+  vi.advanceTimersByTime(400); flush(); dismiss();
   expect(session().world.stage).toBe('quarry-road');
   play(quarry.solution); dismiss();
   expect(session().world.stage).toBe('cut');
@@ -445,7 +448,7 @@ it('shows saved total stars on the title after a reload', () => {
   flush();
   hooks.cursor = 0;
   const html = renderToStaticMarkup(App());
-  expect(html).toContain('Stars: 2 / 84');
+  expect(html).toContain('Stars: 2 / 87');
   expect(html).toContain('Continue');
 });
 
@@ -536,7 +539,7 @@ function stageMenuProps(node: ReactNode): { selected: string | null; onSelect: (
 function reachedSave(): Progress {
   const story = createStoryEngine().init(content);
   return { stage: 'quarry-road', story: { ...story, learnedSkills: ['w', 'e'] },
-    entries: { margin: story, lowlands: story, 'quarry-road': story },
+    entries: { margin: story, lowlands: story, log: story, 'quarry-road': story },
     best: { lowlands: { turns: 999, stars: 1 } } };
 }
 function openStageMenu(): void { key('j'); key('Enter'); }
@@ -545,9 +548,10 @@ it('Stages skips locked rows in both directions and Escape or q returns to title
   flush(); openStageMenu();
   expect(stageMenuProps(appTree)?.selected).toBe('margin');
   key('j'); expect(stageMenuProps(appTree)?.selected).toBe('lowlands');
+  key('j'); expect(stageMenuProps(appTree)?.selected).toBe('log');
   key('j'); expect(stageMenuProps(appTree)?.selected).toBe('quarry-road');
   key('j'); expect(stageMenuProps(appTree)?.selected).toBe('quarry-road');
-  key('k'); expect(stageMenuProps(appTree)?.selected).toBe('lowlands');
+  key('k'); key('k'); expect(stageMenuProps(appTree)?.selected).toBe('lowlands');
   key('Escape'); expect(appHtml()).toContain('Start game');
   key('Enter'); expect(stageMenuProps(appTree)).toBeDefined();
   key('q'); expect(appHtml()).toContain('Start game');

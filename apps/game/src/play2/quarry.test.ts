@@ -3,7 +3,7 @@ import { createEngine } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
 import { createWorldSim, stageReplayIssue } from '@escape/world';
 import { lintStage } from '../../../../tools/maps/lint.js';
-import { content, stages, quarry, quarryLegend, lighthouse } from './content.js';
+import { content, stages, quarry, quarryLegend, lighthouse, log } from './content.js';
 import { createSession, QUARRY_COMMANDS, type Session } from './session.js';
 
 import { sessionSolver } from './solver.js';
@@ -38,9 +38,10 @@ it('validates the map and all four replay solutions', () => {
       { learnedCommands: QUARRY_COMMANDS, flags: {} }), entry.stage.id).toBeNull();
   }
 });
-it('keeps story and starts the Quarry quest after the Lighthouse ending', () => {
+it('keeps story and starts the Quarry quest after the Lighthouse and its log', () => {
   const before = controller.resume({ stage: 'lighthouse', story: storyEngine.init(content) });
-  const cleared = lighthouse.solution.reduce((next, key) => controller.reduce(dismiss(next), key), before);
+  const lit = lighthouse.solution.reduce((next, key) => controller.reduce(dismiss(next), key), before);
+  const cleared = log.solution.reduce(controller.reduce, dismiss(lit));
   const entered = dismiss(cleared);
   expect(entered.world.stage).toBe('quarry-road');
   expect(entered.story.flags['lighthouse.lit']).toBe(true);

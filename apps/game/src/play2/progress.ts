@@ -33,12 +33,26 @@ export function readProgress(storage: () => ProgressStorage, stageIds: readonly 
     const parsed = progressSchema.safeParse(JSON.parse(value));
     if (!parsed.success || !stageIds.includes(parsed.data.stage)
       || (parsed.data.previous && !stageIds.includes(parsed.data.previous.stage))) return null;
-    return withLateStages({ stage: parsed.data.stage, story: parsed.data.story,
+    return withLampLog(withLateStages({ stage: parsed.data.stage, story: parsed.data.story,
       ...(parsed.data.best ? { best: parsed.data.best } : {}),
       ...(parsed.data.entries ? { entries: Object.fromEntries(Object.entries(parsed.data.entries).filter(([id]) => stageIds.includes(id))) } : {}),
       ...(parsed.data.previous ? { previous: { stage: parsed.data.previous.stage, story: parsed.data.previous.story,
-        ...(parsed.data.previous.best ? { best: parsed.data.previous.best } : {}) } } : {}) }, stageIds);
+        ...(parsed.data.previous.best ? { best: parsed.data.previous.best } : {}) } } : {}) }, stageIds), stageIds);
   } catch { return null; } // Storage is optional; blocked or corrupt saves mean a fresh game.
+}
+/** Saves that had left World 1 before the Lamp Log existed: it opens there, and Continue stays where it was. */
+function withLampLog(progress: Progress, stageIds: readonly string[]): Progress {
+  const arrival = progress.entries?.['quarry-road'];
+  if (!arrival || progress.entries?.log || arrival.clearedStages.includes('log') || !stageIds.includes('log')) return progress;
+  const { 'quarry.road': _road, ...quests } = arrival.quests;
+  const { 'quarry-road.intro-seen': _seen, ...flags } = arrival.flags;
+  return storeStageEntry(progress, 'log', {
+    ...arrival,
+    flags: { ...flags, 'log.intro-seen': false },
+    quests: { ...quests, 'lowlands.log': { step: 0, done: false } },
+    unlockedStages: [...arrival.unlockedStages.filter(stage => stage !== 'quarry-road'), 'log'],
+    firedReactions: [...arrival.firedReactions.filter(reaction => reaction !== 'quarry.start'), 'log.start'],
+  });
 }
 /** Stages added before the Last Page after players had already reached it, each with the stage it follows. */
 const LATE_STAGES = [{ id: 'program', after: 'study' }, { id: 'roll', after: 'program' }] as const;
