@@ -73,6 +73,8 @@ vi.mock('./play2/draft/drafts.js', async importOriginal => {
   return { ...original, draftFor: (stage: string) => exercises.on ? original.draftFor(stage) : undefined };
 });
 import { App } from './App.js';
+import { GameMenu } from './play2/menu/GameMenu.js';
+import { STEP_NUMBERS_KEY } from './play2/menu/stepNumbers.js';
 import { DraftSheet } from './play2/draft/DraftSheet.js';
 import { clearPractised, markPractised } from './play2/draft/practised.js';
 import { stages, content, stage, lowlands, lighthouse, quarry, cut, shaft, ledger, canopy, glades } from './play2/content.js';
@@ -662,6 +664,36 @@ it('forwards other command lines and cancels a held help prefix quietly', () => 
   const expected = [':', 'w', '<CR>'].reduce(hooks.reducer, before);
   expect(session()).toEqual(expected);
   expect(helpProps(appTree)).toBeUndefined();
+});
+function menuProps(node: ReactNode): Parameters<typeof GameMenu>[0] | undefined {
+  if (Array.isArray(node)) return node.map(menuProps).find(found => found !== undefined);
+  if (!isValidElement<{ children?: ReactNode }>(node)) return undefined;
+  return node.type === GameMenu ? node.props as Parameters<typeof GameMenu>[0] : menuProps(node.props.children);
+}
+it(':menu opens the menu, holds the stage still, and restarts it from the beginning', () => {
+  flush(); key('Enter'); dismiss();
+  const start = session().world.engine.cursor;
+  key('l'); expect(session().world.turn).toBe(1);
+  for (const typed of [...':menu', 'Enter']) key(typed);
+  expect(menuProps(appTree)).toBeDefined();
+  const before = session();
+  key('l'); expect(session()).toBe(before);
+  menuProps(appTree)?.onRestart(); flush();
+  expect(menuProps(appTree)).toBeUndefined();
+  expect(session().world.stage).toBe('margin');
+  expect(session().world.turn).toBe(0);
+  expect(session().world.engine.cursor).toEqual(start);
+});
+it('the menu goes back to the title with the game kept, and remembers the step numbers', () => {
+  flush(); key('Enter'); dismiss();
+  for (const typed of [...':menu', 'Enter']) key(typed);
+  expect(menuProps(appTree)?.stepNumbers).toBe(true);
+  menuProps(appTree)?.onStepNumbers(); flush();
+  expect(menuProps(appTree)?.stepNumbers).toBe(false);
+  expect(values.get(STEP_NUMBERS_KEY)).toBe('off');
+  menuProps(appTree)?.onTitle(); flush();
+  expect(menuProps(appTree)).toBeUndefined();
+  expect(appHtml()).toContain('>Continue</button>');
 });
 it('a key held to close the reference never reaches the game; the next press does', () => {
   flush(); key('Enter'); dismiss();

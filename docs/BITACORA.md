@@ -3,6 +3,17 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-28 · Playtest, first pass: menu, step numbers, a calmer clear card
+**Who:** Renzo (playtest), Opus (diagnosis, code, tests).
+
+- Renzo is playing from the start and writing down what he finds. The list, with what is done and what waits, is `docs/PLAYTEST.md`.
+- `:menu` (or its button) opens a menu in every stage: restart, sound, step numbers, keys, main menu. Esc does not open it: pressing Esc is a good habit in Vim and must stay free.
+- The rows and columns are numbered outside the map by their distance from the player, as Vim's `relativenumber` does. The number is the count to type.
+- The Margin was drawn at 3 where 4 fits on a large screen: a 6% margin refused it. The margin is gone, and maps that are never edited no longer keep a spare row.
+- The clear card says the stars and the moves. The star rules and the fastest way are behind `d`.
+- Practice: one box per key of the shortest way, filled as you type; the target box moves; `r` and Backspace start again.
+- **Agentic lesson:** "too much empty space" sounded like level design. Printing the scale of every stage at the player's own window size found a constant first.
+
 ## 2026-12-24 · The Copybook speaks the game's language
 **Who:** Opus (text, code, tests).
 

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
 import { FieldScene, type FieldFrame } from './FieldScene.js';
+import { stageZoom } from './camera.js';
+import { StepRulers } from './StepRulers.js';
 import { FieldLabels, type LabelCamera } from './FieldLabels.js';
 import type { FieldSign } from './labelLayout.js';
 import { BACKGROUND } from './palette.js';
@@ -8,7 +10,11 @@ import { BACKGROUND } from './palette.js';
 const NO_SIGNS: readonly FieldSign[] = [];
 
 /** React owns input and simulation. This component only presents snapshots. */
-export function FieldView({ signs = NO_SIGNS, ...props }: FieldFrame & { readonly signs?: readonly FieldSign[] }): JSX.Element {
+export function FieldView({ signs = NO_SIGNS, stepNumbers = false, ...props }: FieldFrame & {
+  readonly signs?: readonly FieldSign[];
+  /** Number the rows and columns by their distance from the player. */
+  readonly stepNumbers?: boolean;
+}): JSX.Element {
   const camera = useRef<LabelCamera>({ x: 0, y: 0, follow: null });
   const [view, setView] = useState({ width: 0, height: 0 });
   const host = useRef<HTMLDivElement>(null);
@@ -26,6 +32,7 @@ export function FieldView({ signs = NO_SIGNS, ...props }: FieldFrame & { readonl
     const field = new FieldScene(latest.current, media.matches, (x, y) => {
       Object.assign(camera.current, { x, y });
       camera.current.follow?.();
+      camera.current.rulers?.();
     });
     scene.current = field;
     const game = new Phaser.Game({
@@ -69,5 +76,6 @@ export function FieldView({ signs = NO_SIGNS, ...props }: FieldFrame & { readonl
   return <div style={{ position: 'relative', width: '100%', height: '100%', minWidth: 0, minHeight: 'min(360px, 60svh)', overflow: 'hidden' }}>
     <div ref={host} role="img" aria-label={`${props.stage.title}. ${props.stage.goalText}`} style={{ position: 'absolute', inset: 0 }} />
     <FieldLabels frame={props} signs={signs} named={named} view={view} camera={camera.current} />
+    {stepNumbers && <StepRulers world={props.stage.world} lines={props.state.engine.lines} cursor={props.state.engine.cursor} zoom={stageZoom(props.stage, view)} view={view} camera={camera.current} />}
   </div>;
 }

@@ -13,6 +13,8 @@ import { SoundModeContext } from './audio/settings.js';
 import { useSound } from './audio/hooks.js';
 import { SoundButton } from './audio/SoundButton.js';
 import { useScriptStamp } from './play2/useScriptStamp.js';
+import { GameMenu } from './play2/menu/GameMenu.js';
+import { readStepNumbers, saveStepNumbers } from './play2/menu/stepNumbers.js';
 import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import { createEngine, type Key } from '@escape/engine';
 import { createWorldSim } from '@escape/world';
@@ -72,6 +74,13 @@ export function App() {
   const swallowRepeats = useRef(false);
   const openHelp = useCallback(() => { setHelpCommand(null); setHelpOpen(true); }, []);
   const closeHelp = useCallback(() => { swallowRepeats.current = true; setHelpOpen(false); }, []);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const openMenu = useCallback(() => { setHelpCommand(null); setMenuOpen(true); }, []);
+  const closeMenu = useCallback(() => { swallowRepeats.current = true; setMenuOpen(false); }, []);
+  const [stepNumbers, setStepNumbers] = useState(() => readStepNumbers(storage));
+  const toggleStepNumbers = useCallback(() => { saveStepNumbers(!stepNumbers, storage); setStepNumbers(!stepNumbers); }, [stepNumbers]);
+  const [clearDetails, setClearDetails] = useState(false);
+  const toggleClearDetails = useCallback(() => setClearDetails(shown => !shown), []);
   const [clearedSince, setClearedSince] = useState<readonly string[]>([]);
   const [started, setStarted] = useState(false);
   const [intro, setIntro] = useState<'new' | 'title' | null>(null);
@@ -150,7 +159,7 @@ export function App() {
     if (replayStage) leaveReplay(replayStage); else dispatch('<CR>');
   }, [replayStage, leaveReplay]);
   const onKey = useCallback((key: Key) => {
-    if (!started || intro || helpOpen || banner.visible || draft) return;
+    if (!started || intro || helpOpen || menuOpen || banner.visible || draft) return;
     if (scriptStamp) return;
     const active = session.world.script?.engine ?? session.world.engine;
     if (helpCommand !== null || (key === ':' && active.mode === 'normal' && active.pendingKeys.length === 0)) {
@@ -158,12 +167,14 @@ export function App() {
       setHelpCommand(routed.pending);
       if (routed.open === 'help') openHelp();
       else if (routed.open === 'hint') askHint();
+      else if (routed.open === 'menu') openMenu();
       else for (const forwarded of routed.forward) dispatch(forwarded);
       return;
     }
     if (session.clearCard && key === 'p' && stageDrills.length > 0) {
       setPractice({ skills: stageDrills.map(skill => skill.id), from: 'clear' }); return;
     }
+    if (session.clearCard && key === 'd') { toggleClearDetails(); return; }
     if (session.clearCard && key === '<CR>') {
       const exercise = draftFor(session.world.stage);
       if (exercise && !readPractised().has(exercise.stage)) { setDraft(exercise); return; }
@@ -176,11 +187,19 @@ export function App() {
     if (key === '<Tab>') { setShowSource(true); return; }
     if ((terminal || ending === 'recover') && key === '<CR>') { setStarted(false); setChoice(0); return; }
     dispatch(key);
-  }, [started, intro, terminal, ending, scriptStamp, replayStage, session.clearCard, session.world, helpCommand, helpOpen, openHelp, banner.visible, draft, leaveReplay, stageDrills]);
+  }, [started, intro, terminal, ending, scriptStamp, replayStage, session.clearCard, session.world, helpCommand, helpOpen, openHelp, menuOpen, openMenu, toggleClearDetails, banner.visible, draft, leaveReplay, stageDrills]);
+  /** As Continue does: the stage from its beginning, with the stars and learned keys kept. */
+  const restartStage = useCallback(() => {
+    const { stage: id, story, best, previous } = session.stageEntry;
+    dispatch({ type: 'continue', progress: { stage: id, story: { ...story, learnedSkills: session.story.learnedSkills },
+      ...(best ? { best } : {}), ...(previous ? { previous } : {}) } });
+    closeMenu();
+  }, [session.stageEntry, session.story.learnedSkills, closeMenu]);
+  const leaveToTitle = useCallback(() => { closeMenu(); setReplayStage(null); setShowSource(false); setStarted(false); setChoice(0); }, [closeMenu]);
   const replay = useCallback(() => onKey('r'), [onKey]);
   const advance = useCallback(() => onKey('<CR>'), [onKey]);
   useKeyCapture({ onKey, onHint: openHelp, captureTab: true,
-    enabled: started && !intro && !drilling && !helpOpen && !banner.visible && !draft && (session.world.status !== 'dead' || helpCommand !== null) });
+    enabled: started && !intro && !drilling && !helpOpen && !menuOpen && !banner.visible && !draft && (session.world.status !== 'dead' || helpCommand !== null) });
   useEffect(() => {
     const wake = (event: KeyboardEvent): void => {
       if (intro || drilling) return; // The prologue, drill and Copybook screens own the keyboard.
@@ -191,7 +210,7 @@ export function App() {
       }
       if (!event.repeat) swallowRepeats.current = false;
       else if (swallowRepeats.current) { event.preventDefault(); event.stopImmediatePropagation(); return; }
-      if (helpOpen || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (helpOpen || menuOpen || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === 'F1') { event.preventDefault(); event.stopImmediatePropagation(); openHelp(); return; }
       if (selecting) {
         if (['j', 'k', 'Enter', 'Escape', 'q'].includes(event.key)) {
@@ -238,7 +257,7 @@ export function App() {
     };
     window.addEventListener('keydown', wake, true);
     return () => window.removeEventListener('keydown', wake, true);
-  }, [intro, started, session.world.status, terminal, saved, canContinue, choice, choose, watchIntro, selecting, selectedStage, playStage, backToTitle, openStages, sound.toggle, helpOpen, openHelp, helpCommand, onKey, banner.dismiss, banner.visible, drilling, menu]);
+  }, [intro, started, session.world.status, terminal, saved, canContinue, choice, choose, watchIntro, selecting, selectedStage, playStage, backToTitle, openStages, sound.toggle, helpOpen, menuOpen, openHelp, helpCommand, onKey, banner.dismiss, banner.visible, drilling, menu]);
   useEffect(() => {
     if (!started) return;
     const entry = replayStage ? session.stageEntry : endingProgress(session.stageEntry, session.story);
@@ -248,6 +267,7 @@ export function App() {
     setSaved(progress);
   }, [started, session, saved, ending, replayStage]);
   useEffect(() => { if (!started) setHelpCommand(null); }, [started]);
+  useEffect(() => { if (!session.clearCard) setClearDetails(false); }, [session.clearCard]);
   useEffect(() => {
     const cleared = session.story.clearedStages;
     setClearedSince(known => cleared.every(id => known.includes(id)) ? known : [...new Set([...known, ...cleared])]);
@@ -313,9 +333,11 @@ export function App() {
     {drillScreen}
     {banner.visible && <WorldBanner world={banner.visible} stage={current.stage} legend={current.legend} onDismiss={() => { banner.dismiss(); }} />}
     {/* While a drill or the written exercise is open, the game under it is inert: no focus, no clicks, no native Enter on its buttons. */}
-    <div className="play-behind" {...(draft || practice ? { inert: '' } : {})}>
+    <div className="play-behind" {...(draft || practice || menuOpen ? { inert: '' } : {})}>
     <PlayScreen clearedStages={clearedStages} helpOpen={helpOpen} session={session} stage={current.stage} legend={current.legend} content={content}
-    onOpenHelp={openHelp} hintRequests={hintRequests} onAskHint={askHint} helpCommand={helpCommand} objectives={currentObjectives(content, session.story)} showSource={showSource} scriptStamp={scriptStamp} onAdvance={advance} onReplay={replay}
+    onOpenHelp={openHelp} onOpenMenu={openMenu} stepNumbers={stepNumbers} clearDetails={clearDetails} onClearDetails={toggleClearDetails} hintRequests={hintRequests} onAskHint={askHint} helpCommand={helpCommand} objectives={currentObjectives(content, session.story)} showSource={showSource} scriptStamp={scriptStamp} onAdvance={advance} onReplay={replay}
     practiseKeys={stageDrills.flatMap(skill => skill.keys)} onPractise={() => onKey('p')} /></div>
-    {draft && <DraftSheet key={draft.stage} draft={draft} suspended={helpOpen} onClose={closeDraft} onOpenHelp={openHelp} />}</CurrentWorld.Provider>);
+    {draft && <DraftSheet key={draft.stage} draft={draft} suspended={helpOpen} onClose={closeDraft} onOpenHelp={openHelp} />}
+    {menuOpen && !helpOpen && <GameMenu stageTitle={current.stage.title} sound={sound.mode} stepNumbers={stepNumbers} onClose={closeMenu} onRestart={restartStage}
+      onSound={sound.toggle} onStepNumbers={toggleStepNumbers} onHelp={openHelp} onTitle={leaveToTitle} />}</CurrentWorld.Provider>);
 }

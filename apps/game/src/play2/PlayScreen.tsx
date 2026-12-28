@@ -46,6 +46,12 @@ const NO_HINTS: readonly string[] = [];
 
 interface PlayScreenProps {
   readonly onOpenHelp?: () => void;
+  readonly onOpenMenu?: () => void;
+  /** Number the rows and columns beside the map. */
+  readonly stepNumbers?: boolean;
+  /** The clear card also shows the star rules and the fastest way. */
+  readonly clearDetails?: boolean;
+  readonly onClearDetails?: () => void;
   readonly helpCommand?: string | null;
   /** How many times `:hint` was asked for in this sitting. */
   readonly hintRequests?: number;
@@ -66,7 +72,7 @@ interface PlayScreenProps {
   readonly practiseKeys?: readonly string[];
   readonly onPractise?: () => void;
 }
-export function PlayScreen({ onOpenHelp, hintRequests = 0, onAskHint, helpCommand, helpOpen = false, clearedStages, session, stage, legend, content, objectives, showSource, onAdvance, onReplay, practiseKeys = [], onPractise, scriptStamp = false }: PlayScreenProps) {
+export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearDetails = false, onClearDetails, hintRequests = 0, onAskHint, helpCommand, helpOpen = false, clearedStages, session, stage, legend, content, objectives, showSource, onAdvance, onReplay, practiseKeys = [], onPractise, scriptStamp = false }: PlayScreenProps) {
   const { world } = session;
   // A text stage scores the keys typed into its script; after the solve the script is closed, so use the kept count.
   const score = stage.type === 'text' ? session.clearedKeys ?? world.script?.keys ?? 0 : world.turn;
@@ -120,7 +126,7 @@ export function PlayScreen({ onOpenHelp, hintRequests = 0, onAskHint, helpComman
       </>} guide={visibleGuide} positioned={positioned} objectives={shownObjectives} hearts={world.hearts} maxHearts={stage.type === 'text' ? 0 : stage.hearts} heartNote={heartNote} />
     </header>
     <div className="play-field" ref={field}>
-      {script && scriptEngine ? <ScriptPanel script={script} engine={scriptEngine} solved={scriptStamp} /> : stage.type === 'text' ? null : <FieldView {...(darkness ? { darkness } : {})} state={world} events={session.lastEvents} stage={stage}
+      {script && scriptEngine ? <ScriptPanel script={script} engine={scriptEngine} solved={scriptStamp} /> : stage.type === 'text' ? null : <FieldView stepNumbers={stepNumbers} {...(darkness ? { darkness } : {})} state={world} events={session.lastEvents} stage={stage}
       objectiveTarget={showKeyCard ? null : nearestStand ?? target} {...(targetEntity && !showKeyCard ? { objectiveEntity: targetEntity } : {})} standAt={mapGuide?.standAt ?? []} signs={signsFor(world, currentQuest(content, session.story)?.step.id)} hideCursor={presentation?.type === 'cutscene'}
       hideObjective={showKeyCard || session.queue.length > 0 || session.clearCard || world.status !== 'playing'}
       markers={markers} legend={legend} showSource={showSource} hazards={throwbackAreas(stage, content, world.flags)} />}
@@ -132,10 +138,11 @@ export function PlayScreen({ onOpenHelp, hintRequests = 0, onAskHint, helpComman
         <DialogueBox dialogueId={dialogue.id} lines={dialogue.lines} activeIndex={presentation.index} onFinish={onAdvance} />
       </DialoguePlacement>}
     </div>
-    <StatusLine engine={activeEngine} prompt={prompt} helpKey={helpKeyFor(stage)} page={page} helpCommand={helpCommand} onOpenHelp={onOpenHelp}
+    <StatusLine engine={activeEngine} prompt={prompt} helpKey={helpKeyFor(stage)} page={page} helpCommand={helpCommand} onOpenHelp={onOpenHelp} onOpenMenu={onOpenMenu}
       onAskHint={hints.available && hints.stuck && !quiet ? onAskHint : undefined} />
     {showKeyCard && <Notebook key={notebook.entries.map(entry => entry.key).join()} entries={notebook.entries} suspended={helpOpen} onDismiss={notebook.close} onOpenHelp={onOpenHelp} />}
     {session.clearCard && !scriptStamp && <StageClearCard session={session} stage={stage} onContinue={onAdvance} onReplay={onReplay ?? (() => {})}
+      details={clearDetails} {...(onClearDetails ? { onDetails: onClearDetails } : {})}
       {...(onPractise && practiseKeys.length > 0 ? { practise: { keys: practiseKeys, onPractise } } : {})} />}
     {world.status === 'dead' ? <section className="play-panel play-card play-card--death" role="dialog" aria-label="You were unwritten">
       <h2>You were unwritten.</h2><p>No hearts left. You go back to where the game last saved.</p><p><KeyText text={deathHint(content, world.stage)} /></p>

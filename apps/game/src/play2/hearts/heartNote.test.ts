@@ -33,7 +33,7 @@ it('draws no hearts where nothing can hurt the player', () => {
 it('says what each star takes, and what lost hearts cost', () => {
   const stacks = stageOf('stacks');
   const clear = (turn: number, hearts: number) => renderToStaticMarkup(createElement(StageClearCard, {
-    stage: stacks, session: { world: { turn, hearts } } as Session, onContinue: () => {}, onReplay: () => {},
+    stage: stacks, details: true, session: { world: { turn, hearts } } as Session, onContinue: () => {}, onReplay: () => {},
   }));
   expect(threeStarRule(stacks)).toBe(`3 stars: ${stacks.parTurns} moves or fewer, no hearts lost`);
   expect(clear(stacks.parTurns, 3)).toContain('That is the fastest way we know.');

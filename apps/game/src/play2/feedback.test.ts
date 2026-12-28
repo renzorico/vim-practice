@@ -76,6 +76,16 @@ it('the clear card takes a star per lost heart and says so', () => {
   expect(card(lowlands.hearts - 1)).toContain('You lost a heart: one star less.');
   expect(card(lowlands.hearts - 2)).toContain('You lost 2 hearts: two stars less.');
 });
+it('keeps the star rules and the fastest way behind a key until they are asked for', () => {
+  const session = game.init(false);
+  const card = (details: boolean) => renderToStaticMarkup(createElement(StageClearCard, { details, onDetails: () => {},
+    session: { ...session, world: { ...session.world, turn: 100 } }, stage: lowlands, onContinue: () => {}, onReplay: () => {} }));
+  expect(card(false)).toContain('You took 100 moves.');
+  expect(card(false)).toContain('see a faster way');
+  expect(card(false)).not.toMatch(/3 stars: |The fastest way we know:/);
+  expect(card(true)).toContain('3 stars: ');
+  expect(card(true)).toContain('The fastest way we know:');
+});
 it('rounds the two-star boundary upward for odd pars', () => {
   expect(starsFor(7, 5)).toBe(2);
   expect(starsFor(8, 5)).toBe(1);
@@ -90,7 +100,7 @@ it('groups engine-parsed commands into caps for a search, Enter and a count', ()
   examples.forEach((example, index) => {
     expect(solutionCaps(example)).toEqual(expected[index]);
     const session = game.init(false);
-    const html = renderToStaticMarkup(createElement(StageClearCard, { session: { ...session, world: { ...session.world, turn: 100 } }, stage: example, onContinue: () => {}, onReplay: () => {} }));
+    const html = renderToStaticMarkup(createElement(StageClearCard, { session: { ...session, world: { ...session.world, turn: 100 } }, stage: example, details: true, onContinue: () => {}, onReplay: () => {} }));
     expect((html.match(/class="learned-key"/g) ?? []).length).toBe(expected[index]?.length);
   });
 });

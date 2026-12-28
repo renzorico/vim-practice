@@ -68,10 +68,11 @@ export function cameraTarget(mapSize: Size, viewSize: Size, playerCell: Position
 
 /** A map may be drawn this many times larger than its tiles when it all fits; never smaller than TILE_SCALE. */
 const LARGEST_SCALE = 5;
-/** The share of the view a map may fill before a larger scale is refused. */
-const FIT_MARGIN = 0.94;
 /** Room for a row put or a few characters typed, so the view does not have to start scrolling. */
 const GROWTH = { rows: 1, cols: 2 } as const;
+/** Worlds whose field stages are only walked, never edited: the map keeps its size. The spare column is for the step numbers. */
+const WALKED_WORLDS: ReadonlySet<string> = new Set(['margin', 'lowlands', 'echo-caves']);
+const NO_GROWTH = { rows: 0, cols: 1 } as const;
 /** Asked several times a frame; an authored map never changes. */
 const authoredSizes = new WeakMap<readonly string[], Size>();
 function authoredSize(map: readonly string[]): Size {
@@ -87,16 +88,17 @@ function authoredSize(map: readonly string[]): Size {
  * the same row count. A map small enough to fit is drawn larger, decided by the authored map, so edits
  * during play never change the scale.
  */
-export function stageZoom(stage: { readonly map: readonly string[]; readonly windowHeight?: number | undefined }, view: Size): number {
+export function stageZoom(stage: { readonly map: readonly string[]; readonly windowHeight?: number | undefined; readonly world?: string }, view: Size): number {
   // A view with no height (a hidden pane, the first layout) has no scale of its own yet.
   if (view.height <= 0 || view.width <= 0) return TILE_SCALE;
   if (stage.windowHeight !== undefined) return view.height / (stage.windowHeight * TILE_SIZE);
   const map = authoredSize(stage.map);
   const insets = viewInsets(view, stage);
   const height = view.height - insets.top - insets.bottom;
+  const growth = stage.world !== undefined && WALKED_WORLDS.has(stage.world) ? NO_GROWTH : GROWTH;
   for (let scale = LARGEST_SCALE; scale > TILE_SCALE; scale--) {
-    if ((map.width + GROWTH.cols) * TILE_SIZE * scale <= view.width * FIT_MARGIN
-      && (map.height + GROWTH.rows) * TILE_SIZE * scale <= height * FIT_MARGIN) return scale;
+    if ((map.width + growth.cols) * TILE_SIZE * scale <= view.width
+      && (map.height + growth.rows) * TILE_SIZE * scale <= height) return scale;
   }
   return TILE_SCALE;
 }

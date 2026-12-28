@@ -8,6 +8,7 @@ it('holds help prefixes, supports corrections, and releases non-help input', () 
   expect(routeHelpCommand(':h', '<CR>').open).toBe('help');
   expect(routeHelpCommand(':help', '<CR>').open).toBe('help');
   expect(routeHelpCommand(':he', '<CR>').forward).toEqual([':', 'h', 'e', '<CR>']);
+  expect(routeHelpCommand(':menu', '<CR>')).toEqual({ pending: null, open: 'menu', forward: [] });
   expect(routeHelpCommand(':', 'e').forward).toEqual([':', 'e']);
 });
 it('routes :hint, and keeps its prefixes apart from :help', () => {
