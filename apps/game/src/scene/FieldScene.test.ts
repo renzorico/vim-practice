@@ -1788,3 +1788,17 @@ it('keeps every layout in screen pixels when the canvas has more of them', () =>
   expect(dense.screen()).toEqual({ width: 900, height: 600 });
   expect(fake.centerOn.mock.calls.at(-1)).toEqual(centre);
 });
+it('keeps the arrow to an offscreen target inside the view, whatever the density of the canvas', () => {
+  const state = createWorldSim(createEngine()).init(lowlands, lowlandsLegend, { learnedCommands: [], flags: {} });
+  const far = { state, stage: lowlands, legend: lowlandsLegend, events: [], showSource: false, objectiveTarget: { line: 9, col: 25 } };
+  const arrowAt = (density: number): { x: number; y: number } => {
+    fake.images.length = 0; fake.scale.width = 600 * density; fake.scale.height = 400 * density;
+    new FieldScene(far, true, undefined, density).create();
+    const arrow = fake.images.find(image => image.texture.startsWith('guidance:arrow:'));
+    if (!arrow) throw new Error('no arrow');
+    return { x: arrow.x, y: arrow.y };
+  };
+  const plain = arrowAt(1);
+  expect(plain.x).toBeLessThan(25 * 16);
+  expect(arrowAt(2)).toEqual(plain);
+});

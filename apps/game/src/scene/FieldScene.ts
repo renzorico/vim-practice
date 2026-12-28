@@ -504,9 +504,10 @@ export class FieldScene extends Phaser.Scene {
       && !this.frame.darkness && !DARK_STAGES[stage.id];
     if (!visible) { this.objectiveArrow?.setVisible(false); return; }
     this.objectiveArrow ??= this.add.image(0, 0, this.guidanceTexture('arrow')).setDepth(4);
-    const zoom = stageZoom(stage, this.scale);
-    const halfWidth = this.scale.width / zoom / 2;
-    const halfHeight = this.scale.height / zoom / 2;
+    const view = this.screen();
+    const zoom = stageZoom(stage, view);
+    const halfWidth = view.width / zoom / 2;
+    const halfHeight = view.height / zoom / 2;
     const inset = TILE_SIZE / 2;
     const actor = entity ? this.entities.get(entity.id) : undefined;
     const person = actor && actor.visible && actor.alpha > 0
@@ -518,7 +519,7 @@ export class FieldScene extends Phaser.Scene {
       || Math.abs(targetY - this.cameraY) > halfHeight - inset;
     const x = Math.max(this.cameraX - halfWidth + inset, Math.min(this.cameraX + halfWidth - inset, targetX));
     const bob = this.reducedMotion ? 0 : Math.sin(this.guidanceElapsed * Math.PI * 2 / GUIDANCE_PERIOD_MS) * OBJECTIVE_BOB_PX;
-    const y = Math.max(this.cameraY - halfHeight + inset + (offscreen ? viewInsets(this.scale, this.frame.stage).top / zoom : 0),
+    const y = Math.max(this.cameraY - halfHeight + inset + (offscreen ? viewInsets(view, this.frame.stage).top / zoom : 0),
       Math.min(this.cameraY + halfHeight - inset, targetY - TILE_SIZE + bob));
     const shape = this.guidanceTexture(person ? 'person' : 'arrow');
     if (this.objectiveTexture !== shape) this.objectiveArrow.setTexture(shape);
