@@ -60,11 +60,12 @@ export const HARBOUR_COMMANDS = [...COUNTER_COMMANDS, 'o', 'D', 'i', 'a', 'A', '
 export const CONTRACT_COMMANDS = [...HARBOUR_COMMANDS, 'iw', 'aw', 'i(', 'a(', 'ib', 'ab', 'ip', 'ap', 'i[', 'a[', 'i{', 'a{', 'iB', 'aB', 'it', 'at', 'i"', 'a"', "i'", "a'"] as const;
 export const STUDY_COMMANDS = [...CONTRACT_COMMANDS, '/', '?', 'n', 'N', '*', '#', 'm', '`', "'", 'v', 'V', '<C-v>'] as const;
 export const PROGRAM_COMMANDS = [...STUDY_COMMANDS, '>', '<', 'gU', 'gu', '~', 'J', '<C-a>', '<C-x>', ':s'] as const;
+export const ROLL_COMMANDS = [...PROGRAM_COMMANDS, 'q', '@'] as const;
 const WORLD_COMMANDS: Partial<Record<Stage['world'], readonly string[]>> = {
   margin: LEARNED_COMMANDS, lowlands: LOWLANDS_COMMANDS, quarry: QUARRY_COMMANDS, wordwood: WORDWOOD_COMMANDS,
   'copper-port': PORT_COMMANDS,
 };
-const STAGE_COMMANDS: Readonly<Record<string, readonly string[]>> = { 'last-page': LAST_PAGE_COMMANDS, program: PROGRAM_COMMANDS, study: STUDY_COMMANDS, labyrinth: LABYRINTH_COMMANDS, marked: MARKED_COMMANDS, gallery: GALLERY_COMMANDS, mouth: MOUTH_COMMANDS, contract: CONTRACT_COMMANDS, notary: NOTARY_COMMANDS, archive: ARCHIVE_COMMANDS, reading: READING_COMMANDS, stacks: STACKS_COMMANDS, harbour: HARBOUR_COMMANDS, counter: COUNTER_COMMANDS, customs: CUSTOMS_COMMANDS, warehouse: WAREHOUSE_COMMANDS, manifest: MANIFEST_COMMANDS, ledger: LEDGER_COMMANDS, glades: GLADES_COMMANDS, gates: GATES_COMMANDS };
+const STAGE_COMMANDS: Readonly<Record<string, readonly string[]>> = { 'last-page': LAST_PAGE_COMMANDS, roll: ROLL_COMMANDS, program: PROGRAM_COMMANDS, study: STUDY_COMMANDS, labyrinth: LABYRINTH_COMMANDS, marked: MARKED_COMMANDS, gallery: GALLERY_COMMANDS, mouth: MOUTH_COMMANDS, contract: CONTRACT_COMMANDS, notary: NOTARY_COMMANDS, archive: ARCHIVE_COMMANDS, reading: READING_COMMANDS, stacks: STACKS_COMMANDS, harbour: HARBOUR_COMMANDS, counter: COUNTER_COMMANDS, customs: CUSTOMS_COMMANDS, warehouse: WAREHOUSE_COMMANDS, manifest: MANIFEST_COMMANDS, ledger: LEDGER_COMMANDS, glades: GLADES_COMMANDS, gates: GATES_COMMANDS };
 const MAX_EFFECT_ROUNDS = 32;
 
 export function resultData(session: Session) {

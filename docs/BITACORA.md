@@ -3,6 +3,17 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-28 · Macros: record once, repeat on every row
+**Who:** Renzo (chose macros next), Opus (contract, engine, stage, texts, tests), Codex (review).
+
+- **Contract change** (`packages/engine/src/types.ts`, design lead): `EngineState` gains `recording` (register and keys typed so far, or null) and `lastMacro` (what `@@` runs); `EngineError` gains the code `empty-register`. Nothing was removed or renamed. Macros live in the ordinary registers as text, as in Vim, so `"ap` puts one and a copied row can be run.
+- Engine: `q{a-z0-9}` records, a capital adds to the recording, `q` stops, `@{register}`, `@@` and counts. The first command that fails ends the run, one `u` takes a whole run back, and a macro can run another or itself (stopped after 20,000 keys). 98 new cases from Neovim. Left out: `@` over a selection, `@:` and `q"`.
+- New last stage of World 6, The Lost Pages: the program now asks for its list, eight handwritten rows that must become data. Record one row, then `@a`. Twenty keys do it. Saves that had already reached the Last Page get the stage too.
+- Practice: a Copybook exercise on ten real files, and a ninth whole job (a guest list with the last names first). The mode line says `recording @a`, as Vim does.
+- Exercises now put the text and what it should become side by side. Before, every exercise scrolled at 1440x820. A set no longer shows the same exercise twice while there are others.
+- **Known gaps found on the way**, not fixed: `:s` does not take `^` or `$`, `di(` does not look for a bracket on later rows, and `p` over a selection does nothing.
+- **Agentic lesson:** 86 cases were written before looking at the result. Four of them showed that Vim undoes a macro as one change, which nobody had thought to specify.
+
 ## 2026-12-28 · Whole jobs: real files, no key named
 **Who:** Renzo (asked for keys connected to something), Opus (design, texts, code, tests), Codex (review).
 
@@ -2107,4 +2118,4 @@ Tags: `#design` `#gates`
 Ideas that are out of v1 scope, kept so they are not lost:
 - Supabase leaderboards and accounts
 - Tauri desktop build (fixes `<C-w>` in browsers)
-- Regions 6-9: macros, ex commands, windows/buffers, workflows
+- Regions 6-9: ex commands, windows/buffers, workflows

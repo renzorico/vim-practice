@@ -13,6 +13,7 @@ const REWORDED: readonly (readonly [prefix: string, say: (command: string) => st
 ];
 const BY_CODE: Partial<Readonly<Record<EngineError['code'], string>>> = {
   'nothing-to-undo': 'Nothing to undo.',
+  'empty-register': 'Nothing is recorded there yet. Record first: qa, your keys, q.',
   'no-previous-search': 'Search for something first: / then the text, then Enter.',
 };
 

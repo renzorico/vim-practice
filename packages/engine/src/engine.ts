@@ -13,10 +13,11 @@ import { enterCommandLine, enterInsert, enterVisual, exitToNormal, handleCommand
 import { findPattern, motions, setMark } from './motions/index.js';
 import { operators, pushUndo, simpleCommands } from './operators/index.js';
 import { addToNumber, isReshapeOperator, reshape, shiftRows, toggleCase } from './reshape.js';
+import { isMacroRegister, keysOf, startRecording, stopRecording } from './macros.js';
 import { createInitialState } from './state.js';
 import type { ModeDeps, MotionResult, Range } from './modules.js';
 import type {
-  CommandKind, CommandRecord, Engine, EngineError, EngineOptions, EngineState, Key, Position, StepResult,
+  CommandKind, CommandRecord, Engine, EngineError, EngineOptions, EngineState, Key, Position, StepResult, TextEdit,
 } from './types.js';
 
 const DEPS: ModeDeps = { findPattern, pushUndo };
@@ -31,6 +32,8 @@ const INSERT_KEYS = new Set(['i', 'a', 'I', 'A', 'o', 'O']);
 /** Simple commands that change the buffer, so '.' can repeat them. */
 const CHANGE_COMMANDS = new Set(['x', 'X', 'r', 'p', 'P', 'D', 'C', 'J']);
 const MAX_COUNT = 99_999;
+/** A macro that calls itself and never fails would run for ever; Vim waits for Ctrl-C, the engine stops here. */
+const MAX_MACRO_KEYS = 20_000;
 const DEFAULT_WINDOW_HEIGHT = 28;
 const SCROLL_COMMANDS = new Set(['<C-d>', '<C-u>']);
 
@@ -139,6 +142,11 @@ export function parseNormal(keys: readonly Key[]): Parsed {
     if (arg === undefined) return INCOMPLETE;
     if (key === 'Z') return arg === 'Z' || arg === 'Q' ? { kind: 'command', ...base, id: `Z${arg}` } : INVALID;
     return { kind: 'command', ...base, id: 'm', arg };
+  }
+  if (key === 'q' || key === '@') {
+    const arg = keys[index + 1];
+    if (arg === undefined) return INCOMPLETE;
+    return isMacroRegister(arg) || (key === '@' && arg === '@') ? { kind: 'command', ...base, id: key, arg } : INVALID;
   }
   const simple = simpleCommands[key];
   if (simple !== undefined) {
@@ -403,6 +411,8 @@ function stepNormal(state: EngineState, key: Key, options: EngineOptions | undef
   if (id === 'm') {
     return result(setMark(clean, arg ?? ''), [record('m', 'mark', keys, null, null, null)]);
   }
+  if (id === 'q') return result(startRecording(clean, arg ?? ''), [record('q', 'register', keys, null, arg, null)]);
+  if (id === '@') return runMacro(clean, arg ?? '', count ?? 1, keys, options);
   if (id === '.') return repeatLastChange(clean, keys, options, count);
   if (id === 'Y') {
     // Neovim default mapping: Y is y$, not yy.
@@ -457,11 +467,82 @@ function repeatLastChange(state: EngineState, keys: readonly Key[], options: Eng
   let current = state;
   let error: EngineError | null = null;
   for (const key of change) {
-    const stepped = step(current, key, options);
+    const stepped = stepKey(current, key, options);
     current = stepped.state;
     error = stepped.error ?? error;
   }
   return result({ ...current, lastChange: change }, [record('.', 'repeat', keys, null, null, null)], error);
+}
+
+/** Whether the key ended in Vim's beep, which stops a macro: an error, or a command that could not do anything. */
+function beeped(before: EngineState, key: Key, outcome: StepResult): boolean {
+  if (outcome.error !== null) return true;
+  const takesCommands = before.mode !== 'insert' && before.mode !== 'command-line';
+  return takesCommands && key !== '<Esc>' && outcome.commands.length === 0
+    && outcome.state.pendingKeys.length === 0 && outcome.state.mode === before.mode;
+}
+
+/** The undo entries after `base` as one: Vim takes a whole macro run back with a single `u`. */
+function asOneChange(state: EngineState, base: number): EngineState {
+  const first = state.undoStack[base];
+  if (first === undefined || state.undoStack.length === base + 1) return state;
+  const edits = state.undoStack.slice(base).flatMap(entry => entry.edits);
+  return { ...state, undoStack: [...state.undoStack.slice(0, base), { ...first, edits }] };
+}
+
+/**
+ * `@{register}`: the register's keys, one after another, as if typed. The first command that fails ends the whole run,
+ * counts included: that is how `99@a` stops at the last row. A macro may run another, or itself.
+ */
+function runMacro(state: EngineState, name: string, count: number, keys: readonly Key[], options: EngineOptions | undefined): StepResult {
+  const commands = [record('@', 'repeat', keys, count === 1 ? null : count, name, null)];
+  const register = name === '@' ? state.lastMacro : name.toLowerCase();
+  const text = register === null ? '' : state.registers[register]?.text ?? '';
+  if (register === null || text === '') {
+    return result(state, [], { code: 'empty-register', message: `Nothing recorded in ${register ?? '@'}` });
+  }
+  const macro = keysOf(text);
+  let current: EngineState = { ...state, lastMacro: register };
+  const edits: TextEdit[] = [];
+  let undoBase = state.undoStack.length;
+  let budget = MAX_MACRO_KEYS;
+  let error: EngineError | null = null;
+  // Runs still to do, innermost last: a macro inside a macro finishes before the outer one goes on.
+  const runs: { readonly keys: readonly Key[]; next: number; left: number }[] = [{ keys: macro, next: 0, left: count }];
+  while (runs.length > 0) {
+    const run = runs[runs.length - 1]!;
+    if (run.next === run.keys.length) { run.next = 0; run.left -= 1; }
+    if (run.left === 0) { runs.pop(); continue; }
+    budget -= 1;
+    if (budget < 0) { error = { code: 'invalid-range', message: 'This macro never ends' }; break; }
+    const raw = run.keys[run.next]!;
+    run.next += 1;
+    const typing = current.mode === 'insert' || current.mode === 'command-line';
+    const key = raw === '\n' ? (typing ? '<CR>' : 'j') : raw;
+    const inner = current.mode === 'normal' ? parseNormal([...current.pendingKeys, key]) : INCOMPLETE;
+    if (inner.kind === 'command' && inner.id === '@' && isAllowed('@', options)) {
+      const called = inner.arg === '@' ? current.lastMacro : (inner.arg ?? '').toLowerCase();
+      const body = keysOf(current.registers[called ?? '']?.text ?? '');
+      current = { ...current, pendingKeys: [] };
+      if (called === null || body.length === 0) { error = { code: 'empty-register', message: `Nothing recorded in ${called ?? '@'}` }; break; }
+      current = { ...current, lastMacro: called };
+      runs.push({ keys: body, next: 0, left: inner.count ?? 1 });
+      continue;
+    }
+    const before = current;
+    const stepped = stepKey(before, key, options);
+    // A macro does not record: only the keys typed by hand do.
+    current = { ...stepped.state, recording: state.recording };
+    edits.push(...stepped.edits);
+    if (current.mode === 'normal') {
+      // An undo inside the macro closes the change so far; what follows it is the next one.
+      const history = stepped.commands.some(command => command.kind === 'undo');
+      if (history) undoBase = current.undoStack.length;
+      else current = asOneChange(current, undoBase);
+    }
+    if (beeped(before, key, stepped)) { error = stepped.error; break; }
+  }
+  return { ...result(current, commands, error), edits };
 }
 
 /** Keys typed in this insert session, after the command that started it (e.g. "3iab<Esc>" -> ['a','b']). */
@@ -652,7 +733,26 @@ function stepInternal(state: EngineState, key: Key, options?: EngineOptions): St
   }
 }
 
+/** Whether `q` ends the recording here, not a letter to find, type or select with. */
+function endsRecording(state: EngineState, key: Key): boolean {
+  if (state.recording === null || key !== 'q') return false;
+  if (state.mode === 'insert' || state.mode === 'command-line' || state.mode === 'operator-pending') return false;
+  return readCount(state.pendingKeys, 0).next === state.pendingKeys.length;
+}
+
+/** One key typed by hand: also keeps it when a macro is being recorded. */
 export function step(state: EngineState, key: Key, options?: EngineOptions): StepResult {
+  if (endsRecording(state, key)) {
+    const register = state.recording?.register ?? null;
+    return result({ ...stopRecording(state), pendingKeys: [] }, [record('q', 'register', [key], null, register, null)]);
+  }
+  const outcome = stepKey(state, key, options);
+  if (state.recording === null) return outcome;
+  const recording = { ...state.recording, keys: [...state.recording.keys, key] };
+  return { ...outcome, state: { ...outcome.state, recording } };
+}
+
+function stepKey(state: EngineState, key: Key, options?: EngineOptions): StepResult {
   const outcome = stepInternal(state, key, options);
   if (state.mode === 'visual-block' && outcome.state.mode === 'visual-block' && outcome.state.pendingKeys[0] !== 'r') {
     const tracked = { ...outcome.state, changeInProgress: [...(state.changeInProgress ?? ['<C-v>']), key] };

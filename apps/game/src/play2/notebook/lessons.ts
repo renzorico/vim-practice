@@ -102,6 +102,8 @@ export const AUTHORED_LESSONS: readonly AuthoredLesson[] = [
     rows: ['my', 'boat'], cursor: at(0, 0), keys: 'J', result: { rows: ['my boat'], cursor: at(0, 2) }, ground: ' ', letters: true },
   { key: '<C-a>', keycaps: ['<C-a>'], description: 'Add one to the number on this row. Hold Ctrl and press a.', instruction: 'Count page 9 up by one.',
     rows: ['page 9'], cursor: at(0, 0), keys: '<C-a>', result: { rows: ['page 10'], cursor: at(0, 6) }, ground: ' ', letters: true },
+  { key: 'q', keycaps: ['q', '@'], description: 'qa keeps what you press under a, until q. @a presses it again.', instruction: 'Record a ; on the first row. Then @a puts one on the next.',
+    rows: ['tea', 'oil', 'end'], cursor: at(0, 0), keys: 'qaA;<Esc>jq@a', result: { rows: ['tea;', 'oil;', 'end'], cursor: at(2, 2) }, ground: ' ', letters: true },
   { key: 'e', keycaps: ['e'], description: 'Jump to the end of the word.', instruction: 'Stones in a row are one word. Go to its last stone.',
     rows: ['ooo\t\too'], cursor: at(0, 0), keys: 'e', result: { rows: ['ooo\t\too'], cursor: at(0, 2) }, ground: ' ' },
   { key: '0', keycaps: ['0'], description: 'Jump to the start of the row.', instruction: 'Run back to the left end.',

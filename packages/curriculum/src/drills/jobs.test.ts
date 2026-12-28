@@ -32,6 +32,6 @@ describe.each(JOBS)('job $id', job => {
   });
 });
 it('covers what each written world taught', () => {
-  expect([...new Set(JOBS.map(job => job.stage))]).toEqual(['harbour', 'contract', 'study', 'program']);
+  expect([...new Set(JOBS.map(job => job.stage))]).toEqual(['harbour', 'contract', 'study', 'program', 'roll']);
   expect(new Set(JOBS.map(job => job.id)).size).toBe(JOBS.length);
 });

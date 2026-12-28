@@ -19,16 +19,14 @@ function dismiss(session: Session): Session {
 const keys = (session: Session, route: string) => parseKeys(route).reduce(controller.reduce, session);
 const start = () => dismiss(controller.init());
 
-it('the best route mends the program, ends World 6 and opens the Last Page', () => {
+it('the best route mends the program and opens the list it asks for', () => {
   expect(book.solution).toHaveLength(book.par);
   const arrived = dismiss(study.solution.reduce(controller.reduce, dismiss(controller.resume({ stage: 'study', story: storyEngine.init(content) }))));
   expect(arrived.world.stage).toBe('program');
   const solved = book.solution.reduce(controller.reduce, arrived);
   expect(solved.queue[0]).toMatchObject({ cutscene: 'program.end' });
   expect(solved.story.quests['caves.program']).toEqual({ step: 1, done: true });
-  const beats = content.cutscenes.find(item => item.id === 'program.end')!.beats;
-  expect(beats.at(-1)).toMatchObject({ line: { text: 'End of World 6.' } });
-  expect(dismiss(solved).world.stage).toBe('last-page');
+  expect(dismiss(solved).world.stage).toBe('roll');
 });
 
 it('leaves a program that runs: names agree and the braces close', () => {

@@ -23,6 +23,7 @@ const DONE_AS_TOLD: Readonly<Record<string, readonly string[]>> = {
   'harbour.book': ['2G02wct,Ream<Esc>', 'GddggP', '6Gddp', '6G$bcwreal<Esc>j$b.j$b.', '11G02wCthe ferry, today<Esc>', 'yyp03wct,rope boat<Esc>', 'G02wCTilde, for Ream<Esc>'],
   'contract.book': ['3G0ci"the Librarians<Esc>', '12G0ci"the Librarians<Esc>j.j.', '3G$ci"the Readers<Esc>', '5G0f(ci(unless they want to<Esc>',
     '6G0da"', '6G0f[ci[until the Scribe returns<Esc>', '8Gdap', '8G0f<citTilde<Esc>', '13GcipGuardian of the caves: the Minotaur.<Esc>'],
+  'roll.book': ['3jqaI"<Esc>ea":<Esc>A,<Esc>jq', '@a6@a'],
   'program.book': [':%s/doc/page/g<CR>', '8G0>3j', '3G0wgUiw', '<C-a>', 'jJ'],
   'study.book': ['3G0f|w<C-v>7j$cfound<Esc>', '3G0<C-v>7jI* <Esc>', '14GVd', '12G$bvjd'],
 };

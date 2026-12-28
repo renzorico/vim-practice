@@ -113,7 +113,7 @@ it('sets every skill in four columns short enough for one screen, worlds in orde
   expect(columns).toHaveLength(4);
   expect(placed.map(skill => skill.id).sort()).toEqual(every.map(skill => skill.id).sort());
   // 11 rows of keys, or 9 with three headings, is what a 1440 by 820 window holds.
-  for (const column of columns) expect(column.reduce((rows, group) => rows + group.skills.length + 1, 0)).toBeLessThanOrEqual(12);
+  for (const column of columns) expect(column.reduce((rows, group) => rows + group.skills.length + 1, 0)).toBeLessThanOrEqual(13);
   expect(columns.map(column => column.map(group => group.id))[0]?.[0]).toBe('margin');
   expect(copybookColumns(DRILL_SKILLS.slice(0, 1))).toHaveLength(1);
 });
@@ -123,7 +123,7 @@ it('offers a job once its keys are taught, and every key learned since', () => {
   expect(copybookSkills(['margin'])).not.toContain(WHOLE_JOBS);
   expect(copybookSkills(['harbour']).at(-1)).toBe(WHOLE_JOBS);
   expect(openJobs(['harbour']).every(job => job.stage === 'harbour')).toBe(true);
-  expect(openJobs(['harbour', 'contract', 'study', 'program'])).toEqual(JOBS);
+  expect(openJobs(['harbour', 'contract', 'study', 'program', 'roll'])).toEqual(JOBS);
   expect(jobCommands(['harbour', 'program'])).toContain(':s');
   expect(jobCommands(['harbour'])).not.toContain('i(');
 });

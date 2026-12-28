@@ -12,10 +12,10 @@ import { nextSeed, type DrillProgress } from './store.js';
 import { focusedButton } from './focusedButton.js';
 import { keyLabel as printedKey } from '../play2/keyLabel.js';
 import { KeyText } from '../play2/KeyText.js';
+import { modeLine } from '../play2/script/Sheet.js';
 import './drills.css';
 
 const engine = createEngine();
-const SHOWN_MODES: ReadonlySet<string> = new Set(['insert', 'visual', 'visual-line', 'visual-block']);
 const RESULT_MARK: Readonly<Record<RepResult, string>> = { clean: 'clean', done: 'solved', missed: 'missed' };
 const MAX_BOX = 5;
 
@@ -240,7 +240,7 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
             <Buffer state={drill.run.state} {...(goal?.type === 'reach' ? { target: goal.target } : {})} />
           </div>
           <output className="script-mode" aria-label="Vim mode">
-            {SHOWN_MODES.has(drill.run.state.mode) ? `-- ${drill.run.state.mode.replaceAll('-', ' ').toUpperCase()} --` : ''}
+            {modeLine(drill.run.state)}
           </output>
           <KeySlots keys={drill.keys} par={rep.level.par} />
         </div>

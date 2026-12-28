@@ -10,7 +10,8 @@
         "marked",
         "labyrinth",
         "study",
-        "program"
+        "program",
+        "roll"
       ],
       "castle": "labyrinth",
       "statue": "A"

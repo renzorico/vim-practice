@@ -16,9 +16,17 @@ const DIFFICULTIES: readonly Difficulty[] = [1, 1, 1, 2, 2, 2, 2, 3, 3, 3];
 const INTERLEAVED = 2;
 const FIRST_CHOOSE_REP = 7;
 const SEED_STRIDE = 101;
+/** Other draws tried before a set may show the same exercise twice, and how far apart their seeds lie. */
+const MAX_REDRAWS = 24;
+const REDRAW_STRIDE = 7919;
 export const PASS_COMPLETED = 8;
 export const PASS_CLEAN = 6;
 const MAX_BOX = 5;
+
+/** What makes two reps the same exercise to the player: the text, the place and the way. */
+function exerciseOf({ setup, level }: DrillRep): string {
+  return JSON.stringify([setup, level.startLines, level.startCursor, level.solution]);
+}
 
 /** Reps 1-7 drill the skill; of reps 8-10, two (at random places) bring back earlier skills at difficulty 2. */
 export function buildDrillSet(skill: SkillId, seed: number): DrillSet {
@@ -26,11 +34,15 @@ export function buildDrillSet(skill: SkillId, seed: number): DrillSet {
   const rng = createRng(seed >>> 0);
   const interleavedAt = new Set<number>();
   while (pool.length > 0 && interleavedAt.size < INTERLEAVED) interleavedAt.add(int(rng, FIRST_CHOOSE_REP, REPS_PER_SET - 1));
+  const shown = new Set<string>();
   const reps: DrillRep[] = DIFFICULTIES.map((difficulty, index) => {
     const repSeed = seed * SEED_STRIDE + index;
-    if (!interleavedAt.has(index)) return generateRep(skill, repSeed, difficulty);
-    const older = pool[int(rng, 0, pool.length - 1)] ?? skill;
-    return generateRep(older, repSeed, 2);
+    const older = interleavedAt.has(index) ? pool[int(rng, 0, pool.length - 1)] ?? skill : null;
+    const draw = (attempt: number): DrillRep => generateRep(older ?? skill, repSeed + attempt * REDRAW_STRIDE, older === null ? difficulty : 2);
+    let rep = draw(0);
+    for (let attempt = 1; attempt <= MAX_REDRAWS && shown.has(exerciseOf(rep)); attempt += 1) rep = draw(attempt);
+    shown.add(exerciseOf(rep));
+    return rep;
   });
   return { skill, seed, reps };
 }

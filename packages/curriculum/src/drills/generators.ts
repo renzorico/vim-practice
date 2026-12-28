@@ -5,7 +5,7 @@ import type { Difficulty } from '../phase3.js';
 import type { SkillId } from '../types.js';
 import {
   BLOCKS, CHANGED_CALLS, CHANGED_QUOTES, CLASSES, CONSTANTS, CORPUS, COUNTERS, CUT_ROWS, EMPTY_CALLS, SECRETS, type Snippet, type CorpusLine, FILES, FILLER_PAIRS, FILLER_WORDS, type FormField, FORMS, leftovers, QUOTED_LISTS, QUOTED_MAIL,
-  RENAMES, SHOUTED, STATUS_LISTS, STRAY_KEYS, SWAPS, WORDS,
+  PAIRS, RENAMES, SHOUTED, STATUS_LISTS, STRAY_KEYS, SWAPS, UNENDED, UNWRAPPED, WORDS,
 } from './corpus.js';
 import { solve } from '../solver/index.js';
 import { buildRep, type RepDesign } from './rep.js';
@@ -1207,6 +1207,34 @@ const countUp: Design = (rng, difficulty) => {
   };
 };
 
+/** Runs the macro on every row but the first, which the recording itself mends. */
+const macroRun: Design = (rng, difficulty) => {
+  if (difficulty === 1) {
+    const { file, why, rows, end } = pick(rng, UNENDED);
+    const left = rows.length - 1;
+    return {
+      goal: 'transform', file, lines: [...rows], cursor: { line: 0, col: 0 }, keys: [String(left), '@', 'a'],
+      setup: ['q', 'a', 'A', ...chars(end), '<Esc>', 'j', 'q'],
+      goalText: `${why}. Macro a adds it and goes down a row. Run it on the ${left} rows left: \`${left}@a\`.`,
+    };
+  }
+  const run = (rows: readonly string[]): readonly Key[] => ['j', 'q', String(rows.length - 1), '@', 'a'];
+  if (difficulty === 2) {
+    const { file, why, rows, before, after } = pick(rng, UNWRAPPED);
+    return {
+      goal: 'transform', file, lines: [...rows], cursor: { line: 0, col: 0 },
+      keys: ['q', 'a', 'I', ...chars(before), '<Esc>', 'A', ...chars(after), '<Esc>', ...run(rows)],
+      goalText: `${why}. Record the first row: \`qa\`, mend it, \`j\`, \`q\`. Then \`${rows.length - 1}@a\`.`,
+    };
+  }
+  const { file, why, rows, between, end } = pick(rng, PAIRS);
+  return {
+    goal: 'transform', file, lines: [...rows], cursor: { line: 0, col: 0 },
+    keys: ['q', 'a', 'I', '"', '<Esc>', 'e', 'a', ...chars(between), '<Esc>', 'A', ...chars(end), '<Esc>', ...run(rows)],
+    goalText: `${why}. Mend one row while you record it, then let it do the rest.`,
+  };
+};
+
 const DESIGNS: Readonly<Record<SkillId, Design>> = {
   'motion.hjkl': hjkl, 'motion.count': count, 'motion.word': word, 'motion.line': line,
   'edit.x': deleteChar, 'edit.r': replaceChar, 'edit.dd': deleteLine, 'edit.undo': undo, 'edit.dot': dot,
@@ -1216,7 +1244,7 @@ const DESIGNS: Readonly<Record<SkillId, Design>> = {
   'textobj.word': wordObject, 'textobj.paren': parenObject, 'textobj.paragraph': paragraphObject,
   'textobj.bracket': bracketObject, 'textobj.quote': quoteObject,
   'search.pattern': searchPattern, 'search.word': searchWord, 'mark.jump': markJump, 'visual.select': visualSelect,
-  'ex.substitute': substituteAll, 'edit.indent': indent, 'edit.case': letterCase, 'edit.join': join, 'edit.number': countUp,
+  'ex.substitute': substituteAll, 'edit.indent': indent, 'edit.case': letterCase, 'edit.join': join, 'edit.number': countUp, 'macro.run': macroRun,
 };
 
 export function hasGenerator(skill: SkillId): boolean {

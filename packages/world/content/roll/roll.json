@@ -1,0 +1,132 @@
+{
+  "id": "roll",
+  "world": "echo-caves",
+  "type": "text",
+  "title": "The Lost Pages",
+  "goalText": "Turn the hand-written list into rows the program can read.",
+  "autoScript": "roll.book",
+  "map": [
+    " "
+  ],
+  "legend": "quarry",
+  "start": {
+    "line": 0,
+    "col": 0
+  },
+  "hearts": 3,
+  "entities": [],
+  "triggers": [],
+  "scripts": [
+    {
+      "id": "roll.book",
+      "title": "The lost pages: pages.js",
+      "goalText": "Turn the hand-written list into rows the program can read.",
+      "startLines": [
+        "// pages.js: every page the Flicker took",
+        "",
+        "const lost = {",
+        "ink 12",
+        "map 40",
+        "key 7",
+        "lamp 31",
+        "rope 18",
+        "salt 5",
+        "tide 22",
+        "moth 9",
+        "};",
+        "",
+        "recover(lost);"
+      ],
+      "startCursor": {
+        "line": 0,
+        "col": 0
+      },
+      "goals": [
+        {
+          "type": "transform",
+          "targetLines": [
+            "// pages.js: every page the Flicker took",
+            "",
+            "const lost = {",
+            "\"ink\": 12,",
+            "\"map\": 40,",
+            "\"key\": 7,",
+            "\"lamp\": 31,",
+            "\"rope\": 18,",
+            "\"salt\": 5,",
+            "\"tide\": 22,",
+            "\"moth\": 9,",
+            "};",
+            "",
+            "recover(lost);"
+          ]
+        }
+      ],
+      "par": 20,
+      "solution": [
+        "3",
+        "j",
+        "q",
+        "a",
+        "I",
+        "\"",
+        "<Esc>",
+        "e",
+        "a",
+        "\"",
+        ":",
+        "<Esc>",
+        "A",
+        ",",
+        "<Esc>",
+        "j",
+        "q",
+        "7",
+        "@",
+        "a"
+      ],
+      "hints": [
+        "`qa` starts recording under the letter a. Everything you press is kept until you press `q` again.",
+        "Mend one row while you record, and end with `j`: then the next run starts on the next row.",
+        "`@a` presses all of it again. `7@a` does it seven times, and `u` takes a whole run back."
+      ],
+      "effects": []
+    }
+  ],
+  "clear": [
+    {
+      "type": "script-solved",
+      "script": "roll.book"
+    }
+  ],
+  "teaches": [],
+  "requires": [],
+  "parTurns": 0,
+  "solution": [
+    "3",
+    "j",
+    "q",
+    "a",
+    "I",
+    "\"",
+    "<Esc>",
+    "e",
+    "a",
+    "\"",
+    ":",
+    "<Esc>",
+    "A",
+    ",",
+    "<Esc>",
+    "j",
+    "q",
+    "7",
+    "@",
+    "a"
+  ],
+  "hints": [
+    "`qa` starts recording under the letter a. Everything you press is kept until you press `q` again.",
+    "Mend one row while you record, and end with `j`: then the next run starts on the next row.",
+    "`@a` presses all of it again. `7@a` does it seven times, and `u` takes a whole run back."
+  ]
+}

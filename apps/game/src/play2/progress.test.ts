@@ -111,6 +111,19 @@ it('opens the program stage in a save that reached the Last Page before the stag
   expect(session.story.quests['caves.program']).toEqual({ step: 0, done: false });
   session = stages.find(item => item.stage.id === 'program')!.stage.solution.reduce(controller.reduce, session);
   next();
+  expect(session.world.stage).toBe('roll');
+  session = stages.find(item => item.stage.id === 'roll')!.stage.solution.reduce(controller.reduce, session);
+  next();
   expect(session.world.stage).toBe('last-page');
   expect(session.story.quests['last.page']).toEqual({ step: 0, done: false });
+});
+
+it('opens The Lost Pages in a save that had cleared the program and reached the Last Page', () => {
+  const store = memory();
+  const arrival = { ...controller.init().story, clearedStages: ['study', 'program'], unlockedStages: ['study', 'program', 'last-page'],
+    firedReactions: ['last.start'], quests: { 'last.page': { step: 0, done: false } } };
+  saveProgress(() => store, { stage: 'last-page', story: arrival, entries: { program: arrival, 'last-page': arrival } });
+  const story = readProgress(() => store, stages.map(item => item.stage.id))?.entries?.roll;
+  expect(story?.quests).toEqual({ 'caves.roll': { step: 0, done: false } });
+  expect(story?.clearedStages).toEqual(['study', 'program']);
 });

@@ -216,6 +216,12 @@ describe('World 6 search reps', () => {
 });
 
 describe('buildDrillSet', () => {
+  it('shows no exercise twice while the skill has others', () => {
+    for (let seed = 1; seed <= 20; seed += 1) {
+      const shown = buildDrillSet('macro.run', seed).reps.map(rep => JSON.stringify([rep.setup, rep.level.startLines, rep.level.solution]));
+      expect(new Set(shown).size, `seed ${seed}`).toBe(shown.length);
+    }
+  });
   it('builds ten reps that rise in difficulty, deterministically', () => {
     const set = buildDrillSet('motion.hjkl', 3);
     expect(set.reps.map(rep => rep.difficulty)).toEqual([1, 1, 1, 2, 2, 2, 2, 3, 3, 3]);

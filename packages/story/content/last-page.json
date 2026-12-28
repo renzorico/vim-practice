@@ -45,7 +45,7 @@
       "id": "last.start",
       "when": {
         "type": "stage-cleared",
-        "stage": "program"
+        "stage": "roll"
       },
       "once": true,
       "then": [

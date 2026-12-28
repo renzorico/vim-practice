@@ -9,6 +9,7 @@ const GROUPS: readonly { readonly title: string; readonly keys: readonly string[
   { title: 'Delete, change, copy', keys: ['d', 'dd', 'D', 'c', 'C', 'y', 'yy', 'p', 'P', '"', '>', '<', 'gU', 'gu'] },
   { title: 'How much to delete, change or copy', keys: ['iw', 'aw', 'ip', 'ap', 'i(', 'a(', 'ib', 'ab', 'i[', 'a[', 'i{', 'a{', 'iB', 'aB', 'i"', 'a"', "i'", "a'", 'it', 'at'] },
   { title: 'Find and replace', keys: ['/', '?', 'n', 'N', '*', '#', ':s'] },
+  { title: 'Record and repeat', keys: ['q', '@'] },
   { title: 'Mark a place', keys: ['m', '`', "'"] },
   { title: 'Select', keys: ['v', 'V', '<C-v>'] },
   { title: 'Save and leave', keys: [':w', ':e!', ':q'] },

@@ -1,0 +1,2613 @@
+[
+  {
+    "name": "record and run",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaI\"<Esc>ea\"<Esc>jq@a",
+    "expect": {
+      "lines": [
+        "\"wool\" 12",
+        "\"salt\" 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count stops at last row",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaI\"<Esc>ea\":<Esc>A,<Esc>jq99@a",
+    "expect": {
+      "lines": [
+        "\"wool\": 12,",
+        "\"salt\": 8,",
+        "\"rope\": 30,",
+        "\"tar\": 4,"
+      ],
+      "cursor": [
+        3,
+        8
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count exact",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaA;<Esc>jq2@a",
+    "expect": {
+      "lines": [
+        "wool 12;",
+        "salt 8;",
+        "rope 30;",
+        "tar 4"
+      ],
+      "cursor": [
+        3,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "@@ repeats",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaA;<Esc>jq@a@@",
+    "expect": {
+      "lines": [
+        "wool 12;",
+        "salt 8;",
+        "rope 30;",
+        "tar 4"
+      ],
+      "cursor": [
+        3,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "@@ with count",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaA;<Esc>jq@a2@@",
+    "expect": {
+      "lines": [
+        "wool 12;",
+        "salt 8;",
+        "rope 30;",
+        "tar 4;"
+      ],
+      "cursor": [
+        3,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "@@ first is nothing",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "@@x",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "empty register",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "@bx",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "empty recording clears",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaxjqqaq@ax",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "alt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "append with capital",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaxqqAjq@a@a",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "alt 8",
+        "ope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "append to nothing",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qBxjq@b",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "alt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "run capital name",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaxjq@A",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "alt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "q as find letter",
+    "lines": [
+      "aqbqc",
+      "aqbqc"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qafqxjq0@a",
+    "expect": {
+      "lines": [
+        "abqc",
+        "abqc"
+      ],
+      "cursor": [
+        1,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "q typed in insert",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaiq<Esc>jq@a",
+    "expect": {
+      "lines": [
+        "qwool 12",
+        "qsalt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "q as mark",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qamqjxq@a",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "alt 8",
+        "ope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "put macro",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaxjqo<Esc>\"ap",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "salt 8",
+        "xj",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "put macro keeps unnamed",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "yyqajjq p",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "salt 8",
+        "rope 30",
+        "wool 12",
+        "tar 4"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "macro uses put",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "yyqajpq@a",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "salt 8",
+        "wool 12",
+        "rope 30",
+        "wool 12",
+        "tar 4"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "yanked row runs",
+    "lines": [
+      "dw",
+      "one two three",
+      "four five"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"ayyj@a",
+    "expect": {
+      "lines": [
+        "dw",
+        "two three",
+        "four five"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "yanked word runs",
+    "lines": [
+      "dw one",
+      "one two three"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"ayiwj@a",
+    "expect": {
+      "lines": [
+        "dw one",
+        "two three"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "yanked insert row runs",
+    "lines": [
+      "iab",
+      "one two",
+      "three"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"ayyj@a",
+    "expect": {
+      "lines": [
+        "iab",
+        "ab",
+        "one two",
+        "three"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "i"
+    }
+  },
+  {
+    "name": "yanked two rows run",
+    "lines": [
+      "x",
+      "A!",
+      "one two",
+      "three",
+      "four"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"ayjjj@a",
+    "expect": {
+      "lines": [
+        "x",
+        "A!",
+        "ne two",
+        "three!",
+        "",
+        "four"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "i"
+    }
+  },
+  {
+    "name": "j failure stops",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qajA!<Esc>q5@a",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "salt 8!",
+        "rope 30!",
+        "tar 4!"
+      ],
+      "cursor": [
+        3,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "k failure stops",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      3,
+      0
+    ],
+    "keys": "qakq@aqbkA!<Esc>q@b",
+    "expect": {
+      "lines": [
+        "wool 12!",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "h at row start stops",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      3
+    ],
+    "keys": "qahxqqblq@a@a",
+    "expect": {
+      "lines": [
+        "w 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "l at row end stops",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qalA!<Esc>q$@a",
+    "expect": {
+      "lines": [
+        "wool 12!",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "find miss stops",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaf2A!<Esc>q0j@a",
+    "expect": {
+      "lines": [
+        "wool 12!",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search miss stops",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qa/salt<CR>xq0@aA?<Esc>@a",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "alt 8?",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        1,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "w at end stops",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      3,
+      0
+    ],
+    "keys": "qawA!<Esc>q",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "salt 8",
+        "rope 30",
+        "tar 4!"
+      ],
+      "cursor": [
+        3,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "w last word then run",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      2,
+      0
+    ],
+    "keys": "qawi-<Esc>q9@a",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "salt 8",
+        "rope ----------30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "b at start stops",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      2,
+      3
+    ],
+    "keys": "qabxqgg0@a",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "salt 8",
+        "ope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "e at end",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      3,
+      0
+    ],
+    "keys": "qaexq9@a",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "salt 8",
+        "rope 30",
+        "ta "
+      ],
+      "cursor": [
+        3,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "x on empty row stops",
+    "lines": [
+      "ab",
+      "",
+      "cd"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaxjq@ax",
+    "expect": {
+      "lines": [
+        "b",
+        "",
+        "d"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "x on empty row inside",
+    "lines": [
+      "",
+      "ab"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaxjqx@a",
+    "expect": {
+      "lines": [
+        "",
+        ""
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo after run",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaI-<Esc>A;<Esc>jq@au",
+    "expect": {
+      "lines": [
+        "-wool 12;",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo after count",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaA;<Esc>jq3@au",
+    "expect": {
+      "lines": [
+        "wool 12;",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        1,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo twice after count",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaA;<Esc>jq3@auu",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "redo after undo",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaA;<Esc>jq3@au<C-r>",
+    "expect": {
+      "lines": [
+        "wool 12;",
+        "salt 8;",
+        "rope 30;",
+        "tar 4;"
+      ],
+      "cursor": [
+        1,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo with moves only",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "xqajq@au",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo inside macro",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaxuA!<Esc>jq@a",
+    "expect": {
+      "lines": [
+        "wool 12!",
+        "salt 8!",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "dot inside macro",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "xqaj.q2@a",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "alt 8",
+        "ope 30",
+        "ar 4"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "dot after macro",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaA;<Esc>jq@a.",
+    "expect": {
+      "lines": [
+        "wool 12;",
+        "salt 8;",
+        "rope 30;",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "substitute in macro",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qa:s/o/0/<CR>jq@a",
+    "expect": {
+      "lines": [
+        "w0ol 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "substitute miss stops",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qa:s/o/0/<CR>jq9@a",
+    "expect": {
+      "lines": [
+        "w0ol 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "substitute miss in run",
+    "lines": [
+      "foo",
+      "bar",
+      "foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qa:s/o/0/<CR>jq9@a",
+    "expect": {
+      "lines": [
+        "f0o",
+        "bar",
+        "foo"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "ctrl-a macro",
+    "lines": [
+      "item 1"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qayyp<C-a>q3@a",
+    "expect": {
+      "lines": [
+        "item 1",
+        "item 2",
+        "item 3",
+        "item 4",
+        "item 5"
+      ],
+      "cursor": [
+        4,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual in macro",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaviwUjq2@a",
+    "expect": {
+      "lines": [
+        "WOOL 12",
+        "SALT 8",
+        "ROPE 30",
+        "tar 4"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "text object in macro",
+    "lines": [
+      "f(a)",
+      "f(b)",
+      "f(c)"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaci(x<Esc>jq2@a",
+    "expect": {
+      "lines": [
+        "f(x)",
+        "f(x)",
+        "f(x)"
+      ],
+      "cursor": [
+        2,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "nested",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaA;<Esc>qqb@ajq2@b",
+    "expect": {
+      "lines": [
+        "wool 12;;",
+        "salt 8;",
+        "rope 30;",
+        "tar 4"
+      ],
+      "cursor": [
+        3,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "nested missing",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaxjqqb@zxq@b",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "alt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "recursive to the end",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaqqaA;<Esc>j@aq@a",
+    "expect": {
+      "lines": [
+        "wool 12;",
+        "salt 8;",
+        "rope 30;",
+        "tar 4;"
+      ],
+      "cursor": [
+        3,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "recording a run",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaxqqb@ajq@b",
+    "expect": {
+      "lines": [
+        "ol 12",
+        "alt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "stop while selecting",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qavlqd",
+    "expect": {
+      "lines": [
+        "ol 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "dq is nothing",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "dqx",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "q esc",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "q<Esc>x",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "@ esc",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "@<Esc>x",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "esc in macro goes on",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qa<Esc>xjq@a",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "alt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "open row macro",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaoand<Esc>jq@a",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "and",
+        "salt 8",
+        "and",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        4,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "join macro",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaJjq@a",
+    "expect": {
+      "lines": [
+        "wool 12 salt 8",
+        "rope 30 tar 4"
+      ],
+      "cursor": [
+        1,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "join at end stops",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaJA!<Esc>q9@a",
+    "expect": {
+      "lines": [
+        "wool 12 salt 8! rope 30! tar 4!"
+      ],
+      "cursor": [
+        0,
+        30
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "dd macro",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaddjq@a",
+    "expect": {
+      "lines": [
+        "salt 8",
+        "tar 4"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "dd count past end",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaddq9@a",
+    "expect": {
+      "lines": [
+        ""
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "yank put macro",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qayypjq2@a",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "wool 12",
+        "salt 8",
+        "salt 8",
+        "rope 30",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        6,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete word macro",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qadwjq9@a",
+    "expect": {
+      "lines": [
+        "12",
+        "8",
+        "30",
+        "4"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "dw last",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      3,
+      0
+    ],
+    "keys": "qadwq9@a",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "salt 8",
+        "rope 30",
+        ""
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "typed special",
+    "lines": [
+      "a"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaA<Tab>b<BS>c<CR>d<Esc>q@a",
+    "expect": {
+      "lines": [
+        "a\tc",
+        "d\tc",
+        "d"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "less than key",
+    "lines": [
+      "  a",
+      "  b",
+      "  c"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qa<lt><lt>jq@a",
+    "expect": {
+      "lines": [
+        "a",
+        "b",
+        "  c"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "n in macro",
+    "lines": [
+      "ab x",
+      "ab y",
+      "ab z"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/ab<CR>qacwQQ<Esc>nq@a",
+    "expect": {
+      "lines": [
+        "ab x",
+        "QQ y",
+        "QQ z"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "star miss",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qa*xq@a",
+    "expect": {
+      "lines": [
+        "ol 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "G in macro",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaGxq@a",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "salt 8",
+        "rope 30",
+        "r 4"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "gg at top goes on",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaggxq@a",
+    "expect": {
+      "lines": [
+        "ol 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "0 at start goes on",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qa0xq@a",
+    "expect": {
+      "lines": [
+        "ol 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "$ at end goes on",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qa$xq@a",
+    "expect": {
+      "lines": [
+        "wool ",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count j too far",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qa9jxq@a",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "salt 8",
+        "rope 30",
+        "ar 4"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "half count j",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qa2jxqgg@a@a",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "salt 8",
+        "pe 30",
+        "ar 4"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "mark missing stops",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qamajq@a'ax",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "alt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "tilde",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qa~~jq@a",
+    "expect": {
+      "lines": [
+        "WOol 12",
+        "saLT 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "r macro",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qarXjq@a",
+    "expect": {
+      "lines": [
+        "Xool 12",
+        "Xalt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "r past end",
+    "lines": [
+      "ab",
+      "a"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qa2rXjq@a",
+    "expect": {
+      "lines": [
+        "XX",
+        "a"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count before q",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "3qaxq@a",
+    "expect": {
+      "lines": [
+        "ol 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "digit register",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "q1xjq@1",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "alt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete overwrites digit register",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "q1xjqdd@1",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "alt 8",
+        "ope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "i"
+    }
+  },
+  {
+    "name": "dot repeats inside insert",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaA;<Esc>q@aj.",
+    "expect": {
+      "lines": [
+        "wool 12;;",
+        "salt 8;",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        1,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "missing text object stops",
+    "lines": [
+      "ab",
+      "cd",
+      "ef"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qadi(xq@a",
+    "expect": {
+      "lines": [
+        "b",
+        "cd",
+        "ef"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "missing quotes stop",
+    "lines": [
+      "ab",
+      "cd",
+      "ef"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qadi\"xq@a",
+    "expect": {
+      "lines": [
+        "b",
+        "cd",
+        "ef"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "text object on every row",
+    "lines": [
+      "f(a)",
+      "f(b)",
+      "f(c)"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qadi(jq2@a",
+    "expect": {
+      "lines": [
+        "f()",
+        "f()",
+        "f()"
+      ],
+      "cursor": [
+        2,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "ends while typing",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"byyjo\"bp<Esc>0\"cy$j@cmore",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "salt 8",
+        "\"bp",
+        "rope 30",
+        "eool 12",
+        "tar 4"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "yanked append stays typing",
+    "lines": [
+      "Ax",
+      "one"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "\"ayiwj@a",
+    "expect": {
+      "lines": [
+        "Ax",
+        "onex"
+      ],
+      "cursor": [
+        1,
+        4
+      ],
+      "mode": "i"
+    }
+  },
+  {
+    "name": "undo two inside macro",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaxxuA!<Esc>jq2@a",
+    "expect": {
+      "lines": [
+        "ool 12!",
+        "salt 8!",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo after macro with undo",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaxxuA!<Esc>jq2@au",
+    "expect": {
+      "lines": [
+        "ool 12!",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        1,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo twice after macro with undo",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaxxuA!<Esc>jq2@auu",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "two runs two undos",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaA;<Esc>jq@a@au",
+    "expect": {
+      "lines": [
+        "wool 12;",
+        "salt 8;",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "earlier change stays",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "xqaA;<Esc>jq2@auu",
+    "expect": {
+      "lines": [
+        "ool 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo nested",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaA;<Esc>qqb@ajq2@bu",
+    "expect": {
+      "lines": [
+        "wool 12;;",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        1,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo after open rows",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaoand<Esc>jq2@au",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "and",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo redo open rows",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaoand<Esc>jq2@au<C-r>",
+    "expect": {
+      "lines": [
+        "wool 12",
+        "and",
+        "salt 8",
+        "and",
+        "rope 30",
+        "and",
+        "tar 4"
+      ],
+      "cursor": [
+        2,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "undo then redo count dd",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaddq2@au<C-r>u",
+    "expect": {
+      "lines": [
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "marks move with macro",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "jjmaggqaOx<Esc>q2@a`a",
+    "expect": {
+      "lines": [
+        "x",
+        "x",
+        "x",
+        "wool 12",
+        "salt 8",
+        "rope 30",
+        "tar 4"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "quote rows full",
+    "lines": [
+      "wool 12",
+      "salt 8",
+      "rope 30",
+      "tar 4"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "qaI\"<Esc>ea\": <Esc>lxA,<Esc>jq99@a",
+    "expect": {
+      "lines": [
+        "\"wool\": 12,",
+        "\"salt\": 8,",
+        "\"rope\": 30,",
+        "\"tar\": 4,"
+      ],
+      "cursor": [
+        3,
+        8
+      ],
+      "mode": "n"
+    }
+  }
+]

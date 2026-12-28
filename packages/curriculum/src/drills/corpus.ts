@@ -421,3 +421,25 @@ export const COUNTERS: readonly { readonly file: string; readonly why: string; r
   { file: 'stock.csv', why: 'Three lamps were sold', lines: ['maps, 12', 'lamps, 101', 'books, 40'], by: -3 },
   { file: 'layout.css', why: 'The picture is 5 too narrow', lines: ['.photo {', '  width: 398px;', '}'], by: 5 },
 ];
+
+/** Rows that all lack the same ending. */
+export const UNENDED: readonly { readonly file: string; readonly why: string; readonly rows: readonly string[]; readonly end: string }[] = [
+  { file: 'sail.js', why: 'Every row of this program ends with a semicolon', rows: ['openSails()', 'const wind = readWind()', 'turnTo(wind)', 'log("on our way")'], end: ';' },
+  { file: 'fruit.json', why: 'Every row of this list ends with a comma', rows: ['"apples"', '"dark plums"', '"figs"', '"small oranges"'], end: ',' },
+  { file: 'todo.txt', why: 'All four are finished', rows: ['Wash the deck', 'Buy rope', 'Call Marta about the lamp', 'Lock the door'], end: ' (done)' },
+];
+
+/** Plain rows that need the same thing before and after them. */
+export const UNWRAPPED: readonly { readonly file: string; readonly why: string; readonly rows: readonly string[]; readonly before: string; readonly after: string }[] = [
+  { file: 'menu.html', why: 'Each name is an item of the menu', rows: ['Home', 'Our maps', 'Orders', 'Write to us'], before: '<li>', after: '</li>' },
+  { file: 'crew.py', why: 'Python wants quotes around each name and a comma after it', rows: ['Marta', 'Lin', 'Tomas', 'Sami'], before: '"', after: '",' },
+  { file: 'debug.js', why: 'Print each of these while you look for the mistake', rows: ['page', 'lines.length', 'cursor', 'user.name'], before: 'log(', after: ');' },
+  { file: 'notes.md', why: 'Two stars before and after make a row bold', rows: ['Friday', 'Bring the maps', 'Ask Lin', 'Pay the boat'], before: '**', after: '**' },
+];
+
+/** A name and a number on each row, to become data. */
+export const PAIRS: readonly { readonly file: string; readonly why: string; readonly rows: readonly string[]; readonly between: string; readonly end: string }[] = [
+  { file: 'prices.py', why: 'The shop reads prices as `"tea": 4,`', rows: ['tea 4', 'coffee 6', 'honey 11', 'rice 3'], between: '":', end: ',' },
+  { file: 'sizes.js', why: 'The page reads sizes as `"photo": 640,`', rows: ['photo 640', 'icon 32', 'banner 1200', 'stamp 90'], between: '":', end: ',' },
+  { file: 'ages.py', why: 'Python reads ages as `"Lin": 41,`', rows: ['Lin 41', 'Marta 38', 'Sami 9', 'Tomas 67'], between: '":', end: ',' },
+];

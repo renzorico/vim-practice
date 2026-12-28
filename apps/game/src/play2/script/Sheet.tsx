@@ -28,6 +28,12 @@ function keepCursorVisible(viewport: HTMLDivElement): void {
   else if (cell.right > right) viewport.scrollLeft += Math.max(cell.right - right, step);
 }
 
+/** Like Vim's last line: the mode, and the letter keys are being recorded under. */
+export function modeLine(engine: EngineState): string {
+  const mode = SHOWN_MODES.has(engine.mode) ? `-- ${engine.mode.replaceAll('-', ' ').toUpperCase()} --` : '';
+  return `${mode}${engine.recording === null ? '' : `recording @${engine.recording.register}`}`;
+}
+
 /** `how` is empty when the player has to find the way alone. */
 export interface SheetTask { readonly task: string; readonly how: string; readonly done: boolean }
 interface SheetProps {
@@ -115,9 +121,9 @@ export function Sheet({ id, title, className = '', goal, tasks, engine, target, 
         <div className="script-buffer-viewport" ref={viewportRef}>
           <Buffer state={engine} showTrailing extraRows={extraRows} wrongCells={wrongCells} {...(goTo ? { target: goTo } : {})} />
         </div>
-        {/* Like Vim: the mode line names insert and visual modes only; normal mode shows nothing. */}
+        {/* Like Vim: the mode line names insert and visual modes and a recording; normal mode shows nothing. */}
         <output className="script-mode" aria-label="Vim mode">
-          {SHOWN_MODES.has(engine.mode) ? `-- ${engine.mode.replaceAll('-', ' ').toUpperCase()} --` : ''}
+          {modeLine(engine)}
         </output>
       </div>
       {target && <aside className="script-target" aria-label="Target text">

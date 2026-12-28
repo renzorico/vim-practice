@@ -24,5 +24,7 @@ export function createInitialState(lines: readonly string[], cursor: Position = 
     lastChange: null,
     changeInProgress: null,
     lastFind: null,
+    recording: null,
+    lastMacro: null,
   };
 }

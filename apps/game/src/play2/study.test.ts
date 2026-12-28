@@ -172,7 +172,7 @@ it('keeps the exact study story and leads on to the program under the index', ()
 
 it('validates content and replays every stage with its own commands', () => {
   expect(validateContent(content, { skills: [...SKILL_IDS], worldFlags: [] })).toEqual([]);
-  expect(content.worlds.find(world => world.id === 'echo-caves')?.stages.at(-1)).toBe('program');
+  expect(content.worlds.find(world => world.id === 'echo-caves')?.stages.at(-1)).toBe('roll');
   for (const { stage, legend } of stages) {
     expect(stageReplayIssue(sessionSolver({ sim, storyEngine, content, stage, legend }), stage, legend,
       { learnedCommands: stageCommands(stage), flags: {} }), stage.id).toBeNull();
