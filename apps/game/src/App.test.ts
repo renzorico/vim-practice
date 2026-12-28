@@ -555,9 +555,23 @@ it('an earlier stage starts from its entry, improves best and returns to Stages 
   expect(stageMenuProps(appTree)?.selected).toBe('lowlands');
   expect(savedProgress().stage).toBe('quarry-road');
   expect(savedProgress().best?.lowlands?.turns).toBeLessThan(999);
-  expect(savedProgress().entries).toEqual(saved.entries);
+  // The clear also opens the stage after it, which this save had never reached.
+  expect(savedProgress().entries).toEqual({ ...saved.entries, lighthouse: savedProgress().entries?.lighthouse });
+  expect(savedProgress().entries?.lighthouse).toBeDefined();
   key('Escape'); key('k'); key('Enter');
   expect(session().world.stage).toBe('quarry-road');
+});
+it('a cleared stage opens the next one even when the player leaves from the clear card', () => {
+  flush(); key('Enter'); play(stage.solution);
+  while (!session().clearCard) key('Enter');
+  expect(session().world.stage).toBe('margin');
+  expect(savedProgress()).toMatchObject({ stage: 'lowlands' });
+  reload(); openStageMenu(); key('j');
+  expect(stageMenuProps(appTree)?.selected).toBe('lowlands');
+  key('Enter');
+  expect(session().world.stage).toBe('lowlands');
+  expect(session().queue[0]).toMatchObject({ dialogue: 'lowlands.intro' });
+  expect(savedProgress().entries?.lowlands?.flags['lowlands.intro-seen']).toBe(true);
 });
 it('mouse selection of the furthest stage continues the story after its clear card', () => {
   values.set(PROGRESS_KEY, JSON.stringify(reachedSave()));

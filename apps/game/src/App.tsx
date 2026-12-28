@@ -23,7 +23,7 @@ import { modalOpen, shouldLeaveToBrowser } from './input/capture.js';
 import { useKeyCapture } from './input/useKeyCapture.js';
 import { content, legend, stage, stages } from './play2/content.js';
 import { createSession, type Session } from './play2/session.js';
-import { endingProgress, readProgress, saveProgress, updateProgress, type Progress } from './play2/progress.js';
+import { clearProgressTo, endingProgress, readProgress, saveProgress, updateProgress, type Progress } from './play2/progress.js';
 import { isScoredStage } from './play2/feedback.js';
 import { currentObjectives } from './play2/currentQuest.js';
 import { DraftSheet } from './play2/draft/DraftSheet.js';
@@ -261,7 +261,9 @@ export function App() {
   useEffect(() => {
     if (!started) return;
     const entry = replayStage ? session.stageEntry : endingProgress(session.stageEntry, session.story);
-    const progress = updateProgress(saved, entry, replayStage !== null);
+    const next = controller.nextEntry(session);
+    const progress = next ? clearProgressTo(saved, entry, next, replayStage !== null)
+      : updateProgress(saved, entry, replayStage !== null);
     if (saved === progress || (saved?.story === progress.story && saved?.stage === progress.stage && saved?.best === progress.best && saved?.entries === progress.entries)) return;
     saveProgress(storage, progress);
     setSaved(progress);

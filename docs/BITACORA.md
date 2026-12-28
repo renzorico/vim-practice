@@ -9,6 +9,7 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
 - Three samples of one scene are in `docs/art-samples/index.html`: fine pixels, storybook ink, paper cut-out. Renzo chose fine pixels: 32 by 32 to a tile where the rest of the game has 16 by 16.
 - Lowlands is drawn whole in it, and reads as what it teaches. The wiped ground is a drop with a torn edge. A word of stones is one slab, closed at its first and last letter, where `w` and `e` land. A ladder leans on the slab it leaves and stands on the one it reaches.
 - Tilde, Wren, Gull and the note are drawn in it too, in every stage. They stand half a tile taller, so the cursor box is now behind them. The other people and stages keep the old art until their turn.
+- Playtest: Lowlands stayed locked after The Margin was cleared. The next stage was saved only when it started, so leaving from the clear card lost it. It is saved at the clear now.
 - The canvas has two pixels for each screen pixel, so fine art stays even at a scale of 3.
 - **Agentic lesson:** one new texture size could have meant a scale on every image in a 1,500-line scene. The size lives in the texture's frame instead, and no caller had to know.
 
