@@ -187,7 +187,8 @@ function reading(step: string, world: WorldState): Guide | null {
   if (!block || (line === FOLIO_ROW && folio === FOLIO_OPEN)) return null;
   const cells = Array.from({ length: block.to - block.from + 1 }, (_, offset) => cell(line, block.from + offset));
   if (line === FOLIO_ROW) return guide(['d', 'i', '('], ...cells);
-  if (block.pairs > 1) return guide(['d', String(block.pairs), 'a', '('], ...cells);
+  // Where you stand decides which pair goes: on the first bracket of the triple chain, that is all of it.
+  if (step === 'triple' && block.pairs > 1) return guide([...AROUND_BLOCK], cell(line, row(world, line).indexOf('(')));
   return guide(world.engine.lastChange?.join('') === AROUND_BLOCK ? ['.'] : [...AROUND_BLOCK], ...cells);
 }
 function readingSign(step: string | undefined, world: WorldState): readonly FieldSign[] {
@@ -196,8 +197,12 @@ function readingSign(step: string | undefined, world: WorldState): readonly Fiel
   const text = row(world, line);
   const block = innerBlock(text);
   if (!block || (line === FOLIO_ROW && text !== FOLIO_CHAIN)) return [];
+  if (step === 'triple' && block.pairs > 1) {
+    const outer = text.indexOf('(');
+    return [{ line, from: outer, to: outer, text: 'the outer (' }];
+  }
   return [{ line, from: block.from, to: block.to,
-    text: line === FOLIO_ROW ? 'keep the ( )' : block.pairs === 1 ? 'one block' : `${block.pairs} pairs of ( )` }];
+    text: line === FOLIO_ROW ? 'keep the ( )' : block.pairs === 1 ? 'one block' : 'the inner block' }];
 }
 
 // The Archive: shelves are paragraphs. One letter per whole row, a dot for an empty one, says which shelf is where.

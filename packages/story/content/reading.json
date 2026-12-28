@@ -119,7 +119,7 @@
         },
         {
           "speaker": "system",
-          "text": "Stand on the inner chain and press `d2a(`:\nthe 2 takes both blocks at once."
+          "text": "Press `da(`, then `.`: first the pair you stand\nin goes, then the pair around it."
         }
       ],
       "then": []
@@ -129,7 +129,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "One chain here is triple. Stand on its innermost\nchain and count again: `d3a(` takes all three."
+          "text": "The triple chain can go in one. A bracket stands\nin its own pair: go to the first ( , then `da(`."
         }
       ],
       "then": []

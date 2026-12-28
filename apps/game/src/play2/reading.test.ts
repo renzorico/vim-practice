@@ -47,24 +47,24 @@ it('enters reading after stacks.end, keeping story and starting the quest', () =
   expect(content.worlds.find(world => world.id === 'library')?.stages).toEqual(['stacks', 'reading', 'archive', 'notary', 'contract']);
 });
 const rows = (session: Session) => session.world.engine.lines.slice(2, 7);
-const whole = 'jda(j.jd2a(jd3a(jdi(';
+const whole = 'jda(j.j..j2hda(jdi(';
 /** Quest steps finish in order, each on its own flag. */
 const stepOf = (session: Session) => content.quests.find(quest => quest.id === 'library.reading')!.steps
   .find(step => step.completeWhen.type !== 'flag' || !session.story.flags[step.completeWhen.flag])!.id;
 const guideOf = (session: Session) => stageGuide('library.reading', stepOf(session), session.world) ?? null;
 const signOf = (session: Session) => signsFor(session.world, stepOf(session)).map(sign => [sign.line, sign.text]);
 
-it('teaches one idea per row: a block, again, two pairs, three pairs, only the inside', () => {
+it('teaches one idea per row: a block, again, the pair around it, the outer pair at once, only the inside', () => {
   let session = keys(start(), 'jda(');
   expect(rows(session)[0]).toBe('|.......|');
   expect(queued(session)).toEqual(['reading.again']);
   session = keys(dismiss(session), 'j.');
   expect(rows(session)[1]).toBe('|.....|');
   expect(queued(session)).toEqual(['reading.double']);
-  session = keys(dismiss(session), 'jd2a(');
+  session = keys(dismiss(session), 'j..');
   expect(rows(session)[2]).toBe('|...|');
   expect(queued(session)).toEqual(['reading.triple']);
-  session = keys(dismiss(session), 'jd3a(');
+  session = keys(dismiss(session), 'j2hda(');
   expect(rows(session)[3]).toBe('|.|');
   expect(queued(session)).toEqual(['reading.own']);
   session = keys(dismiss(session), 'jdi(');
@@ -76,7 +76,7 @@ it('teaches one idea per row: a block, again, two pairs, three pairs, only the i
 });
 it('each delete leaves the player above the next chain, so j always lands inside it', () => {
   let session = start();
-  for (const input of ['j', 'da(', 'j', '.', 'j', 'd2a(', 'j', 'd3a(', 'j']) {
+  for (const input of ['j', 'da(', 'j', '.', 'j', '.', '.', 'j', '2h', 'da(', 'j']) {
     session = dismiss(keys(session, input));
     if (input !== 'j') continue;
     const { line, col } = session.world.engine.cursor;
@@ -85,29 +85,34 @@ it('each delete leaves the player above the next chain, so j always lands inside
 });
 it('the note, the marked tiles and the label follow the next chain', () => {
   let session = start();
-  const steps = [['jda(', ['d', 'a', '('], 'one block'], ['j.', ['.'], 'one block'], ['jd2a(', ['d', '2', 'a', '('], '2 pairs of ( )'],
-    ['jd3a(', ['d', '3', 'a', '('], '3 pairs of ( )'], ['jdi(', ['d', 'i', '('], 'keep the ( )']] as const;
-  steps.forEach(([input, expected, label], index) => {
+  const steps = [['j', 'da(', ['d', 'a', '('], 2, 'one block'], ['j', '.', ['.'], 3, 'one block'], ['j', '.', ['.'], 4, 'the inner block'],
+    ['', '.', ['.'], 4, 'one block'], ['j2h', 'da(', ['d', 'a', '('], 5, 'the outer ('], ['j', 'di(', ['d', 'i', '('], 6, 'keep the ( )']] as const;
+  for (const [move, change, expected, line, label] of steps) {
     const guide = guideOf(session);
     expect(guide?.keys).toEqual(expected);
-    expect(signOf(session)).toEqual([[index + 2, label]]);
-    session = keys(session, 'j');
+    expect(signOf(session)).toEqual([[line, label]]);
+    session = keys(session, move);
     expect(guide?.standAt).toContainEqual(session.world.engine.cursor);
-    session = dismiss(keys(session, input.slice(1)));
-  });
+    session = dismiss(keys(session, change));
+  }
   expect(guideOf(session)).toBeNull();
   expect(signOf(session)).toEqual([]);
 });
-it('one pair at a time also works on the double chain, for a move more, and the note keeps up', () => {
-  let session = dismiss(route(start(), parseKeys('jda(j.jda(')));
-  expect(rows(session)[2]).toBe('|..(cc).|');
-  expect(guideOf(session)?.keys).toEqual(['.']);
-  session = dismiss(route(session, parseKeys('.jd3a(jdi(<CR>')));
+it('one pair at a time also works on the triple chain, and the note keeps up', () => {
+  let session = dismiss(route(start(), parseKeys('jda(j.j..j.')));
+  expect(rows(session)[3]).toBe('|((c)c).|');
+  expect(guideOf(session)?.keys).toEqual(['d', 'a', '(']);
+  session = dismiss(route(session, parseKeys('..jdi(<CR>')));
   expect(session.world.status).toBe('cleared');
   expect(session.world.turn).toBe(reading.parTurns + 1);
 });
+it('a number still takes several pairs at once, in fewer moves, though nothing asks for it', () => {
+  const session = dismiss(route(start(), parseKeys('jda(j.jd2a(jd3a(jdi(<CR>')));
+  expect(session.world.status).toBe('cleared');
+  expect(session.world.turn).toBe(reading.parTurns - 2);
+});
 it("taking Folio's brackets too is explained, and u then di( puts it right", () => {
-  let session = keys(dismiss(route(start(), parseKeys('jda(j.jd2a(jd3a('))), 'jda(');
+  let session = keys(dismiss(route(start(), parseKeys('jda(j.j..j2hda('))), 'jda(');
   expect(queued(session)).toEqual(['reading.own-taken']);
   session = dismiss(session);
   expect(guideOf(session)?.keys).toEqual(['u']);
@@ -123,7 +128,7 @@ it('a chain cut in half points at u', () => {
   expect(guideOf(keys(session, 'u'))?.keys).toEqual(['d', 'a', '(']);
 });
 it('undo past a finished chain: the goal, the keys and the label still speak of the same row', () => {
-  let session = dismiss(route(start(), parseKeys('jda(j.jd2a(jd3a(u')));
+  let session = dismiss(route(start(), parseKeys('jda(j.j..j2hda(u')));
   expect(rows(session)[3]).toBe(reading.map[5]);
   expect(stepOf(session)).toBe('own');
   expect(guideOf(session)?.keys).toEqual(['d', 'i', '(']);
@@ -163,11 +168,9 @@ it('the floor and the last post stay put when a row gets shorter', () => {
   expect(grid[1]?.slice(8)).toEqual(['reading-floor', ...Array<string>(4).fill('reading-bare'), 'reading-post']);
   expect(grid[2]).toEqual(['reading-post', 'shackle-open-left', 'shackle-open-right', ...Array<string>(10).fill('reading-bare'), 'reading-post']);
 });
-// Par 10 is the least. Every row holds floor and posts that cannot be deleted, so no delete spans two rows: five rows
-// need five deletes. A delete leaves the player in its row and the start is in none of the five, so reaching them
-// takes five moves. Talking costs none.
+// Par 12 is the taught way: a delete for each pair met from inside, and one for the triple chain from its outer bracket.
 it.each([
-  ['objects', reading.solution, 10, READING_COMMANDS],
+  ['objects', reading.solution, 12, READING_COMMANDS],
 ] as const)('replays %s in %i turns', (_label, input, turns, commands) => {
   const session = dismiss(route(start(), input));
   expect(session.world.status).toBe('cleared');
@@ -194,7 +197,7 @@ it('shows every intro line in order', () => {
 });
 it('gates objects to reading and displays its keycaps including %', () => {
   expect(stageCommands(reading)).toEqual(READING_COMMANDS);
-  expect(learnedKeycaps({}, false, 'reading')).toEqual(expect.arrayContaining(['da(', 'di(', 'd2a(', '%']));
+  expect(learnedKeycaps({}, false, 'reading')).toEqual(expect.arrayContaining(['da(', 'di(', '.', '%']));
   const before = dismiss(controller.resume({ stage: 'stacks', story: start().story }));
   const after = keys(keys(before, 'j'), 'da(');
   expect(after.world.engine.lines).toEqual(stacks.map);
