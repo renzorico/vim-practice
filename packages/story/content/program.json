@@ -77,14 +77,14 @@
           "type": "line",
           "line": {
             "speaker": "system",
-            "text": "It runs. Under the last row, in the same hand:"
+            "text": "It runs. Under the last row, in the Scribe's hand:"
           }
         },
         {
           "type": "line",
           "line": {
             "speaker": "scribe",
-            "text": "I never got it to work. If you did, you know\nmore than I do now. Bring it with you."
+            "text": "It runs, and it asks for one thing: which pages\nare lost. My list is in the drawer."
           }
         },
         {
@@ -93,13 +93,6 @@
             "speaker": "npc",
             "name": "Dot",
             "text": "Go! ...go."
-          }
-        },
-        {
-          "type": "line",
-          "line": {
-            "speaker": "system",
-            "text": "End of World 6."
           }
         }
       ],

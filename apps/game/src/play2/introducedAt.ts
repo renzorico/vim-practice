@@ -24,7 +24,7 @@ export const introducedAt: Readonly<Record<string, string>> = {
   m: 'marked', '`': 'marked', "'": 'marked',
   v: 'study', V: 'study', '<C-v>': 'study',
   ':s': 'program', '>': 'program', '<': 'program', gU: 'program', gu: 'program', '~': 'program',
-  J: 'program', '<C-a>': 'program', '<C-x>': 'program', ':w': 'last-page',
+  J: 'program', '<C-a>': 'program', '<C-x>': 'program', q: 'roll', '@': 'roll', ':w': 'last-page',
 };
 
 /** Aliases and app controls: listed in `:help`, but a card for them would bury the key being taught. */

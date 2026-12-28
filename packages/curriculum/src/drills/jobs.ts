@@ -118,6 +118,16 @@ export const JOBS: readonly Job[] = [
     ],
     route: 'j<C-a>3j<2j}jJ:%s/beta/next/g<CR>',
   },
+  {
+    id: 'guests', file: 'guests.html', title: 'The guest list goes online', why: 'Somebody pasted it from a table, last names first.', stage: 'roll',
+    lines: ['<p>Map evening, 15 May</p>', '<p>These people are coming:</p>', '<ul>', 'Blum, Rosa', 'Ortega, Lin', 'Haddad, Sami', 'Novak, Jana', 'Silva, Tomas', 'Weber, Ines', '</ul>'],
+    faults: [
+      { fault: 'The evening is on 16 May', wrong: ['15 May'], right: ['16 May'] },
+      { fault: 'First name first, no comma: Rosa Blum', wrong: ['Blum,', 'Ortega,', 'Haddad,', 'Novak,', 'Silva,', 'Weber,'], right: ['Rosa Blum', 'Lin Ortega', 'Sami Haddad', 'Jana Novak', 'Tomas Silva', 'Ines Weber'] },
+      { fault: 'Every name between <li> and </li>', wrong: ['\nBlum', '\nOrtega', '\nHaddad', '\nNovak', '\nSilva', '\nWeber', '\nRosa', '\nLin', '\nSami', '\nJana', '\nTomas', '\nInes', 'Blum\n', 'Ortega\n', 'Haddad\n', 'Novak\n', 'Silva\n', 'Weber\n', 'Rosa\n', 'Lin\n', 'Sami\n', 'Jana\n', 'Tomas\n', 'Ines\n'], right: ['<li>', '</li>'] },
+    ],
+    route: '<C-a>3jqa0"bdw2xA <Esc>"bpI<li><Esc>A</li><Esc>jq5@a',
+  },
 ];
 
 const engine = createEngine();

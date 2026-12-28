@@ -29,6 +29,7 @@ const GALLERY = [...MOUTH, '*', '#'] as const;
 const MARKED = [...GALLERY, 'm', '`', "'"] as const;
 const STUDY = [...MARKED, 'v', 'V', '<C-v>'] as const;
 const PROGRAM = [...STUDY, '>', '<', 'gU', 'gu', '~', 'J', '<C-a>', '<C-x>', ':s'] as const;
+const ROLL = [...PROGRAM, 'q', '@'] as const;
 
 /**
  * Worlds 0-6, in teaching order; later skills interleave earlier ones in reps 8-10. <C-d>/<C-u> have no drill yet:
@@ -73,6 +74,7 @@ export const DRILL_SKILLS: readonly DrillSkill[] = [
   { id: 'edit.case', name: 'Capitals', keys: ['gUiw', 'guiw', '~'], stage: 'program', allowed: PROGRAM },
   { id: 'edit.join', name: 'Join rows', keys: ['J'], stage: 'program', allowed: PROGRAM },
   { id: 'edit.number', name: 'Count up and down', keys: ['<C-a>', '<C-x>'], stage: 'program', allowed: PROGRAM },
+  { id: 'macro.run', name: 'Record and repeat', keys: ['qa', '@a', '@@'], stage: 'roll', allowed: ROLL },
 ];
 
 export function drillSkill(id: SkillId): DrillSkill | undefined {

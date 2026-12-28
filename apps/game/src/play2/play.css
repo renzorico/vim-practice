@@ -148,8 +148,8 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .stage-picture { display: block; width: 100%; aspect-ratio: 2; image-rendering: pixelated; border: 0.2em solid var(--key-ink); box-sizing: border-box; background: var(--key-ink); }
 .stage-picture--text { margin: 0; padding: 1em; overflow: hidden; color: var(--night-text); background: var(--night-deep); font: 0.8em/1.5 var(--font-mono); }
 /* Stages: eight worlds in four columns, their stages as stones to step on. */
-.stage-select__chosen { grid-template-columns: 24em minmax(0, 1fr); gap: 1.6em; height: 12em; padding: 0 9em 0 0; }
-.stage-select__chosen .stage-picture { height: 100%; aspect-ratio: auto; object-fit: cover; border-width: 0 0.2em 0 0; }
+.stage-select__chosen { grid-template-columns: 24em minmax(0, 1fr); gap: 1.6em; grid-template-rows: minmax(0, 1fr); height: 10em; padding: 0 9em 0 0; }
+.stage-select__chosen .stage-picture { height: 100%; min-height: 0; aspect-ratio: auto; object-fit: cover; border-width: 0 0.2em 0 0; }
 .stage-select__chosen p { margin-top: 0.4em; font-size: 1.15em; }
 .stage-select__chosen .stage-select__best { font-size: 1em; }
 .stage-select__worlds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1em 1.6em; align-items: start; }

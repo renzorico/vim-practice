@@ -1,0 +1,109 @@
+{
+  "worlds": [],
+  "quests": [
+    {
+      "id": "caves.roll",
+      "world": "echo-caves",
+      "title": "Give the program its list",
+      "kind": "main",
+      "steps": [
+        {
+          "id": "roll",
+          "objective": "Write all eight rows the way the program reads them.",
+          "completeWhen": {
+            "type": "stage-cleared",
+            "stage": "roll"
+          },
+          "then": []
+        }
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "id": "roll.start",
+      "when": {
+        "type": "stage-cleared",
+        "stage": "program"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "start-quest",
+          "quest": "caves.roll"
+        },
+        {
+          "type": "unlock-stage",
+          "stage": "roll"
+        }
+      ]
+    },
+    {
+      "id": "roll.cleared",
+      "when": {
+        "type": "stage-cleared",
+        "stage": "roll"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "cutscene",
+          "cutscene": "roll.end"
+        }
+      ]
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "roll.intro",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The list is in the drawer: eight pages, by hand.\nThe program wants quotes, a colon and a comma."
+        },
+        {
+          "speaker": "system",
+          "text": "Mend one row and let Vim keep the keys: `qa`\nstarts, `q` stops. Then `@a` presses them again."
+        }
+      ],
+      "then": []
+    }
+  ],
+  "cutscenes": [
+    {
+      "id": "roll.end",
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "speaker": "system",
+            "text": "Eight rows. The program takes the list\nand counts: ink, map, key, lamp..."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "speaker": "scribe",
+            "text": "I wrote them all by hand, all night. You wrote\none, and your keys wrote the rest."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "speaker": "npc",
+            "name": "Dot",
+            "text": "Again! ...again."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "speaker": "system",
+            "text": "End of World 6."
+          }
+        }
+      ],
+      "then": []
+    }
+  ]
+}

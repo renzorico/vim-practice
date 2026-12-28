@@ -80,6 +80,13 @@ export interface EngineState {
   /** Last f/F/t/T search, repeated by ';' and ','. */
   readonly lastFind: { readonly command: 'f' | 'F' | 't' | 'T'; readonly char: string } | null;
   /**
+   * The macro being recorded (`q{register}`): its register as typed (a capital appends) and the keys
+   * typed since; null when nothing is recorded. The closing `q` puts the keys into the register as text.
+   */
+  readonly recording: { readonly register: RegisterName; readonly keys: readonly Key[] } | null;
+  /** Register of the last macro run, which `@@` runs again; null before the first. */
+  readonly lastMacro: RegisterName | null;
+  /**
    * Vim's 'scroll' option: lines moved by <C-d> and <C-u>. 0 (the init value) means half of
    * EngineOptions.windowHeight, rounded down. A count on <C-d>/<C-u> sets it first, as in Vim.
    */
@@ -127,7 +134,7 @@ export interface CommandRecord {
 }
 
 export interface EngineError {
-  readonly code: 'unknown-command' | 'not-allowed' | 'invalid-range' | 'pattern-not-found' | 'no-previous-search' | 'nothing-to-undo';
+  readonly code: 'unknown-command' | 'not-allowed' | 'invalid-range' | 'pattern-not-found' | 'no-previous-search' | 'nothing-to-undo' | 'empty-register';
   readonly message: string;
 }
 

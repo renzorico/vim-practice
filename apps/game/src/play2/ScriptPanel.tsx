@@ -4,7 +4,7 @@ import { Sheet } from './script/Sheet.js';
 import { tasksFor } from './script/tasks.js';
 
 /** What the sheet is called above its target text. */
-const TARGET_NAMES: Readonly<Record<string, string>> = { 'program.book': 'program', 'study.book': 'index', 'contract.book': 'contract', 'manifest.book': 'manifest' };
+const TARGET_NAMES: Readonly<Record<string, string>> = { 'roll.book': 'list', 'program.book': 'program', 'study.book': 'index', 'contract.book': 'contract', 'manifest.book': 'manifest' };
 export const SET_RIGHT_MS = 400;
 
 interface ScriptPanelProps {

@@ -1,12 +1,13 @@
 import type { Key } from '@escape/engine';
 
 /** Keys that take the next key as an argument (a character, a mark, a register): never a command of their own. */
-const ARGUMENT_KEYS = new Set(['f', 'F', 't', 'T', 'r', 'm', '`', "'", '"']);
+const ARGUMENT_KEYS = new Set(['f', 'F', 't', 'T', 'r', 'm', '`', "'", '"', '@']);
 
 /** The commands a key sequence runs, skipping find/replace/mark arguments and typed search or insert text. */
 export function commandsIn(keys: readonly Key[], known: ReadonlySet<string>): string[] {
   const commands: string[] = [];
   let typing = false;
+  let recording = false;
   for (let index = 0; index < keys.length; index += 1) {
     const key = keys[index] ?? '';
     if (typing) {
@@ -21,6 +22,8 @@ export function commandsIn(keys: readonly Key[], known: ReadonlySet<string>): st
     }
     if (key === '/' || key === '?' || key === ':') { commands.push(key); typing = true; continue; }
     if (/^\d$/.test(key) && key !== '0') continue;
+    // `qa` starts a recording and takes a letter; the closing `q` stands alone.
+    if (key === 'q') { commands.push(key); if (!recording) index += 1; recording = !recording; continue; }
     const pair = `${key}${keys[index + 1] ?? ''}`;
     if (known.has(pair) && pair.length === 2) { commands.push(pair); index += 1; continue; }
     // A change takes its target before the typed text: `ci"` is `c` on `i"`, then insert.

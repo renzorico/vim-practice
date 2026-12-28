@@ -114,12 +114,15 @@ export const HELP_KEYS: readonly HelpKey[] = [
   echo('J', 'Join the next row to this one.', '[o]ld\nboat', 'old[ ]boat'),
   echo('<C-a>', 'Add one to the number on this row. Hold Ctrl and press a.', '[p]age 9', 'page 1[0]'),
   echo('<C-x>', 'Take one from the number on this row. Hold Ctrl and press x.', '[p]age 10', 'page [9]'),
+  echo('q', 'Record your keys under a letter: qa starts, q stops.', '[o]il', 'oil[;]', 'qaA;<Esc>q'),
+  echo('@', 'Press the keys kept under a again: @a, or 5@a. @@ repeats.', 'tea;\noi[l]', 'tea;\noil[;]', '@a', { setup: 'qaA;<Esc>jq', initial: '[t]ea\noil' }),
 ];
 
 /** Footer examples name arguments; the reference groups them under their command. */
 export function referenceKey(key: string): string {
   if (key.startsWith('Ctrl-')) return `<C-${key.slice(5)}>`;
   if (HELP_KEYS.some(entry => entry.key === key)) return key;
+  if (/^\d*@/.test(key)) return '@';
   if (/^\d+[a-z]/.test(key)) return key === '3l' ? key : key.replace(/^\d+/, '').slice(0, 1);
   if (key.startsWith('"')) return '"';
   if (key.startsWith('`') || key.startsWith("'")) return key[0] ?? key;

@@ -99,6 +99,12 @@ const TASKS: Readonly<Record<string, readonly ScriptTask[]>> = {
     { task: 'One list, one row', unfinished: lacks('"map", "key"'),
       how: 'The list is cut in two. On the names row, `J` joins the next row to it.' },
   ],
+  'roll.book': [
+    { task: 'Record one row', unfinished: lacks('"ink": 12,'),
+      how: 'On the ink row, `qa` starts recording. `I` “"” `Esc` opens the quote, `ea` “":” `Esc` closes it, `A` “,” `Esc` ends the row. Then `j` goes down and `q` stops.' },
+    { task: 'Repeat it on the rest', unfinished: text => (text.match(/^"\w+": \d+,$/gm) ?? []).length < 8,
+      how: 'On the map row, `@a` presses all of that again. Look, then finish the other six rows with `6@a`.' },
+  ],
 };
 
 export interface TaskView extends ScriptTask { readonly done: boolean }

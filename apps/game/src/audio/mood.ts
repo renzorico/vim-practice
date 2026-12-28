@@ -33,6 +33,6 @@ export const STAGE_PACE: Readonly<Record<string, Pace>> = {
   ledger: 'still', canopy: 'urgent', glades: 'urgent', gates: 'urgent', manifest: 'still', jetty: 'urgent',
   warehouse: 'urgent', customs: 'urgent', counter: 'urgent', harbour: 'still', stacks: 'still', reading: 'urgent',
   archive: 'urgent', notary: 'urgent', contract: 'still', mouth: 'urgent', gallery: 'urgent', marked: 'urgent',
-  labyrinth: 'urgent', study: 'still', program: 'still', 'last-page': 'urgent',
+  labyrinth: 'urgent', study: 'still', program: 'still', roll: 'still', 'last-page': 'urgent',
 };
 export function paceFor(stageId: string): Pace { return STAGE_PACE[stageId] ?? 'still'; }
