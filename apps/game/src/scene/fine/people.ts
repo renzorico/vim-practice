@@ -1,4 +1,5 @@
 import type { PixelRect } from '../terrain/art.js';
+import { BLUSH, CLOAK, drawPerson, GOLD, GREEN, HAIR, HOLLOW, INK, LEATHER, MOUTH, personOf, RED, SKIN, WHITE, WHITE_HAIR, WOOD, type Breath, type Mood } from './cast.js';
 import { box, ellipse, FINE_DETAIL, FINE_TILE, FineGrid, part, type Layer } from './grid.js';
 import { thingFrames, thingSheet } from './tiles.js';
 
@@ -11,30 +12,6 @@ export const FIGURE_ORIGIN_Y = 32 / FIGURE_HEIGHT;
 const LEFT = 3;
 const TOP = 4;
 
-const INK = 0x1b1520;
-const WHITE = 0xffffff;
-const MOUTH = 0x8c4a35;
-const BLUSH = 0xe58a6b;
-const PAPER = 0xf6efd4;
-const SKIN = [0xb8734f, 0xdc9a6c, 0xf0b98a, 0xf9d0a4] as const;
-const HAIR = [0x3a2219, 0x55331f, 0x74482a, 0x96633a] as const;
-const DARK_HAIR = [0x2b1d1a, 0x402a22, 0x5a3b2c, 0x76503a] as const;
-const WHITE_HAIR = [0xa39d8c, 0xcfc8b2, 0xf0e9d2, 0xfffaea] as const;
-const GOLD = [0xb5721c, 0xe09a24, 0xfabd2f, 0xffdf7a] as const;
-const GREEN = [0x20433c, 0x2f6152, 0x418068, 0x62a383] as const;
-const RED = [0x6e2a2a, 0x96392f, 0xbd5140, 0xdc7759] as const;
-const BLUE = [0x23445a, 0x315f7a, 0x43809c, 0x68a5bb] as const;
-const PAPER_RAMP = [0xb7a57e, 0xd9c9a2, 0xf0e4c6, 0xfffaea] as const;
-const LEATHER = [0x2c1c17, 0x452c20, 0x5e3d2a, 0x7a5238] as const;
-const WOOD = [0x4a3021, 0x6b4730, 0x8e6242, 0xb08256] as const;
-
-const SAGE = [0x35493c, 0x4d6652, 0x6b866b, 0x8fa98a] as const;
-const LINEN = [0x7d8a5a, 0x9fae72, 0xc0cd8f, 0xdce5b2] as const;
-const RED_HAIR = [0x5e2418, 0x8a3a22, 0xb4542e, 0xd67a45] as const;
-const RUST = [0x4f2a22, 0x733c2d, 0x97523a, 0xb8714f] as const;
-const STEEL = [0x59637a, 0x78828f, 0xa2acb3, 0xd3d8d6] as const;
-const CLOAK = [0x2b2d36, 0x444754, 0x646877, 0x858a99] as const;
-const HOLLOW = 0x10121e;
 
 type View = 'down' | 'up' | 'side';
 /** 0 stands; 1 and 2 are the two steps of a walk. */
@@ -82,110 +59,9 @@ function tilde(view: View, step: Step, blown = false): FineGrid {
   return grid;
 }
 
-/** `breath`: the second frame of someone standing still, one pixel lower from the shoulders up. */
-function wren(breath: 0 | 1): FineGrid {
-  const grid = new FineGrid(FIGURE_WIDTH, FIGURE_HEIGHT);
-  grid.figure([
-    // One boot on, and one foot without: Wren lost the other in the blank.
-    { shape: box(10, 34, 14, 38), ramp: LEATHER }, { shape: box(18, 34, 22, 37), ramp: SKIN },
-    { shape: box(8, 24, 24, 35, 0.2), ramp: RED }, { shape: ellipse(8, 29, 2.4, 4), ramp: RED }, { shape: ellipse(8, 33, 1.8, 1.6), ramp: SKIN },
-    { shape: ellipse(25, 27, 3, 2.4), ramp: RED },
-    { shape: box(28, 18, 31, 27), ramp: LEATHER }, { shape: box(28, 24, 34, 28), ramp: LEATHER }, { shape: ellipse(28, 26, 1.8, 1.8), ramp: SKIN },
-    { shape: ellipse(16, 13.5 + breath, 10.4, 9.5), ramp: DARK_HAIR }, { shape: ellipse(12, 4.5 + breath, 3, 2), ramp: DARK_HAIR }, { shape: ellipse(19, 4.5 + breath, 3, 2), ramp: DARK_HAIR },
-    { shape: part(ellipse(16, 16.5 + breath, 8, 7), (_, y) => y >= 11 + breath), ramp: SKIN },
-  ], INK, LEFT, TOP);
-  for (const x of [12, 19]) { grid.rect(LEFT + x, TOP + 15 + breath, INK, 2, 4); grid.rect(LEFT + x, TOP + 15 + breath, WHITE); }
-  grid.rect(LEFT + 15, TOP + 20 + breath, MOUTH, 3, 2);
-  grid.rect(LEFT + 16, TOP + 26, RED[0], 1, 9);
-  return grid;
-}
-
-function gull(breath: 0 | 1): FineGrid {
-  const grid = new FineGrid(FIGURE_WIDTH, FIGURE_HEIGHT);
-  grid.figure([
-    { shape: box(10, 34, 14, 38), ramp: LEATHER }, { shape: box(18, 34, 22, 38), ramp: LEATHER },
-    // A landing net over the shoulder.
-    { shape: box(28, 12, 29, 36), ramp: WOOD }, { shape: part(ellipse(28.5, 8, 5, 5.5), (x, y) => ((x - 28.5) / 3.6) ** 2 + ((y - 8) / 4.1) ** 2 > 1), ramp: WOOD },
-    { shape: box(7, 23, 25, 35, 0.16), ramp: BLUE }, { shape: ellipse(8, 29, 2.4, 4), ramp: BLUE }, { shape: ellipse(26, 28, 3, 2.6), ramp: BLUE },
-    { shape: ellipse(8, 33, 1.8, 1.6), ramp: SKIN }, { shape: ellipse(28.5, 28, 2, 1.8), ramp: SKIN },
-    { shape: ellipse(16, 15 + breath, 10, 8.5), ramp: WHITE_HAIR }, { shape: ellipse(16, 16 + breath, 7.6, 6), ramp: SKIN },
-    { shape: part(ellipse(16, 21.5 + breath, 7.6, 5), (x, y) => y > 19 + breath + Math.abs(x - 16) * -0.25 + 1), ramp: WHITE_HAIR },
-    { shape: box(9, 4 + breath, 23, 9 + breath, -0.2), ramp: WHITE_HAIR }, { shape: box(6, 9 + breath, 26, 11 + breath), ramp: BLUE },
-  ], INK, LEFT, TOP);
-  for (const x of [12, 19]) grid.rect(LEFT + x, TOP + 14 + breath, INK, 2, 3);
-  for (let mesh = 0; mesh < 3; mesh++) { grid.rect(LEFT + 26, TOP + 5 + mesh * 2, PAPER, 5); grid.rect(LEFT + 26 + mesh * 2, TOP + 5, PAPER, 1, 5); }
-  grid.rect(LEFT + 16, TOP + 27, BLUE[0], 1, 8);
-  return grid;
-}
-
-type Breath = 0 | 1;
-const eyes = (grid: FineGrid, top: number, tall = 4): void => { for (const x of [12, 19]) { grid.rect(LEFT + x, TOP + top, INK, 2, tall); if (tall > 2) grid.rect(LEFT + x, TOP + top, WHITE); } };
-const boots: readonly Layer[] = [{ shape: box(10, 34, 14, 38), ramp: LEATHER }, { shape: box(18, 34, 22, 38), ramp: LEATHER }];
-
-/** Old and slow: a long robe, a longer beard, and a stick to lean on. */
-function elder(breath: Breath): FineGrid {
-  const grid = new FineGrid(FIGURE_WIDTH, FIGURE_HEIGHT);
-  grid.figure([
-    { shape: box(30, 14, 31, 38), ramp: WOOD }, { shape: part(ellipse(28.5, 14, 3.5, 3.5), (x, y) => y < 15 && ((x - 28.5) / 1.6) ** 2 + ((y - 14) / 1.6) ** 2 > 1), ramp: WOOD },
-    { shape: box(6, 22, 26, 38, 0.2), ramp: SAGE }, { shape: ellipse(7, 29, 2.6, 4.5), ramp: SAGE }, { shape: ellipse(27, 27, 3.4, 2.6), ramp: SAGE },
-    { shape: ellipse(7, 33.5, 1.8, 1.6), ramp: SKIN }, { shape: ellipse(30.5, 26.5, 1.9, 1.9), ramp: SKIN },
-    { shape: ellipse(16, 13 + breath, 10, 9), ramp: WHITE_HAIR }, { shape: ellipse(16, 14 + breath, 7.6, 7), ramp: SKIN },
-    { shape: part(ellipse(16, 21 + breath, 8, 10), (x, y) => y > 18 + breath && (y > 20 + breath || Math.abs(x - 16) > 3)), ramp: WHITE_HAIR },
-  ], INK, LEFT, TOP);
-  eyes(grid, 14 + breath, 3);
-  grid.rect(LEFT + 11, TOP + 12 + breath, WHITE_HAIR[1], 4, 2); grid.rect(LEFT + 18, TOP + 12 + breath, WHITE_HAIR[1], 4, 2);
-  grid.rect(LEFT + 14, TOP + 21 + breath, MOUTH, 4); grid.rect(LEFT + 15, TOP + 25 + breath, WHITE_HAIR[0], 1, 4);
-  return grid;
-}
-/** At the well since dawn: red hair in a tail, sleeves up, a bucket on her arm. */
-function mira(breath: Breath): FineGrid {
-  const grid = new FineGrid(FIGURE_WIDTH, FIGURE_HEIGHT);
-  grid.figure([
-    { shape: ellipse(5.5, 17 + breath, 3, 7), ramp: RED_HAIR }, ...boots,
-    { shape: box(7, 23, 25, 36, 0.24), ramp: BLUE }, { shape: ellipse(8, 28, 2.4, 3.6), ramp: PAPER_RAMP }, { shape: ellipse(25, 28, 2.6, 3.4), ramp: PAPER_RAMP },
-    { shape: ellipse(8, 32.5, 1.8, 1.8), ramp: SKIN }, { shape: ellipse(27.5, 29.5, 1.9, 1.7), ramp: SKIN },
-    { shape: box(24, 31, 34, 38, -0.12), ramp: WOOD },
-    { shape: ellipse(16, 13 + breath, 10.6, 9.6), ramp: RED_HAIR },
-    { shape: part(ellipse(16, 16 + breath, 8, 7), (x, y) => y >= 11 + breath + Math.abs(x - 20) * 0.3), ramp: SKIN },
-  ], INK, LEFT, TOP);
-  eyes(grid, 15 + breath);
-  grid.rect(LEFT + 11, TOP + 20 + breath, BLUSH, 2); grid.rect(LEFT + 20, TOP + 20 + breath, BLUSH, 2); grid.rect(LEFT + 15, TOP + 21 + breath, MOUTH, 3);
-  grid.rect(LEFT + 12, TOP + 27, PAPER_RAMP[2], 8, 9); grid.rect(LEFT + 12, TOP + 35, PAPER_RAMP[0], 8);
-  grid.rect(LEFT + 24, TOP + 33, STEEL[1], 11); grid.rect(LEFT + 25, TOP + 31, 0x5b96ae, 8);
-  return grid;
-}
-/** Knits a scarf every winter. This one is nearly done. */
-function pell(breath: Breath): FineGrid {
-  const grid = new FineGrid(FIGURE_WIDTH, FIGURE_HEIGHT);
-  grid.figure([
-    { shape: ellipse(16, 4 + breath, 5, 4), ramp: WHITE_HAIR }, ...boots,
-    { shape: box(6, 22, 26, 37, 0.2), ramp: LINEN }, { shape: ellipse(8, 28, 3, 3.6), ramp: LINEN }, { shape: ellipse(24, 28, 3, 3.6), ramp: LINEN },
-    { shape: box(18, 28, 23, 38), ramp: GOLD }, { shape: ellipse(16, 28.5, 7, 2.4), ramp: GOLD },
-    { shape: ellipse(11, 29.5, 1.9, 1.7), ramp: SKIN }, { shape: ellipse(21, 29.5, 1.9, 1.7), ramp: SKIN },
-    { shape: ellipse(16, 13 + breath, 10, 8.6), ramp: WHITE_HAIR },
-    { shape: part(ellipse(16, 15.5 + breath, 8, 7.4), (x, y) => y >= 10 + breath + Math.abs(x - 16) * 0.35), ramp: SKIN },
-  ], INK, LEFT, TOP);
-  eyes(grid, 15 + breath, 2);
-  for (const x of [10, 17]) { grid.rect(LEFT + x, TOP + 13 + breath, STEEL[1], 6); grid.rect(LEFT + x, TOP + 18 + breath, STEEL[1], 6); grid.rect(LEFT + x, TOP + 13 + breath, STEEL[1], 1, 6); grid.rect(LEFT + x + 5, TOP + 13 + breath, STEEL[1], 1, 6); }
-  grid.rect(LEFT + 15, TOP + 20 + breath, MOUTH, 3);
-  for (let row = 30; row < 38; row += 3) grid.rect(LEFT + 18, TOP + row, GOLD[0], 5);
-  for (let step = 0; step < 7; step++) { grid.rect(LEFT + 9 + step, TOP + 29 - step, STEEL[3]); grid.rect(LEFT + 23 - step, TOP + 29 - step, STEEL[3]); }
-  return grid;
-}
-/** The guard, at the end of a long shift: cap down, eyes half shut, a spear to hold him up. */
-function bram(breath: Breath): FineGrid {
-  const grid = new FineGrid(FIGURE_WIDTH, FIGURE_HEIGHT);
-  grid.figure([
-    { shape: box(3, 9, 4, 38), ramp: WOOD }, { shape: part(ellipse(3.5, 5, 3, 6), (_, y) => y < 9), ramp: STEEL }, ...boots,
-    { shape: box(7, 22, 26, 35, 0.1), ramp: RUST }, { shape: ellipse(6.5, 27, 3, 2.8), ramp: RUST }, { shape: ellipse(26, 29, 2.8, 4.4), ramp: RUST },
-    { shape: ellipse(4, 26.5, 2, 1.9), ramp: SKIN }, { shape: ellipse(26, 34, 1.9, 1.7), ramp: SKIN },
-    { shape: ellipse(16, 14.5 + breath, 10, 8.8), ramp: DARK_HAIR }, { shape: ellipse(16, 16 + breath, 8, 6.6), ramp: SKIN },
-    { shape: part(ellipse(16, 20 + breath, 7.6, 4.4), (x, y) => y > 20 + breath || Math.abs(x - 16) > 5), ramp: DARK_HAIR },
-    { shape: part(ellipse(16, 11 + breath, 10.6, 9), (_, y) => y < 11 + breath), ramp: STEEL }, { shape: box(4, 11 + breath, 28, 12 + breath), ramp: STEEL },
-  ], INK, LEFT, TOP);
-  for (const x of [12, 19]) { grid.rect(LEFT + x - 1, TOP + 15 + breath, SKIN[0], 4); grid.rect(LEFT + x, TOP + 16 + breath, INK, 2, 2); }
-  grid.rect(LEFT + 15, TOP + 21 + breath, MOUTH, 3);
-  grid.rect(LEFT + 9, TOP + 30, LEATHER[0], 16, 2); grid.rect(LEFT + 15, TOP + 29, GOLD[2], 3, 4);
+function person(name: string, breath: Breath): FineGrid {
+  const grid = new FineGrid(FIGURE_WIDTH, FIGURE_HEIGHT); const who = personOf(name);
+  if (who) drawPerson(grid, who, 1, LEFT, TOP, breath);
   return grid;
 }
 /** What unwrites the world, as the intro tells it: a tall cloak with nobody inside, and a pen for a staff. */
@@ -217,30 +93,57 @@ const TILDE_FRAMES: readonly (() => FineGrid)[] = [
   () => tilde('up', 0), () => tilde('up', 1), () => tilde('up', 2),
   () => tilde('side', 0), () => tilde('side', 1), () => tilde('side', 2),
 ];
-const FIGURES: Readonly<Record<string, readonly (() => FineGrid)[]>> = {
-  player: TILDE_FRAMES, wren: [() => wren(0), () => wren(1)], gull: [() => gull(0), () => gull(1)], note: [note],
-  elder: [() => elder(0), () => elder(1)], mira: [() => mira(0), () => mira(1)], pell: [() => pell(0), () => pell(1)], bram: [() => bram(0), () => bram(1)],
-};
+const FIGURES: Readonly<Record<string, readonly (() => FineGrid)[]>> = { player: TILDE_FRAMES, note: [note], unwriter: [unwriter] };
+/** The two pictures of somebody standing still are one breath apart. */
+const framesOf = (sprite: string): readonly (() => FineGrid)[] | undefined => Object.hasOwn(FIGURES, sprite) ? FIGURES[sprite]
+  : personOf(sprite) ? [() => person(sprite, 0), () => person(sprite, 1)] : undefined;
 /** A standing thing on the same sheet as the people, its tile under theirs. */
 function prop(sprite: string, frame: number): FineGrid {
   const grid = new FineGrid(FIGURE_WIDTH, FIGURE_HEIGHT);
   grid.paste(thingSheet(sprite, frame), -(FIGURE_WIDTH - FINE_TILE) / 2, 0);
   return grid;
 }
-/** How many frames a sprite has in fine pixels; none for a sprite still drawn in the old ones. */
-export function figureFrames(sprite: string): number {
-  return Object.hasOwn(FIGURES, sprite) ? FIGURES[sprite]?.length ?? 0 : thingFrames(sprite);
-}
+/** How many pictures a sprite has; none for a name nobody has drawn. */
+export function figureFrames(sprite: string): number { return framesOf(sprite)?.length ?? thingFrames(sprite); }
 const drawn = new Map<string, readonly PixelRect[]>();
 export function figureArt(sprite: string, frame: number): readonly PixelRect[] {
   const count = figureFrames(sprite);
   if (count === 0) return [];
   const key = `${sprite}:${frame % count}`;
   let art = drawn.get(key);
-  if (!art) { art = (Object.hasOwn(FIGURES, sprite) ? FIGURES[sprite]?.[frame % count]?.() : prop(sprite, frame % count))?.rects() ?? []; drawn.set(key, art); }
+  if (!art) { art = (framesOf(sprite)?.[frame % count]?.() ?? prop(sprite, frame % count)).rects(); drawn.set(key, art); }
   return art;
 }
-/** Only for pictures: on the field the Unwriter still has the old pixels. */
-export const unwriterArt = (): readonly PixelRect[] => unwriter().rects();
 /** The figure's top left corner, in field pixels from its tile's. */
 export const FIGURE_OFFSET = { x: (FINE_TILE - FIGURE_WIDTH) / 2 / FINE_DETAIL, y: (FINE_TILE - FIGURE_HEIGHT) / FINE_DETAIL } as const;
+
+/** Somebody up close, for the box they speak from: the figure of the field, larger and with a face for every mood. */
+export const PORTRAIT = 48;
+const CLOSE = 1.62;
+const faces = new Map<string, readonly PixelRect[]>();
+export function portraitArt(name: string, mood: Mood): readonly PixelRect[] | undefined {
+  const key = `${name}:${mood}`; const known = faces.get(key);
+  if (known) return known;
+  const grid = new FineGrid(PORTRAIT, PORTRAIT); const who = personOf(name);
+  if (who) drawPerson(grid, who, CLOSE, Math.round(PORTRAIT / 2 - 16 * CLOSE), 3, 0, mood);
+  else if (name === 'scribe') page(grid);
+  else if (name === 'dot') dot(grid, mood);
+  else return undefined;
+  const art = grid.rects(); faces.set(key, art);
+  return art;
+}
+/** The Scribe is only ever a page and a pen. */
+function page(grid: FineGrid): void {
+  grid.figure([{ shape: box(5, 5, 35, 43), ramp: PAPER_PAGE }], INK);
+  for (const [y, width] of [[12, 22], [17, 24], [22, 18], [27, 23], [32, 10]] as const) grid.rect(9, y, 0x594332, width, 2);
+  grid.figure([{ shape: part(box(22, 2, 46, 40), (x, y) => Math.abs(x + y * 0.62 - 44.5) < 3.4 * Math.min(1, (40 - y) / 14)), ramp: WHITE_HAIR }], INK);
+  for (let y = 10; y < 38; y++) grid.rect(Math.round(44.5 - y * 0.62), y, WHITE_HAIR[0]);
+}
+const PAPER_PAGE = [0xd6cba8, 0xeae0c2, 0xf6efd4, 0xfffbec] as const;
+function dot(grid: FineGrid, mood: Mood): void {
+  grid.figure([{ shape: ellipse(24, 27, 17, 16), ramp: INKBLOT }, { shape: ellipse(33, 9, 3.4, 4), ramp: INKBLOT }], 0x07080e);
+  const high = mood === 'glad' ? 6 : 9;
+  for (const x of [13, 27]) { grid.rect(x, 22, 0xf6f3ea, 8, high); grid.rect(x + (mood === 'worried' ? 1 : 3), 24, 0x3f6d92, 4, high - 3); grid.rect(x + (mood === 'worried' ? 1 : 3), 24, WHITE, 2, 2); }
+  if (mood === 'glad') for (let x = 20; x < 28; x++) grid.rect(x, 35 + (x === 20 || x === 27 ? -1 : 0), 0xf6f3ea);
+}
+const INKBLOT = [0x12131c, 0x1b1d2a, 0x282b3b, 0x454a61] as const;

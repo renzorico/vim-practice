@@ -73,8 +73,8 @@ const lair: FloorArt = plain((grid, next) => {
 const hoofprint = plain((grid, next) => { cave(grid, next); for (const [x, y] of [[5, 6], [18, 17]] as const) for (const half of [0, 5]) { grid.rect(x + half, y + 1, 0x3a3456, 4, 8); grid.rect(x + half + 1, y, 0x3a3456, 2); grid.rect(x + half, y + 9, FLOOR.pebble, 4); } });
 
 /** The last page is a page: ruled, for the words that are still to be written. */
-const RULE = 0xdfd9c0;
-const page: Paint = grid => { grid.rect(0, 0, EARTH.paper, T, T); grid.rect(0, 30, RULE, T); };
+export const PAGE_RULE = 0xdfd9c0;
+const page: Paint = grid => { grid.rect(0, 0, EARTH.paper, T, T); grid.rect(0, 30, PAGE_RULE, T); };
 const margin: Paint = grid => {
   page(grid, () => 0);
   for (let x = 0; x < T; x++) { const depth = 6 + tear(x >> 1) * 2; grid.rect(x, 0, 0x2b2e36, 1, depth); grid.rect(x, depth, INK, 1, 2); grid.rect(x, depth + 2, 0xfffbec, 1, 2); grid.rect(x, depth + 4, EARTH.torn, 1); }

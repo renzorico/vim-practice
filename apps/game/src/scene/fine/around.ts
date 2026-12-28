@@ -4,6 +4,7 @@ import { FineGrid, type Ramp } from './grid.js';
 import { EARTH, scatter, T } from './ground.js';
 import { boards, bricks, pool, specks } from './kit.js';
 import { surroundings, VARIANTS, type FineTile } from './lowlands.js';
+import { PAGE_RULE } from './caves.js';
 import { rockTop } from './quarry.js';
 
 /** What closes a stage in, past its map: darker and quieter than anything on it. */
@@ -34,7 +35,7 @@ export function around(world: WorldId, stage: string, rows: readonly string[], l
     else if (kind === 'cave') rockTop(CAVE)(grid, next);
     else if (kind === 'brick') bricks(grid, BRICK, 0x2a2123, 16, 8, next);
     else if (kind === 'shelves') { boards(grid, SHELF, 0x241b1d, 16, next); specks(grid, [0x2b2022], 4, 4, next); }
-    else grid.rect(0, 0, EARTH.paper, T, T);
+    else { grid.rect(0, 0, EARTH.paper, T, T); grid.rect(0, 30, PAGE_RULE, T); }
     return grid.rects();
   } };
 }

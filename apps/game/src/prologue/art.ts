@@ -3,7 +3,7 @@ import type { Stage, WorldId } from '@escape/world';
 import { stages } from '../play2/content.js';
 import { FINE_DETAIL } from '../scene/fine/grid.js';
 import { STONE } from '../scene/fine/ground.js';
-import { unwriterArt } from '../scene/fine/people.js';
+import { figureArt } from '../scene/fine/people.js';
 import { paintFigure, paintGround, paintLetters, paintNight, paintPaper, paintTops, personArt, windowsOf, type Spot } from '../scene/fine/picture.js';
 import { paintStage } from '../scene/terrain/stagePicture.js';
 import { TABLEAU_TILE } from '../scene/terrain/tableau.js';
@@ -152,7 +152,7 @@ function paintDeleting(context: CanvasRenderingContext2D, elapsed: number, reduc
   paintPaper(context, 0, 0, WIDTH, row * TILE, { bottom: true });
   paintPaper(context, east ? 0 : WIDTH - across, row * TILE, across, TILE, { bottom: true, left: !east, right: east });
   const x = east ? across - TILE / 2 : WIDTH - across - TILE / 2;
-  paintFigure(context, unwriterArt(), Math.max(TILE, Math.min(WIDTH - TILE * 2, x)), Math.max(1, row) * TILE - (reduced ? 0 : Math.floor(elapsed / 260) % 2 / FINE_DETAIL));
+  paintFigure(context, figureArt('unwriter', 0), Math.max(TILE, Math.min(WIDTH - TILE * 2, x)), Math.max(1, row) * TILE - (reduced ? 0 : Math.floor(elapsed / 260) % 2 / FINE_DETAIL));
 }
 function paintLastRows(context: CanvasRenderingContext2D, art: Layers): void {
   paintVillage(context, art, false);
@@ -204,7 +204,7 @@ export function drawPrologue(context: CanvasRenderingContext2D, beat: number, el
     const step = beat !== 7 ? 0 : reduced ? KEYS.length : Math.min(KEYS.length, Math.floor(elapsed / STEP_MS));
     const at = POSITIONS[step] ?? UNWRITER_AT;
     paintFigure(context, personArt('player'), at.col * TILE, at.line * TILE);
-    if (beat === 5) paintFigure(context, unwriterArt(), UNWRITER_AT.col * TILE, UNWRITER_AT.line * TILE);
+    if (beat === 5) paintFigure(context, figureArt('unwriter', 0), UNWRITER_AT.col * TILE, UNWRITER_AT.line * TILE);
     if (beat === 7) paintKeys(context, step);
     if (beat === 6) { context.globalAlpha = 0.82; context.fillStyle = INK; context.fillRect(0, 0, WIDTH, HEIGHT); context.globalAlpha = 1; }
   }
