@@ -57,9 +57,12 @@
             "Expected: the rope boat, today",
             "Signed: Tilde, for Ream"
           ]
+        },
+        {
+          "type": "saved"
         }
       ],
-      "par": 90,
+      "par": 93,
       "solution": [
         "7",
         "w",
@@ -150,7 +153,10 @@
         "e",
         "a",
         "m",
-        "<Esc>"
+        "<Esc>",
+        ":",
+        "w",
+        "<CR>"
       ],
       "hints": [
         "Keeper row: `ct,` changes everything up to the comma. Type Ream, then `Esc`.",
@@ -261,7 +267,10 @@
     "e",
     "a",
     "m",
-    "<Esc>"
+    "<Esc>",
+    ":",
+    "w",
+    "<CR>"
   ],
   "hints": [
     "Keeper row: `ct,` changes everything up to the comma. Type Ream, then `Esc`.",

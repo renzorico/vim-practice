@@ -16,10 +16,10 @@ const sim = createWorldSim(createEngine());
 const storyEngine = createStoryEngine();
 const controller = createSession({ sim, storyEngine, content, stages, stage: manifest, legend: manifestLegend });
 const book = manifest.scripts[0]!;
-const PROVIDED = 'fo;xj0%i, Shut, Ope<Esc>}3jf2r4jddGf:lDa today.<Esc>kt.a, on three<Esc>';
-const SHORTER = 'fo;xj$i, Shut, Ope<Esc>}3jf2r4jddGf:lDa today.<Esc>k$i, on three<Esc>';
+const PROVIDED = 'fo;xj0%i, Shut, Ope<Esc>}3jf2r4jddGf:lDa today.<Esc>kt.a, on three<Esc>:w<CR>';
+const SHORTER = 'fo;xj$i, Shut, Ope<Esc>}3jf2r4jddGf:lDa today.<Esc>k$i, on three<Esc>:w<CR>';
 // Work from the notes upward: the same target is accepted regardless of edit order.
-const REORDERED = 'Gf:lDa today.<Esc>k0t.a, on three<Esc>7Gddk0f2r4ggfo;xj0%i, Shut, Ope<Esc>';
+const REORDERED = 'Gf:lDa today.<Esc>k0t.a, on three<Esc>7Gddk0f2r4ggfo;xj0%i, Shut, Ope<Esc>:w<CR>';
 function dismiss(session: Session): Session {
   let next = session;
   for (let count = 0; (next.queue.length || next.clearCard); count += 1) {
@@ -63,7 +63,7 @@ it.each([PROVIDED, SHORTER, REORDERED])('accepts the exact target through route 
     buffer = result.state;
   }
   expect(buffer.lines).toEqual(book.goals.find(goal => goal.type === 'transform')?.targetLines);
-  expect(checkGoals(book.goals, buffer)).toEqual([true]);
+  expect(checkGoals(book.goals, buffer)).toEqual([true, true]);
   const clear = keys(start(), route);
   expect(clear.world.status).toBe('cleared');
   expect(clear.world.turn).toBe(0);

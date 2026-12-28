@@ -57,6 +57,15 @@ it('stays open until the text is saved', () => {
   expect(keys(written, parseKeys(':w<CR>')).world.status).toBe('cleared');
 });
 
+it.each(stages.filter(item => item.stage.type === 'text'))('$stage.id closes only when its page is saved', item => {
+  const game = createSession({ sim, storyEngine, content, stages, ...item });
+  const route = item.stage.scripts[0]!.solution;
+  const written = route.slice(0, -3).reduce(game.reduce, dismiss(game.init()));
+  expect(written.world.status).toBe('playing');
+  expect(tasksFor(written.world.script!.id, written.world.script!.engine).filter(task => !task.done).map(task => task.task)).toEqual(['Save it']);
+  expect(route.slice(-3).reduce(game.reduce, written).world.status).toBe('cleared');
+});
+
 it('does not take an early save for the last one', () => {
   const early = keys(start(), parseKeys(':w<CR>'));
   expect(early.world.status).toBe('playing');

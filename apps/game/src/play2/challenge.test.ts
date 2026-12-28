@@ -51,9 +51,9 @@ describe('last-page', () => {
 
 // Text stages are scored in keys inside their script. Par is the best route found (span cuts and a golfing review),
 // not a proven optimum. The Study's `V` ties `dd` and its `v` (`vjd`) ties `d4w`; the Manifest teaches nothing new.
-const TEXT_STAGES: readonly string[] = ['ledger', 'manifest', 'harbour', 'contract', 'study', 'program', 'roll'];
-// Best routes found so far: par may only go down from here.
-const TEXT_BEST: Readonly<Record<string, number>> = { ledger: 52, manifest: 53, harbour: 90, contract: 154, study: 30, program: 27, roll: 20 };
+const TEXT_STAGES: readonly string[] = ['log', 'ledger', 'manifest', 'harbour', 'contract', 'study', 'program', 'roll'];
+// Best routes found so far, with the three keys that save: par may only go down from here.
+const TEXT_BEST: Readonly<Record<string, number>> = { log: 47, ledger: 55, manifest: 56, harbour: 93, contract: 157, study: 33, program: 30, roll: 23 };
 
 describe.each(TEXT_STAGES)('%s script', id => {
   const entry = stages.find(item => item.stage.id === id);

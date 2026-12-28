@@ -3,6 +3,13 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-28 · Every page is saved
+**Who:** Renzo (chose it), Opus (build, tests), Codex (review).
+
+- The seven other text stages now close with `:w`, like The Lamp Log: the ledger, the manifest, the Harbourmaster's ledger, the contract, the study, the program and the lost pages. "Save it" is the last task on each sheet. Each par is three keys longer; records from before stay as they are.
+- Maps still refuse `:w`, and the exercises and whole jobs of the Copybook still end when the text is right.
+- **Agentic lesson:** the save task was first written for one stage. It became one shared rule for all pages rather than seven copies.
+
 ## 2026-12-28 · Typing and saving in World 1: The Lamp Log
 **Who:** Renzo (chose it), Opus (contract, stage, texts, tests), Codex (review).
 

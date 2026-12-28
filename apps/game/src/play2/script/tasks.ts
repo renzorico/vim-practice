@@ -5,7 +5,7 @@ export interface ScriptTask {
   readonly task: string;
   /** Where to stand, then which keys. Text to type is in curly quotes. */
   readonly how: string;
-  readonly unfinished: (text: string, saved: boolean) => boolean;
+  readonly unfinished: (text: string) => boolean;
 }
 
 const lacks = (...wanted: readonly string[]) => (text: string): boolean => wanted.some(part => !text.includes(part));
@@ -26,7 +26,6 @@ const TASKS: Readonly<Record<string, readonly ScriptTask[]>> = {
       how: 'Anywhere on the row, `A` types at its end: type “ light” with a space first, then `Esc`.' },
     { task: 'Night 5: sign it', unfinished: lacks('Night 5: lit by Tilde'),
       how: 'Go down a row. Press `A`, type “ lit by Tilde” with a space first, then `Esc`.' },
-    { task: 'Save the log', unfinished: (_text, saved) => !saved, how: 'Type `:w`, then press `Enter`.' },
   ],
   'ledger.book': [
     { task: 'Title the ledger', unfinished: lacks("THE MASON'S LEDGER, SETTLED"),
@@ -120,11 +119,14 @@ const TASKS: Readonly<Record<string, readonly ScriptTask[]>> = {
   ],
 };
 
-export interface TaskView extends ScriptTask { readonly done: boolean }
+export interface TaskView extends Pick<ScriptTask, 'task' | 'how'> { readonly done: boolean }
+
+/** Every page ends the same way: nothing is kept until it is written. */
+const SAVE = { task: 'Save it', how: 'Type `:w`, then press `Enter`.' } as const;
 
 /** The tasks of a script, each done or not for this buffer. */
 export function tasksFor(scriptId: string, buffer: Pick<EngineState, 'lines' | 'saved' | 'modified'>): readonly TaskView[] {
   const text = buffer.lines.join('\n');
   const saved = buffer.saved && !buffer.modified;
-  return (TASKS[scriptId] ?? []).map(task => ({ ...task, done: !task.unfinished(text, saved) }));
+  return [...(TASKS[scriptId] ?? []).map(({ task, how, unfinished }) => ({ task, how, done: !unfinished(text) })), { ...SAVE, done: saved }];
 }

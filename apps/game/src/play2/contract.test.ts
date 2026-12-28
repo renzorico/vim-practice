@@ -17,13 +17,13 @@ const storyEngine = createStoryEngine();
 const controller = createSession({ sim, storyEngine, content, stages, stage: contract, legend: contractLegend });
 const book = contract.scripts[0]!;
 const target = book.goals.find(goal => goal.type === 'transform')!.targetLines;
-const PROVIDED = '2jci"the Librarians<Esc>9j.j.j.gg2j3f"ci"the Readers<Esc>2j0f(ci(unless they want to<Esc>j0da"f[ci[until the Scribe returns<Esc>}jdapf<citTilde<Esc>}jcipGuardian of the caves: the Minotaur.<Esc>';
+const PROVIDED = '2jci"the Librarians<Esc>9j.j.j.gg2j3f"ci"the Readers<Esc>2j0f(ci(unless they want to<Esc>j0da"f[ci[until the Scribe returns<Esc>}jdapf<citTilde<Esc>}jcipGuardian of the caves: the Minotaur.<Esc>:w<CR>';
 const SHORTER = PROVIDED.replace('gg2j3f"', '3G$');
-const OLD_TOOLS = '2jf"lct"the Librarians<Esc>9j0f"l.j0f"l.j0f"l.gg2j0f";;lct"the Readers<Esc>2j0f(lc2t)unless they want to<Esc>j0f"df"x0f[lct]until the Scribe returns<Esc>}j3ddf>lct<Tilde<Esc>}jddCGuardian of the caves: the Minotaur.<Esc>';
+const OLD_TOOLS = '2jf"lct"the Librarians<Esc>9j0f"l.j0f"l.j0f"l.gg2j0f";;lct"the Readers<Esc>2j0f(lc2t)unless they want to<Esc>j0f"df"x0f[lct]until the Scribe returns<Esc>}j3ddf>lct<Tilde<Esc>}jddCGuardian of the caves: the Minotaur.<Esc>:w<CR>';
 // Sign and name the guardian first, then change the parties/seals and clauses.
 // G and paragraph objects make the notes independent of row deletions; strike Clause 3 last.
 const REORDERED = '10jf<citTilde<Esc>G2kcipGuardian of the caves: the Minotaur.<Esc>gg0'
-  + PROVIDED.split('}jdap')[0] + '}jdap';
+  + PROVIDED.split('}jdap')[0] + '}jdap:w<CR>';
 function dismiss(session: Session): Session {
   let next = session;
   for (let count = 0; (next.queue.length || next.clearCard); count++) {

@@ -60,9 +60,12 @@
             "",
             "recover(lost);"
           ]
+        },
+        {
+          "type": "saved"
         }
       ],
-      "par": 20,
+      "par": 23,
       "solution": [
         "3",
         "j",
@@ -83,7 +86,10 @@
         "q",
         "7",
         "@",
-        "a"
+        "a",
+        ":",
+        "w",
+        "<CR>"
       ],
       "hints": [
         "`qa` starts recording under the letter a. Everything you press is kept until you press `q` again.",
@@ -122,7 +128,10 @@
     "q",
     "7",
     "@",
-    "a"
+    "a",
+    ":",
+    "w",
+    "<CR>"
   ],
   "hints": [
     "`qa` starts recording under the letter a. Everything you press is kept until you press `q` again.",

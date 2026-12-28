@@ -66,9 +66,12 @@
             "",
             "</contract>"
           ]
+        },
+        {
+          "type": "saved"
         }
       ],
-      "par": 154,
+      "par": 157,
       "solution": [
         "2",
         "j",
@@ -223,7 +226,10 @@
         "<Esc>",
         "j",
         "d",
-        "d"
+        "d",
+        ":",
+        "w",
+        "<CR>"
       ],
       "hints": [
         "`ci\"` changes what is inside the quotes: from the line start it finds the first quoted words. `.` repeats it on the next seal.",
@@ -398,7 +404,10 @@
     "<Esc>",
     "j",
     "d",
-    "d"
+    "d",
+    ":",
+    "w",
+    "<CR>"
   ],
   "hints": [
     "`ci\"` changes what is inside the quotes: from the line start it finds the first quoted words. `.` repeats it on the next seal.",

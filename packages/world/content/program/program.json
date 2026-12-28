@@ -59,9 +59,12 @@
             "",
             "names.forEach(recover);"
           ]
+        },
+        {
+          "type": "saved"
         }
       ],
-      "par": 27,
+      "par": 30,
       "solution": [
         "2",
         "j",
@@ -89,7 +92,10 @@
         "<CR>",
         ">",
         "3",
-        "k"
+        "k",
+        ":",
+        "w",
+        "<CR>"
       ],
       "hints": [
         "`:%s/doc/page/g`, then `Enter`: `%` means every row, `s` means replace, and `g` means every one on a row. Then come the old word and the new one.",
@@ -135,7 +141,10 @@
     "<CR>",
     ">",
     "3",
-    "k"
+    "k",
+    ":",
+    "w",
+    "<CR>"
   ],
   "hints": [
     "`:%s/doc/page/g`, then `Enter`: `%` means every row, `s` means replace, and `g` means every one on a row. Then come the old word and the new one.",
