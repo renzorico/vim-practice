@@ -31,7 +31,7 @@ const OBJECTS: readonly (readonly [key: string, what: string, before: string, af
   ['ib', 'the same as i(', '([a]bc)', '([)]'],
   ['ab', 'the same as a(', '([a]bc)', '[]'],
   ['ip', 'these rows, up to the next empty row', '[o]il\n\nrope', '[]\nrope'],
-  ['ap', 'these rows and the empty row after them', '[o]il\n\nrope', '[r]ope'],
+  ['ap', 'these rows and the empty row below', '[o]il\n\nrope', '[r]ope'],
   ['i[', 'what is between [ and ]', '[[o]il]', '[[]]'],
   ['a[', 'the [ ] and what is between them', '[[o]il]', '[]'],
   ['i{', 'what is between { and }', '{[o]il}', '{[}]'],

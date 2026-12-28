@@ -56,6 +56,22 @@
   --contract-sheet: #eddfbd;
   --key-face: #fffaea;
   --key-side: #cdbb92;
+  /* The stage's own colours, for menus drawn as part of it: the blank field at night, the meadow, the stepping stones. */
+  --night: #3d435b;
+  --night-deep: #30354b;
+  --night-text: #eef1f4;
+  --night-soft: #bcc5df;
+  --meadow: #86a35c;
+  --meadow-ink: #18261b;
+  --moss: #84b368;
+  --moss-light: #a9cf80;
+  --moss-side: #4d8656;
+  --earth: #5c432c;
+  --stone-key: #d3d8d6;
+  --stone-key-side: #78828f;
+  --paper-white: #f3f3ea;
+  --coat: #b93a35;
+  --blossom: #f2a7a0;
   --wood: #b5793f;
   --plank: #74482a;
   --plank-light: #8a5833;

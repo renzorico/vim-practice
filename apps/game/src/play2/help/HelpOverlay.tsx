@@ -1,3 +1,4 @@
+import { menuArt } from '../../ui/menuArt.js';
 import { KeyFace } from '../../ui/KeyFace.js';
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { keyLabel } from '../keyLabel.js';
@@ -9,8 +10,6 @@ import type { HelpKey } from './keys.js';
 const STEPS: Readonly<Record<string, Step>> = {
   h: 'left', j: 'down', k: 'up', l: 'right', ArrowLeft: 'left', ArrowDown: 'down', ArrowUp: 'up', ArrowRight: 'right',
 };
-/** Up to here everything on the right is drawn larger: there is room. */
-const FEW_KEYS = 20;
 const KEY_BUTTONS = 'button[data-key]';
 
 /** The mouse chooses through focus as well, so the lit key is always the focused one. */
@@ -64,11 +63,11 @@ export function HelpOverlay({ entries, newKeys, onClose, here }: HelpOverlayProp
     window.addEventListener('keydown', handle, true);
     return () => window.removeEventListener('keydown', handle, true);
   }, [index, onClose]);
-  return <section ref={panel} tabIndex={-1} className="help-reference" role="dialog" aria-modal="true" aria-label="Help">
+  return <section ref={panel} tabIndex={-1} className="help-reference" style={menuArt()} role="dialog" aria-modal="true" aria-label="Help">
     <header className="help-reference__header"><h1>Help</h1><p className="help-reference__note"><kbd>h</kbd><kbd>j</kbd><kbd>k</kbd><kbd>l</kbd> or the mouse: choose a key</p><button onClick={onClose}><kbd>Esc</kbd> Close</button></header>
     <div className="help-reference__spread" data-alone={!here}>
       {here}
-      <div className="help-reference__keys" data-few={shown.length <= FEW_KEYS}>
+      <div className="help-reference__keys">
         {current && <Explained entry={current} />}
         <div className="help-reference__groups">
           {groups.map(group => <section key={group.title} aria-label={group.title}><h3>{group.title}</h3><div>

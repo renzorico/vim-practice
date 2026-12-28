@@ -212,6 +212,13 @@ export function fineTile(stage: string, rows: readonly string[], line: number, c
     return grid.rects();
   } };
 }
+/** Open ground with nothing around it, for the menus: they stand on the same meadow and the same night as the stage. */
+export function fineGround(kind: 'grass' | 'blank', seed: number): readonly PixelRect[] {
+  const grid = new FineGrid(T, T);
+  if (kind === 'grass') grass(grid, seed % VARIANTS);
+  else gap(grid, seed % VARIANTS, { up: false, right: false, left: false });
+  return grid.rects();
+}
 /** The half tile of a crown that stands over the row behind. */
 export function fineTreeTop(line: number, col: number): FineTile {
   const seed = positionHash(line, col) % VARIANTS;
