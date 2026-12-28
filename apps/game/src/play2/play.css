@@ -278,8 +278,8 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 /* A paper card over the dimmed map, so you can see what you just crossed. */
 .play-panel.play-card { inset: 16px; width: min(560px, calc(100% - 32px)); height: fit-content; max-height: calc(100svh - 32px); margin: auto; padding: 32px 24px; border: 0; box-shadow: var(--paper-frame), var(--paper-drop), 0 0 0 100vmax var(--panel-dim); animation: slip-arrive 160ms ease-out; }
 .stage-clear h2 { font-size: 32px; }
-/* Torn off the page: the bottom edge is where the row was. */
-.play-card--death { --tear: 10px; overflow-y: auto; border-bottom: 0; background: linear-gradient(135deg, transparent calc(var(--tear) * 0.7), var(--paper) 0) left bottom / calc(var(--tear) * 2) var(--tear) repeat-x, linear-gradient(var(--paper), var(--paper)) top / 100% calc(100% - var(--tear)) no-repeat; padding-bottom: 40px; }
+/* Short windows scroll the card, never the page. */
+.play-card--death { overflow-y: auto; }
 .story-scene { position: fixed; inset: 0; z-index: 30; overflow: hidden; background: var(--ink); }
 /* Between the bars, and cut at the foot only, where the words are: the top row holds lamps. */
 .story-scene__picture { position: absolute; top: 9svh; left: 0; width: 100%; height: 82svh; object-fit: cover; object-position: center top; image-rendering: pixelated; opacity: 0.55; }

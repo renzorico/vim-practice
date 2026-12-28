@@ -17,6 +17,11 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
 - Known gap: after undoing a replace over several rows, redo leaves the cursor on the last changed row; Vim goes to the first.
 - **Agentic lesson:** every exercise was correct Vim and passed its tests, and still made no sense to a person. Correct and useful need separate checks; the second one started with the player saying so.
 
+## 2026-12-28 · The out-of-hearts card has whole edges
+**Who:** Renzo (asked), Opus (code).
+
+- The card still had the torn bottom edge of the old paper look, and the map showed through its notches. It now has the same ground and frame as every other box.
+
 ## 2026-12-28 · The whole game in fine pixels
 **Who:** Renzo (asked for a full pass), Opus (design, art, code, tests), Codex (review).
 
