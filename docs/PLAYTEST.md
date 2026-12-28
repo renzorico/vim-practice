@@ -26,7 +26,7 @@ Goal: marketable as soon as possible. Findings in the order they were found.
 | 20 | The menu colours are those of Lowlands and do not stand for the whole game | Done: each world has its own colours and ground, in the text box and every menu |
 | 21 | The first animation and the intro still have the old art | Done: title page and intro redrawn from the new village, the intro fills the screen. The Margin itself is in fine pixels too |
 | 22 | Holding Tab shows `.folio.txt.swp` on top of the hearts (found while checking the Margin) | Done: the name stands under the hearts |
-| 23 | Most levels feel too basic and the keys are not connected to anything; `d2aw` and `d2i(` feel random | Practice and sheets done: real files with a reason. Counted text objects removed. Missing keys done: The Scribe's Program, with practice. Whole jobs at the end follow: see LEARNING-REVIEW.md |
+| 23 | Most levels feel too basic and the keys are not connected to anything; `d2aw` and `d2i(` feel random | Practice and sheets done: real files with a reason. Counted text objects removed. Missing keys done: The Scribe's Program, with practice. Whole jobs done: Copybook, Real work. The rest of the plan is in LEARNING-REVIEW.md |
 | 24 | Notches on the edges of the hearts card | Done |
 
 ## Passes

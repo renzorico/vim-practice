@@ -35,6 +35,8 @@ import { isGroupKey, stepInGroups } from './ui/groupNav.js';
 import { PlayScreen } from './play2/PlayScreen.js';
 import { drillSkillsForStage, type SkillId } from '@escape/curriculum';
 import { DrillScreen } from './drills/DrillScreen.js';
+import { JobScreen } from './drills/JobScreen.js';
+import { WHOLE_JOBS } from './drills/jobs.js';
 import { Copybook, clearedForCopybook, copybookSkills } from './drills/Copybook.js';
 import { readDrills, saveDrills, type DrillProgress } from './drills/store.js';
 import './ui/fonts.css';
@@ -306,9 +308,10 @@ export function App() {
   </SoundModeContext.Provider>;
   if (intro) return <Prologue key={introRun} onComplete={finishIntro} soundEnabled={sound.enabled} />;
   const cleared = clearedForCopybook(saved, stageIds, [...clearedSince, ...session.story.clearedStages]);
-  const drillScreen = practice && <DrillScreen skills={practice.skills} progress={drillProgress} onProgress={updateDrills} now={nowIso}
+  const leavePractice = (): void => { if (practice?.from === 'copybook') setCopybookOpen(true); setPractice(null); };
+  const drillScreen = practice && (practice.skills[0] === WHOLE_JOBS.id ? <JobScreen clearedStages={cleared} progress={drillProgress} onProgress={updateDrills} now={nowIso} onExit={leavePractice} /> : <DrillScreen skills={practice.skills} progress={drillProgress} onProgress={updateDrills} now={nowIso}
     exitLabel={practice.from === 'clear' ? 'Back to the stage' : 'Back to the Copybook'}
-    onExit={() => { if (practice.from === 'copybook') setCopybookOpen(true); setPractice(null); }} />;
+    onExit={leavePractice} />);
   if (copybookOpen) return <Copybook skills={copybookSkills(cleared)} progress={drillProgress} now={nowIso()}
     onPlay={skill => { setCopybookOpen(false); setPractice({ skills: [skill], from: 'copybook' }); }} onBack={() => setCopybookOpen(false)} />;
   if (practice?.from === 'copybook') return drillScreen;

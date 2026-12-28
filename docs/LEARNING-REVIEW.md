@@ -39,7 +39,7 @@ This compares what the game teaches with what people do in Vim at work. Every cl
 1. **Real files everywhere the player types** (done with this review): Copybook exercises on neighbouring rows of a real file, with its name and a reason. "On paper" sheets are to-do lists, code, logs, settings and web pages, each with the moment you would use the key.
 2. **No counted text objects** (done with this review). A test keeps them out of the Copybook. The Reading Room teaches that where you stand picks the pair of brackets.
 3. **The missing keys** (done): indent, capitals, join, count, replace in the whole file. The stage The Scribe's Program teaches them on a small program that does not run until it is mended, and the Copybook has practice for each.
-4. **Whole jobs at the end**: real files with several things wrong and no key named. That is the test of the promise.
+4. **Whole jobs** (done): eight real files with three to five things wrong and no key named, in the Copybook under Real work. The first two open after Copper Port, the last three after The Scribe's Program. Any way counts; a short way can be watched. That is the test of the promise.
 5. **Record and play back** once the contract may grow.
 
 ## Rules for new exercises

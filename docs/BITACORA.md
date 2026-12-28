@@ -3,6 +3,14 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-28 · Whole jobs: real files, no key named
+**Who:** Renzo (asked for keys connected to something), Opus (design, texts, code, tests), Codex (review).
+
+- Eight files as you meet them at work: a plan to send, settings with a password in them, a cart that charges 0, a web page, a price list, a Python report that does not start, a letter, a deploy file. Each lists what is wrong and never how to mend it.
+- They are in the Copybook under Real work, and open as soon as their keys are taught, the first two after Copper Port. Any way counts. Afterwards the game says how many keys a short way takes and can play it.
+- Writing the short ways found an old engine bug: `cw` on the last letter of a word also took the next word, so `cw` on `0` in `(item, 0);` ate the `);`. 42 new cases from Neovim now cover it.
+- **Agentic lesson:** the unit tests and hundreds of golden cases had missed `cw` on a one-letter word. Doing one realistic job found it in a minute.
+
 ## 2026-12-28 · The Scribe's Program: the everyday keys, on code that has to run
 **Who:** Renzo (asked for 0 to 100), Opus (design, texts, code, tests), Codex (review).
 
