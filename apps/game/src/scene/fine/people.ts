@@ -1,5 +1,6 @@
 import type { PixelRect } from '../terrain/art.js';
 import { box, ellipse, FINE_DETAIL, FINE_TILE, FineGrid, part, type Layer } from './grid.js';
+import { thingFrames, thingSheet } from './tiles.js';
 
 /** Sprites that stand taller than their tile: 20 by 24 field pixels, feet on the tile, head over the one behind. */
 export const FIGURE_WIDTH = 40;
@@ -220,9 +221,15 @@ const FIGURES: Readonly<Record<string, readonly (() => FineGrid)[]>> = {
   player: TILDE_FRAMES, wren: [() => wren(0), () => wren(1)], gull: [() => gull(0), () => gull(1)], note: [note],
   elder: [() => elder(0), () => elder(1)], mira: [() => mira(0), () => mira(1)], pell: [() => pell(0), () => pell(1)], bram: [() => bram(0), () => bram(1)],
 };
+/** A standing thing on the same sheet as the people, its tile under theirs. */
+function prop(sprite: string, frame: number): FineGrid {
+  const grid = new FineGrid(FIGURE_WIDTH, FIGURE_HEIGHT);
+  grid.paste(thingSheet(sprite, frame), -(FIGURE_WIDTH - FINE_TILE) / 2, 0);
+  return grid;
+}
 /** How many frames a sprite has in fine pixels; none for a sprite still drawn in the old ones. */
 export function figureFrames(sprite: string): number {
-  return Object.hasOwn(FIGURES, sprite) ? FIGURES[sprite]?.length ?? 0 : 0;
+  return Object.hasOwn(FIGURES, sprite) ? FIGURES[sprite]?.length ?? 0 : thingFrames(sprite);
 }
 const drawn = new Map<string, readonly PixelRect[]>();
 export function figureArt(sprite: string, frame: number): readonly PixelRect[] {
@@ -230,7 +237,7 @@ export function figureArt(sprite: string, frame: number): readonly PixelRect[] {
   if (count === 0) return [];
   const key = `${sprite}:${frame % count}`;
   let art = drawn.get(key);
-  if (!art) { art = FIGURES[sprite]?.[frame % count]?.().rects() ?? []; drawn.set(key, art); }
+  if (!art) { art = (Object.hasOwn(FIGURES, sprite) ? FIGURES[sprite]?.[frame % count]?.() : prop(sprite, frame % count))?.rects() ?? []; drawn.set(key, art); }
   return art;
 }
 /** Only for pictures: on the field the Unwriter still has the old pixels. */

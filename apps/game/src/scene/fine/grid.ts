@@ -4,7 +4,7 @@ import type { PixelRect } from '../terrain/art.js';
 export const FINE_DETAIL = 2;
 export const FINE_TILE = 32;
 
-type Ramp = readonly [dark: number, shade: number, base: number, light: number];
+export type Ramp = readonly [dark: number, shade: number, base: number, light: number];
 /** A solid shape in fine pixels, with the centre and reach its shading is measured from. */
 export interface Shape {
   readonly cx: number; readonly cy: number; readonly rx: number; readonly ry: number;
@@ -12,6 +12,10 @@ export interface Shape {
 }
 export interface Layer { readonly shape: Shape; readonly ramp: Ramp }
 
+/** A colour with more or less light on it. */
+export function lit(color: number, light: number): number {
+  return [16, 8, 0].reduce((mixed, shift) => mixed | Math.min(255, Math.round((color >>> shift & 255) * light)) << shift, 0);
+}
 export function ellipse(cx: number, cy: number, rx: number, ry: number): Shape {
   return { cx, cy, rx, ry, has: (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1 };
 }
@@ -46,6 +50,14 @@ export class FineGrid {
   rect(left: number, top: number, color: number, width = 1, height = 1): void {
     for (let y = Math.max(0, top); y < Math.min(this.height, top + height); y++) {
       for (let x = Math.max(0, left); x < Math.min(this.width, left + width); x++) this.cells[y * this.width + x] = color;
+    }
+  }
+
+  /** What is drawn there already, darker (below 1) or lighter (above 1). */
+  shade(left: number, top: number, light: number, width = 1, height = 1): void {
+    for (let y = Math.max(0, top); y < Math.min(this.height, top + height); y++) for (let x = Math.max(0, left); x < Math.min(this.width, left + width); x++) {
+      const color = this.at(x, y);
+      if (color !== undefined) this.cells[y * this.width + x] = lit(color, light);
     }
   }
 
