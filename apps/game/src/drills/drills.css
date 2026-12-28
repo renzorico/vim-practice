@@ -20,19 +20,13 @@
 .copybook li .drill-box span { width: 1em; height: 0.25em; border-width: 1px; }
 .night-menu .copybook__empty { max-width: 32em; margin: auto; font-size: 1.4em; }
 
-/* An exercise: the same night, with the text to change on white sheets. */
+/* An exercise: the same night, with the text to change on slates. */
 main.copybook-desk {
   --paper: var(--night); --paper-secondary: var(--night-deep); --paper-edge: var(--night-line); --ink: var(--night-text); --ink-muted: var(--night-soft);
   --green-ink: var(--moss-light); --red-ink: var(--blossom); --tab-gold: var(--moss);
   position: fixed; inset: 0; z-index: 40; overflow: auto; height: auto; box-sizing: border-box; padding: clamp(16px, 4vh, 48px) 16px;
   color: var(--night-text); font-family: var(--font-ui); background: var(--night-ground); image-rendering: pixelated;
 }
-.copybook-desk :is(.script-editor, .script-target) {
-  --paper: var(--paper-white); --paper-secondary: var(--paper-white); --paper-edge: var(--key-side); --ink: var(--key-ink); --ink-muted: var(--sheet-soft); --green-ink: var(--sheet-green); --red-ink: var(--coat);
-  --bg: var(--key-ink); --text: var(--paper-white); --text-soft: var(--paper-white); --text-muted: var(--key-side); --line-strong: var(--sheet-soft);
-  border: 0; box-shadow: var(--tag-frame);
-}
-.copybook-desk .script-target::before { display: none; }
 .copybook-page { position: relative; box-sizing: border-box; min-height: 100%; margin: 0 auto; }
 .copybook-page button {
   font: inherit; color: var(--ink); background: var(--paper-secondary); border: 0; padding: 6px 16px; cursor: pointer;

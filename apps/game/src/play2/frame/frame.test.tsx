@@ -94,7 +94,7 @@ it('keeps dialogue and desk variants at 7:1 and readable tabs', () => {
     if (!hex) throw new Error(`Missing token ${name}`);
     return Number.parseInt(hex, 16);
   };
-  for (const paper of ['paper', 'paper-secondary', 'contract-paper', 'contract-sheet']) {
+  for (const paper of ['paper', 'paper-secondary']) {
     expect(contrastRatio(token('ink'), token(paper))).toBeGreaterThanOrEqual(7);
     expect(contrastRatio(token('green-ink'), token(paper))).toBeGreaterThanOrEqual(4.5);
   }

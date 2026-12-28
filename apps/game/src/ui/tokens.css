@@ -27,8 +27,6 @@
   --paper-edge: #b9aa89;
   --paper-rule: #51432f14;
   --green-ink: #315336;
-  --desk: #30251f;
-  --desk-grain: #392c23;
   --frame-shadow: #00000040;
   --panel-dim: #11151ea6;
   --stone: #4a4f52;
@@ -52,8 +50,6 @@
   --mode-command: #f6efd4;
 }
 :root {
-  --contract-paper: #e1d1a6;
-  --contract-sheet: #eddfbd;
   --key-ink: #29271f;
   /* The stage's own colours, for menus drawn as part of it: the blank field at night, the meadow, the stepping stones. */
   --night: #3d435b;
@@ -70,9 +66,8 @@
   --earth: #5c432c;
   --key-face: #d3d8d6;
   --key-side: #78828f;
-  --paper-white: #f3f3ea;
-  --sheet-soft: #4a5061;
-  --sheet-green: #315336;
+  /* A row that reads as it should: green in every world, never the colour of a mistake. */
+  --right: #a9cf80;
   --coat: #b93a35;
   --blossom: #f2a7a0;
   --wood: #b5793f;
@@ -80,6 +75,10 @@
   --plank-light: #8a5833;
   /* An outline two pixels wide with its corners cut: keys, tags and planks. */
   --tag-frame: 0 -2px 0 var(--ink), 0 2px 0 var(--ink), -2px 0 0 var(--ink), 2px 0 0 var(--ink);
+  /* The same with a thin edge of stone, for slates on any ground. */
+  --slate-frame: 0 -2px 0 var(--key-side), 0 2px 0 var(--key-side), -2px 0 0 var(--key-side), 2px 0 0 var(--key-side),
+    0 -4px 0 var(--key-ink), 0 4px 0 var(--key-ink), -4px 0 0 var(--key-ink), 4px 0 0 var(--key-ink),
+    -2px -2px 0 var(--key-ink), 2px -2px 0 var(--key-ink), -2px 2px 0 var(--key-ink), 2px 2px 0 var(--key-ink);
   --chosen-frame: 0 -2px 0 var(--night-text), 0 2px 0 var(--night-text), -2px 0 0 var(--night-text), 2px 0 0 var(--night-text);
   /* Paper: a wooden frame inside an ink outline, its corners cut, and a hard shadow under it. */
   --paper-frame: 0 -3px 0 var(--wood), 0 3px 0 var(--wood), -3px 0 0 var(--wood), 3px 0 0 var(--wood),

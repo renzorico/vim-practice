@@ -4,7 +4,7 @@ import { darknessAlpha } from './darkness.js';
 import { stageZoom } from './camera.js';
 import { interactionLabel, reachedEntity } from './characters.js';
 import type { FieldFrame } from './FieldScene.js';
-import { LABEL_HEIGHT, cellBox, labelArea, labelScale, labelWidth, layoutLabels, obstaclesFor, overlap, type FieldSign } from './labelLayout.js';
+import { LABEL_HEIGHT, cellBox, figureBox, labelArea, labelScale, labelWidth, layoutLabels, obstaclesFor, overlap, type FieldSign } from './labelLayout.js';
 import { TILE_SIZE } from './palette.js';
 
 /** Where the scene's camera is now; `follow` and `rulers` are set by the layers over the canvas and called at every move. */
@@ -26,7 +26,7 @@ function signIds(signs: readonly FieldSign[]): readonly string[] {
   });
 }
 
-/** Paper labels over the field, at one size on the screen at any zoom; the layer follows the camera. */
+/** Labels over the field, at one size on the screen at any zoom; the layer follows the camera. */
 export function FieldLabels({ frame, signs, named, view, camera }: {
   readonly frame: FieldFrame; readonly signs: readonly FieldSign[];
   /** The sign that names the objective's target, if one does. */
@@ -54,9 +54,9 @@ export function FieldLabels({ frame, signs, named, view, camera }: {
     obstacles, area, tile),
   // `wanted` stands for `signs`, a new array at every render.
   [wanted, obstacles, area, tile, scale]);
-  const player = cellBox(cursor.line, cursor.col, cursor.col, tile);
+  const player = figureBox(cursor.line, cursor.col, tile);
   const prompt = reached ? layoutLabels(
-    [{ id: PROMPT, names: cellBox(reached.at.line, reached.at.col, reached.at.col, tile), width: labelWidth(promptText, scale), height }],
+    [{ id: PROMPT, names: figureBox(reached.at.line, reached.at.col, tile), width: labelWidth(promptText, scale), height }],
     [...obstacles, ...[...standAt, ...(objectiveTarget ? [objectiveTarget] : [])].map(at => ({ box: cellBox(at.line, at.col, at.col, tile), cost: GUIDE_COST })),
       { box: player, cost: SOLID_COST }, ...hung.map(box => ({ box, cost: SOLID_COST }))], area, tile)[0] : undefined;
 

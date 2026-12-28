@@ -6,8 +6,10 @@
   --night-ground: var(--art-night, none) 0 0 / var(--art-size), var(--night);
 }
 
-/* Boxes over the field: inside them the paper names stand for night colours. Real pages keep the paper ones. */
-.dialogue, .objective-hud__strip, .objective-hud__stats, .register-row, .heart-note, .hint-slip, .action-toast, .play-panel, .play-title__menu, .world-banner__card, .story-scene__caption, .story-scene__chapter, .notebook {
+.play-screen { --tab-gold: var(--moss); }
+
+/* Boxes over the field: inside them the paper names stand for night colours. */
+.dialogue, .objective-hud__strip, .objective-hud__stats, .register-row, .heart-note, .hint-slip, .action-toast, .play-panel, .play-title__menu, .world-banner__card, .story-scene__caption, .story-scene__chapter, .notebook, .script-panel {
   color: var(--night-text); image-rendering: pixelated;
   --paper: var(--night); --paper-secondary: var(--night-deep); --paper-edge: var(--night-line);
   --ink: var(--night-text); --ink-muted: var(--night-soft); --green-ink: var(--moss-light); --red-ink: var(--blossom); --tab-gold: var(--moss);
