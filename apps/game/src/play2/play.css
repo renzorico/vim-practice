@@ -335,6 +335,7 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .draft-sheet { position: fixed; inset: 0; z-index: 30; outline: none; }
 .draft-sheet__buttons { display: flex; gap: 8px; }
 .draft-sheet .script-panel { box-sizing: border-box; }
+.file-name { width: fit-content; margin: 0; padding: 4px 12px; color: var(--ink-muted); background: var(--paper-secondary); font: 15px/1.4 var(--font-mono, monospace); }
 .draft-sheet__aside { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: -4px 0 12px; color: var(--ink-muted); }
 .draft-sheet__aside button { padding: 4px 12px; border: 0; background: var(--paper-secondary); color: var(--ink); font: inherit; cursor: pointer; }
 .draft-sheet__aside button:hover { background: var(--night-hover); }

@@ -16,6 +16,7 @@ const engine = createEngine();
 const DIFFICULTY_STREAM = 7919;
 const MAX_COUNT = 9;
 const MAX_REDRAWS = 20;
+const MAX_SOLVED = 500;
 /**
  * The solver's work grows as (allowed commands)^(par - 1). Above this budget a search takes seconds and gigabytes
  * (a 5-key search rep over the World 6 allow-list is about 65 million nodes), so it is skipped.
@@ -1145,6 +1146,19 @@ export function hasGenerator(skill: SkillId): boolean {
   return Object.hasOwn(DESIGNS, skill);
 }
 
+/** The few snippets come up again and again: each is searched once. Only answers of a pure function are kept. */
+const solved = new Map<string, readonly Key[] | null>();
+function shorterWay(rep: DrillRep): readonly Key[] | null {
+  const { startLines, startCursor, solution, goals, par } = rep.level;
+  const task = JSON.stringify([rep.skill, startLines, startCursor, solution, goals]);
+  const known = solved.get(task);
+  if (known !== undefined) return known;
+  const keys = solve(rep.level, { maxKeys: par - 1 })?.keys ?? null;
+  if (solved.size >= MAX_SOLVED) solved.clear();
+  solved.set(task, keys);
+  return keys;
+}
+
 /**
  * Deterministic: the same skill, seed and difficulty always give the same rep. Every rep the solver can
  * afford (`solverAffordable`) is checked with the solver (a few ms) and redrawn from the same stream
@@ -1158,10 +1172,10 @@ export function generateRep(skill: SkillId, seed: number, difficulty: Difficulty
   let rep = buildRep(skill, difficulty, seed, design(rng, difficulty));
   if (!solverAffordable(rep)) return rep;
   for (let attempt = 0; attempt < MAX_REDRAWS; attempt += 1) {
-    const shorter = solve(rep.level, { maxKeys: rep.level.par - 1 });
+    const shorter = shorterWay(rep);
     if (shorter === null) return rep;
     rep = attempt + 1 < MAX_REDRAWS ? buildRep(skill, difficulty, seed, design(rng, difficulty))
-      : { ...rep, level: { ...rep.level, par: shorter.keys.length, solution: shorter.keys } };
+      : { ...rep, level: { ...rep.level, par: shorter.length, solution: shorter } };
   }
   return rep;
 }
