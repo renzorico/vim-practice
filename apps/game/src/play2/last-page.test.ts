@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest';
 import { createEngine, parseKeys } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
 import { createWorldSim, stageReplayIssue } from '@escape/world';
-import { content, lastPage, lastPageLegend, stages, study } from './content.js';
+import { content, lastPage, lastPageLegend, stages, program } from './content.js';
 import { createSession, LAST_PAGE_COMMANDS, LABYRINTH_COMMANDS, stageCommands, type Session } from './session.js';
 import { activeGuide } from './guides.js';
 import { endingProgress, readProgress, saveProgress } from './progress.js';
@@ -85,15 +85,15 @@ it.each(['Q', 'A', 'O', 'E'])('door %s returns its repeatable dialogue', letter 
   const again = keys(chosen, `h l`.replaceAll(' ', ''));
   expect(again.queue[0]).toMatchObject({ dialogue: 'QA'.includes(letter) ? 'last.dialog-returns' : 'last.not-yet' });
 });
-it('enters the Last Page after study.end, keeping story, quest and a persisted study return point', () => {
-  const incoming = controller.resume({ stage: 'study', story: { ...storyEngine.init(content), statues: ['A'] } });
-  const solved = keys(incoming, study.solution);
-  expect(solved.queue[0]).toMatchObject({ cutscene: 'study.end' });
+it('enters the Last Page after program.end, keeping story, quest and a persisted program return point', () => {
+  const incoming = controller.resume({ stage: 'program', story: { ...storyEngine.init(content), statues: ['A'] } });
+  const solved = keys(incoming, program.solution);
+  expect(solved.queue[0]).toMatchObject({ cutscene: 'program.end' });
   const entered = dismiss(solved);
   expect(entered.world.stage).toBe('last-page');
   expect(entered.story.statues).toContain('A');
   expect(entered.story.quests['last.page']).toEqual({ step: 0, done: false });
-  expect(entered.stageEntry.previous?.stage).toBe('study');
+  expect(entered.stageEntry.previous?.stage).toBe('program');
   const chosen = keys(entered, [...lastPage.solution.slice(0, 18), ...parseKeys('7k7j0fD')]);
   expect(chosen.queue[0]).toMatchObject({ cutscene: 'last.delete' });
   expect(chosen.story.ending).toBeNull();
@@ -101,8 +101,8 @@ it('enters the Last Page after study.end, keeping story, quest and a persisted s
   const ended = dismiss(chosen);
   expect(ended.story.ending).toBe('delete');
   const progress = endingProgress(ended.stageEntry, ended.story);
-  expect(progress.stage).toBe('study');
-  expect(controller.resume(progress).world.stage).toBe('study');
+  expect(progress.stage).toBe('program');
+  expect(controller.resume(progress).world.stage).toBe('program');
 });
 it('opens with the terminal E325 beat and Continue restores the Last Page mid-attempt', () => {
   const intro = controller.init();

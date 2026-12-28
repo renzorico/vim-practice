@@ -28,6 +28,7 @@ const MOUTH = [...CONTRACT, '/', '?', 'n', 'N'] as const;
 const GALLERY = [...MOUTH, '*', '#'] as const;
 const MARKED = [...GALLERY, 'm', '`', "'"] as const;
 const STUDY = [...MARKED, 'v', 'V', '<C-v>'] as const;
+const PROGRAM = [...STUDY, '>', '<', 'gU', 'gu', '~', 'J', '<C-a>', '<C-x>', ':s'] as const;
 
 /**
  * Worlds 0-6, in teaching order; later skills interleave earlier ones in reps 8-10. <C-d>/<C-u> have no drill yet:
@@ -67,6 +68,11 @@ export const DRILL_SKILLS: readonly DrillSkill[] = [
   { id: 'search.word', name: 'Search for this word', keys: ['*', '#'], stage: 'gallery', allowed: GALLERY },
   { id: 'mark.jump', name: 'Marks', keys: ['m', '`', "'"], stage: 'marked', allowed: MARKED },
   { id: 'visual.select', name: 'Blocks', keys: ['<C-v>'], stage: 'study', allowed: STUDY },
+  { id: 'ex.substitute', name: 'Replace everywhere', keys: [':%s/'], stage: 'program', allowed: PROGRAM },
+  { id: 'edit.indent', name: 'Move rows in and out', keys: ['>>', '<<', '>2j'], stage: 'program', allowed: PROGRAM },
+  { id: 'edit.case', name: 'Capitals', keys: ['gUiw', 'guiw', '~'], stage: 'program', allowed: PROGRAM },
+  { id: 'edit.join', name: 'Join rows', keys: ['J'], stage: 'program', allowed: PROGRAM },
+  { id: 'edit.number', name: 'Count up and down', keys: ['<C-a>', '<C-x>'], stage: 'program', allowed: PROGRAM },
 ];
 
 export function drillSkill(id: SkillId): DrillSkill | undefined {

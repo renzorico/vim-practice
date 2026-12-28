@@ -93,3 +93,24 @@ it('drops unknown stage entry keys while keeping known entries and the rest of t
   saveProgress(() => store, progress);
   expect(readProgress(() => store, ['margin', 'lowlands'])).toEqual({ ...progress, entries: { margin: story, lowlands: story } });
 });
+
+it('opens the program stage in a save that reached the Last Page before the stage existed', () => {
+  const store = memory();
+  const ids = stages.map(item => item.stage.id);
+  const fresh = controller.init().story;
+  const arrival = { ...fresh, clearedStages: ['study'], unlockedStages: ['study', 'last-page'],
+    firedReactions: ['last.start'], quests: { 'last.page': { step: 0, done: false } } };
+  saveProgress(() => store, { stage: 'last-page', story: arrival, entries: { 'last-page': arrival } });
+  const read = readProgress(() => store, ids);
+  expect(read?.stage).toBe('last-page');
+  const story = read?.entries?.program;
+  if (!story) throw new Error('The program stage is still locked');
+  let session = controller.resume({ stage: 'program', story });
+  const next = (): void => { for (let i = 0; i < 80 && (session.queue.length || session.clearCard); i++) session = controller.reduce(session, '<CR>'); };
+  next();
+  expect(session.story.quests['caves.program']).toEqual({ step: 0, done: false });
+  session = stages.find(item => item.stage.id === 'program')!.stage.solution.reduce(controller.reduce, session);
+  next();
+  expect(session.world.stage).toBe('last-page');
+  expect(session.story.quests['last.page']).toEqual({ step: 0, done: false });
+});

@@ -39,6 +39,8 @@ interface SheetProps {
   readonly engine: EngineState;
   /** The text to reach; left out when the tasks are only about moving. */
   readonly target?: { readonly name: string; readonly lines: readonly string[] };
+  /** The text as it came. Its rows are not called a slip while there is a task to do. */
+  readonly given?: readonly string[];
   /** The file being edited, shown on the page as an editor would. */
   readonly file?: string;
   /** The cell to go to. */
@@ -57,7 +59,7 @@ function textColumns(lines: readonly string[], target: readonly string[] | undef
 }
 
 /** A text to work on: what to do, how, the text itself and, if there is one, the text it should become. */
-export function Sheet({ id, title, className = '', goal, tasks, engine, target, file, goTo, finished, aside, children }: SheetProps) {
+export function Sheet({ id, title, className = '', goal, tasks, engine, target, given = NO_LINES, file, goTo, finished, aside, children }: SheetProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   // Layout effect: scroll before paint, so the cursor never shows a frame off-screen.
   useLayoutEffect(() => {
@@ -83,7 +85,7 @@ export function Sheet({ id, title, className = '', goal, tasks, engine, target, 
   const rightRows = targetLines.filter((line, index) => partner.get(index) === line).length;
   const textIsRight = target !== undefined && rightRows === targetLines.length && extraRows.size === 0;
   // While a word is being typed every row is briefly "nearly right": the note waits for Normal mode.
-  const note = target === undefined || engine.mode === 'insert' ? null : nearMiss(engine.lines, targetLines, pairs);
+  const note = target === undefined || engine.mode === 'insert' ? null : nearMiss(engine.lines, targetLines, pairs, current ? given : NO_LINES);
   const instructions = <>
     {current && <p key={current.how}><b>How</b><span><HowText text={current.how} /></span></p>}
     {!current && tasks.length > 0 && target && !textIsRight && note === null

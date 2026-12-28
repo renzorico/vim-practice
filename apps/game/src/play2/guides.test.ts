@@ -17,7 +17,7 @@ const stageForQuest: Readonly<Record<string, string>> = {
   'library.stacks': 'stacks', 'library.reading': 'reading', 'library.archive': 'archive',
   'library.notary': 'notary', 'library.contract': 'contract', 'caves.mouth': 'mouth',
   'caves.gallery': 'gallery', 'caves.marked': 'marked', 'caves.labyrinth': 'labyrinth',
-  'caves.study': 'study', 'last.page': 'last-page',
+  'caves.study': 'study', 'caves.program': 'program', 'last.page': 'last-page',
 };
 function entryFor(id: string) {
   const entry = stages.find(item => item.stage.id === id);

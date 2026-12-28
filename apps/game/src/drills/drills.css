@@ -4,8 +4,8 @@
 .night-menu .copybook__chosen p { margin-top: 0.3em; font-size: 1.15em; }
 .night-menu .copybook__status { display: flex; align-items: center; gap: 0.7em; }
 /* Worlds fill four columns in order, and a world never breaks in two. */
-.copybook__worlds { columns: 4; column-gap: 1.6em; }
-.copybook__worlds section { break-inside: avoid; padding-bottom: 0.8em; }
+.copybook__worlds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 1.6em; }
+.copybook__worlds section { padding-bottom: 0.8em; }
 .night-menu.copybook h3 { font-size: 1.15em; color: var(--moss-light); }
 .night-menu.copybook li button { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.5em; width: 100%; min-height: 2em; padding: 0 0.3em 0 0.2em; text-align: left; background: none; }
 .copybook li button:hover { background: none; }

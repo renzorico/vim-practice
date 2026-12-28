@@ -29,7 +29,7 @@ const SPECIAL_KEYS: Readonly<Record<string, Key>> = {
 };
 
 /** Ctrl chords the engine understands. Others (C-w, C-t, C-n...) stay with the browser. */
-const CTRL_CHORDS: ReadonlySet<string> = new Set(['r', 'd', 'u', 'v']);
+const CTRL_CHORDS: ReadonlySet<string> = new Set(['r', 'd', 'u', 'v', 'a', 'x']);
 
 /** ASCII punctuation. On many layouts (Spanish, German, French) some of it needs Option or AltGr. */
 const PUNCTUATION = /^[!-/:-@[-`{-~]$/;

@@ -22,11 +22,13 @@ export const introducedAt: Readonly<Record<string, string>> = {
   'i"': 'contract', 'a"': 'contract', "i'": 'contract', "a'": 'contract',
   '/': 'mouth', '?': 'mouth', n: 'mouth', N: 'mouth', '*': 'gallery', '#': 'gallery',
   m: 'marked', '`': 'marked', "'": 'marked',
-  v: 'study', V: 'study', '<C-v>': 'study', ':w': 'last-page',
+  v: 'study', V: 'study', '<C-v>': 'study',
+  ':s': 'program', '>': 'program', '<': 'program', gU: 'program', gu: 'program', '~': 'program',
+  J: 'program', '<C-a>': 'program', '<C-x>': 'program', ':w': 'last-page',
 };
 
 /** Aliases and app controls: listed in `:help`, but a card for them would bury the key being taught. */
-export const REFERENCE_ONLY: ReadonlySet<string> = new Set([':e!', ':q', 'I', 'N', 'ib', 'ab', 'iB', 'aB', "i'", "a'"]);
+export const REFERENCE_ONLY: ReadonlySet<string> = new Set([':e!', ':q', 'I', 'N', 'ib', 'ab', 'iB', 'aB', "i'", "a'", '<', 'gu', '~', '<C-x>']);
 
 const HELP_KEY_NAMES: ReadonlySet<string> = new Set(HELP_KEYS.map(entry => entry.key));
 /** Longest first, so `dd` wins over `d` and `i(` over `i`. */
@@ -45,6 +47,8 @@ export const MAX_OBJECTIVE_PAGES = 2;
 export function keyForKeycap(keycap: string): string | null {
   const text = KEYCAP_ALIASES[keycap] ?? keycap.replace(/^Ctrl-(.)$/, (_, letter: string) => `<C-${letter}>`);
   if (HELP_KEY_NAMES.has(text)) return text;
+  // `:%s/old/new/g` and every other way to write it.
+  if (/^:[^a-z]*s\//.test(text)) return ':s';
   const counted = /^(\d+)(.+)$/.exec(text);
   const rest = counted?.[2] ?? text;
   if (counted && MOVE_KEYS.has(rest)) return COUNTED_MOVE_KEY;

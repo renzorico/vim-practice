@@ -105,6 +105,15 @@ export const HELP_KEYS: readonly HelpKey[] = [
   echo('v', 'Select letters. Each move selects more.', '[l]amp', 'l[a]mp', 'vl'),
   echo('V', 'Select whole rows. Each move selects more.', '[l]amp', '[l]amp'),
   echo('<C-v>', 'Select a block. Hold Ctrl and press v.', '[l]amp', '[l]amp'),
+  echo(':s', 'Replace a word in the whole file: :%s/old/new/g, then Enter.', '[o]il, oil\noil', 'tea, tea\n[t]ea', ':%s/oil/tea/g<CR>'),
+  echo('>', 'Move rows in. Then say how many: >> for one row, >j for two.', '[o]il', '[ ] oil', '>>'),
+  echo('<', 'Move rows out: << for this row, <j for two.', '  [o]il', 'oi[l]', '<<'),
+  echo('gU', 'Turn to capitals. Then say how much: gUiw for this word.', 'l[a]mp', '[L]AMP', 'gUiw'),
+  echo('gu', 'Turn to small letters. Then say how much: guiw for a word.', 'L[A]MP', '[l]amp', 'guiw'),
+  echo('~', 'Switch one letter between small and capital.', '[l]amp', 'L[a]mp'),
+  echo('J', 'Join the next row to this one.', '[o]ld\nboat', 'old[ ]boat'),
+  echo('<C-a>', 'Add one to the number on this row. Hold Ctrl and press a.', '[p]age 9', 'page 1[0]'),
+  echo('<C-x>', 'Take one from the number on this row. Hold Ctrl and press x.', '[p]age 10', 'page [9]'),
 ];
 
 /** Footer examples name arguments; the reference groups them under their command. */

@@ -87,6 +87,18 @@ const TASKS: Readonly<Record<string, readonly ScriptTask[]>> = {
     { task: 'Mend the final line', unfinished: lacks('final: the Last Page'),
       how: 'Cursor on the L of Lost. `v` starts a selection, `j` stretches it to the row below, `d` cuts it: the two rows become one.' },
   ],
+  'program.book': [
+    { task: 'Say page, not doc', unfinished: has('doc'),
+      how: 'Type `:%s/doc/page/g`, then `Enter`. Every doc in the file is a page now.' },
+    { task: 'Move the function in', unfinished: text => /^(const words|const found|show|log)/m.test(text),
+      how: 'Four rows stand between { and }. On the first, const words, `>3j` moves it and three more rows in.' },
+    { task: 'Name it LIMIT', unfinished: lacks('const LIMIT'),
+      how: 'Row 9 says LIMIT, and to a program limit is another word. Anywhere on limit, `gUiw` turns it to capitals.' },
+    { task: 'A hundred pages', unfinished: lacks('= 100;'),
+      how: 'Stand on 99 or before it, hold Ctrl and press a: `Ctrl-a` adds one to the number.' },
+    { task: 'One list, one row', unfinished: lacks('"map", "key"'),
+      how: 'The list is cut in two. On the names row, `J` joins the next row to it.' },
+  ],
 };
 
 export interface TaskView extends ScriptTask { readonly done: boolean }

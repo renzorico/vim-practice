@@ -1,0 +1,109 @@
+{
+  "worlds": [],
+  "quests": [
+    {
+      "id": "caves.program",
+      "world": "echo-caves",
+      "title": "Repair the Scribe's program",
+      "kind": "main",
+      "steps": [
+        {
+          "id": "program",
+          "objective": "Make the program read like the copy beside it.",
+          "completeWhen": {
+            "type": "stage-cleared",
+            "stage": "program"
+          },
+          "then": []
+        }
+      ]
+    }
+  ],
+  "reactions": [
+    {
+      "id": "program.start",
+      "when": {
+        "type": "stage-cleared",
+        "stage": "study"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "start-quest",
+          "quest": "caves.program"
+        },
+        {
+          "type": "unlock-stage",
+          "stage": "program"
+        }
+      ]
+    },
+    {
+      "id": "program.cleared",
+      "when": {
+        "type": "stage-cleared",
+        "stage": "program"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "cutscene",
+          "cutscene": "program.end"
+        }
+      ]
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "program.intro",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "Under the index lies the Scribe's own program.\nIt brings lost pages back, but it does not run."
+        },
+        {
+          "speaker": "system",
+          "text": "`:%s/old/new/g` replaces a word in every row.\n`>` moves rows in, under the row they belong to."
+        }
+      ],
+      "then": []
+    }
+  ],
+  "cutscenes": [
+    {
+      "id": "program.end",
+      "beats": [
+        {
+          "type": "line",
+          "line": {
+            "speaker": "system",
+            "text": "It runs. Under the last row, in the same hand:"
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "speaker": "scribe",
+            "text": "I never got it to work. If you did, you know\nmore than I do now. Bring it with you."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "speaker": "npc",
+            "name": "Dot",
+            "text": "Go! ...go."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "speaker": "system",
+            "text": "End of World 6."
+          }
+        }
+      ],
+      "then": []
+    }
+  ]
+}

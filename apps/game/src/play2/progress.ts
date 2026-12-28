@@ -33,12 +33,25 @@ export function readProgress(storage: () => ProgressStorage, stageIds: readonly 
     const parsed = progressSchema.safeParse(JSON.parse(value));
     if (!parsed.success || !stageIds.includes(parsed.data.stage)
       || (parsed.data.previous && !stageIds.includes(parsed.data.previous.stage))) return null;
-    return { stage: parsed.data.stage, story: parsed.data.story,
+    return withProgramStage({ stage: parsed.data.stage, story: parsed.data.story,
       ...(parsed.data.best ? { best: parsed.data.best } : {}),
       ...(parsed.data.entries ? { entries: Object.fromEntries(Object.entries(parsed.data.entries).filter(([id]) => stageIds.includes(id))) } : {}),
       ...(parsed.data.previous ? { previous: { stage: parsed.data.previous.stage, story: parsed.data.previous.story,
-        ...(parsed.data.previous.best ? { best: parsed.data.previous.best } : {}) } } : {}) };
+        ...(parsed.data.previous.best ? { best: parsed.data.previous.best } : {}) } } : {}) }, stageIds);
   } catch { return null; } // Storage is optional; blocked or corrupt saves mean a fresh game.
+}
+/** Saves that reached the Last Page before The Scribe's Program existed: the stage opens, as if just arrived at. */
+function withProgramStage(progress: Progress, stageIds: readonly string[]): Progress {
+  const arrival = progress.entries?.['last-page'];
+  if (!arrival || progress.entries?.['program'] || !stageIds.includes('program')) return progress;
+  const story = withoutFinale(arrival);
+  return storeStageEntry(progress, 'program', {
+    ...story, ending: null,
+    flags: { ...story.flags, 'program.intro-seen': false },
+    quests: { ...story.quests, 'caves.program': { step: 0, done: false } },
+    unlockedStages: [...story.unlockedStages.filter(stage => stage !== 'last-page'), 'program'],
+    firedReactions: [...story.firedReactions, 'program.start'],
+  });
 }
 export function saveProgress(storage: () => ProgressStorage, progress: Progress): boolean {
   try { storage().setItem(PROGRESS_KEY, JSON.stringify(progress)); return true; }
@@ -52,15 +65,15 @@ export function clearProgress(storage: () => ProgressStorage): boolean {
 /** Endings update storage only after their final cutscene beat is dismissed. */
 export function endingProgress(progress: Progress, story: StoryState): Progress {
   if (story.ending === 'recover') return { ...progress, story };
-  if (story.ending === 'delete') return { ...(progress.previous ?? { stage: 'study', story: withoutFinale({
+  if (story.ending === 'delete') return { ...(progress.previous ?? { stage: 'program', story: withoutFinale({
     ...progress.story, ending: null,
-    flags: { ...progress.story.flags, 'study.intro-seen': false },
+    flags: { ...progress.story.flags, 'program.intro-seen': false },
   }) }), ...(progress.best ? { best: progress.best } : {}),
     ...(progress.entries ? { entries: progress.entries } : {}) };
   return progress;
 }
 
-/** A delete with no stored study save must not carry the finale's flags, quest or reactions back. */
+/** A delete with no stored save from before it must not carry the finale's flags, quest or reactions back. */
 function withoutFinale(story: StoryState): StoryState {
   const finale = (id: string): boolean => id.startsWith('last.') || id.startsWith('last-page');
   return {
@@ -68,7 +81,7 @@ function withoutFinale(story: StoryState): StoryState {
     flags: Object.fromEntries(Object.entries(story.flags).filter(([flag]) => !finale(flag))),
     quests: Object.fromEntries(Object.entries(story.quests).filter(([quest]) => !finale(quest))),
     firedReactions: story.firedReactions.filter(reaction => !finale(reaction)),
-    clearedStages: story.clearedStages.filter(stage => stage !== 'study' && stage !== 'last-page'),
+    clearedStages: story.clearedStages.filter(stage => stage !== 'program' && stage !== 'last-page'),
   };
 }
 

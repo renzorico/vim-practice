@@ -14,7 +14,7 @@ import { SoundButton } from './audio/SoundButton.js';
 import { synth } from './audio/synth.js';
 import { SoundModeContext, readSoundMode } from './audio/settings.js';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { gates, manifest, jetty, warehouse, customs, counter, harbour, stacks, reading, archive, notary, contract, mouth, gallery, marked, labyrinth, study, lastPage } from './play2/content.js';
+import { gates, manifest, jetty, warehouse, customs, counter, harbour, stacks, reading, archive, notary, contract, mouth, gallery, marked, labyrinth, study, program, lastPage } from './play2/content.js';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Session } from './play2/session.js';
 import type { Progress, ProgressStorage } from './play2/progress.js';
@@ -264,6 +264,10 @@ it('Continue restores a Lowlands save and j / Enter chooses New game and replace
   expect(savedProgress().stage).toBe('study');
   play(study.solution);
   vi.advanceTimersByTime(400); flush(); dismiss();
+  expect(session().world.stage).toBe('program');
+  expect(savedProgress().stage).toBe('program');
+  play(program.solution);
+  vi.advanceTimersByTime(400); flush(); dismiss();
   expect(session().world.stage).toBe('last-page');
   play(lastPage.solution);
   expect(session().queue[0]).toMatchObject({ cutscene: 'last.recover' });
@@ -404,9 +408,9 @@ function reload(): void {
   hooks.values.clear(); hooks.effects.clear(); hooks.pending.length = 0; hooks.session = undefined;
   flush();
 }
-it('delete waits for the real cutscene and Continue restores study even after reloading the Last Page', () => {
-  values.set(PROGRESS_KEY, JSON.stringify({ stage: 'study', story: createStoryEngine().init(content) }));
-  flush(); key('Enter'); dismiss(); play(study.solution);
+it('delete waits for the real cutscene and Continue restores the program even after reloading the Last Page', () => {
+  values.set(PROGRESS_KEY, JSON.stringify({ stage: 'program', story: createStoryEngine().init(content) }));
+  flush(); key('Enter'); dismiss(); play(program.solution);
   vi.advanceTimersByTime(400); flush(); dismiss();
   expect(savedProgress().stage).toBe('last-page');
   reload(); key('Enter'); dismiss();
@@ -417,9 +421,9 @@ it('delete waits for the real cutscene and Continue restores study even after re
   key('Enter');
   expect(savedProgress().stage).toBe('last-page');
   key('Enter');
-  expect(savedProgress().stage).toBe('study');
+  expect(savedProgress().stage).toBe('program');
   reload(); key('Enter');
-  expect(session().world.stage).toBe('study');
+  expect(session().world.stage).toBe('program');
   expect(session().story.ending).toBeNull();
 });
 it('finished recover saves offer a fresh game after reload', () => {
@@ -437,7 +441,7 @@ it('shows saved total stars on the title after a reload', () => {
   flush();
   hooks.cursor = 0;
   const html = renderToStaticMarkup(App());
-  expect(html).toContain('Stars: 2 / 78');
+  expect(html).toContain('Stars: 2 / 81');
   expect(html).toContain('Continue');
 });
 

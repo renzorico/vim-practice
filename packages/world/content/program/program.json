@@ -1,0 +1,145 @@
+{
+  "id": "program",
+  "world": "echo-caves",
+  "type": "text",
+  "title": "The Scribe's Program",
+  "goalText": "Make the Scribe's program run: LIMIT, 100 pages, one list, page for doc, and the function's rows moved in.",
+  "autoScript": "program.book",
+  "map": [
+    " "
+  ],
+  "legend": "quarry",
+  "start": {
+    "line": 0,
+    "col": 0
+  },
+  "hearts": 3,
+  "entities": [],
+  "triggers": [],
+  "scripts": [
+    {
+      "id": "program.book",
+      "title": "The Scribe's program: recover.js",
+      "goalText": "Make the Scribe's program run: LIMIT, 100 pages, one list, page for doc, and the function's rows moved in.",
+      "startLines": [
+        "// recover.js: brings lost pages back",
+        "",
+        "const limit = 99;",
+        "const names = [\"ink\", \"map\",",
+        "  \"key\", \"lamp\"];",
+        "",
+        "function recover(doc) {",
+        "const words = read(doc);",
+        "const found = words.slice(0, LIMIT);",
+        "show(doc, found);",
+        "log(\"saved doc\", doc);",
+        "}",
+        "",
+        "names.forEach(recover);"
+      ],
+      "startCursor": {
+        "line": 0,
+        "col": 0
+      },
+      "goals": [
+        {
+          "type": "transform",
+          "targetLines": [
+            "// recover.js: brings lost pages back",
+            "",
+            "const LIMIT = 100;",
+            "const names = [\"ink\", \"map\", \"key\", \"lamp\"];",
+            "",
+            "function recover(page) {",
+            "  const words = read(page);",
+            "  const found = words.slice(0, LIMIT);",
+            "  show(page, found);",
+            "  log(\"saved page\", page);",
+            "}",
+            "",
+            "names.forEach(recover);"
+          ]
+        }
+      ],
+      "par": 27,
+      "solution": [
+        "2",
+        "j",
+        "w",
+        "g",
+        "U",
+        "w",
+        "<C-a>",
+        "j",
+        "J",
+        ":",
+        "%",
+        "s",
+        "/",
+        "d",
+        "o",
+        "c",
+        "/",
+        "p",
+        "a",
+        "g",
+        "e",
+        "/",
+        "g",
+        "<CR>",
+        ">",
+        "3",
+        "k"
+      ],
+      "hints": [
+        "`:%s/doc/page/g`, then `Enter`: `%` means every row, `s` means replace, and `g` means every one on a row. Then come the old word and the new one.",
+        "`>` moves rows in and `<` moves them out. It wants a move, like `d`: `>3j` takes this row and three more. `>>` takes one row.",
+        "`gU` turns to capitals what the next move covers: `gUiw` takes the word. `Ctrl-a` adds one to the number on the row. `J` joins the next row to this one."
+      ],
+      "effects": []
+    }
+  ],
+  "clear": [
+    {
+      "type": "script-solved",
+      "script": "program.book"
+    }
+  ],
+  "teaches": [],
+  "requires": [],
+  "parTurns": 0,
+  "solution": [
+    "2",
+    "j",
+    "w",
+    "g",
+    "U",
+    "w",
+    "<C-a>",
+    "j",
+    "J",
+    ":",
+    "%",
+    "s",
+    "/",
+    "d",
+    "o",
+    "c",
+    "/",
+    "p",
+    "a",
+    "g",
+    "e",
+    "/",
+    "g",
+    "<CR>",
+    ">",
+    "3",
+    "k"
+  ],
+  "hints": [
+    "`:%s/doc/page/g`, then `Enter`: `%` means every row, `s` means replace, and `g` means every one on a row. Then come the old word and the new one.",
+    "`>` moves rows in and `<` moves them out. It wants a move, like `d`: `>3j` takes this row and three more. `>>` takes one row.",
+    "`gU` turns to capitals what the next move covers: `gUiw` takes the word. `Ctrl-a` adds one to the number on the row. `J` joins the next row to this one."
+  ]
+}
