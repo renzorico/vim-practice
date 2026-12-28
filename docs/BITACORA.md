@@ -3,6 +3,14 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-28 · The text box, the keys and the corner buttons
+**Who:** Renzo (playtest), Opus (diagnosis, code, tests), Codex (review).
+
+- Keys were drawn by a dozen separate style rules in the code font, where `w` alone looks like `W`. There is one key now (`ui/keys.css`, `KeyFace`), in the game's own letters. A capital also shows the Shift arrow.
+- The text box is as large as its words. The speaker is written on its top edge and Enter is a key on its bottom edge. Paper has a wooden frame, and help and `:menu` are two planks.
+- The black box behind Enter was the hover of the plain dark button, which outranked the button's own style. It is now weaker than any button with a class.
+- **Agentic lesson:** new art made the old interface look wrong without a line of it changing. A style change is finished when everything on the same screen shares it.
+
 ## 2026-12-28 · Fine pixels: Tilde and Lowlands
 **Who:** Renzo (chose the style from three samples), Opus (samples, art, code, tests), Codex (review).
 

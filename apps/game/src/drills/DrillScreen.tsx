@@ -1,3 +1,4 @@
+import { KeyFace } from '../ui/KeyFace.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createEngine, type EngineState, type Key } from '@escape/engine';
 import {
@@ -36,7 +37,7 @@ function solutionFrames(rep: DrillRep): EngineState[] {
 
 function KeyRow({ keys, label }: { readonly keys: readonly Key[]; readonly label: string }) {
   return <span className="drill-keys" aria-label={`${label}: ${keys.join(' ')}`}>
-    {keys.map((key, index) => <kbd className="learned-key" key={index}>{keyLabel(key)}</kbd>)}
+    {keys.map((key, index) => <KeyFace className="learned-key" key={index} name={key} />)}
   </span>;
 }
 
@@ -46,7 +47,7 @@ export function KeySlots({ keys, par }: { readonly keys: readonly Key[]; readonl
   return <p className="key-slots" aria-label={`${keys.length} keys typed. The shortest way takes ${par}.`}>
     <span className="key-slots__row" aria-hidden="true">{Array.from({ length: Math.max(par, keys.length) }, (_, index) => {
       const key = keys[index];
-      return <kbd key={index} data-state={key === undefined ? 'empty' : index < par ? 'typed' : 'over'}>{key === undefined ? '' : keyLabel(key)}</kbd>;
+      return <KeyFace key={index} name={key ?? ''} data-state={key === undefined ? 'empty' : index < par ? 'typed' : 'over'} />;
     })}</span>
     <span aria-hidden="true">{over > 0 ? `${over} more than you need` : `It takes ${par} ${par === 1 ? 'key' : 'keys'}`}</span>
   </p>;
@@ -202,7 +203,7 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
         <h1>{skill.name}</h1>
       </div>
       <span className="copybook-keys copybook-keys--large" aria-label={`Keys: ${skill.keys.join(' ')}`}>
-        {skill.keys.map(key => <kbd key={key}>{keyLabel(key)}</kbd>)}
+        {skill.keys.map(key => <KeyFace key={key} name={key} />)}
       </span>
       <div className="drill-progress">
         <span>{drill.phase === 'finished' ? 'All done' : `${drill.index + 1} of ${drill.set.reps.length}`}</span>

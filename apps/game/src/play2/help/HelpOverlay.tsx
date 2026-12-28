@@ -1,3 +1,4 @@
+import { KeyFace } from '../../ui/KeyFace.js';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { StoryContent } from '@escape/story';
 import { keyLabel } from '../keyLabel.js';
@@ -67,7 +68,7 @@ export function HelpOverlay({ entries, newKeys, worlds, onClose, here }: HelpOve
       const group = visible.filter(entry => entry.world === world.id);
       return group.length > 0 && <section key={world.id} aria-label={world.name}><h2>{world.name}</h2><dl>
         {group.map(entry => <div className="help-reference__entry" key={entry.key}>
-          <dt><kbd>{keyLabel(entry.key)}</kbd>{newKeys.has(entry.key) && <span className="help-reference__new">new</span>}</dt>
+          <dt><KeyFace name={entry.key} />{newKeys.has(entry.key) && <span className="help-reference__new">new</span>}</dt>
           <dd><p>{entry.description}</p><Typed entry={entry} />
             <div className="help-reference__example">{entry.example.initial && <><Example label="At first" marked={entry.example.initial} /><span>→</span></>}<Example label="Before" marked={entry.example.before} /><span>→</span><Example label="After" marked={entry.example.after} /></div></dd>
         </div>)}

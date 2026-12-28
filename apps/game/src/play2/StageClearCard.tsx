@@ -1,4 +1,4 @@
-import { keyLabel } from './keyLabel.js';
+import { KeyFace } from '../ui/KeyFace.js';
 import { KeyText } from './KeyText.js';
 import type { Stage } from '@escape/world';
 import type { Session } from './session.js';
@@ -43,13 +43,13 @@ export function StageClearCard({ session, stage, onContinue, onReplay, practise,
       </ul>
       {turns > par && <div className="stage-clear__route">
         <p>The fastest way we know:</p>
-        <div aria-label="The fastest way">{solutionCaps(stage).map((key, index) => <kbd className="learned-key" key={index}>{keyLabel(key)}</kbd>)}</div>
+        <div aria-label="The fastest way">{solutionCaps(stage).map((key, index) => <KeyFace className="learned-key" key={index} name={key} />)}</div>
       </div>}
     </div>}
     <div className="stage-clear__actions">
       <button className="stage-clear__continue" autoFocus onClick={onContinue}><kbd>Enter</kbd> <span>continue</span></button>
       {practise && <button onClick={practise.onPractise}><kbd>p</kbd> <span>practise</span> <span className="stage-clear__taught">{practise.keys.map(key =>
-        <kbd key={key}>{keyLabel(key)}</kbd>)}</span></button>}
+        <KeyFace key={key} name={key} />)}</span></button>}
       <button onClick={onReplay}><kbd>r</kbd> <span>replay this stage</span></button>
       {scored && onDetails && <button aria-expanded={details} onClick={onDetails}><kbd>d</kbd> <span>{details ? 'hide details' : turns > par ? 'see a faster way' : 'how stars work'}</span></button>}
     </div>

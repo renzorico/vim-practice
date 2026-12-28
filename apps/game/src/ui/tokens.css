@@ -54,7 +54,16 @@
 :root {
   --contract-paper: #e1d1a6;
   --contract-sheet: #eddfbd;
-  /* Paper: an outline three pixels wide with its corners cut, and a hard shadow under it. */
-  --paper-frame: 0 -3px 0 var(--ink), 0 3px 0 var(--ink), -3px 0 0 var(--ink), 3px 0 0 var(--ink);
-  --paper-drop: 0 7px 0 var(--frame-shadow), 3px 4px 0 var(--frame-shadow);
+  --key-face: #fffaea;
+  --key-side: #cdbb92;
+  --wood: #b5793f;
+  --plank: #74482a;
+  --plank-light: #8a5833;
+  /* An outline two pixels wide with its corners cut: keys, tags and planks. */
+  --tag-frame: 0 -2px 0 var(--ink), 0 2px 0 var(--ink), -2px 0 0 var(--ink), 2px 0 0 var(--ink);
+  /* Paper: a wooden frame inside an ink outline, its corners cut, and a hard shadow under it. */
+  --paper-frame: 0 -3px 0 var(--wood), 0 3px 0 var(--wood), -3px 0 0 var(--wood), 3px 0 0 var(--wood),
+    0 -6px 0 var(--ink), 0 6px 0 var(--ink), -6px 0 0 var(--ink), 6px 0 0 var(--ink),
+    -3px -3px 0 var(--ink), 3px -3px 0 var(--ink), -3px 3px 0 var(--ink), 3px 3px 0 var(--ink);
+  --paper-drop: 0 10px 0 var(--frame-shadow), 3px 7px 0 var(--frame-shadow);
 }

@@ -1,3 +1,4 @@
+import { KeyFace } from '../ui/KeyFace.js';
 import { useEffect, useRef, useState } from 'react';
 import { DRILL_SKILLS, effectiveBox, type DrillSkill, type SkillId } from '@escape/curriculum';
 import type { Progress } from '../play2/progress.js';
@@ -99,7 +100,7 @@ export function Copybook({ skills, progress, now, onPlay, onBack }: CopybookProp
             return <li key={skill.id}>
               {isNext && <span className="copybook-next" aria-hidden="true">next</span>}
               <button ref={index === selected ? active : undefined} aria-current={index === selected ? 'true' : undefined} onClick={() => onPlay(skill.id)}>
-                <span className="copybook-keys">{skill.keys.map(key => <kbd key={key}>{keyLabel(key)}</kbd>)}</span>
+                <span className="copybook-keys">{skill.keys.map(key => <KeyFace key={key} name={key} />)}</span>
                 <span className="copybook-name">{skill.name}</span>
                 <BoxDots box={boxOf(skill, progress, now)} />
                 <span className="copybook-status">{skillStatus(skill, progress, now)}</span>

@@ -37,6 +37,7 @@ import { Copybook, clearedForCopybook, copybookSkills } from './drills/Copybook.
 import { readDrills, saveDrills, type DrillProgress } from './drills/store.js';
 import './ui/fonts.css';
 import './ui/tokens.css';
+import './ui/keys.css';
 import './story-ui/story-ui.css';
 import './play2/play.css';
 

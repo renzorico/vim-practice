@@ -1,27 +1,31 @@
 /* Story UI. Colours and fonts come from ../ui/tokens.css only. */
-.dialogue { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(640px, calc(100vw - 32px)); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; padding: 16px 20px; color: var(--text); font-family: var(--font-ui); z-index: 20; }
-.dialogue__name { font-size: 18px; line-height: 1; margin-bottom: 6px; }
-.dialogue__text { margin: 0; font-size: 18px; line-height: 1.5; white-space: pre-wrap; max-width: 48ch; }
-.dialogue__hint { margin-top: 10px; font-size: 15px; color: var(--text-muted); text-align: right; }
-
-.dialogue > svg { float: left; margin: 0 16px 8px 0; }
-.dialogue::after { content: ''; display: block; clear: both; }
-
-/* A portrait is the visual anchor; the full line reserves its final layout while revealing. */
-.dialogue__portrait { animation: dialogue-greeting 150ms ease-out; }
-.dialogue__text { min-height: 3em; }
+/* The box is as large as its words. Who speaks is written on its top edge, and the way on is a key on its bottom edge. */
+.dialogue { position: fixed; inset: auto 0 32px; z-index: 20; display: flex; align-items: center; gap: 18px; box-sizing: border-box; width: fit-content; min-width: min(440px, calc(100% - 44px)); max-width: calc(100% - 44px); margin-inline: auto; padding: 22px 26px 24px; color: var(--ink); background: var(--paper); box-shadow: var(--paper-frame), var(--paper-drop); font-family: var(--font-ui); }
+.dialogue[data-narration='true'] { justify-content: center; text-align: center; }
+.dialogue--instruction[data-narration='true'] { justify-content: flex-start; text-align: left; }
+.dialogue > .dialogue__portrait { flex: none; width: 96px; height: 96px; border: 3px solid var(--ink); box-sizing: content-box; background: var(--paper-secondary); }
+.dialogue__tabs { position: absolute; top: -18px; left: 20px; display: flex; gap: 10px; font-size: 18px; line-height: 1.1; }
+.dialogue__name, .dialogue__try { padding: 3px 10px 4px; color: var(--ink); background: var(--paper-secondary); box-shadow: var(--tag-frame); }
+.dialogue__try { color: var(--paper); background: var(--plank); }
+.dialogue__text { margin: 0; font-size: 20px; line-height: 1.5; white-space: pre-wrap; }
 .dialogue__unrevealed { visibility: hidden; }
 .dialogue__accessible { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-button.dialogue__hint { display: block; margin-left: auto; background: transparent; border: 0; padding: 8px 0 0 8px; min-height: 44px; font: inherit; font-size: 15px; cursor: pointer; }
-button.dialogue__hint:hover { color: var(--text); }
-button.dialogue__hint:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
+
+button.dialogue__hint { display: block; min-height: 44px; margin-left: auto; padding: 8px 0; border: 0; color: inherit; background: none; font: inherit; font-size: 17px; cursor: pointer; }
+.dialogue button.dialogue__hint { position: absolute; right: 18px; bottom: -26px; }
+.dialogue__hint > kbd { margin: 2px; animation: dialogue-next 1.2s step-end infinite; }
+.dialogue__hint:hover > kbd, .dialogue__hint > .dialogue__nudge { background: var(--tab-gold); }
+.dialogue__hint > .dialogue__nudge { animation: dialogue-nudge 160ms ease-out; }
+.dialogue__hint:active > kbd { transform: translateY(2px); }
+button.dialogue__hint:focus-visible { outline: 0; }
+button.dialogue__hint:focus-visible > kbd { outline: 2px solid var(--you); outline-offset: 4px; }
+.dialogue__first { padding: 2px 8px; color: var(--ink); background: var(--paper-secondary); box-shadow: var(--tag-frame); }
+
+.dialogue__portrait { animation: dialogue-greeting 150ms ease-out; }
 @keyframes dialogue-greeting { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+/* The key dips, as if pressed. */
+@keyframes dialogue-next { 50% { transform: translateY(2px); } }
 @media (prefers-reduced-motion: reduce) { .dialogue__portrait { animation: none; } }
-@media (max-width: 420px) {
-  .dialogue { bottom: 12px; padding: 12px; }
-  .dialogue > svg { margin-right: 12px; }
-  .dialogue__text { font-size: 15px; }
-}
 
 /* Hearts, one pinned note, and the stage's gauge if it has one. */
 .objective-hud { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items: start; gap: 16px; padding: 14px; color: var(--ink); font: 16px/1.2 var(--font-ui); }
@@ -32,38 +36,22 @@ button.dialogue__hint:focus-visible { outline: 2px solid var(--you); outline-off
 .objective-hud__side { color: var(--ink-muted); }
 .objective-hud__side:empty, .objective-hud__guide:empty { display: none; }
 .objective-guide { display: flex; align-items: center; gap: 5px; color: var(--ink-muted); white-space: nowrap; }
-.objective-hud .keycap, .objective-guide kbd { padding: 0 6px; color: var(--ink); background: var(--paper-secondary); border: 1px solid var(--ink-muted); border-bottom-width: 3px; font: 15px/20px var(--font-mono); }
-.objective-guide--ready kbd { background: var(--tab-gold); border-color: var(--ink); }
+.objective-guide--ready kbd { background: var(--tab-gold); }
 .objective-hud__stats { justify-self: end; display: grid; gap: 6px; padding: 8px 12px; background: var(--paper); box-shadow: var(--paper-frame); }
 .objective-hud__stats:empty { display: none; }
-.dialogue { color: var(--ink); background: var(--paper); border: 0; border-radius: 0; padding: 24px 20px 12px; width: min(800px, calc(100% - 38px)); box-shadow: var(--paper-frame), var(--paper-drop); }
-.dialogue > .dialogue__portrait { width: 128px; height: 128px; border: 3px solid var(--ink); box-sizing: content-box; background: var(--paper-secondary); margin: 0 20px 0 0; }
-.dialogue__name { position: absolute; top: -15px; left: 20px; padding: 3px 10px; margin: 0; color: var(--ink); background: var(--paper-secondary); box-shadow: var(--paper-frame); }
 .dialogue__name:is([data-speaker='mira'], [data-speaker='dot'], [data-speaker='echo'], [data-speaker='shut'], [data-speaker='ope']) { background: var(--tab-blue); }
 .dialogue__name:is([data-speaker='ash'], [data-speaker='lamplighter'], [data-speaker='tare'], [data-speaker='kit'], [data-speaker='pell']) { background: var(--tab-gold); }
 .dialogue__name:is([data-speaker='wren'], [data-speaker='bitt'], [data-speaker='quire'], [data-speaker='notary'], [data-speaker='clerk'], [data-speaker='semi'], [data-speaker='bram']) { background: var(--tab-tan); }
 .dialogue__name:is([data-speaker='pilcrow'], [data-speaker='fern']) { background: var(--tab-green); }
 .dialogue__name[data-speaker='cleat'] { background: var(--tab-slate); color: var(--tab-light-ink); }
-.dialogue__text { color: var(--ink); max-width: none; line-height: 1.5; }
-.dialogue[data-narration='true'] { text-align: center; }
-.dialogue[data-narration='true'].dialogue--instruction { text-align: left; }
-.dialogue--instruction { padding-left: 36px; background: linear-gradient(90deg, var(--tab-gold) 0 8px, var(--instruction-tint) 8px 20px, transparent 20px), var(--paper); }
-.dialogue__try { display: table; margin: 0 0 8px; padding: 3px 8px; color: var(--paper); background: var(--ink); font: 15px/1.2 var(--font-ui); }
-.dialogue .keycap { font-size: 1.15em; padding: 0 0.3em; color: var(--ink); background: var(--paper-secondary); border: 1px solid var(--ink-muted); border-bottom-width: 3px; border-radius: 0; }
-.dialogue button.dialogue__hint { color: var(--ink-muted); font-size: 15px; }
-.dialogue button.dialogue__hint:focus-visible { outline-color: var(--ink); }
-.dialogue button.dialogue__hint:hover { color: var(--ink); }
-.dialogue__triangle { font-size: 18px; line-height: 1; animation: dialogue-next 1.2s step-end infinite; }
-.dialogue__nudge { background: var(--tab-gold); animation: dialogue-nudge 160ms ease-out; }
 @keyframes dialogue-nudge { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
-@keyframes dialogue-next { 50% { opacity: 0; } }
 @keyframes ink-in { from { opacity: 0; } to { opacity: 1; } }
-/* No room beside it: the slip takes a row of its own. */
-@media (max-width: 899px) {
-  .dialogue > .dialogue__portrait { width: 96px; height: 96px; margin-right: 12px; }
+@media (max-width: 640px) {
+  .dialogue { gap: 12px; padding: 18px 14px 22px; }
+  .dialogue > .dialogue__portrait { width: 64px; height: 64px; }
+  .dialogue__text { font-size: 16px; line-height: 1.4; white-space: normal; }
 }
-@media (max-width: 540px) { .dialogue { padding: 16px 12px 8px; } .dialogue > .dialogue__portrait { width: 64px; height: 64px; } .dialogue__text { font-size: 14px; } }
-@media (prefers-reduced-motion: reduce) { .dialogue__triangle, .dialogue__nudge, .objective-hud__main { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .dialogue__hint > kbd, .dialogue__hint > .dialogue__nudge, .objective-hud__main { animation: none; } }
 
 /* No room beside the hearts: the note takes a row of its own. */
 @media (max-width: 899px) {

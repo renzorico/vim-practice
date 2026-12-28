@@ -12,7 +12,7 @@ const CHAPTER = /^End of World \d\.$/;
 
 function Advance({ onAdvance }: { readonly onAdvance: () => void }) {
   return <button type="button" className="dialogue__hint" aria-label="Enter to go on" onClick={onAdvance}>
-    <span className="dialogue__triangle" aria-hidden="true">▾</span> <kbd className="keycap">Enter</kbd>
+    <kbd>Enter</kbd>
   </button>;
 }
 

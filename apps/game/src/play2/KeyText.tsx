@@ -1,3 +1,4 @@
+import { KeyFace } from '../ui/KeyFace.js';
 export interface KeyPart { readonly text: string; readonly keycap: boolean }
 /** Paired single backticks, or Markdown's double delimiter for a literal backtick. */
 export function keyParts(text: string): readonly KeyPart[] {
@@ -21,7 +22,7 @@ export function KeyText({ text, visible = Infinity }: { readonly text: string; r
     const start = offset;
     offset += part.text.length;
     const shown = part.keycap ? visible >= offset : visible > start;
-    return part.keycap ? <kbd className="keycap" key={index} style={shown ? undefined : { visibility: 'hidden' }}>{part.text}</kbd>
+    return part.keycap ? <KeyFace className="keycap" key={index} name={part.text} style={shown ? undefined : { visibility: 'hidden' }} />
       : <span key={index}>{part.text.slice(0, Math.max(0, visible - start))}<span className="dialogue__unrevealed">{part.text.slice(Math.max(0, visible - start))}</span></span>;
   })}</>;
 }

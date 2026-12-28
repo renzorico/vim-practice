@@ -27,7 +27,6 @@ it('uses readable ink on paper and gold, including lit keys and letter tiles', a
   for (const palette of Object.values(WORLD_PALETTES)) expect(contrastRatio(palette.ink, palette.paper)).toBeGreaterThanOrEqual(4.5);
   expect(css).not.toContain('opacity:');
   expect(css).toContain('border: 2px solid var(--notebook-ink)');
-  expect(css).toContain('border-bottom-width: 4px');
   expect(css).toContain('23px 24px');
   expect(css).toContain('width: 48px; height: 48px');
 });
