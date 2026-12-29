@@ -45,24 +45,36 @@ main.copybook-desk {
 .drill-box span[data-filled='true'] { background: currentColor; opacity: 1; }
 
 /* A drill: the same page, with the rep's buffer written on it. */
-.copybook-page--drill { display: flex; flex-direction: column; max-width: 1280px; }
+.copybook-page--drill { display: flex; flex-direction: column; max-width: min(1500px, 96vw / var(--drill-zoom, 1)); }
 .drill-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.drill-progress { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; width: 100%; font-size: 18px; color: var(--ink-muted); }
+.drill-progress { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin-left: auto; font-size: 18px; color: var(--ink-muted); }
 .drill-results { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .drill-results li { width: 16px; height: 16px; box-sizing: border-box; border: 2px solid var(--paper-edge); }
 .drill-results li[data-result='current'] { border-color: var(--ink); }
 .drill-results li[data-result='clean'] { background: var(--green-ink); border-color: var(--green-ink); }
 .drill-results li[data-result='done'] { background: linear-gradient(90deg, var(--ink-muted) 50%, transparent 50%); border-color: var(--ink-muted); }
 .drill-results li[data-result='missed'] { border-color: var(--red-ink); border-style: dashed; }
-.drill .script-goal { margin: 0 0 16px; font-size: 22px; line-height: 1.4; }
+.copybook-head.drill-heading { margin-bottom: 16px; }
+.drill .script-goal { margin: 0 0 12px; font-size: 22px; line-height: 1.4; }
 .drill-recall { color: var(--red-ink); }
-/* Side by side, so the page never scrolls: half of it holds the longest rows there are, 46 letters. */
+main.copybook-desk.drill { padding-block: clamp(12px, 3vh, 40px); }
+.drill .script-mode { padding-block: 0; }
+.drill [data-tall] { --sheet-line: 1.3; }
+.drill [data-tall]:not(:has(> .script-target)) .script-editor { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); column-gap: 32px; }
+.drill [data-tall]:not(:has(> .script-target)) .file-name { grid-column: 1 / -1; }
+.drill [data-tall]:not(:has(> .script-target)) .drill-under { align-self: end; }
+/* Side by side, so the page never scrolls. The letters shrink until the longest row fits its box: 0.6em is a letter of
+   the mono font, 5.5rem the row numbers and the margins. --tallest is measured on the page, so that all rows fit the window. */
+.drill .script-editor, .drill .script-target { min-width: 0; container-type: inline-size; }
+.drill .buffer, .drill .script-target ol {
+  --sheet-size: clamp(12px, min((100cqw - 5.5rem) / (var(--letters) * 0.6), var(--tallest, 24px)), 24px);
+}
 .drill .script-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 .drill .script-columns:not(:has(> .script-target)) { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 1180px) { .drill .script-columns { grid-template-columns: minmax(0, 1fr); } }
 .drill .script-target { margin-top: 0; }
 .drill .script-editor { padding: 12px 16px; }
-.drill-replay-key { margin: 8px 0 0; font-size: 18px; color: var(--ink-muted); }
+.drill-replay-key { display: grid; gap: 4px; margin: 8px 0 0; font-size: 18px; color: var(--ink-muted); }
 /* As many boxes as the shortest way has keys: they fill as you type. */
 .key-slots { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 12px 0 0; font-size: 18px; color: var(--ink-muted); }
 .key-slots__row { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -70,7 +82,8 @@ main.copybook-desk {
 .key-slots kbd[data-state='empty'] { background: none; box-shadow: inset 0 0 0 2px var(--paper-edge); }
 .key-slots kbd[data-state='over'] { color: #fff; background: var(--red-ink); }
 .drill-keys { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
-.drill-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.drill-replay-key kbd[data-pressed='false'] { opacity: 0.4; }
+.drill-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 .drill-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: auto 0 0; padding-top: 24px; font-size: 18px; color: var(--ink-muted); }
 .drill-summary h2 { margin: 0 0 8px; font-size: 40px; font-weight: 400; }
 .drill-summary p { max-width: 60ch; margin: 0 0 8px; font-size: 20px; line-height: 1.8; }

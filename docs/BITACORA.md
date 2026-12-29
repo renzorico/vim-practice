@@ -3,6 +3,16 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-29 · The practice pages fit, stop and forgive a slip
+**Who:** Renzo (found it by playing Today's page), Opus (contracts, screens, tests), Codex (review).
+
+- While the solution was shown, long rows ran under the box beside them: that one view had no box of its own for the text. Playing and watching now share one desk. Its letters shrink until the longest row and all the rows fit: 504 exercises at three window sizes, nothing overlaps and nothing scrolls.
+- **Esc** offers to keep going, to start the page again, or to leave, also while the solution is shown. **Backspace** in Normal mode starts the one exercise again; it can then be solved, but not count as the shortest way first time. Neither can an answer already shown, after starting the page again.
+- **A slip of the finger does not count.** A letter typed and taken back with Backspace counts for nothing, in the exercises, the whole jobs and the text pages of the story. Backspace over text that stood there before still counts.
+- **Contracts** (design lead): `typed` and `spoiled` in `DrillState`, `typed` in `OpenScript`. The rule is `countKey` in `packages/curriculum`.
+
+**Agentic lesson:** the screen was checked while playing and not while watching. A measurement over every exercise in both views takes a minute and finds what one look misses.
+
 ## 2026-12-29 · Every stage played in the browser
 **Who:** Opus (play-through, fixes), Codex (review).
 

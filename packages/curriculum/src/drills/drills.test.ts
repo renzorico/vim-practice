@@ -9,7 +9,7 @@ import { DRILL_SKILLS, drillSkillsForStage } from './skills.js';
 import { generateRep, hasGenerator, solverAffordable } from './generators.js';
 import { repStartState } from './rep.js';
 import {
-  applySetResult, buildDrillSet, continueDrill, giveUpRep, scoreSet, startDrill, stepDrill,
+  applySetResult, buildDrillSet, continueDrill, giveUpRep, restartRep, restartSet, scoreSet, startDrill, stepDrill,
   stepRep } from './session.js';
 import type { DrillRep, RepResult } from './types.js';
 
@@ -251,6 +251,28 @@ describe('drill session', () => {
     const after = detour.reduce(stepDrill, state);
     expect(after.results).toEqual(['done']);
     expect(after.feedback).toEqual({ result: 'done', keys: detour, par: rep.level.solution });
+  });
+  it('does not count a letter typed and taken back', () => {
+    const state = startDrill(buildDrillSet('mode.insert', 1));
+    const { solution } = state.set.reps[0]!.level;
+    const typed = solution.findIndex(key => key === 'i') + 1;
+    const slip = [...solution.slice(0, typed), 'q', 'z', '<BS>', '<BS>'].reduce(stepDrill, state);
+    expect(slip.keys).toEqual(solution.slice(0, typed));
+    expect(solution.slice(typed).reduce(stepDrill, slip).results).toEqual(['clean']);
+  });
+  it('starts a rep again from its first key, and then it is solved but not clean', () => {
+    const state = startDrill(buildDrillSet('motion.line', 1));
+    expect(restartRep(state)).toBe(state);
+    const again = restartRep(stepDrill(state, 'h'));
+    expect([again.keys, again.run.state]).toEqual([[], state.run.state]);
+    expect(state.set.reps[0]!.level.solution.reduce(stepDrill, again).results).toEqual(['done']);
+  });
+  it('starts the set again, and an answer already shown cannot count as the shortest way first time', () => {
+    const first = startDrill(buildDrillSet('motion.line', 1));
+    const [one, two] = first.set.reps.map(rep => rep.level.solution);
+    const again = restartSet(giveUpRep(one!.reduce(stepDrill, first)));
+    expect([again.index, again.phase, again.results]).toEqual([0, 'playing', []]);
+    expect([...one!, ...two!].reduce(stepDrill, again).results).toEqual(['clean', 'done']);
   });
   it('replays a missed rep, then gives one retry that can only count as done', () => {
     const state = giveUpRep(startDrill(buildDrillSet('motion.line', 1)));

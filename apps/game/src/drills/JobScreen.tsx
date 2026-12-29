@@ -1,4 +1,4 @@
-import { applySetResult, faultMended, jobRoute, jobTarget, type Job } from '@escape/curriculum';
+import { applySetResult, countKey, faultMended, jobRoute, jobTarget, NO_KEYS, type Job } from '@escape/curriculum';
 import { createEngine, type EngineState, type Key } from '@escape/engine';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useKeyCapture } from '../input/useKeyCapture.js';
@@ -56,7 +56,7 @@ interface JobSheetProps {
 }
 
 function JobSheet({ job, number, count, commands, onDone, onNext, onExit }: JobSheetProps) {
-  const [state, setState] = useState(() => ({ engine: open(job), keys: 0, note: '' }));
+  const [state, setState] = useState(() => ({ engine: open(job), count: NO_KEYS, note: '' }));
   const [watching, setWatching] = useState(false);
   const [leaving, setLeaving] = useState(false);
   // Keys can come faster than renders: the ref holds what the last key left behind.
@@ -68,9 +68,9 @@ function JobSheet({ job, number, count, commands, onDone, onNext, onExit }: JobS
   const update = (next: typeof state): void => { latest.current = next; setState(next); };
   const done = jobDone(job, state.engine);
 
-  const again = useCallback(() => { update({ engine: open(job), keys: 0, note: '' }); setLeaving(false); setWatching(false); }, [job]);
+  const again = useCallback(() => { update({ engine: open(job), count: NO_KEYS, note: '' }); setLeaving(false); setWatching(false); }, [job]);
   const onKey = (key: Key): void => {
-    const { engine: before, keys } = latest.current;
+    const { engine: before, count } = latest.current;
     if (jobDone(job, before)) return;
     // At rest Esc and Backspace do nothing in a taught Vim, so here they leave and start again, as on paper.
     const resting = before.mode === 'normal' && before.pendingKeys.length === 0;
@@ -78,7 +78,7 @@ function JobSheet({ job, number, count, commands, onDone, onNext, onExit }: JobS
     setLeaving(false);
     if (key === '<BS>' && resting) { again(); return; }
     const step = engine.step(before, key, { allowedCommands: commands });
-    update({ engine: step.state, keys: keys + 1, note: step.error?.message ?? '' });
+    update({ engine: step.state, count: countKey(count, before, key), note: step.error?.message ?? '' });
     if (jobDone(job, step.state) && !reported.current) { reported.current = true; onDone(!watched.current); }
   };
   useKeyCapture({ onKey, onHint: () => {}, captureTab: true, enabled: !done && !watching });
@@ -103,7 +103,7 @@ function JobSheet({ job, number, count, commands, onDone, onNext, onExit }: JobS
   </main>;
   return <main ref={page} tabIndex={-1} className="draft-sheet job-sheet" aria-label={`Whole job: ${job.title}`}>
     <Sheet id={`job.${job.id}`} title={job.title} file={job.file} tasks={faults(state.engine.lines)} engine={state.engine} target={target} given={job.lines}
-      {...(done ? { finished: <>You took {state.keys} keys. {state.keys <= short ? 'We know no shorter way.' : `A short way takes ${short}.`}</> } : {})}
+      {...(done ? { finished: <>You took {state.count.keys} keys. {state.count.keys <= short ? 'We know no shorter way.' : `A short way takes ${short}.`}</> } : {})}
       aside={<p className="draft-sheet__aside"><span>{job.why} <span className="job-sheet__count">Job {number} of {count}</span></span>
         {done ? <span className="draft-sheet__buttons">
           <button type="button" onClick={onNext}><kbd>Enter</kbd> next job</button>

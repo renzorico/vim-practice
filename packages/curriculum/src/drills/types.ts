@@ -65,8 +65,12 @@ export interface DrillState {
   /** Index of the current rep, 0-9. */
   readonly index: number;
   readonly run: LevelRun;
-  /** Keys the player pressed on the current rep. */
+  /** The keys that count on the current rep: a letter typed and taken back with Backspace is not among them. */
   readonly keys: readonly Key[];
+  /** How many of them, at the end, are text that Backspace can still take back (see countKey). */
+  readonly typed: number;
+  /** Reps that did not go right the first time, by index: begun anew, over par or missed. They can be solved, never clean again. */
+  readonly spoiled: readonly number[];
   /** One entry per finished rep. */
   readonly results: readonly RepResult[];
   /** True on the one retry a missed rep gets after its replay. */
@@ -87,6 +91,8 @@ export interface DrillState {
  *   export const startDrill: (set: DrillSet) => DrillState
  *   export const stepDrill: (state: DrillState, key: Key) => DrillState
  *   export const giveUpRep: (state: DrillState) => DrillState              // same as passing 3x par
+ *   export const restartRep: (state: DrillState) => DrillState             // the same rep from its first key
+ *   export const restartSet: (state: DrillState) => DrillState             // the same reps from the first; what was spoiled stays so
  *   export const continueDrill: (state: DrillState) => DrillState          // leaves 'replay'
  *   export const scoreSet: (results: readonly RepResult[]) => SetResult
  *   export const repStartState: (rep: DrillRep) => EngineState             // after setup

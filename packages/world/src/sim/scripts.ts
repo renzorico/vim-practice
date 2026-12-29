@@ -1,4 +1,4 @@
-import { checkGoals, usedSkills } from '@escape/curriculum';
+import { checkGoals, countKey, usedSkills } from '@escape/curriculum';
 import type { Engine, Key } from '@escape/engine';
 import type { Legend, Stage, Trigger, WorldEvent, WorldState } from '../types.js';
 import { applyBatch } from './effects.js';
@@ -23,7 +23,7 @@ export function openScript(state: WorldState, id: string, stage: Stage, engine: 
   const script = stage.scripts.find((entry) => entry.id === id);
   if (script === undefined) return state;
   events?.push({ type: 'script-opened', script: id });
-  return { ...state, script: { id, engine: engine.init(state.solvedScripts[id] ?? script.startLines, script.startCursor), keys: 0, commands: [] } };
+  return { ...state, script: { id, engine: engine.init(state.solvedScripts[id] ?? script.startLines, script.startCursor), keys: 0, typed: 0, commands: [] } };
 }
 
 export function fire(state: WorldState, trigger: Trigger, stage: Stage, engine: Engine, events: WorldEvent[]): WorldState {
@@ -55,13 +55,14 @@ export function stepScript(state: WorldState, key: Key, stage: Stage, legend: Le
   const commands = [...opened.commands, ...result.commands];
   for (const command of result.commands) events.push({ type: 'command', command, in: 'script' });
   if (result.error !== null) events.push({ type: 'engine-error', error: result.error });
-  let next: WorldState = { ...state, script: { ...opened, engine: result.state, commands, keys: opened.keys + 1 } };
+  const count = countKey(opened, opened.engine, key);
+  let next: WorldState = { ...state, script: { ...opened, engine: result.state, commands, ...count } };
   const skills = usedSkills(commands);
   const completed = atRest(result.state) && (result.commands.length > 0 || opened.engine.mode === 'insert');
   if (!solved && result.error === null && completed && checkGoals(script.goals, result.state).every(Boolean)
     && (script.mustUse ?? []).every((skill) => skills.has(skill))) {
     next = { ...next, solvedScripts: { ...next.solvedScripts, [script.id]: result.state.lines } };
-    events.push({ type: 'script-solved', script: script.id, keys: opened.keys + 1 });
+    events.push({ type: 'script-solved', script: script.id, keys: count.keys });
     next = applyBatch(next, script.effects, stage, legend, events);
     events.push({ type: 'script-closed', script: script.id, solved: true });
     return { ...next, script: null };
