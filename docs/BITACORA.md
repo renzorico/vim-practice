@@ -3,6 +3,15 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-29 · The title shows the attack
+**Who:** Renzo (the first page was plain, did not say Vim or that anybody is in danger, and its box looked old), Opus (scene, menu, tests), Codex (review).
+
+- **A scene that loops every 15 seconds** (`apps/game/src/title/drama.ts`): the Unwriter tears the village off its page with `dd`, everybody runs, somebody is too slow, and Tilde runs the other way and presses `u`. With reduced motion it is one still picture. The ending keeps the quiet village.
+- **The box is gone.** The choices stand on the scene, one row each, all the same height, with two or three words on what is behind them. `j` and `k` stand on the rows they lead to, as relative numbers do in Vim, so no sentence explains them. `folio.txt [+]` said nothing to somebody who does not know Vim yet, and is out.
+- **Two audits by Codex**, of the code and of what players learn, are in `docs/audit/2026-12-29-*`. Their findings are the next pull requests.
+
+**Agentic lesson:** pictures taken in the same step as the edit showed the old page twice. Save first, look after.
+
 ## 2026-12-29 · The last battle
 **Who:** Renzo (asked for a battle, chose climb and battle, played round one first), Opus (contract, stage, story, pictures, tests), Codex (review).
 
