@@ -1,70 +1,25 @@
 import type { EngineState, Position } from '../types.js';
 import type { FindPatternFn, MotionResult } from '../modules.js';
-import { charwise, isBlankChar, isKeywordChar, lineAt } from './text.js';
+import { asPattern, matchesIn } from '../pattern.js';
+import { charwise, isBlankChar, isKeywordChar, lastCol, lineAt } from './text.js';
 
 const WORD_START = '\\<';
 const WORD_END = '\\>';
 
-interface Needle {
-  readonly text: string;
-  readonly wholeWord: boolean;
+/** Where the matches of a row can be jumped to: one past the end (`$`) is reached at the last letter. */
+function stops(line: string, pattern: string): readonly number[] {
+  return matchesIn(line, pattern).map(match => Math.min(match.at, lastCol(line)));
 }
 
-/** `\<word\>` (what `*` stores, like Vim) means whole-word match; anything else is a plain substring. */
-function parsePattern(pattern: string): Needle {
-  const isWrapped =
-    pattern.length > WORD_START.length + WORD_END.length && pattern.startsWith(WORD_START) && pattern.endsWith(WORD_END);
-  return isWrapped
-    ? { text: pattern.slice(WORD_START.length, pattern.length - WORD_END.length), wholeWord: true }
-    : { text: pattern, wholeWord: false };
-}
-
-function isWholeWordAt(line: string, index: number, length: number): boolean {
-  return !isKeywordChar(line[index - 1]) && !isKeywordChar(line[index + length]);
-}
-
-function matchForward(line: string, needle: Needle, from: number): number {
-  let index = line.indexOf(needle.text, from);
-  while (index !== -1 && needle.wholeWord && !isWholeWordAt(line, index, needle.text.length)) {
-    index = line.indexOf(needle.text, index + 1);
-  }
-  return index;
-}
-
-function matchBackward(line: string, needle: Needle, from: number): number {
-  if (from < 0) return -1;
-  let index = line.lastIndexOf(needle.text, from);
-  while (index !== -1 && needle.wholeWord && !isWholeWordAt(line, index, needle.text.length)) {
-    index = index === 0 ? -1 : line.lastIndexOf(needle.text, index - 1);
-  }
-  return index;
-}
-
-/** Plain-substring search with wrapscan. A match at `from` itself is only found after wrapping. */
+/** Search with wrapscan. A match at `from` itself is only found after wrapping. */
 export const findPattern: FindPatternFn = (lines, from, pattern, forward) => {
-  if (pattern.length === 0 || lines.length === 0) return null;
-  const needle = parsePattern(pattern);
+  if (pattern.length === 0) return null;
   const total = lines.length;
-  const textOf = (index: number): string => lines[index] ?? '';
-
-  if (forward) {
-    const first = matchForward(textOf(from.line), needle, from.col + 1);
-    if (first !== -1) return { line: from.line, col: first };
-    for (let offset = 1; offset <= total; offset += 1) {
-      const lineIndex = (from.line + offset) % total;
-      const found = matchForward(textOf(lineIndex), needle, 0);
-      if (found !== -1) return { line: lineIndex, col: found };
-    }
-    return null;
-  }
-
-  const first = matchBackward(textOf(from.line), needle, from.col - 1);
-  if (first !== -1) return { line: from.line, col: first };
-  for (let offset = 1; offset <= total; offset += 1) {
-    const lineIndex = (((from.line - offset) % total) + total) % total;
-    const text = textOf(lineIndex);
-    const found = matchBackward(text, needle, text.length);
-    if (found !== -1) return { line: lineIndex, col: found };
+  for (let offset = 0; offset <= total; offset += 1) {
+    const line = (((from.line + (forward ? offset : -offset)) % total) + total) % total;
+    const cols = stops(lines[line] ?? '', pattern);
+    const col = forward ? cols.find(at => offset > 0 || at > from.col) : cols.filter(at => offset > 0 || at < from.col).at(-1);
+    if (col !== undefined) return { line, col };
   }
   return null;
 };
@@ -142,7 +97,7 @@ function wordUnderCursor(line: string, col: number): WordUnderCursor | null {
 export function searchWordUnderCursor(state: EngineState, count: number, forward: boolean): MotionResult | null {
   const word = wordUnderCursor(lineAt(state, state.cursor.line), state.cursor.col);
   if (word === null || word.text.length === 0) return null;
-  const pattern = word.isKeyword ? `${WORD_START}${word.text}${WORD_END}` : word.text;
+  const pattern = word.isKeyword ? `${WORD_START}${word.text}${WORD_END}` : asPattern(word.text);
   const from = { line: state.cursor.line, col: word.start };
   const target = repeatSearch(state.lines, from, count, pattern, forward);
   return target === null ? null : charwise(target, false, { lastSearch: { pattern, forward } });
