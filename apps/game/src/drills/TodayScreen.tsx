@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { applyMixedResults, buildDailySet, type DrillSet, type RepResult } from '@escape/curriculum';
 import { clock, daysInARow, pageOfWorld, shareText, type DailyPage, type DailyRecord, type DailyResult } from './daily.js';
-import { DrillScreen, RESULT_MARK } from './DrillScreen.js';
+import { DrillScreen } from './DrillScreen.js';
+import { ResultMarks } from './ResultMarks.js';
 import { focusedButton } from './focusedButton.js';
 import type { DrillProgress } from './store.js';
 import './drills.css';
@@ -67,8 +68,7 @@ function DayDone({ date, name, result, row, link, onAgain, onExit }: DayDoneProp
     <article className="copybook-page day-done">
       <p className="copybook-kicker">Today's page · {name}</p>
       <h1>{clean === result.results.length ? 'Every one the shortest way.' : 'Done for today.'}</h1>
-      <ol className="drill-results day-done__marks" aria-label="Exercises">{result.results.map((mark, index) =>
-        <li key={index} data-result={mark} aria-label={`Exercise ${index + 1}: ${RESULT_MARK[mark]}`} />)}</ol>
+      <ResultMarks results={result.results} />
       <p>{clean} of {result.results.length} the shortest way, in {clock(result.seconds)}.{row > 1 ? ` ${row} days in a row.` : ''} A new page comes at midnight.</p>
       <pre aria-label="Your result as text">{text}</pre>
       <div className="drill-actions">

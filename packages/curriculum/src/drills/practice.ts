@@ -23,6 +23,9 @@ const SEED_STRIDE = 101;
 const MAX_REDRAWS = 24;
 const REDRAW_STRIDE = 7919;
 
+/** How many days a skill in this box is left alone. */
+export const restDays = (box: Mastery['box']): number => REST_DAYS[box];
+
 function restedMs(mastery: Mastery, now: string): number {
   return Date.parse(now) - Date.parse(mastery.lastPracticed) - REST_DAYS[mastery.box] * MS_PER_DAY;
 }

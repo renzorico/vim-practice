@@ -146,8 +146,10 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .stage-picture { display: block; width: 100%; aspect-ratio: 2; image-rendering: pixelated; border: 0.2em solid var(--key-ink); box-sizing: border-box; background: var(--key-ink); }
 .stage-picture--text { margin: 0; padding: 1em; overflow: hidden; color: var(--night-text); background: var(--night-deep); font: 0.8em/1.5 var(--font-mono); }
 /* Stages: eight worlds in four columns, their stages as stones to step on. */
-.stage-select__chosen { grid-template-columns: 24em minmax(0, 1fr); gap: 1.6em; grid-template-rows: minmax(0, 1fr); height: 10em; padding: 0 9em 0 0; }
-.stage-select__chosen .stage-picture { height: 100%; min-height: 0; aspect-ratio: auto; object-fit: cover; border-width: 0 0.2em 0 0; }
+.stage-select__chosen { grid-template-columns: 31.5em minmax(0, 1fr); gap: 1.8em; height: 10.5em; padding: 0 1.6em 0 0; }
+/* Each stage has its own picture, so nobody stands at the far end of the meadow. */
+.stage-select__chosen::after { display: none; }
+.stage-select__picture { display: block; box-sizing: border-box; width: 31.5em; height: 10.5em; border-right: 0.2em solid var(--key-ink); image-rendering: pixelated; }
 .stage-select__chosen p { margin-top: 0.4em; font-size: 1.15em; }
 .stage-select__chosen .stage-select__best { font-size: 1em; }
 .stage-select__worlds { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.1em 1.6em; align-items: start; }
@@ -163,7 +165,7 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 /* The chosen stone is the focused one, and its light frame says so. */
 .stage-select li button:focus-visible { outline: 0; }
 .stage-select__score { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.stage-select__new { font-size: 0.8em; color: var(--night-soft); }
+.stage-select__new { font-size: 0.8em; color: inherit; }
 [aria-current='true'] .stage-select__new { color: inherit; }
 
 .help-reference__spread { flex: 1; min-height: 0; display: grid; grid-template-columns: 23em minmax(0, 1fr); gap: 2.5em; align-items: start; }

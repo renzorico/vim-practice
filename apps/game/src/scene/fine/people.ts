@@ -1,5 +1,5 @@
 import type { PixelRect } from '../terrain/art.js';
-import { BLUSH, CLOAK, drawPerson, GOLD, GREEN, HAIR, HOLLOW, INK, LEATHER, MOUTH, PAPER, personOf, RED, RUST, SKIN, WHITE, WHITE_HAIR, WOOD, type Breath, type Mood } from './cast.js';
+import { BLUSH, CLOAK, drawPerson, GOLD, GREEN, HAIR, HOLLOW, INK, LEATHER, MOUTH, PAPER, personOf, RED, RUST, scaled, SKIN, WHITE, WHITE_HAIR, WOOD, type Breath, type Mood } from './cast.js';
 import { box, ellipse, FINE_DETAIL, FINE_TILE, FineGrid, part, type Layer, type Ramp, type Shape } from './grid.js';
 import { thingFrames, thingSheet } from './tiles.js';
 
@@ -33,13 +33,12 @@ function arms(view: View, step: Step, coat: Layer['ramp']): readonly Layer[] {
     { shape: ellipse(8, 33 - swing / 2, 1.8, 1.6), ramp: SKIN }, { shape: ellipse(24, 33 + swing / 2, 1.8, 1.6), ramp: SKIN }];
 }
 
-function tilde(view: View, step: Step, blown = false): FineGrid {
-  const grid = new FineGrid(FIGURE_WIDTH, FIGURE_HEIGHT);
+function tildeLayers(view: View, step: Step, blown: boolean): readonly Layer[] {
   const lift = step === 2 || blown ? 1.5 : step === 1 ? -0.5 : 0;
   const tail: readonly Layer[] = [{ shape: ellipse(27, 25 - lift / 2, 6, 2.4), ramp: GOLD }, { shape: ellipse(31, 27.5 - lift * 1.6, 2.6, 2), ramp: GOLD }];
   const face = ellipse(view === 'side' ? 12 : 17, 16.5, view === 'side' ? 7.4 : 8.4, 7);
   const fringe = part(face, (x, y) => view === 'side' ? y >= 12 + Math.max(0, x - 13) * 1.1 && x < 18 : y >= 12 + Math.abs(x - 13) * 0.32 && x < 27);
-  grid.figure([
+  return [
     ...(view === 'up' ? [] : tail), ...legs(view, step),
     { shape: box(8, 24, 24, 35, 0.22), ramp: GREEN }, ...arms(view, step, GREEN),
     { shape: ellipse(16, 13.5, 11, 10.5), ramp: HAIR }, { shape: ellipse(view === 'side' ? 18 : 15, 2.5, 3, 2.6), ramp: HAIR },
@@ -47,7 +46,22 @@ function tilde(view: View, step: Step, blown = false): FineGrid {
     { shape: ellipse(16, 24, 9, 2.8), ramp: GOLD },
     // From behind, the end of the scarf hangs down the back.
     ...(view === 'up' ? [{ shape: box(18, 25, 22, 32 - Math.round(lift)), ramp: GOLD }] : []),
-  ], INK, LEFT, TOP);
+  ];
+}
+/** Tilde at any size, for a picture seen from close by. Always turned to the viewer or to the left. */
+export function drawTilde(grid: FineGrid, size: number, left: number, top: number, view: 'down' | 'up' | 'side', step: Step = 0): void {
+  grid.figure(tildeLayers(view, step, false).map(({ shape, ramp }) => ({ shape: scaled(shape, size, 0, 0), ramp })), INK, left, top);
+  const pen = (x: number, y: number, color: number, width: number, height: number): void =>
+    grid.rect(left + Math.round(x * size), top + Math.round(y * size), color, Math.max(1, Math.round(width * size)), Math.max(1, Math.round(height * size)));
+  if (view === 'up') return;
+  for (const x of view === 'down' ? [13, 20] : [9]) { pen(x, 16, INK, 2, 4); pen(x, 16, WHITE, 1, 1); }
+  for (const x of view === 'down' ? [11, 22] : [13]) pen(x, 20, BLUSH, 2, 1);
+  pen(view === 'down' ? 16 : 6, 21, MOUTH, 3, 0.8);
+}
+
+function tilde(view: View, step: Step, blown = false): FineGrid {
+  const grid = new FineGrid(FIGURE_WIDTH, FIGURE_HEIGHT);
+  grid.figure(tildeLayers(view, step, blown), INK, LEFT, TOP);
   const eye = (x: number): void => { grid.rect(LEFT + x, TOP + 16, INK, 2, 4); grid.rect(LEFT + x, TOP + 16, WHITE); };
   if (view === 'down') {
     eye(13); eye(20);

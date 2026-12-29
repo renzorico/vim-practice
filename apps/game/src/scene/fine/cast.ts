@@ -198,7 +198,8 @@ export function personOf(name: string): Person | undefined {
   return Object.hasOwn(CAST, own) ? CAST[own] : undefined;
 }
 
-const scaled = ({ cx, cy, rx, ry, has }: Shape, size: number, left: number, top: number): Shape =>
+/** A shape at another size. */
+export const scaled = ({ cx, cy, rx, ry, has }: Shape, size: number, left: number, top: number): Shape =>
   ({ cx: cx * size + left, cy: cy * size + top, rx: rx * size, ry: ry * size, has: (x, y) => has((x - left) / size, (y - top) / size) });
 export type Mood = 'neutral' | 'worried' | 'glad';
 /** Draws somebody at a size: 1 on the field, larger in the box they speak from. */

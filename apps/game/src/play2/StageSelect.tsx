@@ -1,4 +1,4 @@
-import { StagePicture } from '../scene/StagePicture.js';
+import { StageVignette } from '../scene/StageVignette.js';
 import { MenuHeader } from '../ui/MenuHeader.js';
 import { useEffect, useRef } from 'react';
 import type { StoryContent } from '@escape/story';
@@ -18,8 +18,6 @@ interface StageSelectProps {
   readonly onBack: () => void;
 }
 
-const PREVIEW_ROWS = 9;
-const PREVIEW_COLS = 18;
 const STARS = 3;
 
 /** Every stage of the book on one screen: the chosen one on the meadow, the rest as stones under their worlds. */
@@ -35,7 +33,7 @@ export function StageSelect({ stages, content, progress, selected, onSelect, onC
   return <main className="night-menu stage-select">
     <MenuHeader title="Stages" choose="a stage" enter="play" onBack={onBack} />
     {shown && <section className="night-menu__chosen stage-select__chosen" aria-label="Chosen stage">
-      <StagePicture stage={shown.stage} legend={shown.legend} rows={PREVIEW_ROWS} cols={PREVIEW_COLS} className="stage-picture" />
+      <StageVignette stageId={shown.stage.id} className="stage-select__picture" />
       <div>
         <h2>{shown.stage.title}</h2>
         <p>{shown.stage.goalText}</p>

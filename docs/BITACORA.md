@@ -3,6 +3,17 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-29 · A picture for every stage, and an end to a set worth reading
+
+**Who:** Opus (design, build, checks in the browser); Codex (review).
+
+- **Stages:** each of the 30 stages has a picture of its own, with its people and its trouble, in place of a corner of the map or the first lines of a file. They are drawn in code with the game's own figures (`scene/fine/vignettes*.ts`). Tilde no longer stands beside every stage, and is in a picture only where they do something.
+- **End of a set (Copybook, practice after a stage, Review):** a large verdict, one line that says what was missing to pass, a mark for each exercise (star, tick or cross, so colour is not needed), the three numbers, the mastery steps with the new one marked, and the day the key comes back. The picture beside it is the stage that taught the key; it goes dark when the set was not passed.
+- Today's page uses the same marks.
+- A test draws all 30 pictures and fails when a new stage has none, or when one has a hole.
+
+**Agentic lesson:** look at every picture on one sheet before wiring them in. The first sheet showed the very thing the player had complained about: Tilde standing in most of them.
+
 ## 2026-12-29 · The practice pages fit, stop and forgive a slip
 **Who:** Renzo (found it by playing Today's page), Opus (contracts, screens, tests), Codex (review).
 

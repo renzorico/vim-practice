@@ -7,5 +7,5 @@ export {
   PASS_CLEAN, PASS_COMPLETED, REPS_PER_SET, applySetResult, buildDrillSet, continueDrill, giveUpRep, restartRep, restartSet, scoreSet, startDrill, stepDrill,
 } from './session.js';
 export {
-  DAILY_REPS, DAILY_SET, REVIEW_REPS, REVIEW_SET, applyMixedResults, buildDailySet, buildReviewSet, dayNumber, dueSkills, isDue, type MasteryBook,
+  DAILY_REPS, DAILY_SET, REVIEW_REPS, REVIEW_SET, applyMixedResults, buildDailySet, buildReviewSet, dayNumber, dueSkills, isDue, restDays, type MasteryBook,
 } from './practice.js';
