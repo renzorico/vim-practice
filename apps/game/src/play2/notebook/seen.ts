@@ -3,7 +3,7 @@ export const KEYS_SEEN_KEY = 'unsaved.keys-seen.v1';
 /** Used when localStorage is blocked, and as the write-through copy while it works. */
 let memory: ReadonlySet<string> = new Set();
 
-/** A trial of one stage leaves the player's own list alone. */
+/** A trial of one stage shows its pages as if for the first time, and leaves the player's own list alone. */
 let stored = true;
 export function keepSeenKeysInMemory(): void { stored = false; }
 
@@ -19,7 +19,7 @@ function storedKeys(): ReadonlySet<string> {
 
 /** Keys whose notebook page has already opened in this save. */
 export function readSeenKeys(): ReadonlySet<string> {
-  return new Set([...memory, ...storedKeys()]);
+  return stored ? new Set([...memory, ...storedKeys()]) : memory;
 }
 
 export function markKeysSeen(keys: readonly string[]): void {

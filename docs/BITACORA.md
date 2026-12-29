@@ -3,6 +3,15 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-29 · Every stage played in the browser
+**Who:** Opus (play-through, fixes), Codex (review).
+
+- All 29 stages before the last battle were played from the first line to the clear card in the real game, with the stored routes: all cleared with three stars and no error.
+- The first card shows with an arrow which way `h j k l` go.
+- `/?try=<stage>` shows the cards of that stage again, also to somebody who has seen them in their own game.
+
+**Agentic lesson:** a stage that passes its tests can still end on an empty screen. Only playing it showed that.
+
 ## 2026-12-29 · Reasons to come back, and the keys nobody taught
 **Who:** Renzo (asked for the first steps of the paid version without payment, and for content worth playing), Opus (contracts, screens, exercises, tests), Codex (review).
 

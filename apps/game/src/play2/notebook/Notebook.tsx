@@ -124,10 +124,13 @@ export function NotebookPage({ entry: helpEntry, index, total, suspended = false
   </div>;
 }
 
+/** Which way the first four keys go: nothing in their letters tells it. */
+const ARROWS: Readonly<Record<string, string>> = { h: '\u2190', j: '\u2193', k: '\u2191', l: '\u2192' };
+
 function LessonKeycaps({ lesson, typed }: { readonly lesson: Lesson; readonly typed: number }) {
   const used = lesson.example.keys.slice(0, typed).join('');
   return <div className="notebook__keycaps" data-grouped={lesson.keycaps.length > 1}>
-    {lesson.keycaps.map(key => <KeyFace className="notebook__key" key={key} name={key} data-long={keyLabel(key).length > 2}
-      data-used={used.includes(key)} />)}
+    {lesson.keycaps.map(key => <span className="notebook__cap" key={key}><KeyFace className="notebook__key" name={key} data-long={keyLabel(key).length > 2}
+      data-used={used.includes(key)} />{lesson.keycaps.length > 1 && ARROWS[key] && <i aria-hidden="true">{ARROWS[key]}</i>}</span>)}
   </div>;
 }
