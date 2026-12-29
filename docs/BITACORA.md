@@ -3,6 +3,15 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-29 · Where Firefox players stop
+
+**Who:** Opus (found while building the PostHog dashboard, and fixed).
+
+- One of two test visits had no `stage_left`. Firefox, closed by the test tool, cuts off the first `pagehide` listener of the page, and that was ours. An empty listener now stands before it: 4 of 4 arrive, from 0 of 6.
+- Whether a real Firefox does this is not known. The guard costs nothing.
+
+**Agentic lesson:** the first explanation sounded right and was wrong. Writing down each step inside the closing page settled it.
+
 ## 2026-12-29 · Counting how far people get
 
 **Who:** Renzo (asked for it, made the PostHog account), Opus (build and checks), Codex (review).
