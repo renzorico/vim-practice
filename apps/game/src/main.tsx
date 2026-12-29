@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';
+import { CrashGuard } from './crash/CrashGuard.js';
+import './crash/crash.css';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Missing #root element');
@@ -16,6 +18,6 @@ const fontsReady = Promise.race([
 const root = createRoot(container);
 void fontsReady.then(() => root.render(
   <StrictMode>
-    <App />
+    <CrashGuard><App /></CrashGuard>
   </StrictMode>,
 ));

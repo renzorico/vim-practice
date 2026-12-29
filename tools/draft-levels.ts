@@ -176,7 +176,7 @@ export async function draftLevels(options: DraftOptions): Promise<DraftResult[]>
     const target = plan[(number - 1) % plan.length];
     if (target === undefined) throw new Error(`No teachable skills in region "${options.region}".`);
     const messages: Message[] = [{ role: 'user', content: [
-      `Draft one ESCAPE level as JSON only, number ${number} of ${options.count}, region ${options.region}.`,
+      `Draft one UNSAVED level as JSON only, number ${number} of ${options.count}, region ${options.region}.`,
       `This level MUST teach exactly one skill: ${JSON.stringify(target.id)} (${target.name}). Set "teaches" to [${JSON.stringify(target.id)}] and design the puzzle around it.`,
       `Region skills (id, name, prerequisites): ${JSON.stringify(regionSkills.map(({ id, name, prerequisites }) => ({ id, name, prerequisites })))}`,
       `Learned skills (requires may use any subset): ${JSON.stringify([...learned])}.`,

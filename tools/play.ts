@@ -1,5 +1,5 @@
 /**
- * Terminal playground: type real Vim keys into the ESCAPE engine and watch the state change.
+ * Terminal playground: type real Vim keys into the UNSAVED engine and watch the state change.
  * Not the game (that is apps/game, Phase 2), just a live window into the engine.
  *
  * Run: npm run play        Quit the playground: Ctrl-C (or :q / :wq like in Vim)
@@ -8,7 +8,7 @@ import { createEngine } from '../packages/engine/src/engine.js';
 import type { CommandRecord, EngineState, Key } from '../packages/engine/src/types.js';
 
 const START_TEXT = [
-  'Welcome to ESCAPE. You are inside a Vim buffer.',
+  'Welcome to UNSAVED. You are inside a Vim buffer.',
   '',
   'Move with h j k l. Jump words with w b e.',
   'Delete a word with dw, undo with u, redo with Ctrl-r.',
@@ -55,7 +55,7 @@ function render(state: EngineState, history: readonly CommandRecord[], message: 
   const recent = history.map((command) => `${command.keys.join('')} (${command.kind})`).join('   ');
   const bottom = state.mode === 'command-line' ? state.commandLine : message;
   process.stdout.write(
-    `${CLEAR}${BOLD}ESCAPE engine playground${RESET}  ${DIM}Ctrl-C quits${RESET}\n\n${body}\n\n`
+    `${CLEAR}${BOLD}UNSAVED engine playground${RESET}  ${DIM}Ctrl-C quits${RESET}\n\n${body}\n\n`
     + `${INVERSE} ${mode} ${RESET}${flags}${pending}  ${DIM}cursor ${state.cursor.line + 1}:${state.cursor.col + 1}${RESET}\n`
     + `${DIM}commands: ${recent}${RESET}\n${bottom}\n`,
   );

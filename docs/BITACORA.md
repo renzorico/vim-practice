@@ -3,6 +3,18 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-29 · Ready to show
+
+**Who:** Renzo (chose the pass), Opus (build, checks in the browser), Codex (review).
+
+- **README:** says what the game is, with four pictures and a link to play, then how it was built. One name everywhere: UNSAVED. The package names keep `escape`.
+- **Crash screen:** when the screens cannot be drawn, the player sees what happened, can reload, report it, and keep the game as a file. When something fails beside them, a bar says so and the game goes on. When the game cannot open at all, the first page says that.
+- **About:** a new row on the title, with credits, licences and "Report a problem". The stage menu has the report too. It opens a GitHub issue already begun; nothing is sent until the player sends it.
+- **Own font:** JetBrains Mono is served with the game (new dependency: `@fontsource/jetbrains-mono`). The page no longer asks Google for anything.
+- The title menu closes up on low screens, so its nine rows fit.
+
+**Agentic lesson:** the inside of a project gets all the attention. The README had said "ESCAPE, alpha" for weeks after the game had a new name.
+
 ## 2026-12-29 · The caves ask for a choice
 
 **Who:** Renzo (chose the caves), Opus (design, maps, checks in the browser), Codex (review).

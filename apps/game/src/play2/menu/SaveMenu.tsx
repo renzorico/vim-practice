@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { ProgressStorage } from '../progress.js';
 import { ChoiceMenu } from './ChoiceMenu.js';
+import { download } from './download.js';
 import { MAX_SAVE_BYTES, loadSaveFile, readSaveFile, writeSaveFile, type SaveFile } from './saveFile.js';
 
 interface SaveMenuProps {
@@ -12,13 +13,6 @@ interface SaveMenuProps {
   readonly date: string;
   readonly onClose: () => void;
   readonly onLoaded: () => void;
-}
-
-function download(name: string, text: string): void {
-  const address = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const link = document.createElement('a');
-  link.href = address; link.download = name; link.click();
-  URL.revokeObjectURL(address);
 }
 
 /** The game lives in this browser only: here it can be kept as a file, and taken to another computer. */

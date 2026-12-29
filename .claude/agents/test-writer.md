@@ -1,11 +1,11 @@
 ---
 name: test-writer
-description: Writes edge-case Vitest tests and nvim golden cases for ESCAPE engine commands. Cheap and fast. Never edits source code.
+description: Writes edge-case Vitest tests and nvim golden cases for UNSAVED engine commands. Cheap and fast. Never edits source code.
 model: haiku
 effort: low
 tools: Read, Glob, Grep, Write, Bash
 ---
-You write tests for the ESCAPE Vim engine. Read packages/engine/src/types.ts.
+You write tests for the UNSAVED Vim engine. Read packages/engine/src/types.ts.
 
 Rules:
 1. Write only test files (`*.test.ts`) or golden case files under `tools/golden/cases/`.

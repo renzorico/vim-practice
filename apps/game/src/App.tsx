@@ -1,6 +1,7 @@
 import { Prologue } from './prologue/Prologue.js';
 import { CurrentWorld } from './prologue/WorldMap.js';
 import { clearSeenKeys, keepSeenKeysInMemory } from './play2/notebook/seen.js';
+import { AboutMenu } from './title/AboutMenu.js';
 import { TitleMenu, type TitleChoice } from './title/TitleMenu.js';
 import { TitleScene } from './title/TitleScene.js';
 import { bannerBrowserKey, WorldBanner, useWorldBanner } from './scene/WorldBanner.js';
@@ -15,6 +16,7 @@ import { useSound } from './audio/hooks.js';
 import { SoundButton } from './audio/SoundButton.js';
 import { useScriptStamp } from './play2/useScriptStamp.js';
 import { GameMenu } from './play2/menu/GameMenu.js';
+import { openTab, reportUrl } from './about.js';
 import { SaveMenu } from './play2/menu/SaveMenu.js';
 import { readStepNumbers, saveStepNumbers } from './play2/menu/stepNumbers.js';
 import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
@@ -60,7 +62,7 @@ const trial = import.meta.env.DEV && typeof window !== 'undefined' ? trialStorag
 if (trial) keepSeenKeysInMemory();
 const storage = () => trial ?? window.localStorage;
 const nowIso = (): string => new Date().toISOString();
-type TitleRow = 'continue' | 'today' | 'stages' | 'copybook' | 'intro' | 'new' | 'save' | 'sound';
+type TitleRow = 'continue' | 'today' | 'stages' | 'copybook' | 'intro' | 'new' | 'save' | 'sound' | 'about';
 /**
  * The rows of the title, top to bottom: play on, practise, look back, then the machine. New game leads until there is
  * a game to continue or one finished; then it stands lower, away from a stray Enter. A row with nothing behind it yet is left out.
@@ -68,7 +70,7 @@ type TitleRow = 'continue' | 'today' | 'stages' | 'copybook' | 'intro' | 'new' |
 function titleRows(state: { readonly canContinue: boolean; readonly finished: boolean; readonly hasPage: boolean }): readonly TitleRow[] {
   const played = state.canContinue || state.finished;
   return [...(state.canContinue ? ['continue' as const] : []), ...(played ? [] : ['new' as const]), ...(state.hasPage ? ['today' as const] : []),
-    'stages', 'copybook', 'intro', ...(played ? ['new' as const] : []), 'save', 'sound'];
+    'stages', 'copybook', 'intro', ...(played ? ['new' as const] : []), 'save', 'sound', 'about'];
 }
 type SaveTrouble = 'refused' | 'elsewhere';
 const SAVE_TROUBLE: Readonly<Record<SaveTrouble, string>> = {
@@ -133,6 +135,7 @@ export function App() {
   const [copybookOpen, setCopybookOpen] = useState(false);
   const [todayOpen, setTodayOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [daily, setDaily] = useState(() => readDaily(storage));
   const updateDaily = useCallback((record: DailyRecord) => { setDaily(saveDaily(storage, record)); }, []);
   const drilling = practice !== null || copybookOpen || todayOpen;
@@ -206,6 +209,7 @@ export function App() {
       case 'intro': watchIntro(); break;
       case 'save': setSaveOpen(true); break;
       case 'sound': sound.toggle(); break;
+      case 'about': setAboutOpen(true); break;
       default: break;
     }
   }, [choose, openStages, watchIntro, sound.toggle]);
@@ -270,7 +274,7 @@ export function App() {
       }
       if (!event.repeat) swallowRepeats.current = false;
       else if (swallowRepeats.current) { event.preventDefault(); event.stopImmediatePropagation(); return; }
-      if (helpOpen || menuOpen || saveOpen || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (helpOpen || menuOpen || saveOpen || aboutOpen || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === 'F1') { event.preventDefault(); event.stopImmediatePropagation(); openHelp(); return; }
       if (selecting) {
         if (isGroupKey(event.key) || ['Enter', 'Escape', 'q'].includes(event.key)) {
@@ -311,7 +315,7 @@ export function App() {
     };
     window.addEventListener('keydown', wake, true);
     return () => window.removeEventListener('keydown', wake, true);
-  }, [intro, started, session.world.status, terminal, saved, choice, chooseRow, selecting, selectedStage, playStage, backToTitle, helpOpen, menuOpen, saveOpen, openHelp, helpCommand, onKey, banner.dismiss, banner.visible, drilling]);
+  }, [intro, started, session.world.status, terminal, saved, choice, chooseRow, selecting, selectedStage, playStage, backToTitle, helpOpen, menuOpen, saveOpen, aboutOpen, openHelp, helpCommand, onKey, banner.dismiss, banner.visible, drilling]);
   useEffect(() => {
     if (!started) return;
     const entry = replayStage ? session.stageEntry : endingProgress(session.stageEntry, session.story);
@@ -386,6 +390,7 @@ export function App() {
     intro: { label: 'Intro', note: 'how it began' },
     save: { label: 'Your save', note: saved ? 'keep it as a file' : 'load a file' },
     sound: { label: 'Sound', note: sound.enabled ? sound.mode : 'off', sound: true },
+    about: { label: 'About', note: 'credits, report a problem' },
   };
   if (!started) return withHelp(<main className="play-title">
     <TitleScene saved={finished} />
@@ -396,6 +401,7 @@ export function App() {
       <TitleMenu selected={choice} choices={rows.map(id => ({ ...titleChoice[id], onChoose: () => chooseRow(id) }))} />
       <p className="play-menu-touch">You play this with a keyboard: every key is a Vim key. Open it on a computer.</p>
     </div>
+    {aboutOpen && <AboutMenu onClose={() => { swallowRepeats.current = true; setAboutOpen(false); }} />}
     {saveOpen && <SaveMenu storage={storage} stageIds={stageIds} hasGame={saved !== null} date={today} onClose={() => { swallowRepeats.current = true; setSaveOpen(false); }}
       titleOf={id => stages.find(({ stage }) => stage.id === id)?.stage.title ?? id} onLoaded={() => window.location.reload()} />}
   </main>);
@@ -413,5 +419,5 @@ export function App() {
     practiseKeys={stageDrills.flatMap(skill => skill.keys)} onPractise={() => onKey('p')} /></div>
     {draft && <DraftSheet key={draft.stage} draft={draft} suspended={helpOpen} onClose={closeDraft} onOpenHelp={openHelp} />}
     {menuOpen && !helpOpen && <GameMenu stageTitle={current.stage.title} sound={sound.mode} stepNumbers={stepNumbers} onClose={closeMenu} onRestart={restartStage}
-      onSound={sound.toggle} onStepNumbers={toggleStepNumbers} onHelp={openHelp} onTitle={leaveToTitle} />}</CurrentWorld.Provider>);
+      onSound={sound.toggle} onStepNumbers={toggleStepNumbers} onHelp={openHelp} onReport={() => openTab(reportUrl({ stage: current.stage.title }))} onTitle={leaveToTitle} />}</CurrentWorld.Provider>);
 }

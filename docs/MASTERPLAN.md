@@ -1,4 +1,4 @@
-# UNSAVED (working title, was ESCAPE): masterplan v2
+# UNSAVED (was ESCAPE): masterplan v2
 
 Status: **approved by Renzo, 2026-11-11.** Written by Fable. Contracts merged in PR #28.
 This replaces `PLAN.md`, `STORY.md`, `GAME-DESIGN.md` and `VISUAL-DESIGN.md`, now in `docs/archive/`.

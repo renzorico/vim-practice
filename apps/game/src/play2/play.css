@@ -139,6 +139,8 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .play-panel .game-menu__items button[aria-current='true'] { color: var(--meadow-ink); background: var(--moss); box-shadow: inset 0 -4px 0 var(--moss-side), var(--chosen-frame); }
 .game-menu__value { font: 16px var(--font-mono); }
 .play-panel .game-menu__note { min-height: 3em; margin: 12px 0; font-size: 16px; color: var(--ink-muted); }
+.play-panel .about-credits p { max-width: none; margin: 0 0 8px; font-size: 16px; line-height: 1.4; }
+.play-panel .about-credits { margin-bottom: 8px; }
 .play-panel .game-menu__keys { margin: 0; font-size: 15px; color: var(--ink-muted); }
 
 .stage-clear__route .learned-key { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
@@ -234,6 +236,7 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .title-menu button { display: flex; align-items: center; gap: 14px; height: 42px; padding: 0 14px; font: 24px var(--font-ui); color: #fff7e6; text-align: left; background: transparent; border: 0; border-radius: 0; cursor: pointer; }
 .title-menu b { flex: 1; font-weight: 400; white-space: nowrap; }
 .title-menu small { font-size: 16px; color: #b3abd0; white-space: nowrap; }
+@media (max-height: 690px) { .title-menu { grid-auto-rows: 42px; } .title-menu button { height: 38px; } .play-title:not(.play-ending) h1 { font-size: 76px; } .play-title .play-title__pitch { margin-bottom: 18px; } }
 .title-menu button:not([aria-current='true']) .title-menu__enter { visibility: hidden; }
 .title-menu button:hover { background: #ffffff14; }
 .title-menu button[aria-current='true'] { color: #22242f; background: #f7f3df; box-shadow: inset 0 -5px 0 #b9ad8b; }
