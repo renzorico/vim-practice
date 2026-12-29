@@ -8,7 +8,7 @@
     "###################",
     "#.......##o#=x=.###",
     "#.#####.###########",
-    "#.#####...##=x=####",
+    "#.##x##...##=x=##x#",
     "#.#########.####x##",
     "#...........#=x=###",
     "###################",
@@ -16,7 +16,7 @@
     "###################",
     "##########=o=######",
     "###################",
-    "###=o=#############",
+    "###=o=#######o#####",
     "###################"
   ],
   "legend": "mouth",
@@ -57,12 +57,57 @@
       "solid": false
     },
     {
+      "id": "blot-decoy-high",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 3,
+        "col": 17
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
+      "id": "blot-decoy-far",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 3,
+        "col": 4
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
       "id": "blot-stone",
       "kind": "blot",
       "sprite": "blot",
       "at": {
         "line": 9,
         "col": 11
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
+      "id": "blot-stone-deep",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 11,
+        "col": 13
       },
       "behaviour": {
         "type": "still"
@@ -159,7 +204,7 @@
           "col": 10
         }
       },
-      "onlyIf": "mouth.stone-low"
+      "onlyIf": "mouth.told"
     },
     {
       "id": "mouth.stone-deep",
@@ -175,7 +220,7 @@
           "col": 4
         }
       },
-      "onlyIf": "mouth.stone-back"
+      "onlyIf": "mouth.told"
     }
   ],
   "scripts": [],
@@ -192,25 +237,25 @@
     "?",
     "x",
     "<CR>",
+    "3",
+    "n",
     "2",
     "n",
-    "n",
-    "/",
-    "=",
-    "<CR>",
+    "l",
     "<CR>",
     "/",
     "o",
     "<CR>",
     "N",
+    "2",
     "N"
   ],
   "hints": [
     "`?x` then `Enter` searches backwards for a crystal: from the mouth it wraps round to the deepest one.",
     "`n` repeats the search in the same direction, one match at a time. You cannot walk to them. A search can.",
-    "One crystal is a blot's, between the deep one and the middle one. `2n` skips one match: the count jumps right past it.",
+    "Every x counts as a match, also one with a blot on it. Going up from the deepest there are two blots, then the middle crystal: `3n`. Then one blot, then the top: `2n`.",
     "The Echo's stones are `o`. `/o` then `Enter` finds the first one below the top crystal.",
-    "`N` searches the other way: back up to the stone behind you, then again, round the end of the cave to the deepest one. A plain `n` from the low stone lands on a blot."
+    "`N` searches the other way, and takes a count. From the low stone, `N` goes back up to the first one. From there `2N` goes round the end of the cave, past a blot, to the deepest."
   ],
   "allowedCommands": [
     "h",

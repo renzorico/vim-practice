@@ -106,8 +106,8 @@ it.each([
   ['quarry-road', 'quarry.road', [...'3j4x7k5l7j5l3k5r=4l5k', '<CR>', ...'5j'], '8h'],
   ['glades', 'wordwood.glades', ['}', '2', '}', '2', '}'], '{'],
   ['canopy', 'wordwood.ferry', ['3', 'f', '=', 'f', 'v', 'l'], 'fH'],
-  ['gallery', 'caves.gallery', ['*', '3', 'w', '*'], ':e!<CR>'],
-  ['labyrinth', 'caves.labyrinth', ['?', 'x', '<CR>', 'm', 'a'], ':e!<CR>'],
+  ['gallery', 'caves.gallery', ['*', '2', 'b', '*'], '*'],
+  ['labyrinth', 'caves.labyrinth', ['/', 'x', '<CR>', 'm', 'a'], ':e!<CR>'],
 ] as const)('%s: names a way on, not a wall', (stageId, questId, route, keys) => {
   const { start, press } = open(stageId, questId);
   const session = route.reduce(press, start);
@@ -131,7 +131,7 @@ it.each([
 
 it('labels what a search can find, and what the lamp needs', () => {
   const letters = (stageId: string) => signsFor(open(stageId, `caves.${stageId}`).start.world).map(sign => sign.text).sort().join(' ');
-  expect(letters('mouth')).toBe('o o o o x x x x');
+  expect(letters('mouth')).toBe('o o o o o x x x x x x');
   expect(letters('labyrinth')).toBe('u u v v w w x x y y z z');
   expect(letters('marked')).toBe('crystal glass oil wick');
 });

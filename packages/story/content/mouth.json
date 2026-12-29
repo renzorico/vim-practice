@@ -48,7 +48,7 @@
         },
         {
           "id": "stones",
-          "objective": "Wake the three round stones.",
+          "objective": "Wake the three round stones, in any order.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "mouth"
@@ -82,7 +82,11 @@
         },
         {
           "speaker": "system",
-          "text": "The next x up holds a blot. `n` repeats the\nsearch; `2n` goes two on, past the blot."
+          "text": "`n` repeats the search. A count goes further:\n`2n` is two matches on."
+        },
+        {
+          "speaker": "system",
+          "text": "Some x hold a blot. Count them before you jump."
         }
       ],
       "then": []
@@ -135,6 +139,11 @@
           "speaker": "npc",
           "name": "Echo",
           "text": "Each stone is an o. `/o` then `Enter` searches\nforward. `N` searches the other way."
+        },
+        {
+          "speaker": "npc",
+          "name": "Echo",
+          "text": "Two other stones are dead, with a blot on each.\n`N` takes a count too."
         }
       ],
       "then": [
@@ -151,10 +160,6 @@
         {
           "speaker": "system",
           "text": "A stone answers, far below."
-        },
-        {
-          "speaker": "system",
-          "text": "Past it, a blot squats on a dead stone.\n`n` goes on down to it. `N` goes back."
         }
       ],
       "then": []
@@ -173,9 +178,29 @@
       "id": "mouth.lit-deep-stone",
       "lines": [
         {
+          "speaker": "system",
+          "text": "The deepest stone glows."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "mouth.death-hint",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "Some x hold a blot. Count the matches up to the\none you want: `3n` skips two."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "mouth.stones-done",
+      "lines": [
+        {
           "speaker": "npc",
           "name": "Echo",
-          "text": "...deepest. The Scribe's words echo through\nthe gallery. The right ones come back twice."
+          "text": "...three. The Scribe's words echo through the\ngallery. Only the right ones lead down."
         }
       ],
       "then": [
@@ -185,16 +210,6 @@
           "value": true
         }
       ]
-    },
-    {
-      "id": "mouth.death-hint",
-      "lines": [
-        {
-          "speaker": "system",
-          "text": "A blot sits on the wrong crystal. `2n` skips one match, and the blot on it."
-        }
-      ],
-      "then": []
     }
   ],
   "cutscenes": [
@@ -368,6 +383,89 @@
           "type": "set-flag",
           "flag": "mouth.stone-deep",
           "value": true
+        }
+      ]
+    },
+    {
+      "id": "mouth.pair-low",
+      "when": {
+        "type": "flag",
+        "flag": "mouth.stone-low",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "mouth.pair",
+          "value": true
+        }
+      ],
+      "onlyIf": "mouth.stone-back"
+    },
+    {
+      "id": "mouth.pair-back",
+      "when": {
+        "type": "flag",
+        "flag": "mouth.stone-back",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "mouth.pair",
+          "value": true
+        }
+      ],
+      "onlyIf": "mouth.stone-low"
+    },
+    {
+      "id": "mouth.done-pair",
+      "when": {
+        "type": "flag",
+        "flag": "mouth.pair",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "mouth.stones",
+          "value": true
+        }
+      ],
+      "onlyIf": "mouth.stone-deep"
+    },
+    {
+      "id": "mouth.done-deep",
+      "when": {
+        "type": "flag",
+        "flag": "mouth.stone-deep",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "mouth.stones",
+          "value": true
+        }
+      ],
+      "onlyIf": "mouth.pair"
+    },
+    {
+      "id": "mouth.done",
+      "when": {
+        "type": "flag",
+        "flag": "mouth.stones",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "mouth.stones-done"
         }
       ]
     },

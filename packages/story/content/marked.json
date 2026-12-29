@@ -11,7 +11,7 @@
       "steps": [
         {
           "id": "fetch",
-          "objective": "Mark this spot, then walk to the crystal.",
+          "objective": "Mark this spot, then reach the crystal in the rock.",
           "completeWhen": {
             "type": "flag",
             "flag": "marked.crystal",
@@ -59,7 +59,11 @@
         },
         {
           "speaker": "system",
-          "text": "The crystal is at the end of the tunnel.\nWalk there; the mark will bring you home."
+          "text": "The crystal is behind rock too, on another row.\nMark that row, and the same trick works."
+        },
+        {
+          "speaker": "system",
+          "text": "Use a new letter for each mark: `mb`, `mc`.\nOne letter holds one place."
         },
         {
           "speaker": "system",
@@ -73,7 +77,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "A crystal, warm in your hand."
+          "text": "A crystal, warm in your hand. No way out of here\nbut a mark."
         }
       ],
       "then": []
@@ -146,11 +150,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "A second fork. Glass down the tunnel, a wick\nbehind the rock on this row."
-        },
-        {
-          "speaker": "system",
-          "text": "Here, where it turns down: `mb`. A second\nletter, a second mark; `` `a `` still works."
+          "text": "A second fork. The glass is down the tunnel.\nThe wick is behind the rock on this row."
         }
       ],
       "then": []
@@ -160,7 +160,17 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "A blot hunts the lower corridor, one step a turn. Counts, as in `7l`, keep you ahead of it."
+          "text": "A blot hunts the lower corridor. Counts, as in\n`7l`, keep you ahead of it."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "marked.crystal-row",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "A cold light in the rock, far along this row."
         }
       ],
       "then": []
@@ -193,6 +203,21 @@
         {
           "type": "start-quest",
           "quest": "caves.marked"
+        }
+      ]
+    },
+    {
+      "id": "marked.crystal-row",
+      "when": {
+        "type": "trigger",
+        "trigger": "marked.crystal-row"
+      },
+      "once": true,
+      "unless": "marked.crystal",
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "marked.crystal-row"
         }
       ]
     },

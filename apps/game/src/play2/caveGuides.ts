@@ -62,14 +62,14 @@ function mouth(step: string, world: WorldState): Guide | null {
 }
 
 const PULLS: readonly Rune[] = [
-  { flag: 'labyrinth.x', char: 'x', at: { line: 2, col: 9 } },
-  { flag: 'labyrinth.y', char: 'y', at: { line: 2, col: 2 } },
-  { flag: 'labyrinth.z', char: 'z', at: { line: 16, col: 3 } },
+  { flag: 'labyrinth.x', char: 'x', at: { line: 10, col: 9 } },
+  { flag: 'labyrinth.y', char: 'y', at: { line: 8, col: 3 } },
+  { flag: 'labyrinth.z', char: 'z', at: { line: 12, col: 13 } },
 ];
 const LOWER_PULLS: readonly Rune[] = [
-  { flag: 'labyrinth.u', char: 'u', at: { line: 10, col: 2 } },
-  { flag: 'labyrinth.v', char: 'v', at: { line: 12, col: 8 } },
-  { flag: 'labyrinth.w', char: 'w', at: { line: 14, col: 5 } },
+  { flag: 'labyrinth.u', char: 'u', at: { line: 1, col: 2 } },
+  { flag: 'labyrinth.v', char: 'v', at: { line: 12, col: 7 } },
+  { flag: 'labyrinth.w', char: 'w', at: { line: 2, col: 12 } },
 ];
 const STAIR: Position = { line: 5, col: 3 };
 
@@ -94,36 +94,61 @@ function labyrinth(step: string, world: WorldState): Guide | null {
   return press('`a');
 }
 
-/** The word to leave each gallery room by, and how many copies on the next good room is. */
-const LEAVE_BY: Readonly<Record<number, { readonly word: string; readonly copies: number }>> = {
-  1: { word: 'ink', copies: 1 }, 3: { word: 'map', copies: 1 }, 5: { word: 'key', copies: 1 },
-  7: { word: 'lamp', copies: 2 }, 9: { word: 'lamp', copies: 1 }, 11: { word: 'pen', copies: 1 },
+interface Leave { readonly word: string; readonly to: Position }
+/** Each gallery room by its row and the column it starts at: the word to leave it by, and where the good copy is. */
+const TO_MAP: Leave = { word: 'map', to: { line: 7, col: 6 } };
+const TO_KEY: Leave = { word: 'key', to: { line: 13, col: 2 } };
+const TO_LAMP: Leave = { word: 'lamp', to: { line: 11, col: 7 } };
+const LEAVE_BY: Readonly<Record<string, Leave>> = {
+  '1:1': { word: 'ink', to: { line: 3, col: 7 } }, '3:1': TO_MAP, '7:1': TO_KEY, '13:1': TO_LAMP,
+  '11:1': { word: 'pen', to: { line: 15, col: 2 } },
+  // The closed rooms: back by the word that led there, or on by it.
+  '5:1': TO_MAP, '5:8': { word: 'wine', to: { line: 11, col: 2 } }, '5:16': { word: 'lake', to: { line: 3, col: 2 } },
+  '9:1': TO_KEY, '13:14': TO_KEY, '9:8': TO_LAMP, '9:16': { word: 'nail', to: { line: 7, col: 10 } },
 };
-const GALLERY_ECHO: Position = { line: 13, col: 6 };
+const GALLERY_ECHO: Position = { line: 15, col: 6 };
+
+const wordsOf = (text: string): readonly { readonly word: string; readonly col: number }[] =>
+  [...text.matchAll(/[a-z]+/g)].map(match => ({ word: match[0], col: match.index }));
+
+/** `*` or `#`, with the count that lands on `to`: the shorter way round, forward on a tie. */
+function wholeWord(world: WorldState, word: string, from: Position, to: Position): Guide {
+  const copies = world.engine.lines.flatMap((text, line) => wordsOf(text).filter(found => found.word === word).map(({ col }) => ({ line, col })));
+  const steps = copies.findIndex(at => same(at, to)) - copies.findIndex(at => same(at, from));
+  const forward = (steps + copies.length) % copies.length;
+  const back = copies.length - forward;
+  return back < forward ? counted(back, '#') : counted(forward, '*');
+}
 
 function gallery(world: WorldState): Guide | null {
   const here = world.engine.cursor;
   if (here.line === GALLERY_ECHO.line) {
     return here.col === GALLERY_ECHO.col - 1 ? press('<CR>') : here.col < GALLERY_ECHO.col ? press('w') : press('b');
   }
-  const leave = LEAVE_BY[here.line];
   const text = world.engine.lines[here.line];
-  if (!leave || text === undefined) return null;
-  const from = text.indexOf(leave.word);
+  if (text === undefined) return null;
+  const room = text.lastIndexOf('#', here.col) + 1;
+  const leave = LEAVE_BY[`${here.line}:${room}`];
+  // A counted jump can end in a room whose word is nowhere else, and no way back crosses its rock.
+  if (!leave) return RESTART;
+  const words = wordsOf(text).filter(({ col }) => col >= room);
+  const goal = words.findIndex(({ word }) => word === leave.word);
+  const from = words[goal]?.col ?? here.col;
   // On the word, or on the ledge right before it: `*` takes the word ahead.
-  if (here.col >= from - 1 && here.col < from + leave.word.length) return leave.copies === 1 ? press('*') : press(String(leave.copies), '*');
-  if (here.col < from) return press('w');
-  // A counted jump can end in the closed room on the right, and no way back crosses its rock.
-  return text.slice(from, here.col).includes('#') ? RESTART : press('b');
+  if (here.col >= from - 1 && here.col < from + leave.word.length) return wholeWord(world, leave.word, { line: here.line, col: from }, leave.to);
+  // To `w` and `b` a ledge between two words is a word too.
+  const stops = [...text.matchAll(/[a-z]+|=+/g)].map(match => match.index);
+  return here.col < from
+    ? counted(stops.filter(col => col > here.col && col <= from).length, 'w')
+    : counted(stops.filter(col => col < here.col && col >= from).length, 'b');
 }
 
-/** The Marked's tunnel, corner by corner, from the fork beside the Echo to the glass. The crystal's branch leaves it at its row. */
+/** The Marked's tunnel, corner by corner, from the fork beside the Echo to the glass. The crystal is sealed in on the row of its fifth corner. */
 const TUNNEL: readonly Position[] = [
   { line: 3, col: 9 }, { line: 3, col: 6 }, { line: 1, col: 6 }, { line: 1, col: 13 }, { line: 5, col: 13 },
   { line: 7, col: 13 }, { line: 7, col: 6 }, { line: 9, col: 6 }, { line: 9, col: 14 },
 ];
-const FORK = 0; const BRANCH = 4; const LOWER_FORK = 6; const GLASS = 8;
-const CRYSTAL: Position = { line: 5, col: 2 };
+const FORK = 0; const CRYSTAL_ROW = 4; const LOWER_FORK = 6; const GLASS = 8;
 const between = (at: number, one: number, other: number): boolean => at >= Math.min(one, other) && at <= Math.max(one, other);
 const onSegment = (at: Position, from: Position, to: Position): boolean =>
   between(at.line, from.line, to.line) && between(at.col, from.col, to.col);
@@ -144,19 +169,27 @@ function run(here: Position, corner: number): Guide | undefined {
 
 function marked(world: WorldState): Guide | null {
   const here = world.engine.cursor;
-  const fork = TUNNEL[FORK]; const branch = TUNNEL[BRANCH]; const lower = TUNNEL[LOWER_FORK];
-  if (!fork || !branch || !lower) return null;
-  const first = world.engine.marks['a']; const second = world.engine.marks['b'];
-  const home = same(first, fork) ? press('`a') : undefined;
-  const walk = (corner: number): Guide => run(here, corner) ?? home ?? RESTART;
+  const fork = TUNNEL[FORK]; const crystalRow = TUNNEL[CRYSTAL_ROW]; const lower = TUNNEL[LOWER_FORK];
+  if (!fork || !crystalRow || !lower) return null;
+  const { marks } = world.engine;
+  // A mark in the tunnel is a way out of the rock. The pockets are at the start of their rows.
+  const inTunnel = (at: Position | undefined): boolean => at !== undefined && at.col > 1;
+  const home = same(marks['a'], fork) ? press('`a') : undefined;
+  const wayOut = home ?? (inTunnel(marks['b']) ? press('`b') : inTunnel(marks['c']) ? press('`c') : RESTART);
+  const walk = (corner: number): Guide => run(here, corner) ?? wayOut;
   if (!home) return same(here, fork) ? press('ma') : walk(FORK);
   if (!has(world, 'marked.crystal')) {
-    return here.line === CRYSTAL.line && here.col <= branch.col ? towards(here, CRYSTAL) : walk(BRANCH);
+    if (marks['b']?.line === crystalRow.line) return press("'b");
+    return same(here, crystalRow) ? press('mb') : walk(CRYSTAL_ROW);
   }
   if (!has(world, 'marked.lower')) {
-    if (here.line === CRYSTAL.line && here.col < branch.col) return towards(here, branch);
-    if (second?.line !== lower.line) return same(here, lower) ? press('mb') : walk(LOWER_FORK);
-    return has(world, 'marked.glass') ? press("'b") : walk(GLASS);
+    if (marks['c']?.line !== lower.line) {
+      // Out of the rock by the nearer mark.
+      if (here.col === 1 && same(marks['b'], crystalRow)) return press('`b');
+      return same(here, lower) ? press('mc') : walk(LOWER_FORK);
+    }
+    if (has(world, 'marked.glass')) return press("'c");
+    return here.col === 1 && same(marks['c'], lower) ? press('`c') : walk(GLASS);
   }
   if (!has(world, 'marked.oil')) return press("'a");
   return same(here, fork) ? press('<CR>') : home;

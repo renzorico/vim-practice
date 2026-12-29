@@ -41,7 +41,11 @@
         },
         {
           "speaker": "system",
-          "text": "Every lever has a false copy. The true x, y, z\nlie behind the stair, the false ones ahead."
+          "text": "Each lever has a false copy, with a blot on it.\nSearch ahead or behind, whichever misses it."
+        },
+        {
+          "speaker": "system",
+          "text": "A search wraps round the end of the cave."
         },
         {
           "speaker": "system",
@@ -85,7 +89,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The stair shudders. A way down opens: three\nmore levers, ahead of you this time. Hooves."
+          "text": "The stair shudders. Three more levers, u, v, w,\nand three more blots. Hooves."
         }
       ],
       "then": []
@@ -110,7 +114,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "`ma`, `?x` `?y` `?z`, home `` `a ``.\nThen ahead: `/u` `/v` `/w`, home `` `a ``."
+          "text": "`ma` first. Then for each lever pick `/` or `?`,\nwhichever misses the blot. Home: `` `a ``."
         }
       ],
       "then": []
@@ -120,7 +124,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "Below, a lever drops. The false one behind\nyou had a blot on it."
+          "text": "Above, a lever drops."
         }
       ],
       "then": []

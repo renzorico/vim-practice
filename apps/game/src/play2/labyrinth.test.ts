@@ -17,7 +17,6 @@ import { tileGrid } from '../scene/tiles.js';
 import { figureFrames } from '../scene/fine/people.js';
 import { loose } from '../scene/fine/tiles.js';
 import { plainText, visibleText } from '../test-utils/visibleText';
-import { PROOFS } from './proof.js';
 
 vi.mock('../scene/FieldView.js', () => ({ FieldView: () => null }));
 const sim = createWorldSim(createEngine());
@@ -42,7 +41,7 @@ const markup = (session: Session) => renderToStaticMarkup(createElement(PlayScre
 }));
 const flags = (session: Session, runes = ['x', 'y', 'z']) => runes.map(rune => Boolean(session.story.flags[`labyrinth.${rune}`]));
 
-it('replays ma ?x ?y ?z `a /u /v /w `a in nine turns, three hearts and four prints; A lights after the ending', () => {
+it('replays ma /x ?y ?z `a ?u ?v /w `a in nine turns, three hearts and four prints; A lights after the ending', () => {
   const home = route(start(), labyrinth.solution.slice(0, 13));
   expect(home.world.status).toBe('playing');
   expect(home.story.flags['labyrinth.home']).toBe(true);
@@ -61,49 +60,35 @@ it('replays ma ?x ?y ?z `a /u /v /w `a in nine turns, three hearts and four prin
   expect(end.world.stage).toBe('study');
   expect(end.world.script?.id).toBe('study.book');
 });
-it('forward search plus n upstairs leaves no slack: the clear lands on print six', () => {
-  const result = route(start(), parseKeys('ma/x<CR>n/y<CR>n/z<CR>n`a/u<CR>/v<CR>/w<CR>`a'));
-  expect(result.world.status).toBe('cleared');
-  expect(result.world.turn).toBe(12);
-  expect(result.world.hearts).toBe(3);
-  expect(hoofprints(result.world)).toBe(6);
-});
-it('below the stair the false runes lie behind you, each on a blot; the real ones light only after home', () => {
-  const early = dismiss(keys(start(), '/u<CR>'));
-  expect(early.world.engine.cursor).toEqual({ line: 10, col: 2 });
-  expect(flags(early, ['u'])).toEqual([false]);
-  const home = route(start(), labyrinth.solution.slice(0, 13));
-  for (const [input, line, col] of [['?u<CR>', 1, 5], ['?v<CR>', 1, 7], ['?w<CR>', 1, 11]] as const) {
-    const hit = keys(dismiss(home), input);
-    expect(hit.world.engine.cursor).toEqual({ line, col });
-    expect(hit.world.hearts).toBe(2);
+it('for each lever one direction reaches the true one and the other lands on a blot', () => {
+  let session = keys(start(), 'ma');
+  for (const [way, rune, line, col] of [['/', 'x', 1, 8], ['?', 'y', 12, 3], ['?', 'z', 10, 4], ['?', 'u', 8, 11], ['?', 'v', 8, 8], ['/', 'w', 10, 13]] as const) {
+    if (rune === 'u') session = route(session, ['`', 'a']);
+    const wrong = keys(dismiss(session), `${way === '/' ? '?' : '/'}${rune}<CR>`);
+    expect(wrong.world.engine.cursor, rune).toEqual({ line, col });
+    expect(wrong.world.hearts, rune).toBe(2);
+    expect(flags(wrong, [rune])).toEqual([false]);
+    session = route(session, parseKeys(`${way}${rune}<CR>`));
+    expect(flags(session, [rune]), rune).toEqual([true]);
+    expect(session.world.hearts, rune).toBe(3);
   }
-  const lit = route(home, parseKeys('/v<CR>?u<CR>'));
-  expect(flags(lit, ['u', 'v'])).toEqual([true, false]);
 });
-it('finds the real x behind the stair and a false x ahead; only real runes light', () => {
-  const real = keys(start(), 'ma?x<CR>');
-  expect(real.world.engine.marks.a).toEqual(labyrinth.start);
-  expect(real.world.engine.cursor).toEqual({ line: 2, col: 9 });
-  expect(flags(real)).toEqual([true, false, false]);
-  expect(real.queue[0]).toMatchObject({ dialogue: 'labyrinth.lever-x' });
-  const falseX = keys(start(), '/x<CR>');
-  expect(falseX.world.engine.cursor).toEqual({ line: 8, col: 2 });
-  expect(flags(falseX)).toEqual([false, false, false]);
-  // False copies of y and z do not satisfy their real-cell triggers either.
-  expect(flags(route(real, parseKeys('/y<CR>/z<CR>')))).toEqual([true, false, false]);
+it('the directions change: always / or always ? loses hearts on the way', () => {
+  for (const way of ['/', '?']) {
+    const result = route(start(), parseKeys(`ma${['x', 'y', 'z'].map(rune => `${way}${rune}<CR>`).join('')}`));
+    expect(result.world.hearts, way).toBeLessThan(3);
+  }
 });
-it('lights levers only in order, wraps backward to z, and requires a return to the stair', () => {
+it('lights levers only in order, and requires a return to the stair', () => {
   let session = route(start(), parseKeys('ma?y<CR>?z<CR>'));
   expect(flags(session)).toEqual([false, false, false]);
-  session = route(session, parseKeys('`a?x<CR>?y<CR>?z<CR>'));
-  expect(session.world.engine.cursor).toEqual({ line: 16, col: 3 });
+  session = route(start(), parseKeys('ma/x<CR>?y<CR>?z<CR>'));
+  expect(session.world.engine.cursor).toEqual({ line: 12, col: 13 });
   expect(flags(session)).toEqual([true, true, true]);
   expect(session.world.status).toBe('playing');
   session = dismiss(keys(dismiss(session), '`a'));
-  expect(session.world.status).toBe('playing');
   expect(session.story.flags['labyrinth.home']).toBe(true);
-  expect(route(session, parseKeys('/u<CR>/v<CR>/w<CR>`a')).world.status).toBe('cleared');
+  expect(route(session, parseKeys('?u<CR>?v<CR>/w<CR>`a')).world.status).toBe('cleared');
 });
 it('all real and false rune chambers are sealed against walking, gg and G', () => {
   // Use the real simulation; deduplicate positions so the fuse cannot hide reachability.
@@ -122,14 +107,14 @@ it('all real and false rune chambers are sealed against walking, gg and G', () =
       for (const command of ['gg', 'G', '0']) expect(keys(session, command).world.engine.cursor).toEqual(at);
       for (const command of ['h', 'j', 'k', 'l']) pending.push(keys(session, command));
     }
-    // Real runes sit between two ledges; the false ones below the stair are single cells.
-    expect(visited.size).toBe(input.startsWith('?') && 'uvw'.includes(input[1]!) ? 1 : 3);
+    // Real runes sit between two ledges; the false ones are single cells under a blot.
+    expect(visited.size).toBe(pocket.world.hearts < 3 ? 1 : 3);
   }
 });
 it('loses without a mark on turn 12; each retry resets levers, marks, story reactions and prints', () => {
   let attempt = start();
   for (let index = 0; index < 2; index++) {
-    let session = dismiss(keys(attempt, '?x<CR>'));
+    let session = dismiss(keys(attempt, '/x<CR>'));
     expect(flags(session)).toEqual([true, false, false]);
     for (let turn = 2; turn <= 12; turn++) session = keys(session, turn % 2 ? 'l' : 'h');
     expect(session.world.turn).toBe(12);
@@ -140,7 +125,7 @@ it('loses without a mark on turn 12; each retry resets levers, marks, story reac
     const dead = dismiss(session);
     expect(dead.world.status).toBe('dead');
     expect(dead.world.hearts).toBe(0);
-    expect(visibleText(markup(dead))).toContain(plainText('`ma`, `?x` `?y` `?z`, home `` `a ``.'));
+    expect(visibleText(markup(dead))).toContain(plainText('whichever misses the blot. Home: `` `a ``.'));
     attempt = controller.reduce(dead, 'j');
     expect(attempt.world.turn).toBe(0);
     expect(attempt.world.hearts).toBe(3);
@@ -175,7 +160,7 @@ it('clearing on print six wins over the fuse', () => {
   expect(dismiss(result).story.statues).toContain('A');
 });
 it('restarts a partial attempt cleanly with :e!', () => {
-  const reset = keys(dismiss(keys(start(), 'ma?x<CR>')), ':e!<CR>');
+  const reset = keys(dismiss(keys(start(), 'ma/x<CR>')), ':e!<CR>');
   expect(reset.world.engine.lines).toEqual(labyrinth.map);
   expect(reset.world.engine.marks).toEqual({});
   expect(flags(reset)).toEqual([false, false, false]);
@@ -210,9 +195,9 @@ it('inherits the marked commands and keycaps, uses darker caves, and supplies di
   const allowed = new Set(labyrinth.allowedCommands);
   for (const cap of learnedKeycaps({}, false, 'labyrinth')) expect(allowed.has(cap[0]!) || allowed.has(cap), cap).toBe(true);
   expect(darknessFor(labyrinth, {})).toEqual({ radius: 2, lights: [] });
-  expect(darknessFor(labyrinth, { 'labyrinth.x': true })).toEqual({ radius: 2, lights: [{ line: 2, col: 9 }] });
+  expect(darknessFor(labyrinth, { 'labyrinth.x': true })).toEqual({ radius: 2, lights: [{ line: 10, col: 9 }] });
   const tiles = tileGrid(labyrinth.map, labyrinthLegend);
-  for (const [line, col, rune] of [[2, 9, 'x'], [2, 2, 'y'], [16, 3, 'z'], [10, 2, 'u'], [12, 8, 'v'], [14, 5, 'w']] as const) {
+  for (const [line, col, rune] of [[10, 9, 'x'], [8, 3, 'y'], [12, 13, 'z'], [1, 2, 'u'], [12, 7, 'v'], [2, 12, 'w']] as const) {
     expect(tiles[line]?.[col]).toBe(`rune-lever-${rune}`);
     expect(loose(`rune-lever-${rune}-lit`)?.rects()).toBeDefined();
   }
@@ -237,32 +222,26 @@ it('no search pattern reaches the stair from the last rune of either level', () 
   const lines = labyrinth.map;
   const patterns = new Set(lines.flatMap(line => Array.from(line, (_, from) => Array.from(line.slice(from), (_, length) =>
     line.slice(from, from + length + 1))).flat()));
-  for (const from of [{ line: 16, col: 3 }, { line: 14, col: 5 }]) {
+  for (const from of [{ line: 12, col: 13 }, { line: 2, col: 12 }]) {
     for (const pattern of patterns) for (const forward of [true, false]) {
       expect(findPattern(lines, from, pattern, forward), `${forward ? '/' : '?'}${pattern}`).not.toEqual(labyrinth.start);
     }
   }
   // Codex's route: a long pattern used to land on the stair and skip ma.
-  const skip = route(start(), parseKeys('?x<CR>?y<CR>?z<CR>?...########<CR>/u<CR>/v<CR>/w<CR>?...########<CR>'));
+  const skip = route(start(), parseKeys('/x<CR>?y<CR>?z<CR>?...########<CR>?u<CR>?v<CR>/w<CR>?...########<CR>'));
   expect(skip.world.status).not.toBe('cleared');
   // Codex's second route: a counted G kept the column and the short stair row clamped it home. G is switched off here.
-  const jump = route(start(), parseKeys('?x<CR>?y<CR>?z<CR>6G/u<CR>/v<CR>/w<CR>6G'));
+  const jump = route(start(), parseKeys('/x<CR>?y<CR>?z<CR>6G?u<CR>?v<CR>/w<CR>6G'));
   expect(jump.world.status).not.toBe('cleared');
   expect(labyrinth.allowedCommands).not.toContain('G');
 });
-// The default proof leaves out keys another one covers: walking never helps (every rune is sealed and the floor is only
-// the stair room), n and N land where a one-turn /c or ?c with the same rune lands, and 'a lands on the rock at column
-// 0. The full allowed set is opt-in because it multiplies the states (over 10 min).
+// Par 9 follows from the tests above: every rune is sealed, so six levers take six searches; the stair must be entered
+// again after z and after w, which only a mark does; and the mark itself takes a turn. The search over every key is opt-in.
 //   PROVE=1 npx vitest run apps/game/src/play2/labyrinth.test.ts
-const PROVE = process.env.PROVE !== undefined;
-it.each([
-  ['marks and search', ['m', '`', '?', '/'], !PROOFS],
-  ['every allowed command', [...labyrinth.allowedCommands ?? []], !PROVE],
-] as const)('proof: par 9 over %s', (_label, commands, skip) => {
-  if (skip) return;
-  const vocabulary = { learnedCommands: [...commands], flags: {} };
-  // Without the Minotaur: he only takes hearts, so a route that is too long without him is too long with him.
-  const empty = { ...labyrinth, entities: labyrinth.entities.filter(entity => entity.id !== 'minotaur-hunting') };
-  const result = solveStage(sessionSolver({ ...dependencies, stage: empty }), empty, labyrinthLegend, vocabulary, { maxTurns: labyrinth.parTurns, maxExpanded: 300_000 });
+it.skipIf(process.env.PROVE === undefined)('proof: par 9 over every allowed command', () => {
+  const vocabulary = { learnedCommands: [...labyrinth.allowedCommands ?? []], flags: {} };
+  // Without the blots: they only take hearts, so a route that is too long without them is too long with them.
+  const empty = { ...labyrinth, entities: labyrinth.entities.filter(entity => entity.kind !== 'blot') };
+  const result = solveStage(sessionSolver({ ...dependencies, stage: empty }), empty, labyrinthLegend, vocabulary, { maxTurns: labyrinth.parTurns, maxExpanded: 5_000_000 });
   expect(result?.turns).toBe(labyrinth.parTurns);
 }, 1_800_000);

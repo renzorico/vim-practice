@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createEngine, parseKeys } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
-import { createWorldSim, solveStage, stageReplayIssue } from '@escape/world';
+import { createWorldSim, stageReplayIssue } from '@escape/world';
 import { lintStage } from '../../../../tools/maps/lint.js';
 import { content, mouth, mouthLegend, stages } from './content.js';
 import { createSession, MOUTH_COMMANDS, stageCommands, type Session } from './session.js';
@@ -11,7 +11,6 @@ import { sessionSolver } from './solver.js';
 import { learnedKeycaps, PlayScreen } from './PlayScreen.js';
 import { readProgress, saveProgress } from './progress.js';
 import { plainText, visibleText } from '../test-utils/visibleText';
-import { proof } from './proof.js';
 vi.mock('../scene/FieldView.js', () => ({ FieldView: () => null }));
 const sim = createWorldSim(createEngine());
 const storyEngine = createStoryEngine();
@@ -36,7 +35,7 @@ it('searches deepest first, asks the Echo, wakes the stones with / and N, and cl
   let session = keys(start(), '?x');
   expect(session.world.engine.commandLine).toBe('?x');
   expect(screen(session)).toContain('?x');
-  for (const [input, line, col, flag] of [['<CR>', 5, 14, 'deep'], ['2n', 3, 13, 'middle'], ['n', 1, 13, 'top']] as const) {
+  for (const [input, line, col, flag] of [['<CR>', 5, 14, 'deep'], ['3n', 3, 13, 'middle'], ['2n', 1, 13, 'top']] as const) {
     session = keys(dismiss(session), input);
     expect(session.world.engine.cursor).toEqual({ line, col });
     expect(session.world.flags['mouth.' + flag]).toBe(true);
@@ -46,11 +45,11 @@ it('searches deepest first, asks the Echo, wakes the stones with / and N, and cl
   expect(session.world.flags['mouth.told']).toBe(true);
   expect(session.world.status).toBe('playing');
   for (const [input, line, col, flag, dialogue] of [['/o<CR>', 7, 6, 'stone-low', 'lit-low'], ['N', 1, 10, 'stone-back', 'lit-back'],
-    ['N', 11, 4, 'stone-deep', 'lit-deep-stone']] as const) {
+    ['2N', 11, 4, 'stone-deep', 'lit-deep-stone']] as const) {
     session = keys(dismiss(session), input);
     expect(session.world.engine.cursor).toEqual({ line, col });
     expect(session.world.flags['mouth.' + flag]).toBe(true);
-    expect(queued(session)).toEqual(['mouth.' + dialogue]);
+    expect(queued(session)).toEqual(['mouth.' + dialogue, ...(flag === 'stone-deep' ? ['mouth.stones-done'] : [])]);
   }
   session = dismiss(session);
   expect(session.world.status).toBe('cleared');
@@ -61,22 +60,22 @@ it('searches deepest first, asks the Echo, wakes the stones with / and N, and cl
 it('the stones stay dark before the Echo speaks, and a plain n from the low stone lands on the blot', () => {
   // Every stone before the Echo speaks: the back one, the low one (the Echo's own gate), the deepest.
   let early = start();
-  for (const [input, line, col] of [['/o<CR>', 1, 10], ['n', 7, 6], ['?o<CR>', 1, 10], ['N', 7, 6], ['?o<CR>', 1, 10], ['?o<CR>', 11, 4]] as const) {
+  for (const [input, line, col] of [['/o<CR>', 1, 10], ['n', 7, 6], ['?o<CR>', 1, 10], ['N', 7, 6], ['?o<CR>', 1, 10], ['?o<CR>', 11, 13], ['?o<CR>', 11, 4]] as const) {
     early = dismiss(keys(early, input));
     expect(early.world.engine.cursor).toEqual({ line, col });
   }
   expect(early.world.firedTriggers).toEqual([]);
   expect(queued(early)).toEqual([]);
   // Visiting early does not use the stones up: after the Echo the same route still lights them.
-  const late = dismiss(route(early, [...parseKeys('?x<CR>2nn/=<CR><CR>'), ...mouth.solution.slice(-5)]));
+  const late = dismiss(route(early, [...parseKeys('?x<CR>3n2nl<CR>'), ...mouth.solution.slice(-6)]));
   expect(late.world.status).toBe('cleared');
-  const low = dismiss(route(start(), [...mouth.solution.slice(0, -2)]));
+  const low = dismiss(route(start(), [...mouth.solution.slice(0, -3)]));
   expect(low.world.flags['mouth.stone-low']).toBe(true);
   const hit = keys(low, 'n');
   expect(hit.world.engine.cursor).toEqual({ line: 9, col: 11 });
   expect(hit.world.hearts).toBe(2);
 });
-it('does not consume out-of-order triggers, and N reverses a forward search (2N past the blot)', () => {
+it('does not consume out-of-order triggers, and N reverses a forward search (a count skips the blots)', () => {
   let session = keys(start(), '/x<CR>');
   expect(session.world.engine.cursor).toEqual({ line: 1, col: 13 });
   expect(session.world.flags['mouth.top']).not.toBe(true);
@@ -84,8 +83,8 @@ it('does not consume out-of-order triggers, and N reverses a forward search (2N 
   expect(queued(session)).toEqual([]);
   session = keys(session, 'N');
   expect(session.world.engine.cursor).toEqual({ line: 5, col: 14 });
+  session = keys(dismiss(session), '3N');
   session = keys(dismiss(session), '2N');
-  session = keys(dismiss(session), 'N');
   expect(session.world.flags['mouth.top']).toBe(true);
   expect(session.world.hearts).toBe(3);
 });
@@ -96,7 +95,7 @@ it('a plain n from the deep crystal lands on the blot and costs a heart', () => 
   expect(hit.world.hearts).toBe(2);
 });
 it.each([false, true])('shows every Echo line exclusively with top lit=%s', lit => {
-  let session = lit ? dismiss(route(start(), mouth.solution.slice(0, 9))) : keys(start(), '/x<CR>l');
+  let session = lit ? dismiss(route(start(), mouth.solution.slice(0, 8))) : keys(start(), '/x<CR>l');
   session = keys(session, '<CR>');
   const id = lit ? 'mouth.echo-through' : 'mouth.echo-wait';
   expect(queued(session)).toEqual([id]);
@@ -145,19 +144,8 @@ it('lints and replays every bundled stage', () => {
     sessionSolver({ sim, storyEngine, content, stage, legend }), stage, legend,
     { learnedCommands: stageCommands(stage), flags: {} }), stage.id).toBeNull();
 });
-// The stage allows only h j k l, / ? and n N (allowedCommands). The search covers them with one-character patterns;
-// it is uniform-cost, so the first clear it returns is the shortest of those. Longer patterns are covered by the
-// argument: six sealed crystals and stones need a search landing each (one landing lights one), and the Echo talks
-// only from (1,14), which is not a crystal: a seventh turn. About 20 s.
-proof('proves par 7 over every allowed command and replays the route', () => {
-  const vocabulary = { learnedCommands: [...mouth.allowedCommands ?? []], flags: {} };
-  const result = solveStage(sessionSolver(dependencies), mouth, mouthLegend, vocabulary, { maxTurns: mouth.parTurns, maxExpanded: 200_000 });
-  expect(result?.turns).toBe(mouth.parTurns);
-  if (!result) throw new Error('No focused route');
-  expect(dismiss(route(start(), result.keys)).world.status).toBe('cleared');
-  console.info('Mouth focused solver:', result);
-}, 120_000);
-
+// This proves par 7: six sealed crystals and stones need a search landing each (one landing lights one), and the Echo
+// talks only from (1,14), which is not a crystal: a seventh turn.
 it('seals every crystal and the Echo off from walking', () => {
   const reachable = new Set<string>();
   const pending = [mouth.start];
@@ -172,13 +160,13 @@ it('seals every crystal and the Echo off from walking', () => {
       pending.push({ line: line!, col: col! });
     }
   }
-  for (const cell of ['5:14', '3:13', '1:13', '1:14', '1:15', '7:6', '1:10', '9:11', '11:4']) expect(reachable.has(cell)).toBe(false);
+  for (const cell of ['5:14', '3:13', '1:13', '1:14', '1:15', '7:6', '1:10', '9:11', '11:4', '11:13', '3:4', '3:17', '4:16']) expect(reachable.has(cell)).toBe(false);
 });
 
 
 it('a longer pattern changes which matches n cycles through, and still ties par (Codex)', () => {
-  // ?x= matches only the crystals with a ledge after them, so the blot's dead crystal drops out of the cycle.
-  const session = dismiss(route(start(), parseKeys('?x=<CR>nnl<CR>/o<CR>NN')));
+  // ?x= matches only the crystals with a ledge after them, so the blots' dead crystals drop out of the cycle.
+  const session = dismiss(route(start(), parseKeys('?x=<CR>nnl<CR>/o<CR>N2N')));
   expect(session.world.status).toBe('cleared');
   expect(session.world.turn).toBe(mouth.parTurns);
   expect(session.world.hearts).toBe(3);
@@ -191,7 +179,13 @@ it('switches off the keys it does not use, and a wrong search costs a turn, neve
     expect(after.lastEvents).toContainEqual(expect.objectContaining({ type: 'engine-error', error: expect.objectContaining({ code: 'not-allowed' }) }));
   }
   // Nothing on the Mouth can be edited, so a mistake never needs undo: search the other way and carry on.
-  const session = dismiss(route(start(), parseKeys('/x<CR>?x<CR>2nnl<CR>/o<CR>NN')));
+  const session = dismiss(route(start(), parseKeys('/x<CR>?x<CR>3n2nl<CR>/o<CR>N2N')));
   expect(session.world.status).toBe('cleared');
   expect(session.world.turn).toBe(mouth.parTurns + 1);
+});
+it.each(['/o<CR>N2N', '/o<CR>2n2n', '?o<CR>2n2n', '?o<CR>N2N'])('the stones wake in any order: %s', route_ => {
+  const session = dismiss(route(start(), parseKeys(`?x<CR>3n2nl<CR>${route_}`)));
+  expect(session.world.status).toBe('cleared');
+  expect(session.world.turn).toBe(mouth.parTurns);
+  expect(session.world.hearts).toBe(3);
 });

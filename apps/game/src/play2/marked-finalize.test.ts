@@ -5,10 +5,9 @@ import { createWorldSim, playKeys, solveStage } from '@escape/world';
 import { content, marked, markedLegend } from './content.js';
 import { sessionSolver } from './solver.js';
 
-// Par 13 is best known; this proves part of it. The search stops at par - 1 turns with no state cap, so a null means
-// it ran out of states, not budget: no route that uses one mark (the solver's `a`) clears in 12 turns or fewer, chaser
-// included. Routes that hold two marks are not covered: a two-letter search ran out of 90 min (2026-12-05). Codex's
-// independent movement search covers them through depth 12 (see marked.test.ts). Opt-in: 7 GB, 21 min.
+// Par 15 is best known; this proves part of it. The search stops at par - 1 turns with no state cap, so a null means
+// it ran out of states, not budget: no route that uses one mark (the solver's `a`) clears in 14 turns or fewer, chaser
+// included. Routes that hold two or three marks are not covered. Opt-in: more than 7 GB and 21 min.
 //   PROVE=1 NODE_OPTIONS=--max-old-space-size=12000 npx vitest run apps/game/src/play2/marked-finalize
 const solver = () => sessionSolver({ sim: createWorldSim(createEngine()), storyEngine: createStoryEngine(), content,
   stage: marked, legend: markedLegend });

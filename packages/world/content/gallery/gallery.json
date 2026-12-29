@@ -3,23 +3,25 @@
   "world": "echo-caves",
   "type": "field",
   "title": "The Echo Gallery",
-  "goalText": "Follow the echoed words past the dead end to the Echo at the bottom of the gallery.",
+  "goalText": "Follow the Scribe's words, ink, map, key, lamp, pen, to the Echo at the bottom of the gallery.",
   "map": [
-    "#####################",
-    "#=ink#######=inkwell#",
-    "#####################",
-    "#=ink=map=###=maps###",
-    "#####################",
-    "#=map=key=###=keys###",
-    "#####################",
-    "#.key=lamp###########",
-    "#####################",
-    "#=lamp=###=lamps#####",
-    "#####################",
-    "#=lamp=pen###########",
-    "#####################",
-    "#=pen=...############",
-    "#####################"
+    "########################",
+    "#=ink####=inkwell#######",
+    "########################",
+    "#=lake=ink=map##=maps###",
+    "########################",
+    "#=map###=wine###=lake###",
+    "########################",
+    "#=key=map=nail##=keys###",
+    "########################",
+    "#=key###=lamp###=nail###",
+    "########################",
+    "#=wine=lamp=pen##=lamps#",
+    "########################",
+    "#=key=lamp####=key######",
+    "########################",
+    "#=pen=...###############",
+    "########################"
   ],
   "legend": "gallery",
   "start": {
@@ -33,7 +35,7 @@
       "kind": "npc",
       "sprite": "echo",
       "at": {
-        "line": 13,
+        "line": 15,
         "col": 6
       },
       "behaviour": {
@@ -44,12 +46,57 @@
       "solid": true
     },
     {
-      "id": "blot-dead-end",
+      "id": "blot-map",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 5,
+        "col": 2
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
+      "id": "blot-key",
       "kind": "blot",
       "sprite": "blot",
       "at": {
         "line": 9,
         "col": 2
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
+      "id": "blot-lamp",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 9,
+        "col": 9
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
+      "id": "blot-key-low",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 13,
+        "col": 15
       },
       "behaviour": {
         "type": "still"
@@ -98,12 +145,14 @@
   "solution": [
     "*",
     "w",
-    "#",
-    "w",
-    "*",
-    "w",
     "2",
     "*",
+    "2",
+    "b",
+    "2",
+    "*",
+    "w",
+    "#",
     "w",
     "*",
     "w",
@@ -111,7 +160,8 @@
   ],
   "hints": [
     "`*` searches for the whole word under the cursor: it skips inkwell and finds the next ink.",
-    "Each chamber names the next word. `w` onto it, then `*` again. `#` goes back if you overshoot.",
-    "Below key, the next lamp is a dead end, and a blot sleeps on it. `2*` skips to the copy after it; `#` gets there the other way round. `*` twice lands on the blot."
+    "The words go in order: ink, map, key, lamp, pen. In each room, step to the next one with `w` or `b`. A wrong word leads to a closed room; `*` or `#` on it brings you back.",
+    "Some copies are closed rooms with a blot. `2*` skips the first copy. From the first key, `#` lands on a blot too.",
+    "The good lamp is above the second key, not below: `#` searches back. `*` goes round the gallery and lands on a blot."
   ]
 }

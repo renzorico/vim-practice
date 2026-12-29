@@ -3,26 +3,22 @@
   "world": "echo-caves",
   "type": "castle",
   "title": "The Minotaur",
-  "goalText": "Pull the levers behind the stair, then the ones below, ahead of it. Home before the Minotaur.",
+  "goalText": "Pull six levers in order, each by a search that misses its false copy. Home before the Minotaur.",
   "map": [
-    "#|##############",
-    "#####u#v###w####",
-    "#=y=####=x=#####",
-    "################",
+    "#|#################",
+    "#=u=####x##########",
+    "###########=w=#####",
+    "###################",
     "#.....",
     "#...",
     "#.....",
-    "################",
-    "#=x=####=z=#=y=#",
-    "################",
-    "#=u=############",
-    "################",
-    "#######=v=######",
-    "################",
-    "####=w=#########",
-    "################",
-    "##=z=###########",
-    "################"
+    "###################",
+    "##=y=###v##u#######",
+    "###################",
+    "####z###=x=##w#####",
+    "###################",
+    "###y##=v=###=z=####",
+    "###################"
   ],
   "legend": "labyrinth",
   "start": {
@@ -48,12 +44,57 @@
       "solid": true
     },
     {
-      "id": "blot-false-u",
+      "id": "blot-false-x",
       "kind": "blot",
       "sprite": "blot",
       "at": {
         "line": 1,
-        "col": 5
+        "col": 8
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
+      "id": "blot-false-y",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 12,
+        "col": 3
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
+      "id": "blot-false-z",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 10,
+        "col": 4
+      },
+      "behaviour": {
+        "type": "still"
+      },
+      "every": 1,
+      "damage": 1,
+      "solid": false
+    },
+    {
+      "id": "blot-false-u",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 8,
+        "col": 11
       },
       "behaviour": {
         "type": "still"
@@ -67,8 +108,8 @@
       "kind": "blot",
       "sprite": "blot",
       "at": {
-        "line": 1,
-        "col": 7
+        "line": 8,
+        "col": 8
       },
       "behaviour": {
         "type": "still"
@@ -82,8 +123,8 @@
       "kind": "blot",
       "sprite": "blot",
       "at": {
-        "line": 1,
-        "col": 11
+        "line": 10,
+        "col": 13
       },
       "behaviour": {
         "type": "still"
@@ -115,11 +156,11 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 2,
+          "line": 10,
           "col": 9
         },
         "to": {
-          "line": 2,
+          "line": 10,
           "col": 9
         }
       }
@@ -130,12 +171,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 2,
-          "col": 2
+          "line": 8,
+          "col": 3
         },
         "to": {
-          "line": 2,
-          "col": 2
+          "line": 8,
+          "col": 3
         }
       },
       "onlyIf": "labyrinth.x"
@@ -146,12 +187,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 16,
-          "col": 3
+          "line": 12,
+          "col": 13
         },
         "to": {
-          "line": 16,
-          "col": 3
+          "line": 12,
+          "col": 13
         }
       },
       "onlyIf": "labyrinth.y"
@@ -178,11 +219,11 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 10,
+          "line": 1,
           "col": 2
         },
         "to": {
-          "line": 10,
+          "line": 1,
           "col": 2
         }
       },
@@ -195,11 +236,11 @@
       "area": {
         "from": {
           "line": 12,
-          "col": 8
+          "col": 7
         },
         "to": {
           "line": 12,
-          "col": 8
+          "col": 7
         }
       },
       "onlyIf": "labyrinth.u"
@@ -210,12 +251,12 @@
       "on": "enter",
       "area": {
         "from": {
-          "line": 14,
-          "col": 5
+          "line": 2,
+          "col": 12
         },
         "to": {
-          "line": 14,
-          "col": 5
+          "line": 2,
+          "col": 12
         }
       },
       "onlyIf": "labyrinth.v"
@@ -257,7 +298,7 @@
   "solution": [
     "m",
     "a",
-    "?",
+    "/",
     "x",
     "<CR>",
     "?",
@@ -268,10 +309,10 @@
     "<CR>",
     "`",
     "a",
-    "/",
+    "?",
     "u",
     "<CR>",
-    "/",
+    "?",
     "v",
     "<CR>",
     "/",
@@ -281,9 +322,10 @@
     "a"
   ],
   "hints": [
-    "Each real rune lies behind you; a false one lies ahead. `?` searches backwards.",
+    "Each lever has a false copy with a blot on it. `/` searches ahead and `?` behind: one way reaches the true lever first, the other way the blot.",
     "Mark the stair before you go: `ma`, and `` `a `` brings you home from any sealed chamber.",
-    "Below the stair it turns round: the real runes lie ahead, and a blot sits on each false one behind you. `/` searches forwards."
+    "A search wraps: past the first row it goes on from the last, and past the last from the first. When both copies lie on the same side, go round.",
+    "Each search starts from the lever you stand on, not from the stair."
   ],
   "allowedCommands": [
     "h",

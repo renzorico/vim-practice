@@ -3,6 +3,18 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-29 · The caves ask for a choice
+
+**Who:** Renzo (chose the caves), Opus (design, maps, checks in the browser), Codex (review).
+
+- **The Mouth:** more dead crystals and stones with blots, so a repeat needs the right count (`3n`, `2n`, `2N`). The three stones wake in any order.
+- **The Echo Gallery:** each room has more than one word, and the Echo says the order: ink, map, key, lamp, pen. A wrong word leads to a closed room and back. The clean way is sometimes a count, sometimes `#`.
+- **The Marked Way:** the crystal is sealed in the rock like the oil and the wick. It takes three marks at once, and both ways to use one: `'b` in, `` `b `` out. The hunting blot steps every second turn.
+- **The Minotaur:** each lever has one clean direction, `/` or `?`, and the other lands on a blot. Before, `?` was right three times and then `/` three times. The map is four rows shorter, so more of it is on the screen.
+- Par: Mouth 7, Gallery 10, Minotaur 9 (as before), Marked 15 (was 13). The Gallery's is proven by search; the Mouth's and the Minotaur's by counting the searches the sealed rooms need; the Marked's is the best known.
+
+**Agentic lesson:** check whether one key wins everywhere. The first new Gallery looked hard, but the note, which picks the shortest way, said `#` at every step. That showed the map asked for nothing.
+
 ## 2026-12-29 · The late worlds get harder
 
 **Who:** Renzo (chose the late worlds, early ones stay gentle), Opus (design, maps, checks in the browser), Codex (review).
