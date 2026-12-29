@@ -1,4 +1,6 @@
-# ESCAPE (vim-practice): agent context
+# UNSAVED (vim-practice): agent context
+
+The code still says `escape` in package names (`@escape/game`): that was the first name of the game.
 
 A browser game that teaches Vim from zero: a 2D turn-based tile world where every tile is a character of a real Vim buffer, and one Vim command is one turn.
 Plan: docs/MASTERPLAN.md (v2; older design docs are in docs/archive/). Who does what: docs/MODEL-ROUTING.md. Change log: docs/BITACORA.md.

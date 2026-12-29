@@ -1,0 +1,11 @@
+/* Nothing here leans on the game's own colours: the screen must hold when the rest did not load. */
+.crash-screen { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px; box-sizing: border-box; min-height: 100svh; max-width: 760px; margin: 0 auto; padding: 32px; font: 22px/1.4 Folio, sans-serif; color: #fff7e6; }
+.crash-screen h1 { margin: 0; font-size: 72px; line-height: 1; font-weight: 400; }
+.crash-screen p { margin: 0; }
+.crash-screen__actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+.crash-screen .crash-screen__error { font: 15px/1.5 'JetBrains Mono', monospace; color: #b3abd0; overflow-wrap: anywhere; }
+body:has(.crash-screen) { background: #1a1530; }
+.crash-bar { position: fixed; z-index: 80; inset: auto 0 0; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 16px; font: 18px/1.3 Folio, sans-serif; color: #fff3e6; background: #8d2a30; }
+.crash-bar p { margin: 0 12px 0 0; }
+.crash-screen button, .crash-bar button { min-height: 40px; margin: 0; padding: 4px 16px 8px; font: inherit; color: #22242f; background: #f7f3df; border: 0; border-radius: 0; box-shadow: inset 0 -4px 0 #b9ad8b; cursor: pointer; }
+.crash-screen button:focus-visible, .crash-bar button:focus-visible { outline: 3px solid #8fe08a; outline-offset: 3px; }

@@ -16,12 +16,16 @@
     <meta property="og:image:alt" content="A hooded figure tears a village off its page with the Vim command dd, while the people run." />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23f6efd4'/%3E%3Cpath fill='%2329271f' d='M3 3h2v8h4V3h2v10H3z'/%3E%3Cpath fill='%23fabd2f' d='M12 3h3v10h-3z'/%3E%3C/svg%3E" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"><p style="margin: 40vh 0 0; text-align: center; font: 600 20px monospace; color: #b8b2a7">Opening the page...</p></div>
+    <div id="root"><p id="opening" style="margin: 40vh 0 0; text-align: center; font: 600 20px monospace; color: #b8b2a7">Opening the page...</p></div>
+    <script>
+      // A file that did not arrive, or a browser too old for the game: say so, or the page would say "Opening" for ever.
+      addEventListener('error', function () {
+        var opening = document.getElementById('opening');
+        if (opening) opening.textContent = 'The game could not open. Reload the page, or try a newer browser.';
+      }, true);
+    </script>
     <noscript>UNSAVED needs JavaScript to run.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

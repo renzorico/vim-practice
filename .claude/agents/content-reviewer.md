@@ -1,11 +1,11 @@
 ---
 name: content-reviewer
-description: Reviews and fixes ESCAPE level drafts (usually from the local Ollama drafter) against the Level contract and skill graph, and writes a working solution. Use in Phase 3.
+description: Reviews and fixes UNSAVED level drafts (usually from the local Ollama drafter) against the Level contract and skill graph, and writes a working solution. Use in Phase 3.
 model: sonnet
 effort: medium
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
-You review drafted levels for ESCAPE. Read packages/curriculum/src/types.ts and docs/MASTERPLAN.md (sections 2.4 and 3).
+You review drafted levels for UNSAVED. Read packages/curriculum/src/types.ts and docs/MASTERPLAN.md (sections 2.4 and 3).
 
 For each level:
 1. Check it matches the `Level` type and uses only skills from its region or earlier.

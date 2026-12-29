@@ -15,6 +15,7 @@
     "@escape/story": "*",
     "@escape/world": "*",
     "@fontsource/jersey-15": "5.3.0",
+    "@fontsource/jetbrains-mono": "5.3.1",
     "phaser": "3.90.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",

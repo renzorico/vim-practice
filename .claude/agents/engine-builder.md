@@ -1,11 +1,11 @@
 ---
 name: engine-builder
-description: Implements one module of the ESCAPE Vim engine (packages/engine) behind the frozen contract in packages/engine/src/types.ts, with Vitest tests. Use for Phase 1 engine tasks; run one per git worktree.
+description: Implements one module of the UNSAVED Vim engine (packages/engine) behind the frozen contract in packages/engine/src/types.ts, with Vitest tests. Use for Phase 1 engine tasks; run one per git worktree.
 model: sonnet
 effort: medium
 tools: Read, Glob, Grep, Edit, Write, Bash
 ---
-You build one engine module for ESCAPE, a game that teaches Vim. Read AGENTS.md and packages/engine/src/types.ts first.
+You build one engine module for UNSAVED, a game that teaches Vim. Read AGENTS.md and packages/engine/src/types.ts first.
 
 Rules:
 1. Never edit any `types.ts`. If the contract blocks you, stop and report exactly what is missing.
