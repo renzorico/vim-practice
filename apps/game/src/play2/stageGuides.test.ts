@@ -62,11 +62,11 @@ for (const [stage, quest] of [['warehouse', 'port.warehouse'], ['customs', 'port
 it('labels every pile and shelf, and ticks a shelf once it is right', () => {
   const entry = stages.find(item => item.stage.id === 'warehouse')!;
   const before = createSession({ sim, storyEngine, content, stages, ...entry }).init();
-  expect(signsFor(before.world).map(sign => sign.text)).toEqual(['oil', 'rope', 'shelf 1: oil', 'shelf 2: oil', 'shelf 3: rope']);
+  expect(signsFor(before.world).map(sign => sign.text)).toEqual(['oil', 'rope', 'shelf 1: 4 oil', 'shelf 2: 8 oil', 'shelf 3: 3 rope']);
   expect(signsFor(before.world).some(sign => sign.done)).toBe(false);
   const lines = before.world.engine.lines.map((line, index) => index === 1 ? '#[oooo]___[oooo]#' : line);
   const signs = signsFor({ ...before.world, engine: { ...before.world.engine, lines } });
-  expect(signs.filter(sign => sign.done).map(sign => sign.text)).toEqual(['shelf 1: oil']);
+  expect(signs.filter(sign => sign.done).map(sign => sign.text)).toEqual(['shelf 1: 4 oil']);
 });
 
 it.each([
@@ -88,9 +88,10 @@ it('every key a dynamic guide can show is one its stage accepts', async () => {
   const { stageCommands } = await import('./session.js');
   // The key sequences stageGuides.ts can return, per stage (Enter is the world's interact, not a Vim command).
   const shown: Readonly<Record<string, readonly string[]>> = {
-    jetty: ['db', '.', '2db', '3db'], warehouse: ['yw', 'p', 'u'], customs: ['db', 'yw', '"0p', '"byw', '"bp', 'u'],
+    jetty: ['db', '2db', '3db', 'dw', 'dt.', 'u'], warehouse: ['yw', 'p', '2p', 'u'], customs: ['db', 'yw', '"0p', '"byw', '"bp', 'u'],
     counter: ['"ayl', '"byl', '"a8p', '"b8p', '"a4p', '"b4p', 'u'], gates: ['%', '12<C-d>', '6<C-u>'],
-    stacks: ['daw', '.', 'diw', 'u'], reading: ['da(', '.', 'di(', 'u'],
+    stacks: ['daw', '2daw', 'diw', 'u'], reading: ['da(', 'di(', 'u'],
+    notary: ['da[', 'di[', 'di{', 'dit', 'da{', 'dat', 'u'],
     archive: ['dap', 'p', 'yip', 'u'], shaft: ['3dd', '2dd', '.', '2.'],
   };
   const engine = createEngine();

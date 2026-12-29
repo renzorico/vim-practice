@@ -41,6 +41,10 @@
         {
           "speaker": "system",
           "text": "`{` works the same way, and `t` is for a tag:\n`da{`, `dat`. Step down to the first row."
+        },
+        {
+          "speaker": "system",
+          "text": "Some locks sit inside another. Open only the\nmarked part, and leave the rest."
         }
       ],
       "then": []

@@ -4,7 +4,9 @@ import { bufferSize } from './camera.js';
 /** A rectangle in map pixels: world pixels times the zoom, so labels keep one size on the screen. */
 export interface Box { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
 /** A label for something on one row of the field: the cells `from`..`to` it names. */
-export interface FieldSign { readonly line: number; readonly from: number; readonly to: number; readonly text: string; readonly done?: boolean }
+export interface FieldSign { readonly line: number; readonly from: number; readonly to: number; readonly text: string; readonly done?: boolean;
+  /** How far it goes matters: a bracket under the cells shows it. */
+  readonly reach?: true }
 interface LabelRequest { readonly id: string; readonly names: Box; readonly width: number; readonly height: number }
 export interface PlacedLabel extends Box { readonly id: string }
 interface Obstacle { readonly box: Box; readonly cost: number }

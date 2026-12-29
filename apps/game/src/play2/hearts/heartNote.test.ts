@@ -36,8 +36,8 @@ it('says what each star takes, and what lost hearts cost', () => {
     stage: stacks, details: true, session: { world: { turn, hearts } } as Session, onContinue: () => {}, onReplay: () => {},
   }));
   expect(threeStarRule(stacks)).toBe(`3 stars: ${stacks.parTurns} moves or fewer, no hearts lost`);
-  expect(clear(stacks.parTurns, 3)).toContain('That is the fastest way we know.');
-  expect(clear(stacks.parTurns - 1, 3)).toContain('That beats the fastest way we knew.');
+  expect(clear(stacks.parTurns, 3)).toContain('That matches our route.');
+  expect(clear(stacks.parTurns - 1, 3)).toContain('That beats our route.');
   expect(clear(stacks.parTurns + 1, 3)).toContain(`2 stars: ${twoStarLimit(stacks.parTurns)} moves or fewer`);
   expect(clear(stacks.parTurns, 2)).toContain('You lost a heart: one star less.');
   expect(clear(stacks.parTurns, 2)).toContain('2 of 3 stars');

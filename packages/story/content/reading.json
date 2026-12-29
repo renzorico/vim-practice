@@ -21,7 +21,7 @@
         },
         {
           "id": "second",
-          "objective": "Take the marked chain away the same way.",
+          "objective": "Take the marked chains away, all of them.",
           "completeWhen": {
             "type": "flag",
             "flag": "reading.chain-2",
@@ -31,7 +31,7 @@
         },
         {
           "id": "double",
-          "objective": "Take the double chain away, all of it.",
+          "objective": "Take the first chain away. Empty the second.",
           "completeWhen": {
             "type": "flag",
             "flag": "reading.chain-3",
@@ -41,7 +41,7 @@
         },
         {
           "id": "triple",
-          "objective": "Take the triple chain away, all of it.",
+          "objective": "Empty the outer brackets. Leave only those two.",
           "completeWhen": {
             "type": "flag",
             "flag": "reading.chain-4",
@@ -51,7 +51,7 @@
         },
         {
           "id": "own",
-          "objective": "Empty Folio's chain. Leave its brackets.",
+          "objective": "Empty Folio's inner chain. Leave the rest.",
           "completeWhen": {
             "type": "flag",
             "flag": "reading.own",
@@ -83,7 +83,7 @@
         {
           "speaker": "npc",
           "name": "Folio",
-          "text": "Take the four chains above me away,\nthen open mine."
+          "text": "Take the four chains above me off,\nthen open mine."
         },
         {
           "speaker": "system",
@@ -105,7 +105,11 @@
         },
         {
           "speaker": "system",
-          "text": "Stand on the next chain and press `da(` again.\nOr press `.`: it repeats your last change."
+          "text": "The next chain is a block inside another block.\n`da(` takes the pair you stand in."
+        },
+        {
+          "speaker": "system",
+          "text": "Press it inside, then `.` for the pair around.\nOr stand on the first ( : the outer pair."
         }
       ],
       "then": []
@@ -115,11 +119,11 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "One chain here is double: a block inside\nanother block. `da(` takes only the inner one."
+          "text": "Two chains, side by side. The first can go. The\nbrackets of the second belong to the library."
         },
         {
           "speaker": "system",
-          "text": "Press `da(`, then `.`: first the pair you stand\nin goes, then the pair around it."
+          "text": "`di(` deletes only what is inside the brackets.\nThe brackets stay."
         }
       ],
       "then": []
@@ -129,7 +133,11 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The triple chain can go in one. A bracket stands\nin its own pair: go to the first ( , then `da(`."
+          "text": "One chain inside another again. This time, only\nthe outer two brackets stay."
+        },
+        {
+          "speaker": "system",
+          "text": "Where you stand decides which pair Vim takes."
         }
       ],
       "then": []
@@ -140,11 +148,7 @@
         {
           "speaker": "npc",
           "name": "Folio",
-          "text": "Now mine. The chain can go, but the brackets\nbelong to the library. Please leave them."
-        },
-        {
-          "speaker": "system",
-          "text": "`da(` deletes the brackets too. `di(` deletes\nonly what is inside them. Use `di(` here."
+          "text": "Now mine. I am in the inner chain. The outer one\nholds up the shelf: please leave it as it is."
         }
       ],
       "then": []
@@ -155,7 +159,7 @@
         {
           "speaker": "npc",
           "name": "Folio",
-          "text": "Oh. The brackets went too, and those have to\nstay."
+          "text": "Oh. The inner brackets went too, and those have\nto stay."
         },
         {
           "speaker": "system",
@@ -202,7 +206,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The blot takes two turns for one step. `j` then `da(`, then `j` and `.`: do not wander."
+          "text": "The blot takes four turns for one step. Open a chain, step down, and do not wander."
         }
       ],
       "then": []

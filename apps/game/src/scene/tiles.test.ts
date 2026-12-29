@@ -41,7 +41,7 @@ it('keeps tag labels after melting wax and draws seal keys as ribbon', async () 
   const { notary, notaryLegend } = await import('../play2/content.js');
   const grid = tileGrid(notary.map, notaryLegend);
   expect(grid[2]?.slice(2, 5)).toEqual(['keys', 'keys', 'keys']);
-  expect(grid[4]?.slice(2, 5)).toEqual(['seal-ribbon', 'seal-ribbon', 'seal-ribbon']);
+  expect(grid[4]?.slice(6, 9)).toEqual(['seal-ribbon', 'seal-ribbon', 'seal-ribbon']);
   expect(grid[6]?.slice(2, 19)).toEqual(['tag-label', 'tag-close', ...Array<string>(12).fill('wax'), 'tag-open', 'tag-slash', 'tag-label']);
   const empty = tileGrid(['.<w></w>.', '.'.repeat(26)], notaryLegend)[0];
   expect(empty?.slice(9)).toEqual([...Array<string>(16).fill('vault-bare'), 'vault-wall']);

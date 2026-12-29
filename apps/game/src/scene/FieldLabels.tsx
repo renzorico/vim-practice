@@ -90,6 +90,10 @@ export function FieldLabels({ frame, signs, named, view, camera }: {
         {sign.done && <svg viewBox="0 0 8 7" shapeRendering="crispEdges"><path d="M0 3h1v1h1v1h1v1h-1v-1h-1v-1h-1zM2 5h2v-1h1v-1h1v-1h1v-1h1v2h-1v1h-1v1h-1v1h-1v1h-1v-1h-1z" /></svg>}{sign.text}
       </div>;
     })}
+    {signs.map((sign, index) => {
+      const { x, y, width } = cellBox(sign.line, sign.from, sign.to, tile);
+      return sign.reach && <div key={ids[index]} className="field-reach" style={{ transform: `translate(${x}px, ${y + tile}px)`, width }} />;
+    })}
     {landings.map(({ key, at, alpha }) => <KeyFace name={key} key={`${key}:${at.line}:${at.col}`} className="field-key" style={{ opacity: alpha,
       transform: `translate(${Math.round((at.col + 0.5) * tile)}px, ${Math.round((at.line + 1) * tile)}px) translate(-50%, -60%)` }} />)}
     {prompt && <div key={reached?.id} ref={promptNode} className="field-label field-label--prompt" style={{ width: prompt.width, height: prompt.height }}>

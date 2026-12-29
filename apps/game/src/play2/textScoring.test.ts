@@ -49,7 +49,7 @@ it('a par solve earns three stars, shows keys against par and records the best',
   const cleared = toClearCard(type(start(), book.solution));
   expect(cleared.clearedKeys).toBe(book.par);
   expect(card(cleared)).toContain(`You took ${book.par} keys.`);
-  expect(card(cleared)).toContain('That is the fastest way we know.');
+  expect(card(cleared)).toContain('That matches our route.');
   expect(cleared.stageEntry.best?.ledger).toEqual({ turns: book.par, stars: 3 });
 });
 
@@ -60,7 +60,7 @@ it('a longer solve scores its keys, shows the par route and keeps the better bes
   expect(cleared.clearedKeys).toBe(book.par + 2);
   expect(card(cleared)).toContain(`You took ${book.par + 2} keys.`);
   expect(card(cleared)).toContain(`3 stars: ${book.par} keys or fewer`);
-  expect(card(cleared)).toContain('The fastest way we know:');
+  expect(card(cleared)).toContain('Our route:');
   // Nothing can hurt the player on a page.
   expect(card(cleared)).not.toContain('heart');
   expect(cleared.stageEntry.best?.ledger).toEqual({ turns: book.par + 2, stars: starsFor(book.par + 2, book.par) });

@@ -3,6 +3,19 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-29 · The late worlds get harder
+
+**Who:** Renzo (chose the late worlds, early ones stay gentle), Opus (design, maps, checks in the browser), Codex (review).
+
+- **The note stops giving answers.** In Copper Port, the Library and the Echo Caves it names a key only while that key is new in the stage, and only until it has been used once. After that it says "Your move, or `:hint`". The way back from a slip (`u`) and how to talk are always named. The early worlds keep their notes.
+- **Six maps ask for a decision, not a repeat.** Jetty: count words, delete around a rope that stays. Warehouse: twice the oil, so `2p`. Customs: nets in front of both crates, so `"0p` matters twice. Stacks: `daw` or `diw` by what the gap must do. Reading Room: nested chains, take one and empty another. Notary: a block inside a block.
+- Labels say the result to reach, not the key, and a bracket under the cells shows how far each one goes.
+- The Counting House, Archive and cave maps are unchanged: they are harder only through the note. The Labyrinth now says its rule about false levers at the start.
+- Blots in the Jetty, Stacks and Reading Room step less often, because a clear takes more moves.
+- Par in the Jetty, Stacks and Reading Room is the taught route, not the shortest one: shorter ones count words across rows, which nothing teaches. The result card now says "our route" instead of "the fastest way we know".
+
+**Agentic lesson:** a note that names the next key turns any map into typing practice. Taking the note away changed the difficulty more than any new map did.
+
 ## 2026-12-29 · A picture for every stage, and an end to a set worth reading
 
 **Who:** Opus (design, build, checks in the browser); Codex (review).

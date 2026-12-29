@@ -33,7 +33,7 @@ export function StageClearCard({ session, stage, onContinue, onReplay, practise,
           fill={star <= stars ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5" />
       </svg>)}</span>
     </p>
-    <p className="stage-clear__result">You took {countText(stage, turns)}.{turns < par ? ' That beats the fastest way we knew.' : turns === par ? ' That is the fastest way we know.' : ''}</p>
+    <p className="stage-clear__result">You took {countText(stage, turns)}.{turns < par ? ' That beats our route.' : turns === par ? ' That matches our route.' : ''}</p>
     {stars < 3 && !details && <p className="stage-clear__result stage-clear__next">{threeStarRule(stage)}</p>}
     {heartCost > 0 && <p className="stage-clear__result">You lost {lost === 1 ? 'a heart' : `${lost} hearts`}: {heartCost === 1 ? 'one star' : 'two stars'} less.</p>}</>}
     {!scored && unit === 'turns' && <p className="stage-clear__result">{session.world.hearts} of {stage.hearts} hearts left.</p>}
@@ -43,8 +43,8 @@ export function StageClearCard({ session, stage, onContinue, onReplay, practise,
         <li>2 stars: {countText(stage, twoStarLimit(par))} or fewer</li>
       </ul>
       {turns > par && <div className="stage-clear__route">
-        <p>The fastest way we know:</p>
-        <div aria-label="The fastest way">{solutionCaps(stage).map((key, index) => <KeyFace className="learned-key" key={index} name={key} />)}</div>
+        <p>Our route:</p>
+        <div aria-label="Our route">{solutionCaps(stage).map((key, index) => <KeyFace className="learned-key" key={index} name={key} />)}</div>
       </div>}
     </div>}
     <div className="stage-clear__actions">
@@ -52,7 +52,7 @@ export function StageClearCard({ session, stage, onContinue, onReplay, practise,
       {practise && <button onClick={practise.onPractise}><kbd>p</kbd> <span>practise</span> <span className="stage-clear__taught">{practise.keys.map(key =>
         <KeyFace key={key} name={key} />)}</span></button>}
       <button onClick={onReplay}><kbd>r</kbd> <span>replay this stage</span></button>
-      {scored && onDetails && <button aria-expanded={details} onClick={onDetails}><kbd>d</kbd> <span>{details ? 'hide details' : turns > par ? 'see a faster way' : 'how stars work'}</span></button>}
+      {scored && onDetails && <button aria-expanded={details} onClick={onDetails}><kbd>d</kbd> <span>{details ? 'hide details' : turns > par ? 'see a shorter route' : 'how stars work'}</span></button>}
     </div>
   </section>;
 }

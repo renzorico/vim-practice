@@ -58,56 +58,50 @@ it('enters stacks after all harbour.end lines, keeping story and starting the Li
     id: 'library', order: 5, name: 'The Library', stages: ['stacks', 'reading', 'archive', 'notary', 'contract'], castle: 'notary', statue: 'Q',
   });
 });
-it('drops into the middle of dust, then daw and dot align the first three shelves', () => {
-  let session = keys(start(), 'j');
-  expect(session.world.engine.cursor).toEqual({ line: 1, col: 12 });
-  session = keys(session, 'daw');
-  expect(session.world.engine.cursor).toEqual({ line: 1, col: 10 });
-  expect(session.world.firedTriggers).toContain('stacks.shelf-1');
+it('asks for something else on every shelf: the word, a gap to keep, two words, one of each', () => {
+  let session = keys(start(), 'jdaw');
+  expect(session.world.engine.lines[1]).toBe('|bbb bbbb bb|');
   expect(queued(session)).toEqual(['stacks.down']);
-  session = keys(dismiss(session), 'j.');
-  expect(session.world.engine.cursor).toEqual({ line: 2, col: 8 });
-  expect(session.world.firedTriggers).toContain('stacks.shelf-2');
-  expect(queued(session)).toEqual([]);
-  session = keys(session, 'j.');
-  expect(session.world.engine.cursor).toEqual({ line: 3, col: 7 });
-  expect(session.world.firedTriggers).toContain('stacks.shelf-3');
+  session = keys(dismiss(session), 'j2bdiw');
+  expect(session.world.engine.lines[2]).toBe('|bb  bbb bbbbb|');
+  expect(queued(session)).toEqual(['stacks.two']);
+  session = keys(dismiss(session), 'jw2daw');
+  expect(session.world.engine.lines[3]).toBe('|b bbb bb|');
   expect(queued(session)).toEqual(['stacks.last']);
-  expect(session.world.turn).toBe(6);
-  session = dismiss(session);
-  session = keys(session, 'j');
-  expect(session.world.engine.cursor).toEqual({ line: 4, col: 7 });
-  session = keys(session, 'diw');
-  expect(session.world.engine.lines[4]).toBe('|bb  bbb bbbbb|');
-  expect(session.world.firedTriggers).toContain('stacks.shelf-4');
+  session = keys(dismiss(session), 'jbdiw3wdaw');
+  expect(session.world.engine.lines[4]).toBe('|bbb  bb bbb|');
   expect(queued(session)).toEqual(['stacks.dusted']);
-  expect(session.world.turn).toBe(8);
 });
-it('daw on shelf 4 closes the gap and does not fire its trigger; diw does', () => {
-  const session = keys(move(start(), 4, 7), 'daw');
-  expect(session.world.engine.lines[4]).toBe('|bb bbb bbbbb|');
-  expect(session.world.firedTriggers).not.toContain('stacks.shelf-4');
-  expect(keys(move(start(), 4, 7), 'diw').world.firedTriggers).toContain('stacks.shelf-4');
+it('no key repeated from shelf to shelf cleans them all', () => {
+  for (const object of ['daw', 'diw']) {
+    let session = start();
+    for (const at of [{ line: 1, col: 10 }, { line: 2, col: 5 }, { line: 3, col: 12 }, { line: 3, col: 8 }, { line: 4, col: 16 }, { line: 4, col: 5 }]) {
+      session = dismiss(keys(move(session, at.line, at.col), object));
+    }
+    expect(session.story.flags['stacks.dusted'], object).not.toBe(true);
+  }
 });
-it('explains a closed gap on the last shelf, and u then diw recovers', () => {
-  let session = keys(move(start(), 4, 7), 'daw');
+it.each([[2, 5, '|bb bbb bbbbb|'], [4, 5, '|bbb bb bbb ddd|']])('explains a closed gap on shelf %i, and u then diw recovers', (line, col, closed) => {
+  let session = start();
+  if (line === 4) session = keys(move(session, 4, 16), 'daw');
+  session = keys(move(dismiss(session), line, col), 'daw');
+  expect(session.world.engine.lines[line]).toBe(line === 4 ? '|bbb bb bbb|' : closed);
   expect(queued(session)).toEqual(['stacks.closed']);
   session = keys(dismiss(session), 'udiw');
-  expect(session.world.engine.lines[4]).toBe('|bb  bbb bbbbb|');
-  expect(session.world.firedTriggers).toContain('stacks.shelf-4');
+  expect(session.world.firedTriggers).toContain(`stacks.shelf-${line}`);
 });
-it.each([[1, 12], [2, 10], [3, 8]])('explains an extra gap on shelf %i; u then daw, or x, cleans it', (line, col) => {
-  const wide = keys(move(start(), line, col), 'diw');
+it('explains an extra gap on shelf 1; u then daw, or x, cleans it', () => {
+  const wide = keys(move(start(), 1, 12), 'diw');
   expect(queued(wide)).toEqual(['stacks.wide']);
-  expect(wide.world.firedTriggers).not.toContain(`stacks.shelf-${line}`);
-  expect(keys(dismiss(wide), 'udaw').world.firedTriggers).toContain(`stacks.shelf-${line}`);
-  expect(keys(dismiss(wide), 'x').world.firedTriggers).toContain(`stacks.shelf-${line}`);
+  expect(wide.world.firedTriggers).not.toContain('stacks.shelf-1');
+  expect(keys(dismiss(wide), 'udaw').world.firedTriggers).toContain('stacks.shelf-1');
+  expect(keys(dismiss(wide), 'x').world.firedTriggers).toContain('stacks.shelf-1');
 });
 it('says each correction once', () => {
   const wide = dismiss(keys(start(), 'jdiw'));
   expect(queued(keys(wide, 'j'))).toEqual([]);
   expect(queued(keys(wide, 'udiw'))).toEqual([]);
-  const closed = dismiss(keys(move(start(), 4, 7), 'daw'));
+  const closed = dismiss(keys(move(start(), 2, 5), 'daw'));
   expect(queued(keys(closed, 'udaw'))).toEqual([]);
 });
 it('replays the stored text-object route with 3 hearts at par', () => {
@@ -118,26 +112,24 @@ it('replays the stored text-object route with 3 hearts at par', () => {
   expect(session.story.flags['stacks.through']).toBe(true);
   expect(screen(session)).toContain('To be continued.');
 });
-it('the World 4 route no longer clears: three shelves are not enough', () => {
+it('the World 4 route no longer clears: two shelves are not enough', () => {
   const session = dismiss(route(start(), parseKeys('2hjdwjb.jb.<CR>')));
   expect(session.world.status).not.toBe('cleared');
   expect(session.story.flags['stacks.through']).not.toBe(true);
 });
 const shelfOrders = (items: readonly number[]): number[][] => items.length <= 1 ? [[...items]]
   : items.flatMap((item, index) => shelfOrders(items.filter((_, other) => other !== index)).map(rest => [item, ...rest]));
-const shelfSpot = [{ line: 1, col: 12 }, { line: 2, col: 10 }, { line: 3, col: 8 }, { line: 4, col: 5 }];
+const shelfSpot = [{ line: 1, col: 12 }, { line: 2, col: 5 }, { line: 3, col: 8 }, { line: 4, col: 5 }];
+const shelfKeys = ['daw', 'diw', '2daw', 'diw3wdaw'];
 it.each(shelfOrders([1, 2, 3, 4]))('cascades dusted on the fourth shelf only: %i, %i, %i, %i', (...order) => {
   let session = start();
-  let down = 0;
   order.forEach((shelf, index) => {
     const spot = shelfSpot[shelf - 1] ?? { line: 0, col: 0 };
-    session = keys(move(dismiss(session), spot.line, spot.col), shelf === 4 ? 'diw' : 'daw');
-    down += queued(session).filter(id => id === 'stacks.down').length;
+    session = keys(move(dismiss(session), spot.line, spot.col), shelfKeys[shelf - 1] ?? '');
     expect(session.story.flags['stacks.dusted'] === true).toBe(index === 3);
     expect(session.world.flags['stacks.dusted'] === true).toBe(index === 3);
     if (index === 3) expect(queued(session)).toContain('stacks.dusted');
   });
-  expect(down).toBe(1);
 });
 it.each([false, true])('presents every Quire line exclusively when dusted=%s', dusted => {
   let session = dusted ? dismiss(route(start(), stacks.solution.slice(0, -1))) : start();

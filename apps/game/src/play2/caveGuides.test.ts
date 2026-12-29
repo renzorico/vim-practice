@@ -61,7 +61,7 @@ const WANDER: Readonly<Record<string, readonly (readonly string[])[]>> = {
 };
 
 it.each(WANDERED)('%s: after any wandering, the note still leads out', (stageId, questId) => {
-  const { start, press, put } = open(stageId, questId);
+  const { entry, start, press, put } = open(stageId, questId);
   let cleared = 0;
   for (let seed = 1; seed <= 60; seed += 1) {
     const random = sequence(seed);
@@ -84,7 +84,9 @@ it.each(WANDERED)('%s: after any wandering, the note still leads out', (stageId,
       const step = Object.values(session.story.quests)[0]?.step ?? 0;
       const person = session.world.entities.find(entity => entity.id === content.quests.find(quest => quest.id === questId)?.steps[step]?.id);
       if (!at && person && guide.keys.join() === '<CR>' && Math.abs(person.at.line - cursor.line) + Math.abs(person.at.col - cursor.col) !== 1)
-        session = put(session, { line: person.at.line, col: person.at.col + (person.at.col > 1 ? -1 : 1) });
+        session = [[0, -1], [0, 1], [-1, 0], [1, 0]].map(([line = 0, col = 0]) => ({ line: person.at.line + line, col: person.at.col + col }))
+          .filter(near => entry.legend.tiles.some(tile => tile.walkable && tile.char === session.world.engine.lines[near.line]?.[near.col]))
+          .slice(0, 1).reduce(put, session);
       if (at && !guide.standAt?.some(place => place.line === cursor.line && place.col === cursor.col)) session = put(session, at);
       for (const key of guide.keys.flatMap(keysOf)) session = press(session, key);
       pressed.push(...guide.keys, ' ');

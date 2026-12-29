@@ -55,7 +55,7 @@ it('opens the six locks in 12 turns with 3 hearts, long before the vault shuts',
   expect(session.world.hearts).toBe(3);
   expect(notaryClauses(session.world)).toBe(3);
   expect(session.world.engine.lines.filter((_, line) => line >= 2 && line % 2 === 0)).toEqual([
-    '.' + floor(10), '.' + floor(10), '.' + floor(5), '.[]' + floor(10), '.{}' + floor(10), '.<w></w>' + floor(5),
+    '.' + floor(10), '.[]' + floor(10), '.<w></w>' + floor(5), '.[kk{}kkkk]' + floor(10), '.' + floor(10), '.[kk]' + floor(9),
   ]);
   expect(session.queue).toEqual([
     { type: 'dialogue', dialogue: 'notary.open', index: 0 },
@@ -69,7 +69,7 @@ it('opens the six locks in 12 turns with 3 hearts, long before the vault shuts',
 });
 
 it('time allows walking: down the stairs one row at a time still clears', () => {
-  const session = route(start(), parseKeys('jda[hjjda{hjjldathjjdi[0jjdi{0jjldit'));
+  const session = route(start(), parseKeys('jda[0jjdi[0jjldit0jj4ldi{0jjda{0jj2ldat'));
   expect(session.world.status).toBe('cleared');
   expect(session.world.turn).toBeLessThan(LAST_TURN);
 });
@@ -77,8 +77,8 @@ it('time allows walking: down the stairs one row at a time still clears', () => 
 it('splashes what each command takes: the whole lock with a, the inside with i, on a clause turn or off one', () => {
   for (const wait of ['', 'jk', 'jkj']) {
     let session = keys(start(), wait);
-    for (const [input, junk] of [['3Gda[', `[${KEYS}]`], ['5Gda{', `{${KEYS}}`], ['7Gdat', `<w>${WAX}</w>`],
-      ['9Gdi[', KEYS], ['11Gdi{', KEYS], ['13Gdit', WAX]] as const) {
+    for (const [input, junk] of [['3Gda[', `[${KEYS}]`], ['11Gda{', `{${KEYS}}`], ['5Gdi[', 'kkk{kkkk}kkk'],
+      ['7Gdit', WAX], ['13Gdat', '<w>wwww</w>'], ['9Gdi{', 'kkkk']] as const) {
       session = keys(session, input);
       expect(jettyDeletion(session.world, session.lastEvents)?.junk, wait + input).toBe(junk);
     }
@@ -91,16 +91,20 @@ it('says which part to take, and offers undo after the wrong one', () => {
   const enter = start();
   const session = { ...enter, story: { ...enter.story, quests: { 'library.notary': { step: 0, done: false } } } };
   expect(guideOf(session)).toBe('da[');
-  expect(signsFor(session.world)).toEqual([{ line: 2, from: 1, to: 14, text: 'all of it' }]);
-  // Emptied first, a lock can still go whole. Half of it gone is a slip.
-  expect(guideOf(keys(session, '3Gdi['))).toBe('da[');
+  expect(signsFor(session.world)).toEqual([{ line: 2, from: 1, to: 14, text: 'all of it', reach: true }]);
+  // Emptied when it had to go whole: a slip, and so is half of it.
+  expect(guideOf(keys(session, '3Gdi['))).toBe('u');
   expect(guideOf(keys(session, '3Gldl'))).toBe('u');
-  const inner = keys(session, '3Gda[5Gda{7Gdat');
-  expect(guideOf(inner)).toBe('di[');
-  expect(signsFor(inner.world)).toEqual([{ line: 8, from: 1, to: 14, text: 'only the inside' }]);
-  expect(guideOf(keys(inner, '9Gda['))).toBe('u');
-  // The first u takes back the clause signed on that turn, the second the lock.
-  expect(guideOf(keys(inner, '9Gda[uu'))).toBe('di[');
+  // The second lock holds another one: only the marked pair is right.
+  const nested = keys(session, '3Gda[');
+  expect(guideOf(nested)).toBe('di[');
+  expect(signsFor(nested.world)).toEqual([{ line: 4, from: 1, to: 14, text: 'only the inside', reach: true }]);
+  expect(guideOf(keys(nested, '5G5ldi{'))).toBe('u');
+  expect(guideOf(keys(nested, '5G5ldi{u'))).toBe('di[');
+  // The label covers the inner lock and leaves the outer one.
+  const inner = keys(nested, '5Gdi[7Gdit');
+  expect(guideOf(inner)).toBe('di{');
+  expect(signsFor(inner.world)).toEqual([{ line: 8, from: 4, to: 9, text: 'only the inside', reach: true }]);
 });
 
 it.each(['k', 'gg'])('cannot reach the Notary with %s', input => {
@@ -164,9 +168,9 @@ it('clear wins on clause seven: no fuse line or damage; Q lights only after the 
 });
 
 it('counting letters instead works, but costs more than par', () => {
-  const session = route(start(), parseKeys('3Gl14dl5G14dl7G19dl9Gl12dl11G12dl13G2l12dl'));
+  const session = route(start(), parseKeys('3Gl14dl5Gl12dl7G2l12dl9Gl4dl11G0l14dl13Gl11dl'));
   expect(session.world.status).toBe('cleared');
-  expect(session.world.turn).toBe(15);
+  expect(session.world.turn).toBe(19);
 });
 
 it('archive ending enters Notary with story and quest; Continue restores the castle', () => {

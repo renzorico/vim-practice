@@ -55,7 +55,7 @@
       "char": "n",
       "kind": "object",
       "sprite": "nets",
-      "walkable": false,
+      "walkable": true,
       "fixed": false,
       "label": "nets"
     },
@@ -63,7 +63,7 @@
       "char": ",",
       "kind": "barrier",
       "sprite": "cargo-rope",
-      "walkable": false,
+      "walkable": true,
       "fixed": false,
       "label": "rope"
     }

@@ -112,8 +112,13 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
     && session.queue.length === 0 && !session.clearCard && world.status === 'playing';
   const guide = activeGuide(content, session.story, world);
   const visibleGuide = session.queue.length === 0 && !session.clearCard && !showKeyCard && world.status === 'playing' ? guide : null;
-  const known = useKnownKeys(session, guide);
-  const mapGuide = canShowObjective ? visibleGuide : null;
+  const quiet = session.queue.length > 0 || Boolean(session.clearCard) || showKeyCard || scriptStamp || world.status !== 'playing';
+  const { known, late } = useKnownKeys(session, guide, stage.world);
+  const hints = useHints({ session, hints: script ? NO_HINTS : stage.hints, objective: objectives[0] ?? '', guideKeys: guide?.keys ?? [],
+    requests: hintRequests, quiet, scriptId: script?.id ?? '' });
+  // In a late world only `:hint` brings the keys back; before that, being stuck does too.
+  const fromMemory = known && !hints.hint && (late || !hints.stuck);
+  const mapGuide = canShowObjective && !(late && fromMemory) ? visibleGuide : null;
   const positioned = Boolean(visibleGuide?.standAt?.some(at => at.line === activeEngine.cursor.line && at.col === activeEngine.cursor.col));
   const target = useMemo(() => canShowObjective ? objectiveTarget(content, session.story, stage, world) : null,
     [content, session.story, stage, world.entities, canShowObjective]);
@@ -122,9 +127,6 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
     return !nearest || distance(at) < distance(nearest) ? at : nearest;
   }, null);
   const targetEntity = target ? world.entities.find(entity => entity.at.line === target.line && entity.at.col === target.col)?.id : undefined;
-  const quiet = session.queue.length > 0 || Boolean(session.clearCard) || showKeyCard || scriptStamp || world.status !== 'playing';
-  const hints = useHints({ session, hints: script ? NO_HINTS : stage.hints, objective: objectives[0] ?? '', guideKeys: guide?.keys ?? [],
-    requests: hintRequests, quiet, scriptId: script?.id ?? '' });
   const heartNote = useHeartNote(session, stage, quiet);
   // While somebody speaks or a card is open, only they do. Clearing a stage also begins the next quest at once.
   const shownObjectives = quiet ? [] : stage.id === 'last-page' && guide?.keys.join('') === 'u' ? [ROW_TAKEN] : objectives;
@@ -137,7 +139,7 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
         {stage.id === 'counter' && <CounterGauge world={world} />}
         {stage.id === 'notary' && <NotaryGauge world={world} />}
         {stage.id === 'labyrinth' && <HoofprintGauge world={world} />}
-      </>} guide={visibleGuide} fromMemory={known && !hints.stuck && !hints.hint} trail={trailLine(stage.world)} positioned={positioned} objectives={shownObjectives} hearts={world.hearts} maxHearts={stage.type === 'text' ? 0 : stage.hearts} heartNote={heartNote} />
+      </>} guide={visibleGuide} fromMemory={fromMemory} ownMove={late} trail={trailLine(stage.world)} positioned={positioned} objectives={shownObjectives} hearts={world.hearts} maxHearts={stage.type === 'text' ? 0 : stage.hearts} heartNote={heartNote} />
     </header>
     <div className="play-field" ref={field}>
       {script && scriptEngine ? <ScriptPanel script={script} engine={scriptEngine} solved={scriptDone} stamp={scriptStamp} hintRequests={hintRequests} /> : stage.type === 'text' ? null : stage.id === 'last-page' ? <BattleView world={world} events={session.lastEvents} step={currentQuest(content, session.story)?.step.id} talking={session.queue.length > 0} busy={busy} onPlaying={setPlaying} covered={covered} label={`${stage.title}. ${stage.goalText}`} /> : <FieldView stepNumbers={stepNumbers} {...(darkness ? { darkness } : {})} state={world} events={session.lastEvents} stage={stage}

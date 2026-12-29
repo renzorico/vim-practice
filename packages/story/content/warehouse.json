@@ -11,7 +11,7 @@
       "steps": [
         {
           "id": "oil",
-          "objective": "Copy the oil. Put it on shelves 1 and 2.",
+          "objective": "Put four oil on shelf 1 and eight on shelf 2.",
           "completeWhen": {
             "type": "flag",
             "flag": "warehouse.oil",
@@ -21,7 +21,7 @@
         },
         {
           "id": "rope",
-          "objective": "Copy the rope. Put it on shelf 3.",
+          "objective": "Put three rope on shelf 3.",
           "completeWhen": {
             "type": "flag",
             "flag": "warehouse.stocked",
@@ -47,7 +47,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "Three shelves on the right, all bare. You need\noil on shelves 1 and 2, and rope on shelf 3."
+          "text": "Three shelves on the right, all bare. The labels\nsay what each one needs."
         },
         {
           "speaker": "system",
@@ -70,7 +70,7 @@
         },
         {
           "speaker": "system",
-          "text": "On shelf 2's left edge, press `p` again: a copy\ncan be put down as often as you like."
+          "text": "A copy can be put down as often as you like. A\nnumber in front of `p` says how often."
         }
       ],
       "then": [

@@ -47,78 +47,51 @@ it('enters reading after stacks.end, keeping story and starting the quest', () =
   expect(content.worlds.find(world => world.id === 'library')?.stages).toEqual(['stacks', 'reading', 'archive', 'notary', 'contract']);
 });
 const rows = (session: Session) => session.world.engine.lines.slice(2, 7);
-const whole = 'jda(j.j..j2hda(jdi(';
 /** Quest steps finish in order, each on its own flag. */
 const stepOf = (session: Session) => content.quests.find(quest => quest.id === 'library.reading')!.steps
   .find(step => step.completeWhen.type !== 'flag' || !session.story.flags[step.completeWhen.flag])!.id;
 const guideOf = (session: Session) => stageGuide('library.reading', stepOf(session), session.world) ?? null;
 const signOf = (session: Session) => signsFor(session.world, stepOf(session)).map(sign => [sign.line, sign.text]);
 
-it('teaches one idea per row: a block, again, the pair around it, the outer pair at once, only the inside', () => {
-  let session = keys(start(), 'jda(');
-  expect(rows(session)[0]).toBe('|.......|');
-  expect(queued(session)).toEqual(['reading.again']);
-  session = keys(dismiss(session), 'j.');
-  expect(rows(session)[1]).toBe('|.....|');
-  expect(queued(session)).toEqual(['reading.double']);
-  session = keys(dismiss(session), 'j..');
-  expect(rows(session)[2]).toBe('|...|');
-  expect(queued(session)).toEqual(['reading.triple']);
-  session = keys(dismiss(session), 'j2hda(');
-  expect(rows(session)[3]).toBe('|.|');
-  expect(queued(session)).toEqual(['reading.own']);
-  session = keys(dismiss(session), 'jdi(');
-  expect(rows(session)[4]).toBe('|().....|');
-  expect(session.story.flags['reading.done']).toBe(true);
-  session = keys(dismiss(session), '<CR>');
-  expect(queued(session)).toEqual(['reading.folio-through']);
-  expect(dismiss(session).story.clearedStages).toContain('reading');
-});
-it('each delete leaves the player above the next chain, so j always lands inside it', () => {
+const TAUGHT = ['jda(', 'j2da(', 'jbda(di(', 'j2hdi(', 'j3ldi('] as const;
+it('asks for something else in every row: a block, both pairs, one of each, the outer pair, the inner pair', () => {
+  const clean = ['|.......|', '|...|', '|.().|', '|()...|', '|(cc()c)..|'];
+  const said = ['reading.again', 'reading.double', 'reading.triple', 'reading.own'];
   let session = start();
-  for (const input of ['j', 'da(', 'j', '.', 'j', '.', '.', 'j', '2h', 'da(', 'j']) {
-    session = dismiss(keys(session, input));
-    if (input !== 'j') continue;
-    const { line, col } = session.world.engine.cursor;
-    expect('(c').toContain(session.world.engine.lines[line]?.charAt(col));
+  for (const [index, input] of TAUGHT.entries()) {
+    session = keys(session, input);
+    expect(rows(session)[index], input).toBe(clean[index]);
+    expect(queued(session)).toEqual(said[index] ? [said[index]] : []);
+    session = dismiss(session);
   }
+  expect(session.story.flags['reading.done']).toBe(true);
 });
-it('the note, the marked tiles and the label follow the next chain', () => {
+it('the note and the labels follow the next chain', () => {
   let session = start();
-  const steps = [['j', 'da(', ['d', 'a', '('], 2, 'one block'], ['j', '.', ['.'], 3, 'one block'], ['j', '.', ['.'], 4, 'the inner block'],
-    ['', '.', ['.'], 4, 'one block'], ['j2h', 'da(', ['d', 'a', '('], 5, 'the outer ('], ['j', 'di(', ['d', 'i', '('], 6, 'keep the ( )']] as const;
-  for (const [move, change, expected, line, label] of steps) {
-    const guide = guideOf(session);
-    expect(guide?.keys).toEqual(expected);
-    expect(signOf(session)).toEqual([[line, label]]);
-    session = keys(session, move);
-    expect(guide?.standAt).toContainEqual(session.world.engine.cursor);
-    session = dismiss(keys(session, change));
+  const steps = [['da(', 2, ['one block']], ['da(', 3, ['take it all']], ['da(', 4, ['take', 'leave the ( )']], ['di(', 5, ['leave the outer ( )']], ['di(', 6, ['leave the ( )']]] as const;
+  for (const [index, [expected, line, labels]] of steps.entries()) {
+    expect(guideOf(session)?.keys.join('')).toBe(expected);
+    expect(guideOf(session)?.standAt?.every(at => at.line === line)).toBe(true);
+    expect(signOf(session)).toEqual(labels.map(label => [line, label]));
+    session = dismiss(keys(session, TAUGHT[index] ?? ''));
   }
   expect(guideOf(session)).toBeNull();
   expect(signOf(session)).toEqual([]);
 });
-it('one pair at a time also works on the triple chain, and the note keeps up', () => {
-  let session = dismiss(route(start(), parseKeys('jda(j.j..j.')));
-  expect(rows(session)[3]).toBe('|((c)c).|');
-  expect(guideOf(session)?.keys).toEqual(['d', 'a', '(']);
-  session = dismiss(route(session, parseKeys('..jdi(<CR>')));
-  expect(session.world.status).toBe('cleared');
-  expect(session.world.turn).toBe(reading.parTurns + 1);
-});
-it('a number still takes several pairs at once, in fewer moves, though nothing asks for it', () => {
-  const session = dismiss(route(start(), parseKeys('jda(j.jd2a(jd3a(jdi(<CR>')));
-  expect(session.world.status).toBe('cleared');
-  expect(session.world.turn).toBe(reading.parTurns - 2);
+it('the wrong pair, or its brackets gone, points at u', () => {
+  // `di(` in the inner pair of row 4 leaves something still on the way; `da(` in the second chain of row 3 does not.
+  const upTo = (count: number) => TAUGHT.slice(0, count).reduce((session, input) => dismiss(keys(session, input)), start());
+  expect(guideOf(keys(upTo(2), 'j4lda('))?.keys).toEqual(['u']);
+  expect(guideOf(keys(upTo(3), 'jldi('))?.keys.join('')).toBe('di(');
 });
 it("taking Folio's brackets too is explained, and u then di( puts it right", () => {
-  let session = keys(dismiss(route(start(), parseKeys('jda(j.j..j2hda('))), 'jda(');
+  let session = keys(TAUGHT.slice(0, 4).reduce((current, input) => dismiss(keys(current, input)), start()), 'j3lda(');
   expect(queued(session)).toEqual(['reading.own-taken']);
   session = dismiss(session);
   expect(guideOf(session)?.keys).toEqual(['u']);
   expect(session.story.flags['reading.done']).not.toBe(true);
-  session = dismiss(route(session, parseKeys('udi(<CR>')));
-  expect(session.world.status).toBe('cleared');
+  session = dismiss(keys(session, 'udi('));
+  expect(session.story.flags['reading.done']).toBe(true);
 });
 it('a chain cut in half points at u', () => {
   const session = keys(start(), 'jdl');
@@ -126,37 +99,6 @@ it('a chain cut in half points at u', () => {
   expect(guideOf(session)?.keys).toEqual(['u']);
   expect(signOf(session)).toEqual([]);
   expect(guideOf(keys(session, 'u'))?.keys).toEqual(['d', 'a', '(']);
-});
-it('undo past a finished chain: the goal, the keys and the label still speak of the same row', () => {
-  let session = dismiss(route(start(), parseKeys('jda(j.j..j2hda(u')));
-  expect(rows(session)[3]).toBe(reading.map[5]);
-  expect(stepOf(session)).toBe('own');
-  expect(guideOf(session)?.keys).toEqual(['d', 'i', '(']);
-  expect(signOf(session)).toEqual([[6, 'keep the ( )']]);
-});
-it('the rows can go in any order; no line promises a chain that is already gone', () => {
-  // Bottom up: Folio's, then triple, double, second, first.
-  const seen: string[] = [];
-  let session = start();
-  for (const input of ['5jhhhdi(', 'kld3a(', 'k$hhhhhd2a(', 'k$hhda(', 'k$hhda(']) {
-    session = keys(session, input);
-    seen.push(...queued(session));
-    session = dismiss(session);
-  }
-  expect(rows(session)).toEqual(['|.......|', '|.....|', '|...|', '|.|', '|().....|']);
-  expect(seen).toEqual([]);
-  expect(session.story.flags['reading.done']).toBe(true);
-});
-it('a lesson waits until the goal reaches its row', () => {
-  // The double chain first: nothing may point at the triple one yet.
-  let session = keys(start(), '3jhhd2a(');
-  expect(rows(session)[2]).toBe('|...|');
-  expect(queued(session)).toEqual([]);
-  session = dismiss(keys(session, 'kk$hhda('));
-  expect(rows(session)[0]).toBe('|.......|');
-  session = keys(session, 'j$hhda(');
-  expect(rows(session)[1]).toBe('|.....|');
-  expect(queued(session)).toEqual(['reading.triple']);
 });
 it('Folio waits until every row is done', () => {
   const early = keys(start(), '5jhhhhh<CR>');
@@ -168,9 +110,9 @@ it('the floor and the last post stay put when a row gets shorter', () => {
   expect(grid[1]?.slice(8)).toEqual(['reading-floor', ...Array<string>(4).fill('reading-bare'), 'reading-post']);
   expect(grid[2]).toEqual(['reading-post', 'shackle-open-left', 'shackle-open-right', ...Array<string>(10).fill('reading-bare'), 'reading-post']);
 });
-// Par 12 is the taught way: a delete for each pair met from inside, and one for the triple chain from its outer bracket.
+// Par 15 is the taught way, with every heart kept. Counted words that cross the rows take fewer moves; nothing asks for them.
 it.each([
-  ['objects', reading.solution, 12, READING_COMMANDS],
+  ['objects', reading.solution, 15, READING_COMMANDS],
 ] as const)('replays %s in %i turns', (_label, input, turns, commands) => {
   const session = dismiss(route(start(), input));
   expect(session.world.status).toBe('cleared');
@@ -184,9 +126,9 @@ it.each([
   expect(state.status).toBe('cleared');
   expect(state.turn).toBe(turns);
 });
-it('the keys from The Stacks clear it too, but in more moves', () => {
+it('the keys from The Stacks clear it too, but in no fewer moves', () => {
   const session = dismiss(route(start(), parseKeys('jd%j$hd%j$hd%j$hd%j0ldw<CR>')));
-  expect(session.world.turn).toBeGreaterThan(reading.parTurns);
+  expect(session.world.turn).toBeGreaterThanOrEqual(reading.parTurns);
 });
 it('shows every intro line in order', () => {
   let session = controller.init();

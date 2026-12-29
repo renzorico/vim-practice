@@ -118,7 +118,7 @@
       "once": true,
       "on": "text",
       "anchor": "shelf-middle",
-      "text": "oooo]#"
+      "text": "oooooooo]#"
     },
     {
       "id": "warehouse.bottom",
@@ -150,6 +150,7 @@
     "p",
     "9",
     "w",
+    "2",
     "p",
     "1",
     "2",
@@ -164,7 +165,7 @@
     "<CR>"
   ],
   "hints": [
-    "Stand on the first jar and press `yw`. Then stand on a shelf's sign and press `p`. Rope: the first coil.",
+    "Stand on the first jar and press `yw`. Then stand on a shelf's sign and press `p`. Shelf 2 takes two loads: `2p`.",
     "The yank holds one thing at a time. Stock both oil shelves before you copy the rope.",
     "A blot sits in the gap between the middle and the bottom shelf. `2j` jumps past it; `j` twice stops on it."
   ],

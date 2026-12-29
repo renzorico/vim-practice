@@ -778,10 +778,10 @@ it('keeps the Reading Room floor and pillar still while a shorter row slides', a
   const sim = createWorldSim(createEngine());
   const options = { learnedCommands: READING_COMMANDS, flags: {} };
   // Down to the double chain, inside its inner pair.
-  const before = playKeys(sim, reading, readingLegend, options, ['j', 'j', 'j']).state;
+  const before = playKeys(sim, reading, readingLegend, options, ['j', 'j']).state;
   const initial = { state: before, stage: reading, legend: readingLegend, events: [], showSource: false };
   const scene = new FieldScene(initial, false); scene.create();
-  const row = 4 * 16 + 8;
+  const row = 3 * 16 + 8;
   const placed = (texture: string) => fake.images.filter(image => shows(image, texture) && image.y === row && !image.destroy.mock.calls.length).map(image => image.x);
   let state = before;
   for (const key of ['d', 'a', '(']) {
@@ -789,7 +789,7 @@ it('keeps the Reading Room floor and pillar still while a shorter row slides', a
     state = result.state;
     scene.present({ ...initial, ...result });
   }
-  expect(state.engine.lines[4]).toBe('|..(cc).|');
+  expect(state.engine.lines[3]).toBe('|..(cc).|');
   const clock = fake.tween.mock.calls.at(-1)?.[0];
   clock.targets.value = 0.5; clock.onUpdate();
   const during = { bare: placed('reading-bare'), post: placed('reading-post') };

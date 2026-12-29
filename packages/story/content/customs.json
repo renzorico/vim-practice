@@ -21,7 +21,7 @@
         },
         {
           "id": "mixed",
-          "objective": "Put oil, then rope, in crate 2.",
+          "objective": "Clear the nets. Put oil, then rope, in crate 2.",
           "completeWhen": {
             "type": "flag",
             "flag": "customs.mixed",
@@ -47,7 +47,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The customs shed. You need two crates cleared by\nTare, and a pile of nets blocks the first."
+          "text": "The customs shed. Tare has to clear two crates,\nand nets lie in front of both."
         },
         {
           "speaker": "system",
@@ -119,7 +119,7 @@
         {
           "speaker": "npc",
           "name": "Tare",
-          "text": "Both crates. Oil in the first.\nOil, then rope, in the second."
+          "text": "No nets on my floor. Oil in the first crate.\nOil, then rope, in the second."
         }
       ],
       "then": []
