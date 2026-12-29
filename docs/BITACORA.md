@@ -10,6 +10,7 @@ Written so it can become a LinkedIn post or a talk later: each entry ends with t
 - **Your save** on the title moves the whole game to another computer as a file. The design for accounts is in `docs/ACCOUNTS.md`: tables, row level security, and what Renzo has to decide. Nothing of it exists yet.
 - **Keys the engine knew and the game never taught:** `W B E ^` after the Lighthouse, `F T` in the Canopy, `O` after the Counter, and how to leave Vim (`:wq`, `:q!`) after the Lamp Log. All but the last have drills.
 - **On the text pages, a task that needs only known keys no longer says how.** `:hint` does.
+- **The finished page stays in view** while people talk about it. After every text stage the story used to play over an empty brown screen, the ends of worlds too.
 - **Customs** asks for the copy first and the deletion after it. In the other order plain `p` worked, and the lesson about place 0 was not true.
 - **Contracts** (design lead): `Entity.lair` in `packages/world/src/types.ts`, so that a hunter returns to its place after the rows move; `buildDrillSet` takes earlier keys to mix in (`packages/curriculum/src/drills/types.ts`).
 - **What CI proves:** the proofs that finish in minutes. Eight larger ones take up to an hour each and run by hand, with `npm run test:proofs:all`, when a stage or its par changes.

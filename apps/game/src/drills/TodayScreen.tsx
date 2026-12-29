@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { applyMixedResults, buildDailySet, type DrillSet, type RepResult } from '@escape/curriculum';
-import { clock, daysInARow, shareText, type DailyPage, type DailyRecord, type DailyResult } from './daily.js';
+import { clock, daysInARow, pageOfWorld, shareText, type DailyPage, type DailyRecord, type DailyResult } from './daily.js';
 import { DrillScreen, RESULT_MARK } from './DrillScreen.js';
 import { focusedButton } from './focusedButton.js';
 import type { DrillProgress } from './store.js';
@@ -20,11 +20,12 @@ interface TodayScreenProps {
 }
 
 /** Five exercises a day, the same for everybody who has come as far. The first try is the one that counts. */
-export function TodayScreen({ page, date: today, record, onRecord, progress, onProgress, now, link, onExit }: TodayScreenProps) {
+export function TodayScreen({ page: current, date: today, record, onRecord, progress, onProgress, now, link, onExit }: TodayScreenProps) {
   // The day it was opened: midnight does not take a page away from under the player.
   const [date] = useState(today);
   const [again, setAgain] = useState(false);
   const result = record[date];
+  const page = useMemo(() => (result && pageOfWorld(result.world)) ?? current, [result, current]);
   const build = useCallback((): DrillSet => buildDailySet(page.skills, date), [page.skills, date]);
   const finish = useCallback((results: readonly RepResult[], set: DrillSet, seconds: number) => {
     setAgain(false);

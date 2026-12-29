@@ -134,7 +134,7 @@ export function App() {
   const [todayOpen, setTodayOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
   const [daily, setDaily] = useState(() => readDaily(storage));
-  const updateDaily = useCallback((record: DailyRecord) => { setDaily(record); saveDaily(storage, record); }, []);
+  const updateDaily = useCallback((record: DailyRecord) => { setDaily(saveDaily(storage, record)); }, []);
   const drilling = practice !== null || copybookOpen || todayOpen;
   const stageDrills = drillSkillsForStage(session.world.stage);
   const currentWorld = stages.find(item => item.stage.id === session.world.stage)?.stage.world ?? 'margin';

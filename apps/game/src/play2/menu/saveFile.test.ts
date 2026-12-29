@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { DAILY_KEY } from '../../drills/daily.js';
 import { DRILLS_KEY } from '../../drills/store.js';
 import { stages } from '../content.js';
 import { PROGRESS_KEY, type ProgressStorage } from '../progress.js';
@@ -31,9 +32,32 @@ it('has nothing to save before there is a game, and takes no file that is not on
 });
 
 it('leaves the game here as it was when the browser refuses a part of the new one', () => {
-  const file = readSaveFile(JSON.stringify({ game: 'unsaved', version: 1, data: { [PROGRESS_KEY]: progress, [DRILLS_KEY]: '{}', evil: 'x' } }), ids)!;
+  const file = readSaveFile(JSON.stringify({ game: 'unsaved', version: 1, data: { [PROGRESS_KEY]: progress, [DRILLS_KEY]: '{"mastery":{},"seeds":{}}', evil: 'x' } }), ids)!;
   expect(file.data).not.toHaveProperty('evil');
   const here = store({ [PROGRESS_KEY]: 'mine' }, DRILLS_KEY);
   expect(loadSaveFile(here.storage, file)).toBe(false);
   expect(Object.fromEntries(here.values)).toEqual({ [PROGRESS_KEY]: 'mine' });
+});
+
+it('takes no file with a part that cannot be read', () => {
+  for (const part of [DRILLS_KEY, DAILY_KEY]) for (const value of ['not json', '[]', '{"a":1}']) {
+    expect(readSaveFile(JSON.stringify({ game: 'unsaved', version: 1, data: { [PROGRESS_KEY]: progress, [part]: value } }), ids), `${part} ${value}`).toBeNull();
+  }
+});
+
+it('puts the old game back into a store with no room to spare', () => {
+  const values = new Map<string, string>([[PROGRESS_KEY, 'p'.repeat(progress.length + 400)]]);
+  const room = progress.length + 420;
+  const storage = (): ProgressStorage => ({ getItem: key => values.get(key) ?? null, removeItem: key => { values.delete(key); },
+    setItem: (key, value) => {
+      const others = [...values].reduce((sum, [name, held]) => sum + (name === key ? 0 : held.length), 0);
+      if (others + value.length > room) throw new Error('full');
+      values.set(key, value);
+    } });
+  const seeds = Object.fromEntries(Array.from({ length: 20 }, (_, index) => [`skill-${index}`, 1]));
+  const days = JSON.stringify(Object.fromEntries(Array.from({ length: 9 }, (_, index) => [`2026-12-0${index + 1}`, { world: 'jetty', results: ['clean'], seconds: 1 }])));
+  const file = readSaveFile(JSON.stringify({ game: 'unsaved', version: 1, data: { [PROGRESS_KEY]: progress, [DRILLS_KEY]: JSON.stringify({ mastery: {}, seeds }), [DAILY_KEY]: days } }), ids)!;
+  const before = new Map(values);
+  expect(loadSaveFile(storage, file)).toBe(false);
+  expect(values).toEqual(before);
 });

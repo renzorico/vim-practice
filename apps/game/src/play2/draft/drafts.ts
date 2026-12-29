@@ -86,9 +86,9 @@ export const DRAFTS: readonly Draft[] = [
     lines: ['', '# Say what you changed.'],
     target: ['Mend the lamp', '# Say what you changed.'],
     tasks: [
-      edit('Say what you changed', '`i`, type “Mend the lamp”, then `Esc`.', 'iMend the lamp<Esc>', lacks('Mend the lamp'), [0, '']),
-      use('Save and leave', 'Type `:wq`, then `Enter`: w writes, q quits. You are out.', ':wq<CR>', ':wq'),
-      use('Or throw it away', 'For the day it all went wrong: `:q!`, then `Enter`, leaves and keeps nothing.', ':q!<CR>', ':q!'),
+      use('Leave, and keep nothing', 'Type `:q!`, then `Enter`. You are out, and the file is as it was.', ':q!<CR>', ':q!'),
+      edit('Git opens it again', 'This time write: `i`, type “Mend the lamp”, then `Esc`.', 'iMend the lamp<Esc>', lacks('Mend the lamp'), [0, '']),
+      use('Save and leave', '`:wq`, then `Enter`: w writes, q quits. You are out, and it is kept.', ':wq<CR>', ':wq'),
     ],
   },
   {

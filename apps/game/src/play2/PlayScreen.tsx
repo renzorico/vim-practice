@@ -104,7 +104,9 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
   const activeEngine = world.script?.engine ?? world.engine;
   const darkness = darknessFor(stage, world.flags);
   const script = stage.scripts.find(item => item.id === world.script?.id
-    || (scriptStamp && world.solvedScripts[item.id] !== undefined));
+    // A finished page stays on the desk while the story goes on: a text stage has nothing else to show.
+    || ((scriptStamp || stage.type === 'text') && world.solvedScripts[item.id] !== undefined));
+  const scriptDone = script !== undefined && world.script === null;
   const scriptEngine = world.script?.engine ?? (script ? createEngine().init(world.solvedScripts[script.id] ?? script.startLines) : null);
   const canShowObjective = !darkness && stage.type !== 'text' && !script
     && session.queue.length === 0 && !session.clearCard && world.status === 'playing';
@@ -138,7 +140,7 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
       </>} guide={visibleGuide} fromMemory={known && !hints.stuck && !hints.hint} trail={trailLine(stage.world)} positioned={positioned} objectives={shownObjectives} hearts={world.hearts} maxHearts={stage.type === 'text' ? 0 : stage.hearts} heartNote={heartNote} />
     </header>
     <div className="play-field" ref={field}>
-      {script && scriptEngine ? <ScriptPanel script={script} engine={scriptEngine} solved={scriptStamp} hintRequests={hintRequests} /> : stage.type === 'text' ? null : stage.id === 'last-page' ? <BattleView world={world} events={session.lastEvents} step={currentQuest(content, session.story)?.step.id} talking={session.queue.length > 0} busy={busy} onPlaying={setPlaying} covered={covered} label={`${stage.title}. ${stage.goalText}`} /> : <FieldView stepNumbers={stepNumbers} {...(darkness ? { darkness } : {})} state={world} events={session.lastEvents} stage={stage}
+      {script && scriptEngine ? <ScriptPanel script={script} engine={scriptEngine} solved={scriptDone} stamp={scriptStamp} hintRequests={hintRequests} /> : stage.type === 'text' ? null : stage.id === 'last-page' ? <BattleView world={world} events={session.lastEvents} step={currentQuest(content, session.story)?.step.id} talking={session.queue.length > 0} busy={busy} onPlaying={setPlaying} covered={covered} label={`${stage.title}. ${stage.goalText}`} /> : <FieldView stepNumbers={stepNumbers} {...(darkness ? { darkness } : {})} state={world} events={session.lastEvents} stage={stage}
       objectiveTarget={showKeyCard ? null : nearestStand ?? target} {...(targetEntity && !showKeyCard ? { objectiveEntity: targetEntity } : {})} standAt={mapGuide?.standAt ?? []} signs={signsFor(world, currentQuest(content, session.story)?.step.id)} hideCursor={presentation?.type === 'cutscene'}
       hideObjective={showKeyCard || session.queue.length > 0 || session.clearCard || world.status !== 'playing'}
       markers={markers} legend={legend} showSource={showSource} hazards={throwbackAreas(stage, content, world.flags)} />}

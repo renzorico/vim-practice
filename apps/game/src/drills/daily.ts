@@ -16,7 +16,7 @@ export type DailyRecord = Readonly<Record<string, DailyResult>>;
 
 export interface DailyPage { readonly world: string; readonly name: string; readonly skills: readonly SkillId[] }
 
-const recordSchema = z.record(z.object({
+export const recordSchema = z.record(z.object({
   world: z.string(),
   results: z.array(z.enum(['clean', 'done', 'missed'])),
   seconds: z.number().int().nonnegative(),
@@ -30,9 +30,12 @@ export function readDaily(storage: () => ProgressStorage): DailyRecord {
   } catch { return {}; }
 }
 
-export function saveDaily(storage: () => ProgressStorage, record: DailyRecord): void {
-  try { storage().setItem(DAILY_KEY, JSON.stringify(record)); }
+/** Adds to what is stored and gives back all of it. A day that another tab wrote first stays as it was: the first try counts. */
+export function saveDaily(storage: () => ProgressStorage, record: DailyRecord): DailyRecord {
+  const all = { ...record, ...readDaily(storage) };
+  try { storage().setItem(DAILY_KEY, JSON.stringify(all)); }
   catch { /* Storage is optional: a full or blocked store only means the day is not remembered. */ }
+  return all;
 }
 
 /** The page of the last world that is cleared whole, so that friends who stand in the same place get the same one. */
@@ -48,6 +51,12 @@ export function dailyPage(clearedStages: readonly string[]): DailyPage | null {
     page = { world: world.id, name: world.name, skills: skills.slice() };
   }
   return page;
+}
+
+/** The page as it was for somebody who stood at this world: a day that is done keeps its page when the player goes on. */
+export function pageOfWorld(world: string): DailyPage | null {
+  const last = content.worlds.find(item => item.id === world);
+  return last ? dailyPage(content.worlds.filter(item => item.order <= last.order).flatMap(item => item.stages)) : null;
 }
 
 /** The player's own calendar day: a page changes at their midnight. */
