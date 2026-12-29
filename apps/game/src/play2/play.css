@@ -452,3 +452,5 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .play-screen:has(.battle-view) .heart-note { top: 116px; }
 /* First it rises; then somebody speaks. */
 .play-screen:has(.battle-view[data-entering='true']) .dialogue-placement { visibility: hidden; }
+/* A window narrower than the arena shows all of it, with night above. */
+@media (max-aspect-ratio: 8/5) { .battle-view { object-fit: contain; } }
