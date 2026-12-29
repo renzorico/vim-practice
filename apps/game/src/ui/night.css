@@ -25,6 +25,8 @@
   position: fixed; inset: 0; z-index: 50; box-sizing: border-box; display: flex; flex-direction: column; gap: 1em; overflow-y: auto;
   padding: 1.4em 2.5em; font: max(0.85rem, min(1.25vw, 2.2vh)) var(--font-ui); color: var(--night-text); background: var(--night-ground); image-rendering: pixelated;
 }
+/* Said, not left to the browser: Firefox rounds the natural height of this face up, and a full menu then scrolls. */
+.night-menu, .night-menu button { line-height: 1.2; }
 .night-menu:focus { outline: none; }
 .night-menu :is(h1, h2, h3, p, dl, dd, ul, ol) { margin: 0; }
 .night-menu :is(ul, ol) { padding: 0; list-style: none; }
