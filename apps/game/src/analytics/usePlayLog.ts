@@ -5,6 +5,7 @@ import { createPlayLog, EMPTY_LOG } from './playLog.js';
 import { setPlace, track, trackLeaving } from './track.js';
 
 const playLog = createPlayLog(stages, content);
+const nothing = (): void => {};
 
 /** Counts the stages as they are begun, cleared and left, and the screens as they open. */
 export function usePlayLog({ session, started, replay, hintRequests, screen }: {
@@ -23,7 +24,9 @@ export function usePlayLog({ session, started, replay, hintRequests, screen }: {
       const event = playLog.closing(log.current, Date.now());
       if (event) trackLeaving(event.name, event.facts);
     };
+    // Firefox under test cuts off the first of these listeners when its tab is closed from outside, so the first does nothing.
+    window.addEventListener('pagehide', nothing);
     window.addEventListener('pagehide', leave);
-    return () => window.removeEventListener('pagehide', leave);
+    return () => { window.removeEventListener('pagehide', nothing); window.removeEventListener('pagehide', leave); };
   }, []);
 }
