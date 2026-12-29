@@ -32,32 +32,33 @@ const route = (session: Session, input: readonly string[]) => input.reduce((curr
 
 it('follows whole words past the decoys, including the keyword after punctuation', () => {
   let session = keys(start(), '*');
-  expect(session.world.engine.cursor).toEqual({ line: 3, col: 2 });
+  expect(session.world.engine.cursor).toEqual({ line: 3, col: 7 });
   expect(keys(session, '#').world.engine.cursor).toEqual(gallery.start);
+  // On the ledge before a word, `*` takes the word ahead.
   session = keys(session, 'w');
-  expect(session.world.engine.cursor).toEqual({ line: 3, col: 5 });
-  session = keys(session, '*');
-  expect(session.world.engine.cursor).toEqual({ line: 5, col: 2 });
-  session = keys(session, 'w*');
-  expect(session.world.engine.cursor).toEqual({ line: 7, col: 2 });
+  expect(session.world.engine.cursor).toEqual({ line: 3, col: 10 });
+  expect(keys(session, '2*').world.engine.cursor).toEqual({ line: 7, col: 6 });
 });
-it('skips the dead-end lamp with 2* or by wrapping round with #', () => {
-  const atLamp = keys(start(), '*w#w*w');
-  expect(atLamp.world.engine.cursor).toEqual({ line: 7, col: 5 });
-  // The next lamp is the dead end: nothing else is carved in its chamber.
-  expect(keys(atLamp, '*').world.engine.cursor).toEqual({ line: 9, col: 2 });
-  expect(keys(atLamp, '2*').world.engine.cursor).toEqual({ line: 11, col: 2 });
-  expect(keys(atLamp, '#').world.engine.cursor).toEqual({ line: 11, col: 2 });
-  expect(keys(atLamp, '2*w*').world.engine.cursor).toEqual({ line: 13, col: 2 });
+it.each([
+  ['*w', '*', 5, 2], ['*w2*2b', '*', 9, 2], ['*w2*2b', '#', 13, 15], ['*w2*2b2*w', '*', 9, 9],
+])('after %s a plain %s lands in a closed room, on a blot', (before, key, line, col) => {
+  const good = keys(start(), before);
+  expect(good.world.hearts).toBe(gallery.hearts);
+  const hit = keys(good, key);
+  expect(hit.world.engine.cursor).toEqual({ line, col });
+  expect(hit.world.hearts).toBe(gallery.hearts - 1);
 });
-it('a blot sleeps on the dead-end lamp: ** lands on it, 2* and # skip it', () => {
-  const atLamp = keys(start(), '*w#w*w');
-  expect(keys(atLamp, '*').world.hearts).toBe(gallery.hearts - 1);
-  for (const input of ['2*', '#']) expect(keys(atLamp, input).world.hearts, input).toBe(gallery.hearts);
-  // With a heart lost, the slow chain clears a turn over par and two stars down.
-  const slow = dismiss(route(start(), parseKeys('*w*w*w**w*w<CR>')));
-  expect(slow.world.status).toBe('cleared');
-  expect(slow.stageEntry.best?.gallery).toEqual({ turns: gallery.parTurns + 1, stars: 1 });
+it.each([['*2b', 5, 17], ['*w2*w', 9, 17]])('a wrong word (%s) leads to a closed room, and # comes back from it', (before, line, col) => {
+  const at = keys(start(), before);
+  const wrong = keys(at, '*');
+  expect(wrong.world.engine.cursor).toEqual({ line, col });
+  expect(wrong.world.hearts).toBe(gallery.hearts);
+  expect(keys(wrong, '#').world.engine.cursor.line).toBe(at.world.engine.cursor.line);
+});
+it('the good lamp is above: # lands on it, and every road round costs more', () => {
+  const atLamp = keys(start(), '*w2*2b2*w');
+  expect(keys(atLamp, '#').world.engine.cursor).toEqual({ line: 11, col: 7 });
+  expect(keys(atLamp, '2*').world.engine.cursor).toEqual({ line: 11, col: 7 });
 });
 it('ends every chamber on a word, so no punctuation search links the chambers', () => {
   // With chambers ending in `=#`, the solver cleared in 7: `2#` on the last `=` searched `=#` down to row 11.
@@ -68,8 +69,6 @@ it('keeps the inkwell decoy sealed: nothing from the start lands where there is 
   // With a ledge after the first ink, `w#` searched inkwell from it and left the player in a chamber with no other word.
   expect(gallery.map[1]).toMatch(/^#=ink#/);
   for (const input of ['w#', 'e#', 'e*', 'ew#']) expect(keys(start(), input).world.engine.cursor.line, input).not.toBe(1);
-  // The dead-end lamp still leads on.
-  expect(keys(start(), '*w#w*w**w*').world.engine.cursor).toEqual({ line: 13, col: 2 });
 });
 it('replays the par route with three hearts, then dialogue, flag and ending in order', () => {
   const atEcho = route(start(), gallery.solution);
@@ -160,16 +159,9 @@ proof('par is the true optimum: the first clear over every key the Gallery allow
     { learnedCommands: [...stageCommands(gallery)], flags: {} }, { maxTurns: gallery.parTurns, maxExpanded: 30_000 });
   expect(best?.turns).toBe(gallery.parTurns);
 }, 120_000);
-it('without a count, stepping onto the dead end costs one turn more than par', () => {
-  const session = dismiss(route(start(), parseKeys('*w*w*w**w*w<CR>')));
+it('stepping onto the blots instead of counting costs moves and hearts', () => {
+  const session = dismiss(route(start(), parseKeys('*w**2b**w#w*w<CR>')));
   expect(session.world.status).toBe('cleared');
-  expect(session.world.turn).toBe(gallery.parTurns + 1);
-});
-
-it('the intended word chain with * and 2* clears at par', () => {
-  let session = route(start(), parseKeys('*w*w*w2*w*w<CR>'));
-  expect(session.queue[0]).toMatchObject({ dialogue: 'gallery.talk' });
-  session = controller.reduce(controller.reduce(session, '<CR>'), '<CR>');
-  expect(session.world.flags['gallery.through']).toBe(true);
-  expect(session.world.turn).toBe(gallery.parTurns);
+  expect(session.world.turn).toBe(gallery.parTurns + 2);
+  expect(session.world.hearts).toBe(gallery.hearts - 2);
 });

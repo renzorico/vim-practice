@@ -1,4 +1,4 @@
-import { createEngine, type Position } from '@escape/engine';
+import { createEngine, parseKeys, type Position } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
 import { createWorldSim } from '@escape/world';
 import { expect, it } from 'vitest';
@@ -106,8 +106,8 @@ it.each([
   ['quarry-road', 'quarry.road', [...'3j4x7k5l7j5l3k5r=4l5k', '<CR>', ...'5j'], '8h'],
   ['glades', 'wordwood.glades', ['}', '2', '}', '2', '}'], '{'],
   ['canopy', 'wordwood.ferry', ['3', 'f', '=', 'f', 'v', 'l'], 'fH'],
-  ['gallery', 'caves.gallery', ['*', '3', 'w', '*'], ':e!<CR>'],
-  ['labyrinth', 'caves.labyrinth', ['?', 'x', '<CR>', 'm', 'a'], ':e!<CR>'],
+  ['gallery', 'caves.gallery', ['*', '2', 'b', '*'], '*'],
+  ['labyrinth', 'caves.labyrinth', ['/', 'x', '<CR>', 'm', 'a'], ':e!<CR>'],
 ] as const)('%s: names a way on, not a wall', (stageId, questId, route, keys) => {
   const { start, press } = open(stageId, questId);
   const session = route.reduce(press, start);
@@ -131,7 +131,27 @@ it.each([
 
 it('labels what a search can find, and what the lamp needs', () => {
   const letters = (stageId: string) => signsFor(open(stageId, `caves.${stageId}`).start.world).map(sign => sign.text).sort().join(' ');
-  expect(letters('mouth')).toBe('o o o o x x x x');
+  expect(letters('mouth')).toBe('o o o o o x x x x x x');
   expect(letters('labyrinth')).toBe('u u v v w w x x y y z z');
   expect(letters('marked')).toBe('crystal glass oil wick');
+});
+
+it.each([
+  ['mouth', 'caves.mouth', '?x<CR>3n2nl<CR>?o=<CR>'],
+  ['mouth', 'caves.mouth', '?x<CR>3n2nl<CR>?o=<CR>/=<CR>'],
+  ['mouth', 'caves.mouth', '/x<CR>'],
+  ['labyrinth', 'caves.labyrinth', 'ma/z<CR>'],
+  ['labyrinth', 'caves.labyrinth', 'ma/x<CR>/u<CR>'],
+  ['labyrinth', 'caves.labyrinth', 'ma/v=<CR>'],
+])('%s: the note never searches onto a blot (%s, after %s)', (stageId, questId, route) => {
+  const { start, press } = open(stageId, questId);
+  let session = parseKeys(route).reduce(press, start);
+  for (let count = 0; count < 20 && session.world.status === 'playing'; count += 1) {
+    const { hearts } = session.world;
+    const named = activeGuide(content, session.story, session.world)?.keys ?? [];
+    session = named.flatMap(keysOf).reduce(press, session);
+    // Coming home late is another matter: the Minotaur may stand on the stair.
+    if (named.join('') !== '`a') expect(session.world.hearts, named.join('')).toBe(hearts);
+  }
+  expect(session.world.status).toBe('cleared');
 });

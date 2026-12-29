@@ -145,8 +145,8 @@ it('persists only improving bests, loads old saves, and rejects invalid best res
 
 
 it('pins caps for authored Gallery, Mouth, and Margin solutions', () => {
-  expect(solutionCaps(gallery)).toEqual(['*', 'w', '#', 'w', '*', 'w', '2*', 'w', '*', 'w', '<CR>']);
-  expect(solutionCaps(mouth)).toEqual(['?x<CR>', '2n', 'n', '/=<CR>', '<CR>', '/o<CR>', 'N', 'N']);
+  expect(solutionCaps(gallery)).toEqual(['*', 'w', '2*', '2b', '2*', 'w', '#', 'w', '*', 'w', '<CR>']);
+  expect(solutionCaps(mouth)).toEqual(['?x<CR>', '3n', '2n', 'l', '<CR>', '/o<CR>', 'N', '2N']);
   expect(solutionCaps(stage)).toEqual(['5h', '4k', '<CR>', '7j', '4l', '<CR>', '3k', '17l']);
 });
 it('never labels the player cell after a completed find', () => {

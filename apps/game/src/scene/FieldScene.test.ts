@@ -961,7 +961,7 @@ it('draws distinct carved gallery letters and shows distant chambers before and 
   expect(at('k', 7, 2)).toBeDefined();
   const jumped = sim.step(state, '*', gallery, galleryLegend, { learnedCommands: GALLERY_COMMANDS, flags: {} });
   scene.present({ ...initial, state: jumped.state, events: jumped.events });
-  expect(at('i', 3, 2)?.alpha).toBe(1);
+  expect(at('i', 3, 7)?.alpha).toBe(1);
   expect(at('k', 7, 2)).toBeDefined();
 });
 
@@ -993,13 +993,13 @@ it('draws the labyrinth lair and three rune variants, lights only pulled levers,
   // The one that counts is only heard; the one that hunts stands in the room.
   expect(fake.images.filter(image => shows(image, 'minotaur-body'))).toHaveLength(1);
   expect(fake.images.some(image => shows(image, 'minotaur'))).toBe(false);
-  expect(at('rune-lever-x', 2, 9)).toBeDefined();
-  expect(at('rune-lever-y', 2, 2)).toBeDefined();
-  expect(at('rune-lever-z', 16, 3)).toBeDefined();
+  expect(at('rune-lever-x', 10, 9)).toBeDefined();
+  expect(at('rune-lever-y', 8, 3)).toBeDefined();
+  expect(at('rune-lever-z', 12, 13)).toBeDefined();
   const flags = { 'labyrinth.x': true };
   scene.present({ ...initial, state: { ...state, flags }, darkness: darknessFor(labyrinth, flags)! });
-  expect(at('rune-lever-x-lit', 2, 9)?.alpha).toBe(1);
-  expect(at('rune-lever-x', 8, 2)).toBeDefined();
+  expect(at('rune-lever-x-lit', 10, 9)?.alpha).toBe(1);
+  expect(at('rune-lever-x', 1, 8)).toBeDefined();
   expect(fake.images.some(image => shows(image, 'minotaur'))).toBe(false);
 });
 
