@@ -22,6 +22,7 @@ export function verdict(results: readonly RepResult[], single: boolean): { reado
   if (clean === results.length) return { title: single ? 'Perfect.' : 'Nothing is lost.', why: 'Every one the shortest way, first time.', passed: true };
   if (!single) return { title: 'Reviewed.', why: clean === 0 ? 'All of these come back in the next review.' : 'The starred ones rest for some days. The others come back in the next review.', passed: true };
   if (passed) return { title: 'You know this one.', why: `You solved ${solved} of ${results.length}.`, passed };
+  if (solved < PASS_COMPLETED && clean < PASS_CLEAN) return { title: 'Not yet.', why: `You solved ${solved} of ${results.length}, ${clean} of them with a star. It takes ${PASS_COMPLETED} solved and ${PASS_CLEAN} stars to pass.`, passed };
   if (solved < PASS_COMPLETED) return { title: 'Not yet.', why: `You solved ${solved} of ${results.length}. It takes ${PASS_COMPLETED} to pass.`, passed };
   return { title: 'Not yet.', why: `You solved ${solved}, but it takes ${PASS_CLEAN} stars to pass. You have ${clean}.`, passed };
 }

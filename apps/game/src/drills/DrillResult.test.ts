@@ -13,6 +13,7 @@ describe('the end of a set', () => {
     expect(verdict(set(10, 0, 0), true)).toMatchObject({ title: 'Perfect.', passed: true });
     expect(verdict(set(7, 3, 0), true)).toMatchObject({ title: 'You know this one.', why: 'You solved 10 of 10.', passed: true });
     expect(verdict(set(6, 1, 3), true)).toMatchObject({ why: 'You solved 7 of 10. It takes 8 to pass.', passed: false });
+    expect(verdict(set(5, 2, 3), true)).toMatchObject({ why: 'You solved 7 of 10, 5 of them with a star. It takes 8 solved and 6 stars to pass.', passed: false });
     expect(verdict(set(5, 5, 0), true)).toMatchObject({ why: 'You solved 10, but it takes 6 stars to pass. You have 5.', passed: false });
   });
   it('never fails a page of many skills', () => {
