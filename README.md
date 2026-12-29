@@ -18,9 +18,9 @@ The world is a page of text. You walk it with Vim's own motions, and one command
 | **Maps** teach the keys that move: words, counts, jumps, search, marks. | **Written stages** teach the keys that edit, on files that look like work. |
 
 - **30 stages in 8 worlds**, from `h j k l` to text objects, registers, visual blocks, `:%s` and macros.
-- **A shortest way for every stage**, with stars for how close you come.
+- **Stars** for how close you come to the shortest way we know.
 - **The Copybook**: practice for each key, spaced out so that you meet it again before you forget it.
-- **Today's page**: five exercises, the same for everybody that day.
+- **Today's page**: five exercises on what you have reached, new every day.
 - **A last battle** that uses everything you learned.
 
 ![The last page: Tilde climbs a wall of words while a giant hand tears the rows below.](docs/readme/last-page.png)
@@ -31,7 +31,7 @@ I am [Renzo Rico](https://github.com/renzorico), a data scientist and teacher. I
 
 - **Frozen contracts.** The types between the engine, the world, the story and the game are written first, and builders may not change them.
 - **Two vendors check each other.** Claude builds and Codex reviews, or the other way round.
-- **Real Neovim is the judge.** 1,700 recorded cases compare the game's Vim engine with Neovim, key by key.
+- **Real Neovim is the judge.** 1,700 recorded cases compare what the game's Vim engine does with what Neovim does.
 - **Tests decide, not trust.** About 4,000 tests run before every merge. They also replay the stages from their keys alone.
 - **A log of every change**, with what went wrong and what it taught: [docs/BITACORA.md](docs/BITACORA.md).
 
