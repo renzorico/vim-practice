@@ -4,6 +4,7 @@ import type { Key } from '@escape/engine';
 import { FIXTURE_LEGEND as legend, FIXTURE_STAGE } from '../fixtures.js';
 import type { EntitySpawn, Stage, WorldOptions, WorldState } from '../types.js';
 import { createWorldSim, playKeys } from './index.js';
+import { remapEntities } from './remap.js';
 
 const engine = createEngine();
 const sim = createWorldSim(engine);
@@ -208,6 +209,16 @@ describe('entity actions and damage', () => {
     // It goes back to where it came from, and hunts again.
     expect(second.state.entities[0]?.at).toEqual({ line: 1, col: 2 });
     expect(run('0000', value).state.hearts).toBe(1);
+  });
+  it('the lair of a chaser moves with the text, and is gone once its cell is deleted', () => {
+    const lines = ['oo', 'oo'];
+    const [hunter] = sim.init(flat({ entities: [blot({ line: 1, col: 1 }, { every: 1 })] }), legend, options).entities;
+    if (!hunter) throw new Error('No hunter');
+    const away = { ...hunter, at: { line: 0, col: 0 } };
+    const pushed = remapEntities(lines, ['oo', 'o', 'oo'], [away], legend, [], [{ start: 3, removed: 0, inserted: 'o\n' }]);
+    expect(pushed[0]?.lair).toEqual({ line: 2, col: 1 });
+    const cut = remapEntities(lines, ['oo'], [away], legend, [], [{ start: 2, removed: 3, inserted: '' }]);
+    expect(cut[0]?.lair).toBeNull();
   });
   it('a chaser that hits beside its own lair is spent', () => {
     const value = flat({ start: { line: 1, col: 0 }, entities: [blot({ line: 1, col: 1 }, { every: 1 })] });

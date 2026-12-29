@@ -1,3 +1,4 @@
+import { draftFor } from './draft/drafts.js';
 import { expect, it } from 'vitest';
 import { createStoryEngine } from '@escape/story';
 import { content, stages } from './content.js';
@@ -12,7 +13,7 @@ it('assigns every taught command to an allowed teaching stage', () => {
     if (!stage) continue;
     const canonical = entry.key === '3l' ? 'l' : entry.key;
     // Ex commands are accepted by the session and script adapter alongside the stage list.
-    const allowed = [...stageCommands(stage), ':w', ':e!', ...(stage.type === 'text' ? [':q'] : [])];
+    const allowed = [...stageCommands(stage), ':w', ':e!', ...(stage.type === 'text' ? [':q'] : []), ...(draftFor(stage.id)?.adds ?? [])];
     expect(allowed, `${entry.key} at ${stage.id}`).toContain(canonical);
   }
 });

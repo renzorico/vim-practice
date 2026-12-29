@@ -20,7 +20,7 @@ const masterySchema = z.object({
   successes: z.number().int().nonnegative(),
   failures: z.number().int().nonnegative(),
 }).strict();
-const drillsSchema = z.object({
+export const drillsSchema = z.object({
   mastery: z.record(masterySchema),
   seeds: z.record(z.number().int().nonnegative()),
 }).strict();

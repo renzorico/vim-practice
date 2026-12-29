@@ -73,13 +73,13 @@ export function actEntities(state: WorldState, legend: Legend, events: WorldEven
       events.push({ type: 'player-hit', by: entity.id, hearts: next.hearts });
       if (entity.def.kind === 'blot') {
         // A hunter is thrown back to where it came from and hunts again; one that only lay in the way is spent.
-        const lair = entity.def.at;
-        const returns = entity.def.behaviour.type === 'chase' && distance(lair, next.engine.cursor) > 1
+        const lair = entity.lair === undefined ? entity.def.at : entity.lair;
+        const returns = entity.def.behaviour.type === 'chase' && lair !== null && distance(lair, next.engine.cursor) > 1
           && blocked(next.engine.lines, lair, [], legend) === null
           && !next.entities.some(entry => entry.id !== entity.id && distance(entry.at, lair) === 0);
-        next = { ...next, entities: returns ? next.entities.map(entry => entry.id === entity.id ? { ...entry, at: lair } : entry)
+        next = { ...next, entities: returns ? next.entities.map(entry => entry.id === entity.id && lair !== null ? { ...entry, at: lair } : entry)
           : next.entities.filter(entry => entry.id !== entity.id) };
-        events.push(returns ? { type: 'entity-moved', entity: entity.id, from: entity.at, to: lair }
+        events.push(returns && lair !== null ? { type: 'entity-moved', entity: entity.id, from: entity.at, to: lair }
           : { type: 'entity-removed', entity: entity.id, cause: 'hit' });
       }
     }

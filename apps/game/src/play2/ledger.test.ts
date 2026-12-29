@@ -123,6 +123,12 @@ it('shows the goal, ghost, cursor, insert mode, and one tick per matching line',
     engine: createEngine().init(target.targetLines) }));
   expect(matched.match(/aria-label="Line matches"/g)).toHaveLength(6);
 });
+it('keeps the finished page in view, every task done, while the story goes on', () => {
+  const html = screen(book.solution.reduce((next, key) => controller.reduce(next, key), start()));
+  expect(html.match(/aria-label="Line matches"/g)).toHaveLength(6);
+  expect(visibleText(html)).toContain('Every row is right.');
+  expect(html).toContain('story-scene--page');
+});
 it('explains the first unfinished task from the start, and the next once it is done', () => {
   const titled = keys(start(), 'iTHE <Esc>A, SETTLED<Esc>');
   const struck = keys(titled, 'jdd3j.j.');

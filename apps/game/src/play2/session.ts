@@ -53,11 +53,14 @@ export const MOUTH_COMMANDS = [...NOTARY_COMMANDS, '/', '?', 'n', 'N'] as const;
 export const GALLERY_COMMANDS = [...MOUTH_COMMANDS, '*', '#'] as const;
 export const MARKED_COMMANDS = [...GALLERY_COMMANDS, 'm', '`', "'"] as const;
 export const LABYRINTH_COMMANDS = MARKED_COMMANDS;
+/** Taught on paper, in the written exercises after the Lighthouse, the Canopy and the Counter: every text after them takes these. */
+const PAPER_WORDS = ['^', 'W', 'B', 'E'] as const;
+const PAPER_FINDS = [...PAPER_WORDS, 'F', 'T'] as const;
 /** Taught in the lamp log (1-3): the fields after it do not take typing. */
-export const LOG_COMMANDS = [...LOWLANDS_COMMANDS, 'i', 'A', 'I', '<Esc>', ':w'] as const;
-export const LEDGER_COMMANDS = [...QUARRY_COMMANDS, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>', ':w'] as const;
-export const MANIFEST_COMMANDS = [...GATES_COMMANDS, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>', ':w'] as const;
-export const HARBOUR_COMMANDS = [...COUNTER_COMMANDS, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>', 'c', 'C', 'P', 'yy', ':w'] as const;
+export const LOG_COMMANDS = [...LOWLANDS_COMMANDS, ...PAPER_WORDS, 'i', 'A', 'I', '<Esc>', ':w'] as const;
+export const LEDGER_COMMANDS = [...QUARRY_COMMANDS, ...PAPER_WORDS, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>', ':w'] as const;
+export const MANIFEST_COMMANDS = [...GATES_COMMANDS, ...PAPER_FINDS, 'o', 'D', 'i', 'a', 'A', 'I', '<Esc>', ':w'] as const;
+export const HARBOUR_COMMANDS = [...COUNTER_COMMANDS, ...PAPER_FINDS, 'o', 'O', 'D', 'i', 'a', 'A', 'I', '<Esc>', 'c', 'C', 'P', 'yy', ':w'] as const;
 export const CONTRACT_COMMANDS = [...HARBOUR_COMMANDS, 'iw', 'aw', 'i(', 'a(', 'ib', 'ab', 'ip', 'ap', 'i[', 'a[', 'i{', 'a{', 'iB', 'aB', 'it', 'at', 'i"', 'a"', "i'", "a'"] as const;
 export const STUDY_COMMANDS = [...CONTRACT_COMMANDS, '/', '?', 'n', 'N', '*', '#', 'm', '`', "'", 'v', 'V', '<C-v>'] as const;
 export const PROGRAM_COMMANDS = [...STUDY_COMMANDS, '>', '<', 'gU', 'gu', '~', 'J', '<C-a>', '<C-x>', ':s'] as const;

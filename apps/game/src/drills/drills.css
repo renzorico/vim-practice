@@ -75,6 +75,14 @@ main.copybook-desk {
 .drill-summary h2 { margin: 0 0 8px; font-size: 40px; font-weight: 400; }
 .drill-summary p { max-width: 60ch; margin: 0 0 8px; font-size: 20px; line-height: 1.8; }
 
+/* A day's page when it is done: five marks to be proud of, and the text to send. */
+.day-done { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; max-width: 820px; }
+.day-done h1 { margin: 0; font-size: 56px; font-weight: 400; line-height: 1.1; }
+.day-done > p:not(.copybook-kicker) { margin: 0 0 20px; font-size: 22px; line-height: 1.4; }
+.day-done__marks { gap: 14px; margin: 28px 0; }
+.drill-results.day-done__marks li { width: 56px; height: 56px; border-width: 5px; }
+.day-done pre { box-sizing: border-box; width: 100%; margin: 0; padding: 16px 20px; font: 18px/1.6 var(--font-mono); white-space: pre-wrap; color: var(--night-text); background: var(--night-deep); user-select: text; }
+
 /* A whole job: the desk of the exercises on paper, by itself on the screen. */
 .job-sheet { z-index: 40; overflow: auto; }
 .job-sheet button { white-space: nowrap; }

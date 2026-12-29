@@ -296,6 +296,9 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .story-scene::before { top: 0; }
 .story-scene::after { bottom: 0; }
 .story-scene .dialogue-placement { z-index: 2; }
+/* Over a finished page: no bars and no ground of its own, only the page a little darker. */
+.story-scene--page { background: rgb(0 0 0 / 0.35); }
+.story-scene--page::before, .story-scene--page::after { content: none; }
 .story-scene .dialogue-placement > .dialogue { bottom: calc(9svh + 16px); }
 .story-scene__caption, .story-scene__carving, .story-scene__chapter, .story-scene__terminal { position: absolute; z-index: 2; inset: 0; margin: auto; display: flex; flex-direction: column; box-sizing: border-box; width: min(720px, calc(100% - 32px)); height: fit-content; max-height: calc(82svh - 32px); overflow-y: auto; padding: 32px clamp(20px, 4vw, 48px) 12px; animation: slip-arrive 240ms ease-out; }
 .story-scene h2 { margin: 0 0 12px; font: 400 clamp(24px, 3vw, 36px)/1.25 var(--font-ui); white-space: pre-line; text-align: center; }
@@ -341,7 +344,7 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 
 /* The written exercise after a stage: the same desk as a text stage, over the whole play screen. */
 .draft-sheet { position: fixed; inset: 0; z-index: 30; outline: none; }
-.draft-sheet__buttons { display: flex; gap: 8px; }
+.draft-sheet__buttons { display: flex; flex: none; gap: 8px; white-space: nowrap; }
 .draft-sheet .script-panel { box-sizing: border-box; }
 .file-name { width: fit-content; margin: 0; padding: 4px 12px; color: var(--ink-muted); background: var(--paper-secondary); font: 15px/1.4 var(--font-mono, monospace); }
 .draft-sheet__aside { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: -4px 0 12px; color: var(--ink-muted); }

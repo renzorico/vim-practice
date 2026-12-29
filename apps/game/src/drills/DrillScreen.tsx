@@ -2,8 +2,8 @@ import { KeyFace } from '../ui/KeyFace.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createEngine, type EngineState, type Key } from '@escape/engine';
 import {
-  applySetResult, buildDrillSet, continueDrill, drillSkill, giveUpRep, repStartState, scoreSet, startDrill, stepDrill,
-  type DrillRep, type DrillState, type RepResult, type SkillId,
+  applyMixedResults, applySetResult, buildDrillSet, continueDrill, drillSkill, dueSkills, earlierSkills, giveUpRep, repStartState, scoreSet, startDrill, stepDrill,
+  type DrillRep, type DrillSet, type DrillState, type RepResult, type SkillId,
 } from '@escape/curriculum';
 import { Buffer } from '../ui/Buffer.js';
 import { useReplay } from '../ui/useReplay.js';
@@ -16,7 +16,7 @@ import { modeLine } from '../play2/script/Sheet.js';
 import './drills.css';
 
 const engine = createEngine();
-const RESULT_MARK: Readonly<Record<RepResult, string>> = { clean: 'clean', done: 'solved', missed: 'missed' };
+export const RESULT_MARK: Readonly<Record<RepResult, string>> = { clean: 'clean', done: 'solved', missed: 'missed' };
 const MAX_BOX = 5;
 
 /** How a key reads on screen: as it is printed on the keyboard, with a space made visible. */
@@ -106,9 +106,18 @@ function Replay({ rep, onContinue }: { readonly rep: DrillRep; readonly onContin
   </>;
 }
 
+/** A set made of many skills. It has no keys to show and no squares of its own. */
+export interface MixedSet {
+  readonly name: string;
+  readonly kicker: string;
+  readonly build: () => DrillSet;
+  readonly onFinish: (results: readonly RepResult[], set: DrillSet, seconds: number) => void;
+}
+
 interface DrillScreenProps {
-  /** Skills to drill, one set each, in order. */
+  /** Skills to drill, one set each, in order. Empty for a mixed set. */
   readonly skills: readonly SkillId[];
+  readonly mixed?: MixedSet;
   readonly progress: DrillProgress;
   readonly onProgress: (progress: DrillProgress) => void;
   readonly onExit: () => void;
@@ -118,7 +127,7 @@ interface DrillScreenProps {
   readonly now: () => string;
 }
 
-export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, now }: DrillScreenProps) {
+export function DrillScreen({ skills, mixed, progress, onProgress, onExit, exitLabel, now }: DrillScreenProps) {
   const progressRef = useRef(progress);
   progressRef.current = progress;
   const begin = useCallback((skill: SkillId): DrillState => {
@@ -126,8 +135,10 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
     const next = { ...progressRef.current, seeds: { ...progressRef.current.seeds, [skill]: seed + 1 } };
     progressRef.current = next;
     onProgress(next);
-    return startDrill(buildDrillSet(skill, seed));
-  }, [onProgress]);
+    // What was practised before and is fading comes back first; a skill never practised has its own ten waiting.
+    const practised = earlierSkills(skill).map(entry => entry.id).filter(id => next.mastery[id] !== undefined);
+    return startDrill(buildDrillSet(skill, seed, dueSkills(practised, next.mastery, now())));
+  }, [onProgress, now]);
   const [position, setPosition] = useState(0);
   const [drill, setDrillState] = useState<DrillState | null>(null);
   // The latest drill, read by key handlers; side effects (saving mastery) never run inside a state updater.
@@ -136,6 +147,12 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
   const firstSkill = skills[0];
   // StrictMode runs effects twice in development; one opened set must reserve one seed.
   const begunFor = useRef<SkillId | null>(null);
+  const mixedRef = useRef(mixed);
+  mixedRef.current = mixed;
+  const startedAt = useRef<number | null>(null);
+  useEffect(() => {
+    if (mixedRef.current && drillRef.current === null) setDrill(startDrill(mixedRef.current.build()));
+  }, [setDrill]);
   useEffect(() => {
     if (firstSkill === undefined || begunFor.current === firstSkill) return;
     begunFor.current = firstSkill;
@@ -143,10 +160,16 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
   }, [firstSkill, begin, setDrill]);
 
   const finish = useCallback((state: DrillState) => {
+    if (mixedRef.current) {
+      const seconds = startedAt.current === null ? 0 : Math.round((Date.now() - startedAt.current) / 1000);
+      mixedRef.current.onFinish(state.results, state.set, seconds);
+      return;
+    }
     const { passed } = scoreSet(state.results);
     const skill = state.set.skill;
     const mastery = applySetResult(progressRef.current.mastery[skill], skill, passed, now());
-    const next = { ...progressRef.current, mastery: { ...progressRef.current.mastery, [skill]: mastery } };
+    const others = applyMixedResults(progressRef.current.mastery, state.set.reps, state.results, now(), skill);
+    const next = { ...progressRef.current, mastery: { ...others, [skill]: mastery } };
     progressRef.current = next;
     onProgress(next);
   }, [now, onProgress]);
@@ -168,11 +191,12 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
       return;
     }
     setLeaving(false);
+    startedAt.current ??= Date.now();
     transition(state => stepDrill(state, key));
   }, [transition, leaving, onExit]);
   const giveUp = useCallback(() => transition(giveUpRep), [transition]);
   const retry = useCallback(() => transition(continueDrill), [transition]);
-  const again = useCallback(() => { if (drillRef.current) setDrill(begin(drillRef.current.set.skill)); }, [begin, setDrill]);
+  const again = useCallback(() => { if (drillRef.current && !mixedRef.current) setDrill(begin(drillRef.current.set.skill)); }, [begin, setDrill]);
   // Take focus from whatever was under the drill (the clear card's Continue), so Enter cannot press it.
   const mainRef = useRef<HTMLElement>(null);
   useEffect(() => { mainRef.current?.focus(); }, []);
@@ -200,22 +224,23 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
   if (drill === null) return null;
   const skill = drillSkill(drill.set.skill);
   const rep = drill.set.reps[drill.index];
-  if (skill === undefined || rep === undefined) return null;
+  if ((skill === undefined && !mixed) || rep === undefined) return null;
+  const name = mixed?.name ?? skill?.name ?? '';
   const goal = rep.level.goals[0];
   const repSkill = drillSkill(rep.skill);
   const score = scoreSet(drill.results);
-  const box = progress.mastery[skill.id]?.box ?? 0;
+  const box = progress.mastery[drill.set.skill]?.box ?? 0;
 
-  return <main ref={mainRef} tabIndex={-1} className="script-panel drill copybook-desk" aria-label={`Copybook: ${skill.name}`}>
+  return <main ref={mainRef} tabIndex={-1} className="script-panel drill copybook-desk" aria-label={mixed ? name : `Copybook: ${name}`}>
     <article className="copybook-page copybook-page--drill">
     <header className="copybook-head drill-heading">
       <div>
-        <p className="copybook-kicker">The Copybook</p>
-        <h1>{skill.name}</h1>
+        <p className="copybook-kicker">{mixed?.kicker ?? 'The Copybook'}</p>
+        <h1>{name}</h1>
       </div>
-      <span className="copybook-keys copybook-keys--large" aria-label={`Keys: ${skill.keys.join(' ')}`}>
+      {skill && <span className="copybook-keys copybook-keys--large" aria-label={`Keys: ${skill.keys.join(' ')}`}>
         {skill.keys.map(key => <KeyFace key={key} name={key} />)}
-      </span>
+      </span>}
       <div className="drill-progress">
         <span>{drill.phase === 'finished' ? 'All done' : `${drill.index + 1} of ${drill.set.reps.length}`}</span>
         <ol className="drill-results" aria-label="Exercises">
@@ -228,7 +253,11 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
       </div>
     </header>
 
-    {drill.phase === 'finished' ? <section className="drill-summary" role="status">
+    {drill.phase === 'finished' && mixed ? <section className="drill-summary" role="status">
+      <h2>{score.clean === drill.results.length ? 'Nothing is lost.' : 'Reviewed.'}</h2>
+      <p>{score.clean} of {drill.results.length} the shortest way first time. Those will rest for some days. {score.clean < drill.results.length && 'The others come back in the next review.'}</p>
+      <div className="drill-actions"><button autoFocus onClick={onExit}><kbd>Enter</kbd> {exitLabel}</button></div>
+    </section> : drill.phase === 'finished' ? <section className="drill-summary" role="status">
       <h2>{score.passed ? 'You know this one.' : 'Not yet.'}</h2>
       <p>{score.clean + score.done} solved, {score.clean} of them the shortest way first time · {score.missed} missed. To pass, solve 8, with 6 the shortest way first time.</p>
       <p>Mastery: <BoxDots box={box} /></p>
@@ -239,7 +268,7 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
       </div>
     </section> : drill.phase === 'replay' ? <Replay rep={rep} onContinue={retry} /> : <>
       <p className="script-goal">
-        {rep.skill !== skill.id && repSkill && <span className="drill-recall">From before: {repSkill.name}. </span>}
+        {skill && rep.skill !== skill.id && repSkill && <span className="drill-recall">From before: {repSkill.name}. </span>}
         <KeyText text={rep.level.goalText ?? ''} />
         {drill.retry && <span className="drill-recall"> One more try.</span>}
       </p>

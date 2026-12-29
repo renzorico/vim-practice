@@ -19,6 +19,8 @@ export interface DraftTask {
 /** A written exercise: the keys of one stage, on real text. */
 export interface Draft {
   readonly stage: string;
+  /** Keys that no stage teaches: this page does. */
+  readonly adds?: readonly string[];
   readonly title: string;
   /** The file it is, as an editor would name it. */
   readonly file: string;
@@ -68,6 +70,28 @@ export const DRAFTS: readonly Draft[] = [
     ],
   },
   {
+    stage: 'lighthouse', title: 'Two rows of a program', file: 'backup.py', cursor: start, adds: ['^', 'W', 'B', 'E'],
+    why: 'Paths and code are full of dots and dashes. Capital W steps over them.',
+    lines: ['copy /home/ana/notes-2026.txt to the safe', '    save(path, "ana", 3) or stop'],
+    tasks: [
+      reach('Over the path', '`w` stops at every slash. `W` sees only spaces: press it twice, and you are on to.', 'WW', 0, 'to the', ['W']),
+      reach('Back to its start', '`B` is the same, backwards.', 'B', 0, '/home', ['B']),
+      reach('The end of the path', '`E` jumps to the last letter before a space.', 'E', 0, '/home/ana/notes-2026.txt', ['E'], { at: 'end' }),
+      reach('The first letter', '`j`, and then `^` jumps to the first letter of the row. `0` would stop at the edge.', 'j^', 1, 'save', ['^']),
+    ],
+  },
+  {
+    stage: 'log', title: 'How to leave Vim', file: 'commit.txt', cursor: start, adds: [':q', ':q!', ':wq'],
+    why: 'One day Git opens Vim for you. Half the world got stuck right here.',
+    lines: ['', '# Say what you changed.'],
+    target: ['Mend the lamp', '# Say what you changed.'],
+    tasks: [
+      use('Leave, and keep nothing', 'Type `:q!`, then `Enter`. You are out, and the file is as it was.', ':q!<CR>', ':q!'),
+      edit('Git opens it again', 'This time write: `i`, type “Mend the lamp”, then `Esc`.', 'iMend the lamp<Esc>', lacks('Mend the lamp'), [0, '']),
+      use('Save and leave', '`:wq`, then `Enter`: w writes, q quits. You are out, and it is kept.', ':wq<CR>', ':wq'),
+    ],
+  },
+  {
     stage: 'quarry-road', title: 'Three typos', file: 'message.txt', cursor: start,
     why: 'Typos are the first thing everybody fixes in Vim.',
     lines: ['The meeeting is at ten.', 'Bring the new contracc.', 'Room 3, second floorrrr.'],
@@ -102,7 +126,7 @@ export const DRAFTS: readonly Draft[] = [
     ],
   },
   {
-    stage: 'canopy', title: 'An address and a call', file: 'links.py', cursor: start,
+    stage: 'canopy', title: 'An address and a call', file: 'links.py', cursor: start, adds: ['F', 'T'],
     why: 'You see the character you want. Name it, and you are on it.',
     lines: ['https://shop.example.com/books/maps/old.html', 'save(name, price, currency)'],
     tasks: [
@@ -111,6 +135,7 @@ export const DRAFTS: readonly Draft[] = [
       reach('To the ending', '`f.` jumps to the next dot, before html.', 'f.', 0, '.html', ['f']),
       reach('End of the name', 'Start of row 2, then `t,` stops just before the first comma.', 'j0t,', 1, 'name', ['t'], { at: 'end' }),
       reach('End of the price', '`;` goes on to just before the next comma.', ';', 1, 'price', [';'], { at: 'end' }),
+      reach('Back to the bracket', '`F` is `f` to the left: `F(` jumps back to the bracket.', 'F(', 1, '(', ['F']),
     ],
   },
   {
@@ -168,6 +193,17 @@ export const DRAFTS: readonly Draft[] = [
       hold('The room in place b', 'Cursor on twelve. `"byw` copies it into place b.', 'j$b"byw', 'b', 'twelve', [1, 'twelve']),
       edit('The key, from b', 'At the end of the last row (`$`), `"bp` puts what is in place b.', '2j$"bp', lacks('Key for room: twelve')),
       edit('The bill, from a', 'At the end of Bill to, `"ap`: place a still holds Okafor.', 'k$"ap', lacks('Bill to: Okafor')),
+    ],
+  },
+  {
+    stage: 'counter', title: 'A menu for tonight', file: 'menu.md', cursor: { line: 1, col: 0 }, adds: ['O'],
+    why: 'A count works on a put too: one dash becomes a whole line.',
+    lines: ['Tonight', '-', 'Soup of the day', 'Fish with rice'],
+    target: ['The Harbour Inn', 'Tonight', '-------', 'Soup of the day', 'Fish with rice'],
+    tasks: [
+      hold('Copy the dash', 'On the dash, `yl` copies one character.', 'yl', '"', '-', [1, '-']),
+      edit('Draw the line', '`6p` puts it six times.', '6p', lacks('-------')),
+      edit('A name on top', '`gg`, then `O` opens a row above. Type “The Harbour Inn”, then `Esc`.', 'ggOThe Harbour Inn<Esc>', lacks('The Harbour Inn'), [0, 'Tonight']),
     ],
   },
   {

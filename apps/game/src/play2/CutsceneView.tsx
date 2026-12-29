@@ -30,13 +30,15 @@ export function CutsceneView({ id, index, beat, stage, legend, world, finishPict
   if (beat.type === 'image' && isFinaleScene(beat.image)) return <FinaleScene key={`${id}:${index}`} scene={beat.image} finish={finishPicture} onAdvance={onAdvance} />;
   const chapter = beat.type === 'line' && CHAPTER.test(beat.line.text);
   const picture = stage.type !== 'text' && <StagePicture stage={stage} legend={legend} world={world} rows={PICTURE_ROWS} cols={PICTURE_COLS} className="story-scene__picture" />;
+  // A text stage has no picture of its place: its finished page stays in view behind the words.
+  const place = stage.type === 'text' ? 'story-scene story-scene--page' : 'story-scene';
   // The dialogue box is the dialog for a spoken line; every other beat is one itself.
-  if (beat.type === 'line' && !chapter) return <div className="story-scene">
+  if (beat.type === 'line' && !chapter) return <div className={place}>
     {picture}
     <div className="dialogue-placement"><DialogueBox dialogueId={`${id}:${index}`} lines={[beat.line]} activeIndex={0} onFinish={onAdvance} /></div>
   </div>;
   const kind = chapter ? 'chapter' : beat.type === 'terminal' ? 'terminal' : beat.type === 'title' && beat.text === CARVED ? 'carving' : 'caption';
-  return <section className="story-scene" role="dialog" aria-label="Story">
+  return <section className={place} role="dialog" aria-label="Story">
     {picture}
     {/* The region outlives its beats, so each new one is announced. */}
     <div aria-live="polite"><div className={`story-scene__${kind}`} key={index}>

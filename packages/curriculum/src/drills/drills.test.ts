@@ -49,7 +49,7 @@ describe('drill skills', () => {
   });
   it('maps stages to the keys they introduce', () => {
     expect(drillSkillsForStage('lowlands').map(skill => skill.id)).toEqual(['motion.word']);
-    expect(drillSkillsForStage('lighthouse').map(skill => skill.id)).toEqual(['motion.line']);
+    expect(drillSkillsForStage('lighthouse').map(skill => skill.id)).toEqual(['motion.line', 'motion.WORD']);
   });
 });
 

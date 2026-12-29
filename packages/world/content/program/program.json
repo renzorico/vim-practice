@@ -3,7 +3,7 @@
   "world": "echo-caves",
   "type": "text",
   "title": "The Scribe's Program",
-  "goalText": "Make the Scribe's program run: LIMIT, 100 pages, one list, page for doc, and the function's rows moved in.",
+  "goalText": "Name LIMIT so that the Scribe's program runs, and leave it tidy: page for doc, rows moved in, 100 pages, one list.",
   "autoScript": "program.book",
   "map": [
     " "
@@ -20,7 +20,7 @@
     {
       "id": "program.book",
       "title": "The Scribe's program: recover.js",
-      "goalText": "Make the Scribe's program run: LIMIT, 100 pages, one list, page for doc, and the function's rows moved in.",
+      "goalText": "Name LIMIT so that the Scribe's program runs, and leave it tidy: page for doc, rows moved in, 100 pages, one list.",
       "startLines": [
         "// recover.js: brings lost pages back",
         "",

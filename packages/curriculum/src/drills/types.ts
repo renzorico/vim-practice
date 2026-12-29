@@ -83,7 +83,7 @@ export interface DrillState {
  *   export const drillSkill: (id: SkillId) => DrillSkill | undefined
  *   export const drillSkillsForStage: (stageId: string) => readonly DrillSkill[]
  *   export const generateRep: (skill: SkillId, seed: number, difficulty: Difficulty) => DrillRep
- *   export const buildDrillSet: (skill: SkillId, seed: number) => DrillSet
+ *   export const buildDrillSet: (skill: SkillId, seed: number, recall?: readonly SkillId[]) => DrillSet
  *   export const startDrill: (set: DrillSet) => DrillState
  *   export const stepDrill: (state: DrillState, key: Key) => DrillState
  *   export const giveUpRep: (state: DrillState) => DrillState              // same as passing 3x par

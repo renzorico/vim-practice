@@ -285,12 +285,11 @@ it('Continue restores a Lowlands save and j / Enter chooses New game and replace
   expect(savedProgress().story.ending).toBeNull();
   dismiss();
   expect(savedProgress().story.ending).toBe('recover');
-  key('Enter'); // title: Stages is selected after recovery, New game is last
-  expect(appHtml()).toMatch(/aria-current="true"><b>Stages<\/b>.*<b>New game<\/b>/);
+  key('Enter'); // title: Today's page leads after recovery, New game stands lower
+  expect(appHtml()).toMatch(/aria-current="true"><b>Today&#x27;s page<\/b>.*<b>New game<\/b>/);
   const reached = Object.keys(savedProgress().entries ?? {});
   expect(reached.length).toBeGreaterThan(1);
-  for (let step = 0; step < 4; step++) key('j');
-  key('Enter');
+  chooseRow('New game');
   expect(Object.keys(savedProgress().entries ?? {})).toEqual(expect.arrayContaining(reached));
   expect(session().world.stage).toBe('margin');
   expect(session().story.flags['lowlands.knows-w']).toBeUndefined();
@@ -437,7 +436,7 @@ it('finished recover saves offer a fresh game after reload', () => {
   values.set(PROGRESS_KEY, JSON.stringify({ stage: 'last-page', story: createStoryEngine().init(content) }));
   flush(); key('Enter'); dismiss(); play(lastPage.solution); dismiss();
   expect(savedProgress().story.ending).toBe('recover');
-  reload(); key('Enter');
+  reload(); chooseRow('New game');
   expect(session().world.stage).toBe('margin');
 });
 
@@ -456,7 +455,7 @@ it('New game resets the story and keeps best records and reached stages in the s
   const best = { lowlands: { turns: 1, stars: 3 } };
   const { entries } = reachedSave();
   values.set(PROGRESS_KEY, JSON.stringify({ ...reachedSave(), best, previous: { stage: 'lowlands', story: createStoryEngine().init(content) } }));
-  flush(); key('j'); key('j'); key('j'); key('j'); key('j'); key('Enter'); // Continue, Stages, Copybook, Keys, Intro, New game
+  flush(); chooseRow('New game');
   expect(session().world.stage).toBe('margin');
   expect(session().story.flags['lowlands.knows-w']).toBeUndefined();
   expect(session().stageEntry.best).toEqual(best);
@@ -541,7 +540,15 @@ function reachedSave(): Progress {
     entries: { margin: story, lowlands: story, log: story, 'quarry-road': story },
     best: { lowlands: { turns: 999, stars: 1 } } };
 }
-function openStageMenu(): void { key('j'); key('Enter'); }
+/** Walks the title to a row, whatever stands around it, and opens it. */
+function chooseRow(label: string): void {
+  const chosen = (): boolean => appHtml().includes(`aria-current="true"><b>${label}</b>`);
+  for (let step = 0; step < 10; step++) key('k');
+  for (let step = 0; step < 10 && !chosen(); step++) key('j');
+  expect(chosen()).toBe(true);
+  key('Enter');
+}
+function openStageMenu(): void { chooseRow('Stages'); }
 /** Stages opens where the player is; these start from the first page. */
 function toFirstStage(): void { for (let step = 0; step < 6; step++) key('k'); }
 it('Stages skips locked rows in both directions and Escape or q returns to title', () => {
@@ -572,7 +579,7 @@ it('an earlier stage starts from its entry, improves best and returns to Stages 
   // The clear also opens the stage after it, which this save had never reached.
   expect(savedProgress().entries).toEqual({ ...saved.entries, lighthouse: savedProgress().entries?.lighthouse });
   expect(savedProgress().entries?.lighthouse).toBeDefined();
-  key('Escape'); key('k'); key('Enter');
+  key('Escape'); chooseRow('Continue');
   expect(session().world.stage).toBe('quarry-road');
 });
 it('a cleared stage opens the next one even when the player leaves from the clear card', () => {
@@ -620,7 +627,7 @@ it('an old save can replay the Margin without changing Continue, then acquires i
   expect(stageMenuProps(appTree)?.selected).toBe('margin');
   expect(savedProgress().stage).toBe('lowlands');
   expect(savedProgress().entries).toBeUndefined();
-  key('Escape'); key('k'); key('Enter');
+  key('Escape'); chooseRow('Continue');
   expect(Object.keys(savedProgress().entries ?? {})).toEqual(['lowlands']);
 });
 
@@ -644,7 +651,7 @@ it('replaying Last Page from a finished recover save preserves its ending throug
   flush(); key('Enter'); dismiss(); play(lastPage.solution); dismiss();
   expect(savedProgress().story.ending).toBe('recover');
   const finished = values.get(PROGRESS_KEY);
-  key('Enter'); key('Enter'); // title, Stages
+  key('Enter'); openStageMenu();
   stageMenuProps(appTree)?.onSelect('last-page'); flush();
   expect(session().world.stage).toBe('last-page');
   expect(session().story.ending).toBeNull();
@@ -652,7 +659,7 @@ it('replaying Last Page from a finished recover save preserves its ending throug
   expect(savedProgress().story.ending).toBe('recover');
   expect(values.get(PROGRESS_KEY)).toBe(finished);
   // Completing the replay also leaves the finished save untouched.
-  key('Enter'); // Stages
+  openStageMenu();
   expect(stageMenuProps(appTree)).toBeDefined();
   stageMenuProps(appTree)?.onSelect('last-page'); flush();
   dismiss(); play(lastPage.solution); dismiss();
@@ -679,12 +686,11 @@ it.each([':h', ':help'])('%s opens without dispatching a single key or changing 
   expect(session()).toBe(before);
   key('l'); expect(session().world.turn).toBe(before.world.turn + 1);
 });
-it('F1 and the title Keys button open the saved reference without starting or changing a game', () => {
+it('F1 on the title opens the saved reference without starting or changing a game', () => {
   values.set(PROGRESS_KEY, JSON.stringify({ stage: 'lowlands', story: {
     ...createStoryEngine().init(content), flags: { 'lowlands.knows-w': true },
   } }));
   flush();
-  expect(appHtml()).toContain('<b>Keys</b>');
   const before = session();
   key('F1');
   expect(helpProps(appTree)?.entries.map(entry => entry.key)).toContain('w');
@@ -842,16 +848,15 @@ it('reduced motion shows whole captions, stays still and never auto-advances', (
   key('Enter'); expect(introProps()?.beat).toBe(1);
   key('Enter', true); expect(introProps()?.beat).toBe(1);
 });
-it('Intro follows Keys and returns to the title without dispatch or save changes', () => {
+it('Intro returns to the title without dispatch or save changes', () => {
   autoSkipIntro = false;
   values.set(PROGRESS_KEY, JSON.stringify(reachedSave())); flush();
   const before = session(); const saved = values.get(PROGRESS_KEY);
-  expect(appHtml()).toMatch(/<b>Keys<\/b>.*<b>Intro<\/b>.*<b>New game<\/b>/);
-  key('j'); key('j'); key('j'); key('j'); key('Enter'); // Stages, Copybook, Keys, Intro
+  chooseRow('Intro');
   expect(introProps()).toBeDefined(); key('Escape');
   expect(appHtml()).toContain('Start game'); expect(session()).toBe(before);
   expect(values.get(PROGRESS_KEY)).toBe(saved);
-  key('k'); key('k'); key('k'); key('k'); key('Enter'); expect(introProps()).toBeUndefined();
+  chooseRow('Continue'); expect(introProps()).toBeUndefined();
   expect(session().world.stage).toBe('quarry-road');
 });
 it('renders the prologue and cleans up its canvas effect when no canvas exists', () => {
@@ -862,10 +867,10 @@ it('renders the prologue and cleans up its canvas effect when no canvas exists',
 });
 it('keeps the new title menu indices correct with and without Continue', () => {
   flush(); expect(appHtml()).toMatch(/aria-current="true"><b>New game<\/b>.*<b>Stages<\/b>/);
+  expect(appHtml()).not.toContain('s page</b>'); // Nothing learned yet: there is no page to do.
   key('j'); key('j'); expect(appHtml()).toMatch(/aria-current="true"><b>Copybook/);
-  key('j'); expect(appHtml()).toMatch(/aria-current="true"><b>Keys/);
   key('j'); expect(appHtml()).toMatch(/aria-current="true"><b>Intro/);
-  key('k'); key('k'); key('k'); key('Enter'); expect(stageMenuProps(appTree)).toBeDefined();
+  key('k'); key('k'); key('Enter'); expect(stageMenuProps(appTree)).toBeDefined();
   key('Escape'); expect(appHtml()).toMatch(/aria-current="true"><b>Stages/);
   key('j'); key('j'); key('j'); key('j');
   expect(appHtml()).toContain('data-sound-toggle="true" aria-label="Sound: on" aria-current="true"');
@@ -898,11 +903,11 @@ it('completing Intro returns to the title, while Continue and Stages bypass it',
   autoSkipIntro = false;
   values.set(PROGRESS_KEY, JSON.stringify(reachedSave())); flush();
   const before = session(); const saved = values.get(PROGRESS_KEY);
-  key('j'); key('j'); key('j'); key('j'); key('Enter'); // Stages, Copybook, Keys, Intro
+  chooseRow('Intro');
   for (let beat = 0; beat < CAPTIONS.length; beat++) key('Enter');
   expect(introProps()).toBeUndefined(); expect(appHtml()).toContain('Start game');
   expect(session()).toBe(before); expect(values.get(PROGRESS_KEY)).toBe(saved);
-  key('k'); key('k'); key('k'); key('Enter'); expect(stageMenuProps(appTree)).toBeDefined();
+  openStageMenu(); expect(stageMenuProps(appTree)).toBeDefined();
   stageMenuProps(appTree)?.onSelect('quarry-road'); flush();
   expect(introProps()).toBeUndefined(); expect(session().world.stage).toBe('quarry-road');
 });
@@ -910,7 +915,7 @@ it('completing Intro returns to the title, while Continue and Stages bypass it',
 it('mounts a fresh opening after closing on beat four, without replaying its tone', () => {
   autoSkipIntro = false;
   const sound = vi.spyOn(synth, 'play').mockReturnValue(() => {});
-  flush(); key('j'); key('j'); key('j'); key('j'); key('Enter'); // New game, Stages, Copybook, Keys, Intro
+  flush(); chooseRow('Intro');
   for (let beat = 0; beat < 3; beat++) { key('Enter'); key('Enter'); }
   expect(introProps()?.beat).toBe(3);
   key('Escape'); sound.mockClear(); key('Enter');
@@ -953,8 +958,7 @@ it('retains seen banners on returning to title and clears them only for New game
   key('Enter'); expect(bannerWorld(appTree)).toBeUndefined();
   hooks.session = { ...session(), world: { ...session().world, status: 'cleared' }, queue: [], clearCard: false }; flush();
   key('Enter');
-  for (let choice = 0; choice < 5; choice++) key('j'); // Continue to New game
-  key('Enter'); expect(bannerWorld(appTree)).toBe('margin');
+  chooseRow('New game'); expect(bannerWorld(appTree)).toBe('margin');
 });
 
 it('stops drawing once an intro picture has settled, and waits for the reader', () => {

@@ -7,6 +7,7 @@ import { HowText } from './HowText.js';
 const SHOWN_MODES: ReadonlySet<string> = new Set(['insert', 'visual', 'visual-line', 'visual-block']);
 const SIDESCROLL_CELLS = 8;
 const NO_LINES: readonly string[] = [];
+const FROM_MEMORY = 'You know the keys for this one. Any way that works is right; `:hint` shows one.';
 
 /**
  * Scroll this buffer only; never move the page or wrap a Vim buffer line. Like Vim's `nowrap`:
@@ -35,7 +36,7 @@ export function modeLine(engine: EngineState): string {
 }
 
 /** `how` is empty when the player has to find the way alone. */
-export interface SheetTask { readonly task: string; readonly how: string; readonly done: boolean }
+export interface SheetTask { readonly task: string; readonly how: string; readonly done: boolean; /** The way is told only when it is asked for. */ readonly alone?: true }
 interface SheetProps {
   readonly id: string;
   readonly title: string;
@@ -94,7 +95,7 @@ export function Sheet({ id, title, className = '', goal, tasks, engine, target, 
   // While a word is being typed every row is briefly "nearly right": the note waits for Normal mode.
   const note = target === undefined || engine.mode === 'insert' ? null : nearMiss(engine.lines, targetLines, pairs, current ? given : NO_LINES);
   const instructions = <>
-    {current && current.how !== '' && <p key={current.how}><b>How</b><span><HowText text={current.how} /></span></p>}
+    {current && current.how !== '' && <p key={current.how}><b>How</b><span><HowText text={current.alone ? FROM_MEMORY : current.how} /></span></p>}
     {!current && tasks.length > 0 && target && !textIsRight && note === null
       && <p key="else"><b>Look</b><span><HowText text="Something else changed too: see what is underlined. `u` takes back your last change." /></span></p>}
     {note !== null && <p key={note}><b>Look</b><span><HowText text={note} /></span></p>}
