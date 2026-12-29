@@ -155,6 +155,8 @@ export interface Entity {
   readonly id: EntityId;
   readonly def: EntitySpawn;
   readonly at: Position;
+  /** Where a hunter goes back to, moved with the text around it; null once that cell was deleted. Absent while that is still `def.at`. */
+  readonly lair?: Position | null;
   /** The stage turn it was spawned on by an effect. Absent for stage entities, which count from 0. */
   readonly bornAt?: number;
   /** Index into a patrol or unwrite path, or the next row of a build. 0 for other behaviours. */

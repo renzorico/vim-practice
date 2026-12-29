@@ -149,6 +149,10 @@ export function remapEntities(before: readonly string[], after: readonly string[
     if (at.line !== entity.at.line || at.col !== entity.at.col) {
       events.push({ type: 'entity-moved', entity: entity.id, from: entity.at, to: at });
     }
-    return [{ ...entity, at }];
+    if (entity.def.behaviour.type !== 'chase') return [{ ...entity, at }];
+    const from = entity.lair === undefined ? entity.def.at : entity.lair;
+    const lair = from && remapPosition(before, after, from, edits, legend.emptyRow !== undefined);
+    if (entity.lair === undefined && lair?.line === from?.line && lair?.col === from?.col) return [{ ...entity, at }];
+    return [{ ...entity, at, lair }];
   });
 }

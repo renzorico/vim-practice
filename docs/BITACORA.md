@@ -3,6 +3,20 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-29 · Reasons to come back, and the keys nobody taught
+**Who:** Renzo (asked for the first steps of the paid version without payment, and for content worth playing), Opus (contracts, screens, exercises, tests), Codex (review).
+
+- **Today's page:** five exercises made from the date and the last world finished, the same for everybody who stands there. It keeps the days in a row and copies a result to paste to a friend. **Review** in the Copybook takes the ten keys most in need of practice, mixed.
+- **Your save** on the title moves the whole game to another computer as a file. The design for accounts is in `docs/ACCOUNTS.md`: tables, row level security, and what Renzo has to decide. Nothing of it exists yet.
+- **Keys the engine knew and the game never taught:** `W B E ^` after the Lighthouse, `F T` in the Canopy, `O` after the Counter, and how to leave Vim (`:wq`, `:q!`) after the Lamp Log. All but the last have drills.
+- **On the text pages, a task that needs only known keys no longer says how.** `:hint` does.
+- **Customs** asks for the copy first and the deletion after it. In the other order plain `p` worked, and the lesson about place 0 was not true.
+- **Contracts** (design lead): `Entity.lair` in `packages/world/src/types.ts`, so that a hunter returns to its place after the rows move; `buildDrillSet` takes earlier keys to mix in (`packages/curriculum/src/drills/types.ts`).
+- **What CI proves:** the proofs that finish in minutes. Eight larger ones take up to an hour each and run by hand, with `npm run test:proofs:all`, when a stage or its par changes.
+- A link to the game now shows a picture.
+
+**Agentic lesson:** a list of what the engine accepts, set against what the lessons name, found the missing keys in one minute.
+
 ## 2026-12-29 · The story runs through every world, and the danger is real
 **Who:** Renzo (the line of the story got lost after the intro, the blots were harmless, 7,000 tests felt like too many), Claude (audit: lines and enemy places tried in simulation), Opus (story, rules, picture, tests), Codex (review).
 
