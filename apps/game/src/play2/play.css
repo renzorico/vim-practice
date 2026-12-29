@@ -137,6 +137,7 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .game-menu__items { display: grid; gap: 6px; }
 .play-panel .game-menu__items button { display: flex; justify-content: space-between; gap: 16px; min-height: 44px; align-items: center; margin: 0; padding: 4px 12px 8px; background: var(--night-deep); border: 0; font: 20px var(--font-ui); }
 .play-panel .game-menu__items button[aria-current='true'] { color: var(--meadow-ink); background: var(--moss); box-shadow: inset 0 -4px 0 var(--moss-side), var(--chosen-frame); }
+@media (max-height: 690px) { .play-panel .game-menu__items button { min-height: 40px; padding: 2px 12px 6px; } }
 .game-menu__value { font: 16px var(--font-mono); }
 .play-panel .game-menu__note { min-height: 3em; margin: 12px 0; font-size: 16px; color: var(--ink-muted); }
 .play-panel .about-credits p { max-width: none; margin: 0 0 8px; font-size: 16px; line-height: 1.4; }

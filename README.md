@@ -54,7 +54,7 @@ npm run typecheck
 npm test
 ```
 
-No environment variables are needed. `escape` in the package names was the first name of the game.
+No environment variables are needed. The live game sends anonymous counts of how far people get ([what is counted](apps/game/public/privacy.txt)); a copy you run yourself sends nothing. `escape` in the package names was the first name of the game.
 
 ## Something wrong?
 

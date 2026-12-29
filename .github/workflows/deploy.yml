@@ -28,6 +28,9 @@ jobs:
       - run: npm ci
       - name: Build game
         run: npm run build -w @escape/game
+        env:
+          # The project's public key: it can only add events. Without it the game counts nothing.
+          VITE_POSTHOG_KEY: ${{ vars.VITE_POSTHOG_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/game/dist

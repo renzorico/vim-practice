@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { openTab, reportUrl } from '../about.js';
+import { trackError } from '../analytics/track.js';
 import { localDate } from '../drills/daily.js';
 import { download } from '../play2/menu/download.js';
 import { writeSaveFile } from '../play2/menu/saveFile.js';
@@ -19,6 +20,7 @@ const report = (error: Error): void => openTab(reportUrl({ error: error.message 
 /** What the player sees when the game breaks, in place of an empty page. */
 export class CrashGuard extends Component<Props, State> {
   override state: State = { crash: null, fault: null };
+  private readonly reported = new Set<string>();
 
   static getDerivedStateFromError(error: unknown): Partial<State> {
     return { crash: error instanceof Error ? error : new Error(String(error)) };
@@ -34,12 +36,18 @@ export class CrashGuard extends Component<Props, State> {
     window.removeEventListener('unhandledrejection', this.onRejection);
   }
 
-  override componentDidCatch(error: unknown, info: ErrorInfo): void { console.error('The game stopped.', error, info.componentStack); }
+  override componentDidCatch(error: unknown, info: ErrorInfo): void {
+    console.error('The game stopped.', error, info.componentStack);
+    trackError(error instanceof Error ? error : new Error(String(error)), true);
+  }
 
   private readonly onError = (event: ErrorEvent): void => this.note(event.error);
   private readonly onRejection = (event: PromiseRejectionEvent): void => this.note(event.reason);
   private note(error: unknown): void {
-    if (isOwnError(error, window.location.origin)) this.setState(({ fault }) => ({ fault: fault ?? error }));
+    if (!isOwnError(error, window.location.origin)) return;
+    // A fault that repeats on every frame is one fault.
+    if (!this.reported.has(error.message)) { this.reported.add(error.message); trackError(error, false); }
+    this.setState(({ fault }) => ({ fault: fault ?? error }));
   }
 
   override render(): ReactNode {
