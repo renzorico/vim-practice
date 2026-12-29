@@ -11,6 +11,7 @@ import { applyTextEdits, editsSince, movedMarks, offsetAt } from './edits.js';
  */
 import { enterCommandLine, enterInsert, enterVisual, exitToNormal, handleCommandLineKey, handleInsertKey } from './modes/index.js';
 import { findPattern, motions, setMark } from './motions/index.js';
+import { END_OF_LINE_COL } from './motions/text.js';
 import { operators, pushUndo, simpleCommands } from './operators/index.js';
 import { addToNumber, isReshapeOperator, reshape, shiftRows, toggleCase } from './reshape.js';
 import { isMacroRegister, keysOf, startRecording, stopRecording } from './macros.js';
@@ -34,6 +35,8 @@ const CHANGE_COMMANDS = new Set(['x', 'X', 'r', 'p', 'P', 'D', 'C', 'J']);
 const MAX_COUNT = 99_999;
 /** A macro that calls itself and never fails would run for ever; Vim waits for Ctrl-C, the engine stops here. */
 const MAX_MACRO_KEYS = 20_000;
+/** Letters on a page. More than any stage needs; past it, a count or a macro would freeze the browser. */
+const MAX_TEXT = 100_000;
 const DEFAULT_WINDOW_HEIGHT = 28;
 const SCROLL_COMMANDS = new Set(['<C-d>', '<C-u>']);
 
@@ -129,8 +132,10 @@ export function parseNormal(keys: readonly Key[]): Parsed {
       return isTextObject(id) ? { kind: 'command', ...base, id, operator, operatorCount: inner.count } : INVALID;
     }
     if (motionKey === '/' || motionKey === '?') {
+      const arg = typedSearch(keys.slice(inner.next + 1).filter(typed => typed !== '<CR>'));
+      if (arg === null) return INVALID;
       if (keys[keys.length - 1] !== '<CR>') return INCOMPLETE;
-      return { kind: 'command', ...base, id: motionKey, arg: keys.slice(inner.next + 1, -1).join(''), operator, operatorCount: inner.count };
+      return { kind: 'command', ...base, id: motionKey, arg, operator, operatorCount: inner.count };
     }
     const motion = parseMotion(keys, inner.next);
     if (motion === 'incomplete') return INCOMPLETE;
@@ -195,6 +200,12 @@ export function rangeFromMotion(state: EngineState, motion: MotionResult): Range
   return { start, end, linewise: false, inclusive: emptyLine ? false : motion.inclusive };
 }
 
+/** From the indent of one row to the last letter of a later one: Vim's `d` takes those rows whole. */
+function coversRows(state: EngineState, { start, end, inclusive, linewise }: Range): boolean {
+  if (linewise || start.line === end.line || start.col > firstNonBlankCol(state.lines[start.line] ?? '')) return false;
+  return /^\s*$/u.test((state.lines[end.line] ?? '').slice(end.col + (inclusive ? 1 : 0)));
+}
+
 function linewiseRange(state: EngineState, lineCount: number): Range | null {
   // Like Vim, a count past the end of the buffer covers the remaining lines, but on the last line it fails.
   if (lineCount > 1 && state.cursor.line === state.lines.length - 1) return null;
@@ -206,7 +217,10 @@ function visualRange(state: EngineState): Range {
   const anchor = state.visualAnchor ?? state.cursor;
   const forward = comparePositions(anchor, state.cursor) <= 0;
   const start = forward ? anchor : state.cursor;
-  const end = forward ? state.cursor : anchor;
+  const last = forward ? state.cursor : anchor;
+  // `v$` reaches over the line break.
+  const pastEnd = state.mode === 'visual' && forward && state.desiredCol === END_OF_LINE_COL;
+  const end = pastEnd ? { ...last, col: state.lines[last.line]?.length ?? 0 } : last;
   return { start, end, linewise: state.mode === 'visual-line', inclusive: true };
 }
 
@@ -227,6 +241,19 @@ function isAllowed(id: string, options: EngineOptions | undefined): boolean {
 }
 
 /** Finishes a change: either records it for '.' now, or starts recording an insert session. */
+/** What was typed after `/` or `?` once <BS> took letters back; null when it took back the prompt itself, which cancels. */
+function typedSearch(keys: readonly Key[]): string | null {
+  const typed: Key[] = [];
+  for (const key of keys) {
+    if (key !== '<BS>') typed.push(key);
+    else if (typed.pop() === undefined) return null;
+  }
+  return typed.join('');
+}
+
+const tooLong: EngineError = { code: 'invalid-range', message: 'That is more text than this page can hold' };
+const textSize = (state: EngineState): number => state.lines.reduce((sum, line) => sum + line.length + 1, 0);
+
 function finishChange(state: EngineState, keys: readonly Key[]): EngineState {
   return state.mode === 'insert'
     ? { ...state, changeInProgress: [...keys] }
@@ -247,6 +274,8 @@ function runOperator(
 ): { state: EngineState; error: EngineError | null } | null {
   let range: Range | null;
   let patched = state;
+  /** The motion went over letters, and Vim takes whole rows because it covers just that. */
+  let becameRows = false;
   if (id === `${operator}${operator}`) {
     range = linewiseRange(state, count ?? 1);
     if (range === null) return { state, error: { code: 'invalid-range', message: 'No more lines below' } };
@@ -264,6 +293,7 @@ function runOperator(
       target = found;
     }
     range = rangeFromMotion(state, { target, inclusive: false, linewise: false });
+    becameRows = range.linewise;
     patched = { ...state, lastSearch: { pattern, forward: id === '/' } };
   } else if (isTextObject(id)) {
     range = textObjectRange(state, id, count ?? 1);
@@ -300,6 +330,8 @@ function runOperator(
     const motion = steps === 0 ? { target: state.cursor, inclusive: true, linewise: false } : runMotion(pending, motionId, steps, arg);
     if (motion === null) return null;
     range = rangeFromMotion(state, motion);
+    becameRows = range.linewise && !motion.linewise;
+    if (operator === 'd' && coversRows(state, range)) range = { ...range, linewise: true };
     patched = { ...state, ...motion.statePatch };
   }
   if (range === null) return null;
@@ -319,6 +351,11 @@ function runOperator(
     return reshape({ ...patched, desiredCol: state.desiredCol }, operator, range);
   }
   const outcome = operators[operator as 'd' | 'c' | 'y'](patched, range, register);
+  if (operator === 'd' && becameRows && outcome.error === null) {
+    const { line } = outcome.state.cursor;
+    const col = firstNonBlankCol(outcome.state.lines[line] ?? '');
+    return { ...outcome, state: { ...outcome.state, cursor: { line, col }, desiredCol: col } };
+  }
   if (operator === 'd' && (id === "'" || id === '`') && range.linewise) {
     // nostartofline (the golden config): a linewise delete to a mark keeps the cursor's column.
     const line = outcome.state.lines[outcome.state.cursor.line] ?? '';
@@ -430,6 +467,8 @@ function stepNormal(state: EngineState, key: Key, options: EngineOptions | undef
   }
   const simple = simpleCommands[id];
   if (simple !== undefined) {
+    const pasted = id === 'p' || id === 'P' ? state.registers[register ?? '"']?.text.length ?? 0 : 0;
+    if (pasted > 0 && textSize(state) + pasted * (count ?? 1) > MAX_TEXT) return result(clean, [], tooLong);
     const outcome = simple.fn(clean, count ?? 1, register, arg);
     const kind: CommandKind = id === 'u' || id === '<C-r>' ? 'undo' : id === 'Y' ? 'operator' : 'edit';
     const next = CHANGE_COMMANDS.has(id) && outcome.error === null ? finishChange(outcome.state, keys) : outcome.state;
@@ -454,7 +493,8 @@ function runEx(state: EngineState, command: string, keys: readonly Key[]): StepR
  */
 function withCount(change: readonly Key[], count: number): readonly Key[] {
   const prefix = readCommandPrefix(change);
-  if (prefix === null) return change;
+  // A change made over a selection takes as much again; the count has nothing to replace.
+  if (prefix === null || ['v', 'V', '<C-v>'].includes(change[prefix.next] ?? '')) return change;
   let rest = change.slice(prefix.next);
   const read = readOperator(rest, 0);
   if (read !== null) rest = [...rest.slice(0, read.next), ...rest.slice(readCount(rest, read.next).next)];
@@ -563,16 +603,44 @@ function insertTab(state: EngineState): EngineState {
   return { ...applyTextEdits(state, [{ start: offsetAt(state.lines, state.cursor), removed: 0, inserted: '\t' }]), cursor: { line, col: col + 1 }, desiredCol: col + 1, changeInProgress };
 }
 
+/** The text an insert leaves, and whether <BS> also took away letters that stood there before it. */
+function insertedText(typed: readonly Key[]): { readonly text: string; readonly erased: boolean } {
+  const kept: string[] = [];
+  let erased = false;
+  for (const key of typed) {
+    if (key === '<BS>') erased = kept.pop() === undefined || erased;
+    else if (key === '<CR>') kept.push('\n');
+    else if (key === '<Tab>' || key === '\t') kept.push('\t');
+    else if (!/^<.+>$/u.test(key)) kept.push(key);
+  }
+  return { text: kept.join(''), erased };
+}
+function insertText(state: EngineState, inserted: string): EngineState {
+  const rows = inserted.split('\n');
+  const { line, col } = state.cursor;
+  const last = rows[rows.length - 1]!.length;
+  const cursor = rows.length === 1 ? { line, col: col + last } : { line: line + rows.length - 1, col: last };
+  return { ...applyTextEdits(state, [{ start: offsetAt(state.lines, state.cursor), removed: 0, inserted }]), cursor, desiredCol: cursor.col };
+}
+
 function stepInsert(state: EngineState, rawKey: Key): StepResult {
   if (rawKey === '<Tab>' || rawKey === '\t') return result(insertTab(state));
   const key = rawKey;
   let current = state;
+  let error: EngineError | null = null;
   if (key === '<Esc>') {
     // A count on i/a/I/A repeats the typed text: 3iab<Esc> inserts "ababab". On o/O each repeat is a line of its
     // own (3ox<Esc> opens three lines of x); a line break at the end of the typed text opens the next one.
     const { count, typed, opensLine } = insertedKeys(state);
-    for (let repeat = 1; repeat < count; repeat += 1) {
-      for (const typedKey of opensLine ? ['<CR>', ...typed] : typed) current = handleInsertKey({ ...current, changeInProgress: null }, typedKey);
+    if (count > 1) {
+      const { text, erased } = insertedText(typed);
+      const again = ((opensLine ? '\n' : '') + text);
+      if (textSize(state) + again.length * (count - 1) > MAX_TEXT) error = tooLong;
+      else if (erased) {
+        for (let repeat = 1; repeat < count; repeat += 1) {
+          for (const typedKey of opensLine ? ['<CR>', ...typed] : typed) current = handleInsertKey({ ...current, changeInProgress: null }, typedKey);
+        }
+      } else if (again !== '') current = insertText(current, again.repeat(count - 1));
     }
     current = { ...current, changeInProgress: state.changeInProgress };
     if (state.visualAnchor !== null) current = finishBlockInsert(current);
@@ -592,7 +660,7 @@ function stepInsert(state: EngineState, rawKey: Key): StepResult {
   const collapsed: EngineState = unchanged && snapshot !== undefined
     ? { ...next, undoStack: next.undoStack.slice(0, -1), changeSeq: snapshot.seq, modified: snapshot.seq !== next.savedSeq }
     : next;
-  return { ...result({ ...collapsed, lastChange: unchanged ? state.lastChange : collapsed.changeInProgress, changeInProgress: null }), edits: editsSince(state, next) };
+  return { ...result({ ...collapsed, lastChange: unchanged ? state.lastChange : collapsed.changeInProgress, changeInProgress: null }, [], error), edits: editsSince(state, next) };
 }
 
 function stepCommandLine(state: EngineState, key: Key, options: EngineOptions | undefined): StepResult {
@@ -641,6 +709,16 @@ function reshapeSelection(state: EngineState, key: Key, options: EngineOptions |
   return result(finishChange(reshape(base, operator, range).state, again), done);
 }
 
+/** The keys that select as much again from the cursor, for `.`: as many rows, or as many letters on the last row. */
+function selectAgain(state: EngineState): Key[] {
+  const { start, end } = visualRange(state);
+  const down = Array.from({ length: end.line - start.line }, () => 'j');
+  if (state.mode === 'visual-line') return ['V', ...down];
+  if (state.desiredCol === END_OF_LINE_COL) return ['v', ...down, '$'];
+  const along = down.length === 0 ? end.col - start.col : end.col;
+  return ['v', ...down, ...(down.length === 0 ? [] : ['0']), ...(along === 0 ? [] : [...String(along), 'l'])];
+}
+
 function stepVisual(state: EngineState, key: Key, options: EngineOptions | undefined): StepResult {
   if (key === '<Esc>') {
     if (state.mode === 'visual-block' && state.pendingKeys[0] === 'r') return result({ ...state, pendingKeys: [] });
@@ -668,7 +746,8 @@ function stepVisual(state: EngineState, key: Key, options: EngineOptions | undef
     const range = visualRange(state);
     const base: EngineState = { ...state, mode: 'normal', visualAnchor: null };
     const outcome = operators[operator as 'd' | 'c' | 'y'](base, range, null);
-    return result(outcome.state, [record(operator, 'operator', [key], null, null, state.mode)], outcome.error);
+    const changed = operator === 'y' || outcome.error !== null ? outcome.state : finishChange(outcome.state, [...selectAgain(state), operator]);
+    return result(changed, [record(operator, 'operator', [key], null, null, state.mode)], outcome.error);
   }
   if (key === '<C-v>') return result(state.mode === 'visual-block' ? exitToNormal(state) : { ...state, mode: 'visual-block', changeInProgress: ['<C-v>'] });
   if (key === 'v' || key === 'V') {

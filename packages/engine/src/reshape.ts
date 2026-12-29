@@ -6,6 +6,7 @@
  */
 import { applyTextEdits, offsetAt } from './edits.js';
 import type { CommandOutcome, Range } from './modules.js';
+import { compilePattern, matchesIn, type Match } from './pattern.js';
 import { failure, pushUndo, success } from './operators/operators.js';
 import { advanceChars, charLengthAt, clamp, firstNonBlankCol, lastCol, lineAt } from './operators/text.js';
 import type { EngineState, Position, TextEdit } from './types.js';
@@ -137,8 +138,6 @@ export function addToNumber(state: EngineState, amount: number): CommandOutcome 
 
 const ADDRESS = String.raw`(?:\d+|\.|\$|'[a-z<>])`;
 const SUBSTITUTE = new RegExp(String.raw`^(%|${ADDRESS}(?:,${ADDRESS})?)?\s*s(?:ubstitute)?([/#|])(.*)$`, 'u');
-/** Letters with a meaning of their own in a Vim pattern. Search here is for plain text, so they need a backslash. */
-const SPECIAL_IN_PATTERN = new Set(['.', '*', '[', '^', '$', '~']);
 const SPECIAL_IN_REPLACEMENT = new Set(['&', '~']);
 
 export interface Substitution {
@@ -165,17 +164,16 @@ function splitParts(text: string, separator: string): string[] {
   return parts;
 }
 
-/** The plain text a pattern stands for; null when it uses more of Vim's pattern language than this engine has. */
-function plainText(part: string, special: ReadonlySet<string>, wordEdges: boolean): string | null {
+/** The new words as they are written; null when they use more of Vim than this engine has. */
+function plainText(part: string): string | null {
   let text = '';
   for (let index = 0; index < part.length; index += 1) {
     const char = part[index] ?? '';
-    if (special.has(char)) return null;
+    if (SPECIAL_IN_REPLACEMENT.has(char)) return null;
     if (char !== '\\') { text += char; continue; }
     const next = part[index + 1];
     if (next === undefined) return null;
-    if (wordEdges && (next === '<' || next === '>')) text += char + next;
-    else if (special.has(next) || next === '\\' || next === '/') text += next;
+    if (SPECIAL_IN_REPLACEMENT.has(next) || next === '\\' || next === '/') text += next;
     else return null;
     index += 1;
   }
@@ -196,10 +194,10 @@ export function parseSubstitute(state: EngineState, command: string): Substituti
   const match = SUBSTITUTE.exec(command);
   if (match === null) return { problem: `E492: Not an editor command: ${command}` };
   const [, range = '.', separator = '/', rest = ''] = match;
-  const [oldText = '', newText = '', flags = ''] = splitParts(rest, separator);
-  const pattern = plainText(oldText, SPECIAL_IN_PATTERN, true);
-  const replacement = plainText(newText, SPECIAL_IN_REPLACEMENT, false);
-  if (pattern === null) return { problem: 'To find . * [ ^ $ or ~ itself, put a \\ in front of it' };
+  const [pattern = '', newText = '', flags = ''] = splitParts(rest, separator);
+  const replacement = plainText(newText);
+  const compiled = compilePattern(pattern);
+  if ('problem' in compiled) return compiled;
   if (replacement === null) return { problem: 'To write & or ~ itself, put a \\ in front of it' };
   if (!/^g?$/u.test(flags.trim())) return { problem: `E488: Trailing characters: ${flags}` };
   const [first = '', second = first] = range === '%' ? ['1', '$'] : range.split(',');
@@ -211,21 +209,14 @@ export function parseSubstitute(state: EngineState, command: string): Substituti
   return { from, to, pattern, replacement, everyMatch: flags.trim() === 'g' };
 }
 
-/** Where a plain or `\<whole\>` pattern stands in a row, left to right, without overlaps. */
-function matchesIn(text: string, pattern: string, everyMatch: boolean): { readonly at: number; readonly length: number }[] {
-  const startsWord = pattern.startsWith('\\<');
-  const endsWord = pattern.endsWith('\\>');
-  const needle = pattern.slice(startsWord ? 2 : 0, endsWord ? -2 : undefined);
-  const inWord = (index: number): boolean => /[\p{L}\p{N}_]/u.test(text[index] ?? '');
-  const found: { at: number; length: number }[] = [];
-  if (needle === '') return found;
-  for (let at = text.indexOf(needle); at !== -1;) {
-    const fits = !(startsWord && inWord(at - 1)) && !(endsWord && inWord(at + needle.length));
-    if (fits) found.push({ at, length: needle.length });
-    if (fits && !everyMatch) break;
-    at = text.indexOf(needle, fits ? at + needle.length : at + 1);
-  }
-  return found;
+/** The matches `:s` replaces. An empty one does not count right after another match, nor at the end of a row that had one. */
+function replaceable(text: string, pattern: string, everyMatch: boolean): readonly Match[] {
+  const found = matchesIn(text, pattern);
+  if (!everyMatch) return found.slice(0, 1);
+  return found.filter(({ at, length }, index) => {
+    const before = found[index - 1];
+    return length > 0 || before === undefined || (at < text.length && at > before.at + before.length) || (at < text.length && before.length === 0);
+  });
 }
 
 export function substitute(state: EngineState, order: Substitution): CommandOutcome {
@@ -238,7 +229,7 @@ export function substitute(state: EngineState, order: Substitution): CommandOutc
   let grown = 0;
   for (let line = order.from; line <= order.to; line += 1) {
     const rowStart = offsetAt(state.lines, { line, col: 0 });
-    for (const { at, length } of matchesIn(lineAt(state.lines, line), pattern, order.everyMatch)) {
+    for (const { at, length } of replaceable(lineAt(state.lines, line), pattern, order.everyMatch)) {
       edits.push({ start: rowStart + at + grown, removed: length, inserted: order.replacement });
       grown += order.replacement.length - length;
       first ??= line;
