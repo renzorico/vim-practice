@@ -73,14 +73,16 @@ const entitySpawn = z
     at: position,
     behaviour,
     every: POSITIVE_INT,
+    countFrom: z.literal('spawn').optional(),
     damage: NON_NEGATIVE_INT,
     solid: z.boolean(),
     spawnIf: z.string().optional(),
     spawnUnless: z.string().optional(),
   })
   .strict()
-  .transform(({ spawnIf, spawnUnless, ...spawn }) => ({
+  .transform(({ countFrom, spawnIf, spawnUnless, ...spawn }) => ({
     ...spawn,
+    ...(countFrom === undefined ? {} : { countFrom }),
     ...(spawnIf === undefined ? {} : { spawnIf }),
     ...(spawnUnless === undefined ? {} : { spawnUnless }),
   }));

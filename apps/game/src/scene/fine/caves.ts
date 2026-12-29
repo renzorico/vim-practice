@@ -99,7 +99,6 @@ export const CAVE_THINGS: Readonly<Record<string, ThingArt>> = {
   'lamp-oil': { draw: grid => { grid.figure([layer(ellipse(15.5, 36, 9.6, 9), COPPER), layer(box(12, 22, 19, 29), COPPER), layer(box(10, 20, 21, 22), BRASS), layer(part(ellipse(24, 30, 5, 6), (x, y) => Math.hypot((x - 24) / 3, (y - 30) / 4) > 1), COPPER)], INK); grid.rect(13, 32, BRASS[3], 5, 7); grid.rect(14, 31, BRASS[3], 3); grid.rect(14, 33, 0xfff6de, 2, 3); } },
   'mark-flag': { draw: grid => { grid.figure([layer(box(8, 14, 10, 46), TIMBER), layer(part(box(11, 15, 28, 29), (x, y) => x - 11 < 17 - Math.abs(y - 22) * 1.1 + 0.2), BRASS)], INK); } },
   'page-corner': { draw: grid => { for (let y = 0; y < 14; y++) { grid.rect(18 + y, 18 + y, INK, 1); grid.rect(18, 18 + y, PAPER[y < 2 ? 3 : 1], y); grid.rect(18 + y, 18 + y, INK); } } },
-  'page-smear': { draw: grid => { for (const [x, y, wide] of [[8, 33, 14], [4, 35, 24], [2, 37, 28], [5, 39, 25], [10, 41, 13]] as const) grid.rect(x, y, 0x8d8c86, wide, 2); for (const [x, y, wide] of [[12, 35, 9], [8, 37, 7], [18, 38, 8]] as const) grid.rect(x, y, 0x65666a, wide); } },
   'unwrite-edge': { draw: grid => { for (let x = 0; x < T; x++) { const top = 24 + tear(x) * 2; grid.rect(x, top, 0xf6efd4, 1, 2); grid.rect(x, top + 2, 0x7b7490, 1, 2); grid.rect(x, top + 4, 0x3d435b, 1, 48 - top); } } },
   'wet-sheen': { draw: grid => { for (let y = 16; y < 48; y++) for (let x = 0; x < T; x++) if ((x + y) % 16 < 2) grid.rect(x, y, 0x9fb4c4); } },
   'wet-edge': { draw: grid => { grid.rect(0, 16, 0xdfeaf0, T, 2); grid.rect(0, 18, 0x68a5bb, T, 2); } },

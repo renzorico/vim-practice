@@ -109,7 +109,8 @@ export function applyBatch(state: WorldState, effects: readonly WorldEffect[], s
         break;
       }
       case 'spawn':
-        next = { ...next, entities: [...next.entities, { id: effect.entity.id, def: effect.entity, at: effect.entity.at, pathIndex: 0 }] };
+        next = { ...next, entities: [...next.entities, { id: effect.entity.id, def: effect.entity, at: effect.entity.at, pathIndex: 0,
+          ...(effect.entity.countFrom === 'spawn' ? { bornAt: next.turn } : {}) }] };
         events.push({ type: 'entity-spawned', entity: effect.entity.id, at: effect.entity.at });
         break;
       case 'remove-entity':

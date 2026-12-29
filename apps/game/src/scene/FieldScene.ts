@@ -77,7 +77,6 @@ const WORLD_ACCENTS: Readonly<Record<WorldId, number>> = {
 /** The puff at a wall is a small one. */
 /** The strip of nothing along the bottom of the view: its height on the screen, and the tiles in it. */
 const DANGER_SIZE = 32;
-const TEARER_COL = 13;
 const DANGER_TILES = 96;
 const BUMP_PUFF = 0.4;
 const HAZARD_SHADE = 0x1b2a3a;
@@ -134,7 +133,6 @@ export class FieldScene extends Phaser.Scene {
   private deletion: JettyDeletion | null = null;
   private danger: Phaser.GameObjects.Image | undefined;
   /** On the Last Page the Unwriter stands under the last row, whichever that is. */
-  private tearer: Phaser.GameObjects.Image | undefined;
   private gateMarks: Phaser.GameObjects.Container | undefined;
   private threads: Phaser.GameObjects.Container | undefined;
   private shownThreads = '';
@@ -348,7 +346,7 @@ export class FieldScene extends Phaser.Scene {
         if (id !== 'player' && event.to.col !== event.from.col) this.facing.set(id, event.to.col < event.from.col);
       }
     }
-    this.cameras.main.setBackgroundColor(frame.darkness ? '#000000' : frame.stage.world === 'last-page' ? '#f6efd4' : BACKGROUND);
+    this.cameras.main.setBackgroundColor(frame.darkness ? '#000000' : BACKGROUND);
     this.stamp = this.reducedMotion ? null : counterStamp(this.previousState, frame.state, frame.events);
     this.captureTransfer(frame);
     this.captureJunk(frame);
@@ -681,7 +679,7 @@ export class FieldScene extends Phaser.Scene {
   }
 
   private setSourceVisible(visible: boolean): void {
-    this.source?.setVisible(visible || this.frame.stage.id === 'last-page');
+    this.source?.setVisible(visible);
     this.label?.setText(visible ? BUFFER_NAME : '').setVisible(visible);
     this.decorations?.setVisible(!visible);
     this.atmosphere?.sync(this.frame, this.cameraX, this.cameraY);
@@ -689,8 +687,7 @@ export class FieldScene extends Phaser.Scene {
   }
 
   private glyphTexture(char: string): string {
-    const paper = this.frame.stage.id === 'last-page';
-    const key = `glyph:${paper ? 'ink:' : ''}${char.charCodeAt(0)}`;
+    const key = `glyph:${char.charCodeAt(0)}`;
     if (!this.textures.exists(key)) {
       const size = TILE_SIZE * GLYPH_DETAIL;
       const texture = this.textures.createCanvas(key, size, size);
@@ -701,8 +698,8 @@ export class FieldScene extends Phaser.Scene {
       context.textBaseline = 'middle';
       context.strokeStyle = '#182523';
       context.lineWidth = 2 * GLYPH_DETAIL;
-      if (!paper) context.strokeText(char === '\t' ? '→' : char, size / 2, size / 2);
-      context.fillStyle = paper ? '#292c2a' : '#ffffff';
+      context.strokeText(char === '\t' ? '→' : char, size / 2, size / 2);
+      context.fillStyle = '#ffffff';
       context.fillText(char === '\t' ? '→' : char, size / 2, size / 2);
       texture.refresh();
       // Text is not pixel art: smooth it, where everything else is drawn pixel by pixel.
@@ -716,8 +713,7 @@ export class FieldScene extends Phaser.Scene {
     tileGrid(this.frame.state.engine.lines, this.frame.legend).forEach((row, line) => row.forEach((sprite, col) => {
       const key = `${line}:${col}`;
       const char = this.frame.state.engine.lines[line]?.charAt(col) ?? '';
-      const page = this.frame.stage.id === 'last-page';
-      const glyphChar = page && line === 0 && !this.frame.showSource ? ' ' : char || ' ';
+      const glyphChar = char || ' ';
       sprite = litSprite(sprite, this.frame.stage, this.frame.state.flags, line, col);
       if (!this.frame.showSource && stairsAt(this.frame.stage.id, this.frame.state.engine.lines, this.frame.legend, line, col)) sprite = 'stairs';
       const fine = fineTile(this.frame.stage.id, this.frame.state.engine.lines, line, col, this.frame.legend, 0, sprite);
@@ -913,7 +909,7 @@ export class FieldScene extends Phaser.Scene {
 
   private addEntity(id: string, sprite: string, at: Position): void {
     // A post that is part of the room is drawn by its tile; the minotaur is only heard.
-    if (figureFrames(this.entitySprite(sprite)) === 0 || (this.frame.stage.id === 'last-page' && (id === 'unwriter' || id === 'margin'))) return;
+    if (figureFrames(this.entitySprite(sprite)) === 0) return;
     // Every picture of an actor is made as it enters, so breathing never makes one.
     for (let frame = 0; frame < figureFrames(this.entitySprite(sprite)); frame++) this.texture(this.entitySprite(sprite), frame);
     const offset = this.pileOffsets.get(id) ?? 0;
@@ -1041,33 +1037,19 @@ export class FieldScene extends Phaser.Scene {
   }
 
   /** One tile of it, side by side all the way across the widest screen. */
-  private dangerTexture(sprite: 'page-smear' | 'unwrite-edge'): string {
+  private dangerTexture(sprite: 'unwrite-edge'): string {
     return bakeFine(this, `danger:${sprite}`, () => {
       const tile = loose(sprite)?.rects() ?? [];
       return Array.from({ length: DANGER_TILES }, (_, index) => tile.map(rect => ({ ...rect, x: rect.x + index * TILE_SIZE }))).flat();
     }, DANGER_TILES * TILE_SIZE, TILE_SIZE);
   }
 
-  private positionTearer(): void {
-    const { stage, state } = this.frame;
-    const every = stage.id !== 'last-page' ? undefined : state.entities.find(entity => entity.def.kind === 'unwriter')?.def.every;
-    if (every === undefined) { this.tearer?.setVisible(false); return; }
-    this.tearer ??= this.add.image(0, 0, this.texture('unwriter')).setDepth(3);
-    // The turn before it tears, it leans over the row.
-    const leans = state.turn % every === every - 1;
-    this.tearer.setVisible(true).setPosition(center(TEARER_COL), center(state.engine.lines.length) + (leans ? 0 : TILE_SIZE / 2));
-  }
-
   private positionDanger(): void {
-    this.positionTearer();
-    const page = this.frame.stage.id === 'last-page';
-    const active = this.frame.state.entities.some(entity => entity.def.kind === 'unwriter')
-      && (!page || this.frame.events.some(event => event.type === 'rows-changed' && event.by === 'entity' && event.lineDelta < 0));
+    const active = this.frame.state.entities.some(entity => entity.def.kind === 'unwriter');
     if (!active && !this.danger) return;
     this.danger ??= this.add.image(0, 0, this.dangerTexture('unwrite-edge')).setScrollFactor(0).setDepth(3);
     const view = this.screen();
     const zoom = stageZoom(this.frame.stage, view);
-    this.danger.setTexture(this.dangerTexture(page ? 'page-smear' : 'unwrite-edge'));
     this.danger.setVisible(active).setDisplaySize(Math.max(view.width, DANGER_TILES * DANGER_SIZE) / zoom, DANGER_SIZE / zoom)
       .setPosition(this.scale.width / 2, (this.scale.height + view.height / zoom) / 2 - DANGER_SIZE / 2 / zoom);
   }

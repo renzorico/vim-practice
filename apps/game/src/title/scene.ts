@@ -9,7 +9,7 @@ export const TITLE_HEIGHT = 240;
 export const TITLE_FRAME_MS = 160;
 /** The first row of ground; above it is the sky. */
 const GROUND_LINE = 5;
-const GROUND_TOP = GROUND_LINE * TABLEAU_TILE;
+export const GROUND_TOP = GROUND_LINE * TABLEAU_TILE;
 /** The village at dawn, in the Margin's own letters. The menu stands over its first eight columns. */
 export const TITLE_ROWS = [
   'TTTTTTTTTTTTTTTTTTTTTTTT',
@@ -75,7 +75,7 @@ function lighthouse(grid: FineGrid): void {
   grid.rect(x, y - 5, TOWER.ink, 1, 5);
   for (const row of [40, 72]) { grid.rect(x - 2, y + row, TOWER.ink, 4, 7); grid.rect(x - 1, y + row + 1, 0xfabd2f, 2, 5); }
 }
-function paintSky(brush: Brush): void {
+export function paintSky(brush: Brush): void {
   const width = TITLE_WIDTH * FINE_DETAIL; const horizon = GROUND_TOP * FINE_DETAIL + TABLEAU_TILE;
   const grid = new FineGrid(width, horizon);
   const band = horizon / SKY.length;
@@ -105,7 +105,7 @@ function paintSky(brush: Brush): void {
   paintPixels(brush, grid.rects(), 0, 0);
 }
 /** Once the file is saved: the lamp is lit and its light reaches the page's edge. */
-function paintLamp(brush: Brush): void {
+export function paintLamp(brush: Brush): void {
   const lamp = { x: LIGHTHOUSE.x / FINE_DETAIL, y: (LIGHTHOUSE.y + 14) / FINE_DETAIL };
   brush.fillStyle = LAMP;
   for (let distance = 0; distance < 190; distance++) {

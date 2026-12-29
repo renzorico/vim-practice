@@ -1,108 +1,88 @@
+import type { Position } from '@escape/engine';
 import type { WorldState } from '@escape/world';
-import type { FieldSign } from '../scene/labelLayout.js';
+import { lastPage } from './content.js';
 import type { Guide } from './guides.js';
 
-/** The Last Page: one row from every world, mended top to bottom with the key its people taught, while the last row keeps being torn off. */
+/** The finale: what to press next, one command at a time. */
 const press = (...keys: readonly string[]): Guide => ({ keys });
 const times = (count: number, ...keys: readonly string[]): Guide => count === 1 ? press(...keys) : press(...String(count), ...keys);
 const UNDO = press('u');
-
-const ONCE = 'Once someone wrote a world';
-const LAMP = { broken: 'The lamp is ', whole: 'The lamp is lit', missing: 'lit' } as const;
-const RUBBLE = 'rubble rubble rubble';
-const ROAD = 'The road is open';
-const FERRY = { broken: 'The ferry sails att dawn', whole: 'The ferry sails at dawn', at: 16, extra: [16, 17] } as const;
-const BOATS = 'The boats go out early';
-const NETS = 'The nets come back full';
-const NAME = { broken: 'Every name is is in a book', whole: 'Every name is in a book', from: 11, to: 16 } as const;
-const DARK = { broken: 'The dark answers if you c@ll', whole: 'The dark answers if you call', at: 25 } as const;
 const QUESTION = 'What happens next?';
-/** Every fifth turn the last row is torn off. */
-const TEAR_EVERY = 5;
+/** The rows of the battle, top to bottom; a round is won when its rows are gone from the top. */
+const FIELD = lastPage.map.slice(1, 10);
 
-const toRow = (from: number, to: number): Guide => times(Math.abs(to - from), to > from ? 'j' : 'k');
-/** The two port rows: in the wrong order, one of them held, in the right order. */
-const PORT = [[NETS, BOATS], [BOATS], [BOATS, NETS]] as const;
+const goTo = ({ line, col }: Position, to: Position): Guide => line !== to.line ? times(Math.abs(to.line - line), to.line > line ? 'j' : 'k')
+  : to.col === 0 ? press('0') : times(Math.abs(to.col - col), to.col > col ? 'l' : 'h');
 
-interface Page { readonly port: number; readonly rows: readonly string[]; readonly rubble: boolean }
-/** Every row is as it was carried here or mended, and the end may be torn off. Null: a slip, and `u` goes back to before it. */
-function read(lines: readonly string[]): Page | null {
-  const [, once, lamp = '', ...rest] = lines;
-  if (!/^~+$/.test(lines[0] ?? '') || once !== ONCE || (lamp !== LAMP.broken && lamp !== LAMP.whole)) return null;
-  const rubble = rest[0] === RUBBLE;
-  const [road, ferry = '', ...after] = rubble ? rest.slice(1) : rest;
-  if (road !== ROAD || (ferry !== FERRY.broken && ferry !== FERRY.whole)) return null;
-  const port = PORT.findIndex(order => order.every((row, index) => after[index] === row) && after[order.length] !== undefined
-    && [NAME.broken, NAME.whole].some(known => known === after[order.length]));
-  if (port < 0) return null;
-  const [name = '', dark = '', ...more] = after.slice(PORT[port]?.length);
-  if (more.length > 0 || (name !== NAME.broken && name !== NAME.whole) || (dark !== DARK.broken && dark !== DARK.whole)) return null;
-  return { port, rubble, rows: [lamp, ferry, name, dark] };
+/** Who is next on the way up: where they stand, and the command their world taught, from where the last one stood. */
+interface Leg { readonly from: Position; readonly keys: readonly string[] }
+const at = (line: number, col: number): Position => ({ line, col });
+const CLIMB: Readonly<Record<string, { readonly to: Position; readonly legs: readonly Leg[] }>> = {
+  'up-echo': { to: at(20, 18), legs: [{ from: at(21, 0), keys: ['?', 'echo', '<CR>'] }] },
+  'up-quire': { to: at(18, 18), legs: [{ from: at(20, 18), keys: ['2', 'k'] }] },
+  'up-ream': { to: at(16, 0), legs: [{ from: at(18, 18), keys: ['{'] }] },
+  'up-fern': { to: at(15, 19), legs: [{ from: at(15, 0), keys: ['f', 'f'] }] },
+  'up-ash': { to: at(12, 19), legs: [{ from: at(15, 19), keys: ['3', 'k'] }] },
+  'up-lamp': { to: at(10, 0), legs: [] },
+};
+function climb(step: string, world: WorldState): Guide {
+  const { lines, cursor } = world.engine;
+  const next = CLIMB[step];
+  if (!next) return press('g', 'g');
+  // Everything down to the one who is waiting has to be there still.
+  if (lastPage.map.slice(0, next.to.line + 1).some((row, line) => lines[line] !== row)) return UNDO;
+  const leg = next.legs.find(({ from }) => from.line === cursor.line && from.col === cursor.col);
+  return leg ? press(...leg.keys) : goTo(cursor, next.to);
 }
 
-function hold(world: WorldState): Guide {
-  const { lines, cursor: { line, col } } = world.engine;
-  // Once the margin itself is torn off, nothing on the page can answer any more.
-  if (!world.entities.some(entity => entity.id === 'margin')) return press(':e!', '<CR>');
-  if (world.engine.mode === 'insert') {
-    const row = lines[line] ?? '';
-    const typing = row.startsWith(LAMP.broken) && LAMP.whole.startsWith(row) && row !== LAMP.whole;
-    return press(...(typing ? [LAMP.whole.slice(row.length)] : []), '<Esc>');
-  }
-  const page = read(lines);
-  if (page === null) return UNDO;
-  const [lamp, ferry, name] = page.rows;
-  if (lamp === LAMP.broken) return line === 2 ? press('A', LAMP.missing, '<Esc>') : toRow(line, 2);
-  if (page.rubble) return line === 3 ? press('d', 'd') : toRow(line, 3);
-  if (ferry === FERRY.broken) {
-    if (line !== 4) return toRow(line, 4);
-    if (FERRY.extra.some(at => at === col)) return press('x');
-    return col < FERRY.at ? press('f', 't') : times(col - FERRY.extra[1], 'h');
-  }
-  const held = world.engine.registers['"']?.text ?? '';
-  if (page.port === 1) return held !== `${NETS}\n` ? UNDO : line === 5 ? press('p') : toRow(line, 5);
-  if (page.port === 0) return line === 5 ? press('d', 'd') : toRow(line, 5);
-  if (name === NAME.broken) {
-    if (line !== 7) return toRow(line, 7);
-    return col >= NAME.from && col < NAME.to ? press('d', 'a', 'w') : col < NAME.from ? press('f', 'i') : times(col - NAME.to + 1, 'h');
-  }
-  return line === 8 && col === DARK.at ? press('r', 'a') : press('/', '@', '<CR>');
+/** How many rows of the field the rounds before have used up. */
+const USED: Readonly<Record<string, number>> = { lamp: 0, rubble: 1, leap: 3, nets: 4, order: 5, dark: 6 };
+const begins = (rows: readonly string[], expected: readonly string[]): boolean => expected.every((row, index) => rows[index] === row);
+/** Typing one word where another was. Off the track, `Esc` and then `u`. */
+function typing(row: string, before: string, word: string, after = ''): Guide {
+  const typed = row.startsWith(before) && row.endsWith(after) ? row.slice(before.length, row.length - after.length) : null;
+  return typed !== null && word.startsWith(typed) ? press(...(typed === word ? [] : [word.slice(typed.length)]), '<Esc>') : press('<Esc>');
 }
-
+function battle(step: string, world: WorldState): Guide {
+  const { lines, cursor, mode, registers } = world.engine;
+  const rows = lines.slice(1);
+  const top = rows[0] ?? '';
+  if (mode === 'insert') {
+    if (cursor.line === 1 && step === 'lamp') return typing(top, 'the lamp is ', 'lit');
+    return cursor.line === 1 && step === 'order' ? typing(top, 'say "', 'let them go', '"') : press('<Esc>');
+  }
+  const used = USED[step] ?? 0;
+  const expected = FIELD.slice(used);
+  // One of the two rubble rows may be gone already.
+  const half = step === 'rubble' && begins(rows, FIELD.slice(used + 1));
+  if (!half && !begins(rows, expected)) {
+    const junk = rows.findIndex((_, index) => index > 0 && begins(rows.slice(index), expected));
+    if (junk < 0) return UNDO;
+    return cursor.line === 1 ? press('d', 'd') : goTo(cursor, at(1, 0));
+  }
+  if (step === 'dark') return press('/', 'here', '<CR>');
+  if (cursor.line !== 1) return goTo(cursor, at(1, cursor.col));
+  switch (step) {
+    case 'lamp': return cursor.col < 12 ? press('f', 'o') : cursor.col === 12 ? press('c', 'w', 'lit', '<Esc>') : goTo(cursor, at(1, 12));
+    case 'rubble': return half ? press('d', 'd') : press('2', 'd', 'd');
+    case 'leap': return press('f', '!');
+    case 'nets': return registers['"']?.text === `${top}\n` ? press('p') : press('y', 'y');
+    default: return cursor.col === top.length ? press('0') : press('c', 'i', '"', 'let them go', '<Esc>');
+  }
+}
 function ask(world: WorldState): Guide {
   const { lines, mode, cursor } = world.engine;
   const row = lines[1] ?? '';
   // The page has one row to write on; the torn margin above it is not one.
-  const margin = /^~+$/.test(lines[0] ?? '');
-  if (cursor.line === 0 && (margin || mode === 'insert')) return mode === 'insert' ? press('<Esc>') : press('j');
-  if (mode === 'insert') return QUESTION.startsWith(row) ? press(...(row === QUESTION ? [] : [QUESTION.slice(row.length)]), '<Esc>') : press('<Esc>');
-  return margin && row === '' && lines.length === 2 ? press('i', QUESTION, '<Esc>') : UNDO;
+  if (cursor.line === 0) return press(mode === 'insert' ? '<Esc>' : 'j');
+  if (mode === 'insert') return typing(row, '', QUESTION);
+  return row === '' && lines.length === 2 ? press('i', QUESTION, '<Esc>') : UNDO;
 }
-
 export function pageGuide(step: string, world: WorldState): Guide {
-  if (step === 'hold') return hold(world);
-  return step === 'ask' ? ask(world) : press(':w', '<CR>');
-}
-
-/** Hung on the last letter of a row, so the label falls on the blank paper beside it and hides no word. */
-const rowEnd = (lines: readonly string[], line: number, text: string): readonly FieldSign[] => {
-  const last = Math.max(0, (lines[line] ?? '').length - 1);
-  return [{ line, from: last, to: last, text }];
-};
-
-/** What is wrong with the next row, one thing at a time, and the last row in the turn before it is torn off. */
-export function pageSigns(step: string | undefined, world: WorldState): readonly FieldSign[] {
-  const { lines } = world.engine;
-  if (step === 'ask') return (lines[1] ?? '') !== '' ? [] : [{ line: 1, from: 0, to: 0, text: 'your row' }];
-  if (step !== 'hold') return [];
-  const at = (row: string): number => lines.indexOf(row);
-  const wrong: readonly (readonly [number, string])[] = [
-    [at(LAMP.broken), 'write: lit'], [at(RUBBLE), 'rubble: delete the row'], [at(FERRY.broken), 'one t too many'],
-    [at(NETS) >= 0 && at(BOATS) === at(NETS) + 1 ? at(BOATS) : -1, 'swapped rows'], [at(NAME.broken), '"is" twice'], [at(DARK.broken), '@ should be a']];
-  const next = wrong.find(([line]) => line >= 0);
-  const last = lines.length - 1;
-  const tears = world.turn % TEAR_EVERY === TEAR_EVERY - 1;
-  const torn = lines.length > 3 && at(DARK.broken) < 0 && at(DARK.whole) < 0;
-  return [...(next && !((tears || torn) && next[0] === last) ? rowEnd(lines, ...next) : []),
-    ...(torn ? rowEnd(lines, last, 'row gone: press u') : tears ? rowEnd(lines, last, 'torn off next turn') : [])];
+  // Once the margin itself is torn off, nothing on the page can answer any more.
+  if (!world.entities.some(entity => entity.id === 'margin')) return press(':e!', '<CR>');
+  if (step === 'save') return world.engine.mode === 'insert' ? press('<Esc>') : press(':w', '<CR>');
+  if (step === 'ask') return ask(world);
+  if (!(step in USED)) return world.engine.mode === 'insert' ? press('<Esc>') : climb(step, world);
+  return battle(step, world);
 }

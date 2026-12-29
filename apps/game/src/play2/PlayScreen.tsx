@@ -12,7 +12,7 @@ import { objectiveTarget } from './objectiveTarget.js';
 import { signsFor } from './stageGuides.js';
 import { currentQuest } from './currentQuest.js';
 import { useMotionUses } from './useMotionUses.js';
-import { useMemo, useRef, type MutableRefObject } from 'react';
+import { useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { StatusLine } from './frame/StatusLine.js';
 import { ActionToast } from './frame/ActionToast.js';
 import { DialoguePlacement } from './frame/DialoguePlacement.js';
@@ -22,6 +22,8 @@ import { HintSlip } from './hints/HintSlip.js';
 import { useHints } from './hints/useHints.js';
 import { CutsceneView } from './CutsceneView.js';
 import type { FinishPicture } from '../finale/FinaleScene.js';
+import { BattleView } from '../finale/battle/BattleView.js';
+import { ROW_TAKEN } from '../finale/battle/model.js';
 import { StageClearCard } from './StageClearCard.js';
 import { isScoredStage, landingMarkers } from './feedback.js';
 import { stages } from './content.js';
@@ -73,8 +75,11 @@ interface PlayScreenProps {
   readonly practiseKeys?: readonly string[];
   readonly onPractise?: () => void;
   readonly finishPicture?: MutableRefObject<FinishPicture | null>;
+  readonly busy?: MutableRefObject<boolean>;
+  /** The world's title card is over the stage. */
+  readonly covered?: boolean;
 }
-export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearDetails = false, onClearDetails, hintRequests = 0, onAskHint, helpCommand, helpOpen = false, clearedStages, session, stage, legend, content, objectives, showSource, onAdvance, onReplay, practiseKeys = [], onPractise, scriptStamp = false, finishPicture }: PlayScreenProps) {
+export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearDetails = false, onClearDetails, hintRequests = 0, onAskHint, helpCommand, helpOpen = false, clearedStages, session, stage, legend, content, objectives, showSource, onAdvance, onReplay, practiseKeys = [], onPractise, scriptStamp = false, finishPicture, busy, covered = false }: PlayScreenProps) {
   const { world } = session;
   // A text stage scores the keys typed into its script; after the solve the script is closed, so use the kept count.
   const score = stage.type === 'text' ? session.clearedKeys ?? world.script?.keys ?? 0 : world.turn;
@@ -83,6 +88,8 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
   useNotebookDucking(showKeyCard);
   useStarChimes(Boolean(session.clearCard && !scriptStamp && isScoredStage(stage)), starsFor(score, stagePar(stage), heartsLost(stage, world.hearts)));
   const field = useRef<HTMLDivElement>(null);
+  /** The finale is showing something: a picture that moves waits until it is over. */
+  const [playing, setPlaying] = useState(false);
   const uses = useMotionUses(session);
   const markers = useMemo(() => landingMarkers({ world, queue: session.queue }, stage, legend, stages, uses),
     [world, stage, legend, uses, session.queue.length]);
@@ -115,7 +122,7 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
     requests: hintRequests, quiet, scriptId: script?.id ?? '' });
   const heartNote = useHeartNote(session, stage, quiet);
   // While somebody speaks or a card is open, only they do. Clearing a stage also begins the next quest at once.
-  const shownObjectives = quiet ? [] : objectives;
+  const shownObjectives = quiet ? [] : stage.id === 'last-page' && guide?.keys.join('') === 'u' ? [ROW_TAKEN] : objectives;
   const prompt = session.queue.length || session.clearCard || showKeyCard || scriptStamp ? null : pendingPrompt(activeEngine, stageCommands(stage));
   const page = stage.type === 'text' || script !== undefined;
   return <main className="play-screen" data-page={page} data-window={stage.windowHeight !== undefined}>
@@ -128,7 +135,7 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
       </>} guide={visibleGuide} positioned={positioned} objectives={shownObjectives} hearts={world.hearts} maxHearts={stage.type === 'text' ? 0 : stage.hearts} heartNote={heartNote} />
     </header>
     <div className="play-field" ref={field}>
-      {script && scriptEngine ? <ScriptPanel script={script} engine={scriptEngine} solved={scriptStamp} /> : stage.type === 'text' ? null : <FieldView stepNumbers={stepNumbers} {...(darkness ? { darkness } : {})} state={world} events={session.lastEvents} stage={stage}
+      {script && scriptEngine ? <ScriptPanel script={script} engine={scriptEngine} solved={scriptStamp} /> : stage.type === 'text' ? null : stage.id === 'last-page' ? <BattleView world={world} events={session.lastEvents} step={currentQuest(content, session.story)?.step.id} talking={session.queue.length > 0} busy={busy} onPlaying={setPlaying} covered={covered} label={`${stage.title}. ${stage.goalText}`} /> : <FieldView stepNumbers={stepNumbers} {...(darkness ? { darkness } : {})} state={world} events={session.lastEvents} stage={stage}
       objectiveTarget={showKeyCard ? null : nearestStand ?? target} {...(targetEntity && !showKeyCard ? { objectiveEntity: targetEntity } : {})} standAt={mapGuide?.standAt ?? []} signs={signsFor(world, currentQuest(content, session.story)?.step.id)} hideCursor={presentation?.type === 'cutscene'}
       hideObjective={showKeyCard || session.queue.length > 0 || session.clearCard || world.status !== 'playing'}
       markers={markers} legend={legend} showSource={showSource} hazards={throwbackAreas(stage, content, world.flags)} />}
@@ -150,7 +157,7 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
       <h2>You were unwritten.</h2><p>No hearts left. You go back to where the game last saved.</p><p><KeyText text={deathHint(content, world.stage)} /></p>
       <button onClick={onAdvance}>Press any key to return</button>
     </section> : scriptStamp ? null : <>
-      {cutscene && presentation && <CutsceneView id={cutscene.id} index={presentation.index} beat={cutscene.beats[presentation.index]} stage={stage} legend={legend} world={world} finishPicture={finishPicture} onAdvance={onAdvance} />}
+      {cutscene && presentation && !playing && <CutsceneView id={cutscene.id} index={presentation.index} beat={cutscene.beats[presentation.index]} stage={stage} legend={legend} world={world} finishPicture={finishPicture} onAdvance={onAdvance} />}
       {presentation?.type === 'teach' && <section className="play-panel" role="dialog" aria-label="Lesson">
         <h2>{presentation.skill}</h2><p>Lesson practice is coming in a later stage.</p><button onClick={onAdvance}>Continue</button>
       </section>}
@@ -200,7 +207,7 @@ export function stageKeycaps(stage: Stage, flags: Readonly<Record<string, boolea
 }
 
 export function learnedKeycaps(flags: Readonly<Record<string, boolean>>, textStage = true, stageId = ''): readonly string[] {
-  if (stageId === 'last-page') return ['h', 'j', 'k', 'l', 'f', 'x', 'p', 'daw', 'dd', 'u', '<C-r>', '/', ':w'];
+  if (stageId === 'last-page') return ['h', 'j', 'k', 'l', '0', 'f', '{', 'gg', '/', '?', 'cw', 'ci"', 'dd', 'yy', 'p', 'u', ':w'];
   if (stageId === 'log') return ['h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '$', 'i', 'A', '<Esc>', ':w'];
   if (stageId === 'roll') return ['j', 'k', '0', 'w', 'e', 'I', 'a', 'A', 'qa', 'q', '@a', '7@a', 'u', '<Esc>'];
   if (stageId === 'program') return ['h', 'j', 'k', 'l', 'w', 'b', ':%s/', '>', '>>', 'gUiw', 'J', '<C-a>', 'V', 'u', '<Esc>'];

@@ -125,14 +125,15 @@ The Scribe thinks the swap file is junk from a crash. Their finger is over **D**
 - Dying sends you back to your last `:w`. The game has been teaching the twist as a rule.
 
 ### 3.5 The ending is played, not watched
-Rewritten on 2026-12-29, after Renzo finished the game and found the first ending (six doors marked O E R D Q A) flat: it gave back nobody he had met.
+Rewritten twice on 2026-12-29. Renzo found the first ending (six doors) flat, because it gave back nobody he had met. He found the second (eight pictures and a page to mend) flat too: he asked for a battle in which the people he helped act.
 
-1. **Folio falls.** The Unwriter walks back through every world, erasing it. The people Tilde helped get out, each carrying one row.
-2. **Hold the page.** The rows are damaged. Each is mended with the key its person taught (`A`, `dd`, `f` and `x`, `dd` and `p`, `daw`, `/` and `r`), and that person appears. Every fifth turn the last row is torn off, and `u` brings it back.
-3. **The low point.** The page is whole for a moment. Then `:%d`: every row and every person is gone. "Nobody has read this in years. I'm only tidying up."
-4. **The question.** On the one empty row the player types what the brother asked every night: *What happens next?*
-5. **The answer.** The Unwriter stops. It is the Scribe's own hand, over **D**. The Scribe puts everything back and asks the player to save it.
-6. **`:w`.** `"folio.txt" 4096L written`. The hand that erased the worlds writes them again, everybody is home, and far away the brother opens the file and adds a row.
+1. **The climb.** The blank page rises from the bottom and the Unwriter climbs out of it. One row at a time, Tilde goes up through all six worlds with the key each one taught (`?`, `2k`, `{`, `f`, `3k`, `0`, `gg`), and one person from each comes along. Every third turn the hands tear the last rows off.
+2. **The stand.** The village at night. The Unwriter, as tall as the sky, reaches for the red row, and a plate counts the turns until the hand lands.
+3. **Six rounds.** Each row needs one command, and each command is a blow struck by a friend: `cw` lights the lamp, `2dd` drops the rubble on the hand, `f!` jumps clear so Fern can tie the wrist, `yy` `p` gives it a copy to grab and a net, `ci"` rewrites its orders to "let them go", and `/here` finds it in the dark, where everybody strikes at once.
+4. **The low point.** "Enough." It wipes the page with one arm, and everybody on it. "Nobody has read this in years. I am only tidying up."
+5. **The question.** One row is left. The player types what the brother asked every night: *What happens next?*
+6. **The answer.** The cloak falls, and the Scribe is standing in it: the only time they are seen as a person. The grey hand was theirs. Theirs are shaking, so they ask the player to save.
+7. **`:w`.** The page fills with day again from that row outwards, and all twenty-five people come out. Far away the brother opens the file, and asks.
 
 There is one ending. The lesson under the story is real and useful: what a swap file is, what E325 means, and why you save.
 
@@ -157,7 +158,7 @@ The Scribe wrote Folio for one reader: their little brother, who asked for the n
 | Echo Caves | 6: the Scribe reads it aloud to an empty room, and the room answers | `study.end` |
 
 - The twist is not stated before the Last Page (3.4): until then no "file", "swap", "crash" or "Vim" said as an explanation. Every seed stays where it is.
-- The Last Page pays it off: the player types the brother's question, and the Scribe answers (`last.answer`, `last.saved`).
+- The Last Page pays it off: the player types the brother's question, and the Scribe answers (`last.answer`, `last.recover`).
 - The Margin's first minute gives Tilde a stake: a row of the village is gone this morning, and Mira's well wall still has room for a third person who is never named.
 - Each world's first box says what Tilde needs there, in one sentence. Each world's last box answers it and opens the next question.
 

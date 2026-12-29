@@ -3,6 +3,10 @@ export const KEYS_SEEN_KEY = 'unsaved.keys-seen.v1';
 /** Used when localStorage is blocked, and as the write-through copy while it works. */
 let memory: ReadonlySet<string> = new Set();
 
+/** A trial of one stage leaves the player's own list alone. */
+let stored = true;
+export function keepSeenKeysInMemory(): void { stored = false; }
+
 function storedKeys(): ReadonlySet<string> {
   try {
     const raw = window.localStorage.getItem(KEYS_SEEN_KEY);
@@ -20,6 +24,7 @@ export function readSeenKeys(): ReadonlySet<string> {
 
 export function markKeysSeen(keys: readonly string[]): void {
   memory = new Set([...memory, ...keys]);
+  if (!stored) return;
   try {
     window.localStorage.setItem(KEYS_SEEN_KEY, JSON.stringify([...readSeenKeys()]));
   } catch {
@@ -30,6 +35,7 @@ export function markKeysSeen(keys: readonly string[]): void {
 /** A new game teaches everything again. */
 export function clearSeenKeys(): void {
   memory = new Set();
+  if (!stored) return;
   try {
     window.localStorage.removeItem(KEYS_SEEN_KEY);
   } catch {

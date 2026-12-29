@@ -19,18 +19,138 @@
       "kind": "main",
       "steps": [
         {
-          "id": "hold",
-          "objective": "Mend the rows, top to bottom. When one is torn off, `u`.",
+          "id": "up-echo",
+          "objective": "It is right behind you. Climb to Echo!",
           "completeWhen": {
             "type": "flag",
-            "flag": "last.gone",
+            "flag": "last.up-echo",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "up-quire",
+          "objective": "Echo is with you. Up to Quire!",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "last.up-quire",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "up-ream",
+          "objective": "Up to Ream!",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "last.up-ream",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "up-fern",
+          "objective": "Up to Fern!",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "last.up-fern",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "up-ash",
+          "objective": "Up to Ash!",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "last.up-ash",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "up-lamp",
+          "objective": "Up to the Lamplighter!",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "last.up-lamp",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "top",
+          "objective": "Everybody is here. Up to the village, in one jump!",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "last.top",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "lamp",
+          "objective": "Light the lamp: change out to lit.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "last.lamp",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "rubble",
+          "objective": "Drop the rubble on its hand: delete both rows.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "last.rubble",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "leap",
+          "objective": "It wants you. Jump clear, to the !",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "last.leap",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "nets",
+          "objective": "Give it a copy to grab: copy the row, then put it down.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "last.nets",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "order",
+          "objective": "Those are its orders. Change what is inside the quotes.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "last.order",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "dark",
+          "objective": "It hides in the dark. Search for here.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "last.dark",
             "value": true
           },
           "then": []
         },
         {
           "id": "ask",
-          "objective": "Type on your row: What happens next?",
+          "objective": "Your row. Type the question: What happens next?",
           "completeWhen": {
             "type": "flag",
             "flag": "last.asked",
@@ -40,7 +160,7 @@
         },
         {
           "id": "save",
-          "objective": "Save the page.",
+          "objective": "Save it, for everybody.",
           "completeWhen": {
             "type": "stage-cleared",
             "stage": "last-page"
@@ -70,6 +190,289 @@
       ]
     },
     {
+      "id": "last.up-echo",
+      "when": {
+        "type": "trigger",
+        "trigger": "last.up-echo"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "last.up-echo",
+          "value": true
+        },
+        {
+          "type": "world",
+          "effects": [
+            {
+              "type": "spawn",
+              "entity": {
+                "id": "unwriter-left",
+                "kind": "unwriter",
+                "sprite": "unwriter",
+                "at": {
+                  "line": 0,
+                  "col": 25
+                },
+                "behaviour": {
+                  "type": "unwrite",
+                  "path": [
+                    {
+                      "line": 999,
+                      "col": 0
+                    }
+                  ]
+                },
+                "every": 3,
+                "damage": 0,
+                "solid": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "last.up-quire",
+      "when": {
+        "type": "trigger",
+        "trigger": "last.up-quire"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "last.up-quire",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "last.up-ream",
+      "when": {
+        "type": "trigger",
+        "trigger": "last.up-ream"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "last.up-ream",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "last.up-fern",
+      "when": {
+        "type": "trigger",
+        "trigger": "last.up-fern"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "last.up-fern",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "last.up-ash",
+      "when": {
+        "type": "trigger",
+        "trigger": "last.up-ash"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "last.up-ash",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "last.up-lamp",
+      "when": {
+        "type": "trigger",
+        "trigger": "last.up-lamp"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "last.up-lamp",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "last.top",
+      "when": {
+        "type": "trigger",
+        "trigger": "last.top"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "last.top",
+          "value": true
+        },
+        {
+          "type": "world",
+          "effects": [
+            {
+              "type": "remove-entity",
+              "entity": "unwriter"
+            },
+            {
+              "type": "remove-entity",
+              "entity": "unwriter-left"
+            },
+            {
+              "type": "move-player",
+              "to": {
+                "line": 2,
+                "col": 0
+              }
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "delete-row",
+              "line": 10
+            },
+            {
+              "type": "spawn",
+              "entity": {
+                "id": "unwriter",
+                "kind": "unwriter",
+                "sprite": "unwriter",
+                "at": {
+                  "line": 0,
+                  "col": 26
+                },
+                "behaviour": {
+                  "type": "unwrite",
+                  "path": [
+                    {
+                      "line": 1,
+                      "col": 0
+                    }
+                  ]
+                },
+                "every": 6,
+                "damage": 0,
+                "solid": false,
+                "countFrom": "spawn"
+              }
+            },
+            {
+              "type": "heal",
+              "hearts": 3
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "dialogue": "last.stand"
+        }
+      ]
+    },
+    {
       "id": "last.lamp",
       "when": {
         "type": "trigger",
@@ -86,112 +489,174 @@
           "type": "world",
           "effects": [
             {
+              "type": "remove-entity",
+              "entity": "unwriter"
+            },
+            {
+              "type": "move-player",
+              "to": {
+                "line": 2,
+                "col": 0
+              }
+            },
+            {
+              "type": "delete-row",
+              "line": 1
+            },
+            {
               "type": "spawn",
               "entity": {
-                "id": "lamplighter",
-                "kind": "npc",
-                "sprite": "lamplighter",
+                "id": "unwriter",
+                "kind": "unwriter",
+                "sprite": "unwriter",
                 "at": {
                   "line": 0,
-                  "col": 5
+                  "col": 26
                 },
                 "behaviour": {
-                  "type": "still"
+                  "type": "unwrite",
+                  "path": [
+                    {
+                      "line": 1,
+                      "col": 0
+                    }
+                  ]
                 },
-                "every": 1,
+                "every": 4,
                 "damage": 0,
-                "solid": false
+                "solid": false,
+                "countFrom": "spawn"
               }
+            },
+            {
+              "type": "heal",
+              "hearts": 3
             }
           ]
-        },
-        {
-          "type": "dialogue",
-          "dialogue": "last.lamp"
         }
       ]
     },
     {
-      "id": "last.road",
+      "id": "last.rubble",
       "when": {
         "type": "trigger",
-        "trigger": "last.road"
+        "trigger": "last.rubble"
       },
       "once": true,
       "then": [
         {
           "type": "set-flag",
-          "flag": "last.road",
+          "flag": "last.rubble",
           "value": true
         },
         {
           "type": "world",
           "effects": [
             {
+              "type": "remove-entity",
+              "entity": "unwriter"
+            },
+            {
+              "type": "move-player",
+              "to": {
+                "line": 1,
+                "col": 0
+              }
+            },
+            {
               "type": "spawn",
               "entity": {
-                "id": "ash",
-                "kind": "npc",
-                "sprite": "ash",
+                "id": "unwriter",
+                "kind": "unwriter",
+                "sprite": "unwriter",
                 "at": {
                   "line": 0,
-                  "col": 8
+                  "col": 26
                 },
                 "behaviour": {
-                  "type": "still"
+                  "type": "unwrite",
+                  "path": [
+                    {
+                      "line": 1,
+                      "col": 0
+                    }
+                  ]
                 },
-                "every": 1,
+                "every": 3,
                 "damage": 0,
-                "solid": false
+                "solid": false,
+                "countFrom": "spawn"
               }
+            },
+            {
+              "type": "heal",
+              "hearts": 3
             }
           ]
-        },
-        {
-          "type": "dialogue",
-          "dialogue": "last.road"
         }
       ]
     },
     {
-      "id": "last.ferry",
+      "id": "last.leap",
       "when": {
         "type": "trigger",
-        "trigger": "last.ferry"
+        "trigger": "last.leap"
       },
       "once": true,
       "then": [
         {
           "type": "set-flag",
-          "flag": "last.ferry",
+          "flag": "last.leap",
           "value": true
         },
         {
           "type": "world",
           "effects": [
             {
+              "type": "remove-entity",
+              "entity": "unwriter"
+            },
+            {
+              "type": "move-player",
+              "to": {
+                "line": 2,
+                "col": 0
+              }
+            },
+            {
+              "type": "delete-row",
+              "line": 1
+            },
+            {
               "type": "spawn",
               "entity": {
-                "id": "fern",
-                "kind": "npc",
-                "sprite": "fern",
+                "id": "unwriter",
+                "kind": "unwriter",
+                "sprite": "unwriter",
                 "at": {
                   "line": 0,
-                  "col": 11
+                  "col": 26
                 },
                 "behaviour": {
-                  "type": "still"
+                  "type": "unwrite",
+                  "path": [
+                    {
+                      "line": 1,
+                      "col": 0
+                    }
+                  ]
                 },
-                "every": 1,
+                "every": 4,
                 "damage": 0,
-                "solid": false
+                "solid": false,
+                "countFrom": "spawn"
               }
+            },
+            {
+              "type": "heal",
+              "hearts": 3
             }
           ]
-        },
-        {
-          "type": "dialogue",
-          "dialogue": "last.ferry"
         }
       ]
     },
@@ -212,70 +677,118 @@
           "type": "world",
           "effects": [
             {
+              "type": "remove-entity",
+              "entity": "unwriter"
+            },
+            {
+              "type": "move-player",
+              "to": {
+                "line": 3,
+                "col": 0
+              }
+            },
+            {
+              "type": "delete-row",
+              "line": 1
+            },
+            {
+              "type": "delete-row",
+              "line": 1
+            },
+            {
               "type": "spawn",
               "entity": {
-                "id": "ream",
-                "kind": "npc",
-                "sprite": "ream",
+                "id": "unwriter",
+                "kind": "unwriter",
+                "sprite": "unwriter",
                 "at": {
                   "line": 0,
-                  "col": 14
+                  "col": 26
                 },
                 "behaviour": {
-                  "type": "still"
+                  "type": "unwrite",
+                  "path": [
+                    {
+                      "line": 1,
+                      "col": 0
+                    }
+                  ]
                 },
-                "every": 1,
+                "every": 3,
                 "damage": 0,
-                "solid": false
+                "solid": false,
+                "countFrom": "spawn"
               }
+            },
+            {
+              "type": "heal",
+              "hearts": 3
             }
           ]
-        },
-        {
-          "type": "dialogue",
-          "dialogue": "last.nets"
         }
       ]
     },
     {
-      "id": "last.name",
+      "id": "last.order",
       "when": {
         "type": "trigger",
-        "trigger": "last.name"
+        "trigger": "last.order"
       },
       "once": true,
       "then": [
         {
           "type": "set-flag",
-          "flag": "last.name",
+          "flag": "last.order",
           "value": true
         },
         {
           "type": "world",
           "effects": [
             {
+              "type": "remove-entity",
+              "entity": "unwriter"
+            },
+            {
+              "type": "move-player",
+              "to": {
+                "line": 2,
+                "col": 0
+              }
+            },
+            {
+              "type": "delete-row",
+              "line": 1
+            },
+            {
               "type": "spawn",
               "entity": {
-                "id": "quire",
-                "kind": "npc",
-                "sprite": "quire",
+                "id": "unwriter",
+                "kind": "unwriter",
+                "sprite": "unwriter",
                 "at": {
                   "line": 0,
-                  "col": 17
+                  "col": 26
                 },
                 "behaviour": {
-                  "type": "still"
+                  "type": "unwrite",
+                  "path": [
+                    {
+                      "line": 1,
+                      "col": 0
+                    }
+                  ]
                 },
-                "every": 1,
+                "every": 3,
                 "damage": 0,
-                "solid": false
+                "solid": false,
+                "countFrom": "spawn"
               }
+            },
+            {
+              "type": "heal",
+              "hearts": 3
             }
           ]
-        },
-        {
-          "type": "dialogue",
-          "dialogue": "last.name"
         }
       ]
     },
@@ -296,41 +809,140 @@
           "type": "world",
           "effects": [
             {
-              "type": "spawn",
-              "entity": {
-                "id": "echo",
-                "kind": "npc",
-                "sprite": "echo",
-                "at": {
-                  "line": 0,
-                  "col": 20
-                },
-                "behaviour": {
-                  "type": "still"
-                },
-                "every": 1,
-                "damage": 0,
-                "solid": false
+              "type": "remove-entity",
+              "entity": "unwriter"
+            },
+            {
+              "type": "move-player",
+              "to": {
+                "line": 0,
+                "col": 1
               }
+            },
+            {
+              "type": "set-rows",
+              "fromLine": 1,
+              "lines": [
+                ""
+              ]
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "move-player",
+              "to": {
+                "line": 1,
+                "col": 0
+              }
+            },
+            {
+              "type": "heal",
+              "hearts": 3
             }
           ]
+        },
+        {
+          "type": "set-flag",
+          "flag": "last.gone",
+          "value": true
         },
         {
           "type": "dialogue",
-          "dialogue": "last.dark"
-        },
-        {
-          "type": "world",
-          "effects": [
-            {
-              "type": "remove-entity",
-              "entity": "unwriter"
-            }
-          ]
-        },
-        {
-          "type": "cutscene",
-          "cutscene": "last.gone"
+          "dialogue": "last.alone"
         }
       ]
     },
@@ -358,6 +970,54 @@
               "lines": [
                 ""
               ]
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
+            },
+            {
+              "type": "delete-row",
+              "line": 2
             },
             {
               "type": "delete-row",
@@ -453,36 +1113,6 @@
       ]
     },
     {
-      "id": "last.ask-3",
-      "when": {
-        "type": "trigger",
-        "trigger": "last.ask-3"
-      },
-      "once": true,
-      "then": [
-        {
-          "type": "set-flag",
-          "flag": "last.asked",
-          "value": true
-        }
-      ]
-    },
-    {
-      "id": "last.ask-4",
-      "when": {
-        "type": "trigger",
-        "trigger": "last.ask-4"
-      },
-      "once": true,
-      "then": [
-        {
-          "type": "set-flag",
-          "flag": "last.asked",
-          "value": true
-        }
-      ]
-    },
-    {
       "id": "last.asked",
       "when": {
         "type": "flag",
@@ -514,125 +1144,56 @@
   ],
   "dialogues": [
     {
-      "id": "last.lamp",
+      "id": "last-page.intro",
       "lines": [
         {
-          "speaker": "npc",
-          "name": "The Lamplighter",
-          "text": "The lamp's lit. I can see the whole page from\nup here. It's coming for the bottom row."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "last.road",
-      "lines": [
-        {
-          "speaker": "npc",
-          "name": "Foreman Ash",
-          "text": "Road's clear. You dug it out once with those\nkeys. My lot will stand on this row."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "last.ferry",
-      "lines": [
-        {
-          "speaker": "npc",
-          "name": "Fern",
-          "text": "The ferry runs again. I've waited for worse\nboats in worse weather."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "last.nets",
-      "lines": [
-        {
-          "speaker": "npc",
-          "name": "Ream",
-          "text": "Boats out, then nets in. You can't sell fish\nyou haven't caught. This row is stocked."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "last.name",
-      "lines": [
-        {
-          "speaker": "npc",
-          "name": "Quire",
-          "text": "One word, once. That's a clean shelf.\nI'll hold it. I have very steady hands."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "last.dark",
-      "lines": [
-        {
-          "speaker": "npc",
-          "name": "Echo",
-          "text": "I called, and you came. ...you came.\nThat's every row. ...every row."
-        },
-        {
-          "speaker": "elder",
-          "text": "Look at that. A whole page. Stay a moment. We\nhaven't stood on one together before."
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "last.answer",
-      "lines": [
-        {
-          "speaker": "system",
-          "text": "The grey hand stops over the key.\nFor a long time nothing moves."
+          "speaker": "dot",
+          "text": "The floor! ...the floor!"
         },
         {
           "speaker": "unwriter",
-          "text": "...Who typed that?"
+          "text": "Be still. It only takes a moment."
         },
         {
-          "speaker": "scribe",
-          "text": "My brother asked me that every night. I wrote\nFolio for him, one row at a time."
-        },
-        {
-          "speaker": "scribe",
-          "text": "Then he grew up and stopped asking. I stopped\nsaving. One night it crashed, and I let it."
+          "speaker": "system",
+          "text": "It is taking Folio from the bottom up.\nClimb, and bring everybody you helped."
         }
       ],
-      "then": [
+      "then": []
+    },
+    {
+      "id": "last.stand",
+      "lines": [
         {
-          "type": "world",
-          "effects": [
-            {
-              "type": "remove-entity",
-              "entity": "hand"
-            }
-          ]
+          "speaker": "elder",
+          "text": "Every world is gone. There is nothing left\nbehind us but this village."
         },
         {
-          "type": "cutscene",
-          "cutscene": "last.recover"
+          "speaker": "npc",
+          "name": "The Lamplighter",
+          "text": "Then this is where we stop running."
+        },
+        {
+          "speaker": "system",
+          "text": "Its hand wants the red row. Do what the row\nneeds before it lands, and we hit it together."
         }
-      ]
+      ],
+      "then": []
     },
     {
       "id": "last.alone",
       "lines": [
+        {
+          "speaker": "unwriter",
+          "text": "There. Nobody has read this in years.\nI am only tidying up."
+        },
         {
           "speaker": "dot",
           "text": "What happens next? ...next?"
         },
         {
           "speaker": "system",
-          "text": "Dot sat at the end of every page. It heard that\nquestion every night, before the light went out."
-        },
-        {
-          "speaker": "system",
-          "text": "On your row. `i`, the question, then `Esc`.\nThe hand will see every letter."
+          "text": "Dot heard that question every night, at the end\nof every page. One row is left. It is yours."
         }
       ],
       "then": []
@@ -646,7 +1207,62 @@
         },
         {
           "speaker": "system",
-          "text": "`u` brought the page back, and the hand took it\nagain. It has to hear why it should stop."
+          "text": "The hand took it all again. Do not fight it.\nAsk it."
+        }
+      ],
+      "then": []
+    },
+    {
+      "id": "last.answer",
+      "lines": [
+        {
+          "speaker": "unwriter",
+          "text": "..."
+        },
+        {
+          "speaker": "unwriter",
+          "text": "...Who typed that?"
+        }
+      ],
+      "then": [
+        {
+          "type": "world",
+          "effects": [
+            {
+              "type": "set-flag",
+              "flag": "last.hood",
+              "value": true
+            }
+          ]
+        },
+        {
+          "type": "dialogue",
+          "dialogue": "last.recover"
+        }
+      ]
+    },
+    {
+      "id": "last.recover",
+      "lines": [
+        {
+          "speaker": "npc",
+          "name": "The Scribe, at last",
+          "text": "My brother asked me that every night. I wrote\nFolio for him, one row at a time."
+        },
+        {
+          "speaker": "npc",
+          "name": "The Scribe, at last",
+          "text": "Then he grew up and stopped asking. So I\nstopped saving. That grey hand is mine."
+        },
+        {
+          "speaker": "npc",
+          "name": "The Scribe, at last",
+          "text": "But you walked every row, to the last one,\nand you still want to know."
+        },
+        {
+          "speaker": "npc",
+          "name": "The Scribe, at last",
+          "text": "Then let us find out. My hands are shaking.\nWill you save it?"
         }
       ],
       "then": []
@@ -656,7 +1272,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "Stay off the bottom row on every fifth turn, and\npress `u` as soon as a row is torn."
+          "text": "Do what the order at the top left says before the count runs out. `u` brings a torn row back."
         }
       ],
       "then": []
@@ -664,258 +1280,8 @@
   ],
   "cutscenes": [
     {
-      "id": "last-page.intro",
-      "beats": [
-        {
-          "type": "image",
-          "image": "folio-whole"
-        },
-        {
-          "type": "image",
-          "image": "folio-torn"
-        },
-        {
-          "type": "image",
-          "image": "rows-carried"
-        },
-        {
-          "type": "line",
-          "line": {
-            "speaker": "elder",
-            "text": "We got out with one row each, and not in one\npiece. Mend them the way we showed you."
-          }
-        },
-        {
-          "type": "line",
-          "line": {
-            "speaker": "system",
-            "text": "From the bottom, every fifth turn, a row is torn\noff. Press `u` at once: the row comes back."
-          }
-        }
-      ],
-      "then": []
-    },
-    {
-      "id": "last.gone",
-      "beats": [
-        {
-          "type": "image",
-          "image": "page-emptied"
-        },
-        {
-          "type": "terminal",
-          "lines": [
-            ":%d",
-            "",
-            "--No lines in buffer--"
-          ]
-        },
-        {
-          "type": "line",
-          "line": {
-            "speaker": "unwriter",
-            "text": "Nobody has read this in years.\nI'm only tidying up."
-          }
-        }
-      ],
-      "then": [
-        {
-          "type": "world",
-          "effects": [
-            {
-              "type": "remove-entity",
-              "entity": "elder"
-            },
-            {
-              "type": "remove-entity",
-              "entity": "lamplighter"
-            },
-            {
-              "type": "remove-entity",
-              "entity": "ash"
-            },
-            {
-              "type": "remove-entity",
-              "entity": "fern"
-            },
-            {
-              "type": "remove-entity",
-              "entity": "ream"
-            },
-            {
-              "type": "remove-entity",
-              "entity": "quire"
-            },
-            {
-              "type": "remove-entity",
-              "entity": "echo"
-            },
-            {
-              "type": "move-player",
-              "to": {
-                "line": 0,
-                "col": 1
-              }
-            },
-            {
-              "type": "set-rows",
-              "fromLine": 1,
-              "lines": [
-                ""
-              ]
-            },
-            {
-              "type": "delete-row",
-              "line": 2
-            },
-            {
-              "type": "delete-row",
-              "line": 2
-            },
-            {
-              "type": "delete-row",
-              "line": 2
-            },
-            {
-              "type": "delete-row",
-              "line": 2
-            },
-            {
-              "type": "delete-row",
-              "line": 2
-            },
-            {
-              "type": "delete-row",
-              "line": 2
-            },
-            {
-              "type": "delete-row",
-              "line": 2
-            },
-            {
-              "type": "delete-row",
-              "line": 2
-            },
-            {
-              "type": "delete-row",
-              "line": 2
-            },
-            {
-              "type": "delete-row",
-              "line": 2
-            },
-            {
-              "type": "delete-row",
-              "line": 2
-            },
-            {
-              "type": "delete-row",
-              "line": 2
-            },
-            {
-              "type": "move-player",
-              "to": {
-                "line": 1,
-                "col": 0
-              }
-            },
-            {
-              "type": "spawn",
-              "entity": {
-                "id": "hand",
-                "kind": "prop",
-                "sprite": "unwriter",
-                "at": {
-                  "line": 0,
-                  "col": 8
-                },
-                "behaviour": {
-                  "type": "still"
-                },
-                "every": 1,
-                "damage": 0,
-                "solid": false
-              }
-            }
-          ]
-        },
-        {
-          "type": "set-flag",
-          "flag": "last.gone",
-          "value": true
-        },
-        {
-          "type": "dialogue",
-          "dialogue": "last.alone"
-        }
-      ]
-    },
-    {
-      "id": "last.recover",
-      "beats": [
-        {
-          "type": "terminal",
-          "lines": [
-            "E325: ATTENTION",
-            "Found a swap file by the name \".folio.txt.swp\"",
-            "(R)ecover, (D)elete it, (Q)uit:"
-          ]
-        },
-        {
-          "type": "line",
-          "line": {
-            "speaker": "scribe",
-            "text": "Today I found what was left. I took it for junk.\nThat grey hand is mine. It was always me."
-          }
-        },
-        {
-          "type": "line",
-          "line": {
-            "speaker": "scribe",
-            "text": "But somebody walked every row of it, to the last\none, and asked me what happens next."
-          }
-        },
-        {
-          "type": "line",
-          "line": {
-            "speaker": "scribe",
-            "text": "So: this happens next. I'm putting it all back.\nMy hands are shaking. Will you save it?"
-          }
-        },
-        {
-          "type": "line",
-          "line": {
-            "speaker": "system",
-            "text": "`:w`, then `Enter`.\nThe way you ended every page."
-          }
-        }
-      ],
-      "then": []
-    },
-    {
       "id": "last.saved",
       "beats": [
-        {
-          "type": "terminal",
-          "lines": [
-            "\"folio.txt\" 4096L written"
-          ]
-        },
-        {
-          "type": "line",
-          "line": {
-            "speaker": "system",
-            "text": "You are not erased. You are written."
-          }
-        },
-        {
-          "type": "image",
-          "image": "folio-written"
-        },
-        {
-          "type": "image",
-          "image": "folio-home"
-        },
         {
           "type": "image",
           "image": "brother-reads"

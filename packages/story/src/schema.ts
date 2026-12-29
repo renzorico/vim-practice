@@ -31,6 +31,7 @@ const entitySpawn = z
     at: position,
     behaviour,
     every: z.number().int().min(1),
+    countFrom: z.literal('spawn').optional(),
     damage: z.number().min(0),
     solid: z.boolean(),
     spawnIf: z.string().optional(),

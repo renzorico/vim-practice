@@ -1,6 +1,6 @@
 import { Prologue } from './prologue/Prologue.js';
 import { CurrentWorld } from './prologue/WorldMap.js';
-import { clearSeenKeys } from './play2/notebook/seen.js';
+import { clearSeenKeys, keepSeenKeysInMemory } from './play2/notebook/seen.js';
 import { TitleScene } from './title/TitleScene.js';
 import { bannerBrowserKey, WorldBanner, useWorldBanner } from './scene/WorldBanner.js';
 import { HelpHere } from './play2/help/HelpHere.js';
@@ -23,6 +23,8 @@ import { modalOpen, shouldLeaveToBrowser } from './input/capture.js';
 import { useKeyCapture } from './input/useKeyCapture.js';
 import { content, legend, stage, stages } from './play2/content.js';
 import { createSession, type Session } from './play2/session.js';
+
+import { stageStart, trialStorage } from './play2/trial.js';
 import { clearProgressTo, endingProgress, readProgress, saveProgress, updateProgress, type Progress } from './play2/progress.js';
 import { isScoredStage } from './play2/feedback.js';
 import { currentObjectives } from './play2/currentQuest.js';
@@ -50,7 +52,9 @@ import './play2/play.css';
 const storyEngine = createStoryEngine();
 const controller = createSession({ sim: createWorldSim(createEngine()), storyEngine, stage, legend, content, stages });
 
-const storage = () => window.localStorage;
+const trial = import.meta.env.DEV && typeof window !== 'undefined' ? trialStorage(window.location?.search ?? '', stageStart) : null;
+if (trial) keepSeenKeysInMemory();
+const storage = () => trial ?? window.localStorage;
 const nowIso = (): string => new Date().toISOString();
 /** Title menu: Continue (when there is a save), then these, in order, offset by one when Continue shows. */
 /** Grouped by what you came to do: play on (Stages, Copybook), learn (Keys, Intro), start over, then sound. */
@@ -77,6 +81,8 @@ export function App() {
   /** The written exercise between a clear card and what comes after it. */
   const [draft, setDraft] = useState<Draft | null>(null);
   const finishPicture = useRef<FinishPicture | null>(null);
+  /** A blow of the last battle is being shown: keys wait for it. */
+  const busy = useRef(false);
   const [helpCommand, setHelpCommand] = useState<string | null>(null);
   // A held q or Esc keeps repeating after the overlay closes; swallow those repeats until the next real press.
   const swallowRepeats = useRef(false);
@@ -171,7 +177,7 @@ export function App() {
   }, [replayStage, leaveReplay]);
   const onKey = useCallback((key: Key) => {
     if (!started || intro || helpOpen || menuOpen || banner.visible || draft) return;
-    if (scriptStamp) return;
+    if (scriptStamp || busy.current) return;
     if ((key === '<CR>' || key === '<Space>' || key === ' ') && finishPicture.current?.()) return;
     const active = session.world.script?.engine ?? session.world.engine;
     if (helpCommand !== null || (key === ':' && active.mode === 'normal' && active.pendingKeys.length === 0)) {
@@ -348,7 +354,7 @@ export function App() {
     {banner.visible && <WorldBanner world={banner.visible} stage={current.stage} legend={current.legend} onDismiss={() => { banner.dismiss(); }} />}
     {/* While a drill or the written exercise is open, the game under it is inert: no focus, no clicks, no native Enter on its buttons. */}
     <div className="play-behind" {...(draft || practice || menuOpen ? { inert: '' } : {})}>
-    <PlayScreen finishPicture={finishPicture} clearedStages={clearedStages} helpOpen={helpOpen} session={session} stage={current.stage} legend={current.legend} content={content}
+    <PlayScreen finishPicture={finishPicture} busy={busy} covered={!!banner.visible} clearedStages={clearedStages} helpOpen={helpOpen} session={session} stage={current.stage} legend={current.legend} content={content}
     onOpenHelp={openHelp} onOpenMenu={openMenu} stepNumbers={stepNumbers} clearDetails={clearDetails} onClearDetails={toggleClearDetails} hintRequests={hintRequests} onAskHint={askHint} helpCommand={helpCommand} objectives={currentObjectives(content, session.story)} showSource={showSource} scriptStamp={scriptStamp} onAdvance={advance} onReplay={replay}
     practiseKeys={stageDrills.flatMap(skill => skill.keys)} onPractise={() => onKey('p')} /></div>
     {draft && <DraftSheet key={draft.stage} draft={draft} suspended={helpOpen} onClose={closeDraft} onOpenHelp={openHelp} />}

@@ -132,6 +132,8 @@ export interface EntitySpawn {
   readonly behaviour: Behaviour;
   /** Acts every N turns. 1 = every turn. A slow enemy (2) is the gentlest way to teach the turn rule. */
   readonly every: number;
+  /** 'spawn': it counts its turns from the turn it was spawned, so a runtime spawn always acts N turns later (finale, 2026-12-29). Absent: it acts on every Nth turn of the stage. */
+  readonly countFrom?: 'spawn';
   /**
    * Hearts taken at the end of every turn in which it shares the player's cell: it stepped onto the
    * player, the player stepped onto it, or neither moved away. Standing next to one is safe. 0 for NPCs.
@@ -153,6 +155,8 @@ export interface Entity {
   readonly id: EntityId;
   readonly def: EntitySpawn;
   readonly at: Position;
+  /** The stage turn it was spawned on by an effect. Absent for stage entities, which count from 0. */
+  readonly bornAt?: number;
   /** Index into a patrol or unwrite path, or the next row of a build. 0 for other behaviours. */
   readonly pathIndex: number;
 }
