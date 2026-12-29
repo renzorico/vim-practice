@@ -347,7 +347,7 @@ const rackSign = (world: WorldState, line: number, text: string, done: boolean):
 export function signsFor(world: WorldState, step?: string): readonly FieldSign[] {
   switch (world.stage) {
     case 'margin': case 'lowlands': case 'quarry-road': case 'cut': return roadSigns(step, world);
-    case 'last-page': return pageSigns(step, world);
+    case 'last-page': return pageSigns();
     case 'canopy': case 'glades': return woodSigns(step, world);
     case 'shaft': return shaftSign(step, world);
     case 'jetty': return jettySign(step, world);

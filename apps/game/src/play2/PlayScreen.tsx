@@ -22,6 +22,8 @@ import { HintSlip } from './hints/HintSlip.js';
 import { useHints } from './hints/useHints.js';
 import { CutsceneView } from './CutsceneView.js';
 import type { FinishPicture } from '../finale/FinaleScene.js';
+import { BattleView } from '../finale/battle/BattleView.js';
+import { ROW_TAKEN } from '../finale/battle/model.js';
 import { StageClearCard } from './StageClearCard.js';
 import { isScoredStage, landingMarkers } from './feedback.js';
 import { stages } from './content.js';
@@ -73,8 +75,11 @@ interface PlayScreenProps {
   readonly practiseKeys?: readonly string[];
   readonly onPractise?: () => void;
   readonly finishPicture?: MutableRefObject<FinishPicture | null>;
+  readonly busy?: MutableRefObject<boolean>;
+  /** The world's title card is over the stage. */
+  readonly covered?: boolean;
 }
-export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearDetails = false, onClearDetails, hintRequests = 0, onAskHint, helpCommand, helpOpen = false, clearedStages, session, stage, legend, content, objectives, showSource, onAdvance, onReplay, practiseKeys = [], onPractise, scriptStamp = false, finishPicture }: PlayScreenProps) {
+export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearDetails = false, onClearDetails, hintRequests = 0, onAskHint, helpCommand, helpOpen = false, clearedStages, session, stage, legend, content, objectives, showSource, onAdvance, onReplay, practiseKeys = [], onPractise, scriptStamp = false, finishPicture, busy, covered = false }: PlayScreenProps) {
   const { world } = session;
   // A text stage scores the keys typed into its script; after the solve the script is closed, so use the kept count.
   const score = stage.type === 'text' ? session.clearedKeys ?? world.script?.keys ?? 0 : world.turn;
@@ -115,7 +120,7 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
     requests: hintRequests, quiet, scriptId: script?.id ?? '' });
   const heartNote = useHeartNote(session, stage, quiet);
   // While somebody speaks or a card is open, only they do. Clearing a stage also begins the next quest at once.
-  const shownObjectives = quiet ? [] : objectives;
+  const shownObjectives = quiet ? [] : stage.id === 'last-page' && guide?.keys.join('') === 'u' ? [ROW_TAKEN] : objectives;
   const prompt = session.queue.length || session.clearCard || showKeyCard || scriptStamp ? null : pendingPrompt(activeEngine, stageCommands(stage));
   const page = stage.type === 'text' || script !== undefined;
   return <main className="play-screen" data-page={page} data-window={stage.windowHeight !== undefined}>
@@ -128,7 +133,7 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
       </>} guide={visibleGuide} positioned={positioned} objectives={shownObjectives} hearts={world.hearts} maxHearts={stage.type === 'text' ? 0 : stage.hearts} heartNote={heartNote} />
     </header>
     <div className="play-field" ref={field}>
-      {script && scriptEngine ? <ScriptPanel script={script} engine={scriptEngine} solved={scriptStamp} /> : stage.type === 'text' ? null : <FieldView stepNumbers={stepNumbers} {...(darkness ? { darkness } : {})} state={world} events={session.lastEvents} stage={stage}
+      {script && scriptEngine ? <ScriptPanel script={script} engine={scriptEngine} solved={scriptStamp} /> : stage.type === 'text' ? null : stage.id === 'last-page' ? <BattleView world={world} events={session.lastEvents} step={currentQuest(content, session.story)?.step.id} talking={session.queue.length > 0} busy={busy} covered={covered} label={`${stage.title}. ${stage.goalText}`} /> : <FieldView stepNumbers={stepNumbers} {...(darkness ? { darkness } : {})} state={world} events={session.lastEvents} stage={stage}
       objectiveTarget={showKeyCard ? null : nearestStand ?? target} {...(targetEntity && !showKeyCard ? { objectiveEntity: targetEntity } : {})} standAt={mapGuide?.standAt ?? []} signs={signsFor(world, currentQuest(content, session.story)?.step.id)} hideCursor={presentation?.type === 'cutscene'}
       hideObjective={showKeyCard || session.queue.length > 0 || session.clearCard || world.status !== 'playing'}
       markers={markers} legend={legend} showSource={showSource} hazards={throwbackAreas(stage, content, world.flags)} />}

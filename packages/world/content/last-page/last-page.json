@@ -3,22 +3,17 @@
   "world": "last-page",
   "type": "field",
   "title": "The Last Page",
-  "goalText": "Hold the page together, then ask the hand your question.",
+  "goalText": "Hold the village with everybody you helped.",
   "map": [
     "~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
-    "Once someone wrote a world",
-    "The lamp is ",
-    "rubble rubble rubble",
-    "The road is open",
-    "The ferry sails att dawn",
-    "The nets come back full",
-    "The boats go out early",
-    "Every name is is in a book",
-    "The dark answers if you c@ll"
+    "the lamp is out",
+    "rubble rubble",
+    "the ferry sails",
+    "every name"
   ],
   "legend": "last-page",
   "start": {
-    "line": 1,
+    "line": 3,
     "col": 0
   },
   "hearts": 3,
@@ -39,36 +34,6 @@
       "solid": false
     },
     {
-      "id": "elder",
-      "kind": "npc",
-      "sprite": "elder",
-      "at": {
-        "line": 0,
-        "col": 2
-      },
-      "behaviour": {
-        "type": "still"
-      },
-      "every": 1,
-      "damage": 0,
-      "solid": false
-    },
-    {
-      "id": "dot",
-      "kind": "dot",
-      "sprite": "dot",
-      "at": {
-        "line": 0,
-        "col": 23
-      },
-      "behaviour": {
-        "type": "still"
-      },
-      "every": 1,
-      "damage": 0,
-      "solid": false
-    },
-    {
       "id": "unwriter",
       "kind": "unwriter",
       "sprite": "unwriter",
@@ -80,12 +45,12 @@
         "type": "unwrite",
         "path": [
           {
-            "line": 999,
+            "line": 1,
             "col": 0
           }
         ]
       },
-      "every": 5,
+      "every": 7,
       "damage": 0,
       "solid": false
     }
@@ -96,87 +61,14 @@
       "once": true,
       "on": "text",
       "anchor": "margin",
-      "text": "\nOnce someone wrote a world\nThe lamp is lit"
+      "text": "\nthe lamp is lit"
     },
     {
-      "id": "last.road",
+      "id": "last.asked",
       "once": true,
       "on": "text",
       "anchor": "margin",
-      "text": "\nOnce someone wrote a world\nThe lamp is lit\nThe road is open"
-    },
-    {
-      "id": "last.ferry",
-      "once": true,
-      "on": "text",
-      "anchor": "margin",
-      "text": "\nOnce someone wrote a world\nThe lamp is lit\nThe road is open\nThe ferry sails at dawn"
-    },
-    {
-      "id": "last.nets",
-      "once": true,
-      "on": "text",
-      "anchor": "margin",
-      "text": "\nOnce someone wrote a world\nThe lamp is lit\nThe road is open\nThe ferry sails at dawn\nThe boats go out early\nThe nets come back full"
-    },
-    {
-      "id": "last.name",
-      "once": true,
-      "on": "text",
-      "anchor": "margin",
-      "text": "\nOnce someone wrote a world\nThe lamp is lit\nThe road is open\nThe ferry sails at dawn\nThe boats go out early\nThe nets come back full\nEvery name is in a book"
-    },
-    {
-      "id": "last.dark",
-      "once": true,
-      "on": "text",
-      "anchor": "margin",
-      "text": "\nOnce someone wrote a world\nThe lamp is lit\nThe road is open\nThe ferry sails at dawn\nThe boats go out early\nThe nets come back full\nEvery name is in a book\nThe dark answers if you call"
-    },
-    {
-      "id": "last.again",
-      "once": false,
-      "on": "text",
-      "anchor": "margin",
-      "text": "\nOnce someone wrote a world",
-      "onlyIf": "last.gone",
-      "unless": "last.asked"
-    },
-    {
-      "id": "last.ask-1",
-      "once": true,
-      "on": "text",
-      "anchor": "margin",
-      "text": "\nWhat happens next",
-      "onlyIf": "last.gone",
-      "unless": "last.asked"
-    },
-    {
-      "id": "last.ask-2",
-      "once": true,
-      "on": "text",
-      "anchor": "margin",
-      "text": "\nwhat happens next",
-      "onlyIf": "last.gone",
-      "unless": "last.asked"
-    },
-    {
-      "id": "last.ask-3",
-      "once": true,
-      "on": "text",
-      "anchor": "margin",
-      "text": "\n What happens next",
-      "onlyIf": "last.gone",
-      "unless": "last.asked"
-    },
-    {
-      "id": "last.ask-4",
-      "once": true,
-      "on": "text",
-      "anchor": "margin",
-      "text": "\n what happens next",
-      "onlyIf": "last.gone",
-      "unless": "last.asked"
+      "text": "What happens next?"
     }
   ],
   "scripts": [],
@@ -184,73 +76,26 @@
     {
       "type": "flag",
       "flag": "last.asked"
-    },
-    {
-      "type": "saved"
     }
   ],
   "teaches": [],
   "requires": [],
-  "parTurns": 20,
+  "parTurns": 4,
   "solution": [
-    "j",
-    "A",
+    "k",
+    "k",
+    "f",
+    "o",
+    "c",
+    "w",
     "l",
     "i",
     "t",
-    "<Esc>",
-    "j",
-    "d",
-    "d",
-    "j",
-    "u",
-    "f",
-    "t",
-    "x",
-    "j",
-    "d",
-    "d",
-    "u",
-    "p",
-    "j",
-    "f",
-    "i",
-    "d",
-    "a",
-    "w",
-    "u",
-    "/",
-    "@",
-    "<CR>",
-    "r",
-    "a",
-    "i",
-    "W",
-    "h",
-    "a",
-    "t",
-    " ",
-    "h",
-    "a",
-    "p",
-    "p",
-    "e",
-    "n",
-    "s",
-    " ",
-    "n",
-    "e",
-    "x",
-    "t",
-    "?",
-    "<Esc>",
-    ":",
-    "w",
-    "<CR>"
+    "<Esc>"
   ],
   "hints": [
-    "Mend the rows from top to bottom. The note on the page says what is wrong with the next one.",
-    "Every fifth turn the hand tears off the bottom row. Press `u` right after: the row comes back.",
-    "When your row is the only one left, press `i` and type the question Dot repeats. Then `Esc` and `:w`."
+    "The red row is the one it wants. Go up to it with `k`.",
+    "`fo` jumps to the word out. `cw` changes the word: type lit, then `Esc`.",
+    "When it takes a row, `u` brings the row back."
   ]
 }
