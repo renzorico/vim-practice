@@ -15,25 +15,40 @@ const cellsOf = (world: WorldState, char: string): readonly Position[] => world.
   [...text].flatMap((found, col) => found === char ? [{ line, col }] : []));
 const isBefore = (left: Position, right: Position): boolean => left.line < right.line || left.line === right.line && left.col < right.col;
 
-/** How many matches of `char` a search goes through to land on `target`, round the end of the buffer if it must. */
-function matchesTo(world: WorldState, char: string, target: Position, forward: boolean): number {
-  const here = world.engine.cursor;
-  const found = cellsOf(world, char);
-  const ahead = [...found.filter(at => isBefore(here, at)), ...found.filter(at => !isBefore(here, at))];
-  const behind = [...found.filter(at => isBefore(at, here)).reverse(), ...found.filter(at => !isBefore(at, here)).reverse()];
-  return (forward ? ahead : behind).findIndex(at => same(at, target)) + 1;
-}
+/** The letters a stage is searched for. */
+const SEARCHED_FOR: Readonly<Record<string, string>> = { mouth: 'xo', labyrinth: 'xyzuvw' };
+/** Where a search for plain text can land, in buffer order. */
+const matchesOf = (world: WorldState, text: string): readonly Position[] => text === '' ? [] : world.engine.lines.flatMap((row, line) =>
+  [...row].flatMap((_, col) => row.startsWith(text, col) ? [{ line, col }] : []));
 
-/** The search that lands on `target`: `n` or `N` when the last search was for it, else the stage's own direction first. */
+/** The matches a search from `from` goes through, in its order, round the end of the buffer. */
+function matchesFrom(world: WorldState, text: string, from: Position, forward: boolean): readonly Position[] {
+  const found = matchesOf(world, text);
+  return forward
+    ? [...found.filter(at => isBefore(from, at)), ...found.filter(at => !isBefore(from, at))]
+    : [...found.filter(at => isBefore(at, from)).reverse(), ...found.filter(at => !isBefore(at, from)).reverse()];
+}
+const onBlot = (world: WorldState, at: Position): boolean => world.entities.some(entity => entity.def.kind === 'blot' && same(entity.at, at));
+
+/** The search that lands on `target`: `n` or `N` when the last search finds it, else `/` or `?`, the stage's own direction first. */
 function seek(world: WorldState, char: string, target: Position, forward: boolean): Guide {
+  const here = world.engine.cursor;
   const last = world.engine.lastSearch;
-  if (last?.pattern === char) {
-    const next = matchesTo(world, char, target, last.forward);
-    const back = matchesTo(world, char, target, !last.forward);
-    return back < next ? counted(back, 'N') : counted(next, 'n');
+  const directions = [forward, !forward];
+  const lands = (from: Position): boolean | undefined => directions.find(way => same(matchesFrom(world, char, from, way)[0], target));
+  const direct = lands(here);
+  if (last && (last.pattern === char || direct === undefined)) {
+    const steps = (way: boolean): number => matchesFrom(world, last.pattern, here, way).findIndex(at => same(at, target)) + 1;
+    const next = steps(last.forward); const back = steps(!last.forward);
+    if (next > 0) return back < next ? counted(back, 'N') : counted(next, 'n');
   }
-  const way = matchesTo(world, char, target, forward) === 1 || matchesTo(world, char, target, !forward) !== 1 ? forward : !forward;
-  return press(way ? '/' : '?', char, '<CR>');
+  if (direct !== undefined) return press(direct ? '/' : '?', char, '<CR>');
+  // Both ways meet another match first. Go round by a letter with nothing on it, from where one search does it.
+  for (const letter of SEARCHED_FOR[world.stage] ?? '') for (const way of directions) {
+    const landing = matchesFrom(world, letter, here, way)[0];
+    if (landing && !onBlot(world, landing) && lands(landing) !== undefined) return press(way ? '/' : '?', letter, '<CR>');
+  }
+  return press(forward ? '/' : '?', char, '<CR>');
 }
 
 interface Rune { readonly flag: string; readonly char: string; readonly at: Position }
@@ -206,7 +221,6 @@ export function caveGuide(questId: string, step: string, world: WorldState): Gui
 }
 
 const FINDS: Readonly<Record<string, string>> = { x: 'crystal', o: 'oil', w: 'wick', g: 'glass' };
-const SEARCHED_FOR: Readonly<Record<string, string>> = { mouth: 'xo', labyrinth: 'xyzuvw' };
 /** Where a stage is searched, each find shows its letter; the Marked's finds say what they are, ticked once fetched. */
 export function caveSigns(world: WorldState): readonly FieldSign[] {
   const letters = SEARCHED_FOR[world.stage];
