@@ -61,6 +61,10 @@
       "lines": [
         {
           "speaker": "system",
+          "text": "Under the ceiling, a grey hood bends over the\nshelves. It has found the same room."
+        },
+        {
+          "speaker": "system",
           "text": "Vim keeps the last thing you deleted, and `p`\nputs it back. After `dap`, that's a whole shelf."
         },
         {
@@ -68,7 +72,31 @@
           "text": "Go to the empty row under the brown shelf, press\n`p`. `}` jumps down to the next empty row."
         }
       ],
-      "then": []
+      "then": [
+        {
+          "type": "world",
+          "effects": [
+            {
+              "type": "spawn",
+              "entity": {
+                "id": "unwriter",
+                "kind": "unwriter",
+                "sprite": "unwriter",
+                "at": {
+                  "line": 1,
+                  "col": 0
+                },
+                "behaviour": {
+                  "type": "still"
+                },
+                "every": 1,
+                "damage": 0,
+                "solid": false
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "archive.moved",
@@ -99,6 +127,16 @@
         }
       ],
       "then": []
+    },
+    {
+      "id": "archive.death-hint",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The blot takes two turns for one step. `dap` takes a whole shelf in one turn."
+        }
+      ],
+      "then": []
     }
   ],
   "cutscenes": [
@@ -110,7 +148,7 @@
           "line": {
             "speaker": "npc",
             "name": "Index",
-            "text": "The Notary signed every one of these.\nHe's in the vault. He'll want them back."
+            "text": "Two shelves went blank since breakfast. It is\nin the building. Go down, and don't stop."
           }
         },
         {

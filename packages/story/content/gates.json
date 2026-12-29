@@ -673,7 +673,7 @@
           "type": "line",
           "line": {
             "speaker": "npc",
-            "text": "The Scribe came through when we were one gate.\nLeft a line on the hinge. Look.",
+            "text": "The Scribe came through last night, when we\nwere one gate. Left a line on the hinge.",
             "name": "Ope"
           }
         },

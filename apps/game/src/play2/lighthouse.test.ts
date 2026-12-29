@@ -61,7 +61,7 @@ it('spawns the Unwriter when a count lands above the old climb cell', () => {
   const spawned = dismiss(climbing);
   expect(spawned.world.entities.filter(entity => entity.id === 'unwriter')).toHaveLength(1);
 });
-it('a learner hopping one stone at a time clears with every heart and lights R after the ending once', () => {
+it('a learner hopping one stone at a time clears with every heart and lights O after the ending once', () => {
   const talking = keys(start(), learner);
   expect(talking.queue[0]).toMatchObject({ dialogue: 'lighthouse.lamplighter' });
   expect(talking.world.engine.lines.length).toBeGreaterThanOrEqual(3);
@@ -75,9 +75,9 @@ it('a learner hopping one stone at a time clears with every heart and lights R a
   expect(cleared.queue).toEqual([{ type: 'cutscene', cutscene: 'lighthouse.end', index: 0 }]);
   expect(cleared.story.statues).toEqual([]);
   const ended = dismiss(cleared);
-  expect(ended.story.statues).toEqual(['R']);
+  expect(ended.story.statues).toEqual(['O']);
   expect(controller.reduce(ended, 'l').queue).toEqual([]);
-  expect(controller.reduce(ended, 'l').story.statues).toEqual(['R']);
+  expect(controller.reduce(ended, 'l').story.statues).toEqual(['O']);
 });
 it('single steps get caught and die instead of reaching the keeper', () => {
   let next = keys(start(), climb);

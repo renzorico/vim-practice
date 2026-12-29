@@ -99,6 +99,13 @@
           "type": "line",
           "line": {
             "speaker": "system",
+            "text": "The list runs. Upstairs, the study goes blank.\nIt has found the last page. So have we."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "speaker": "system",
             "text": "End of World 6."
           }
         }

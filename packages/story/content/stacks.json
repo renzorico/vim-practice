@@ -73,7 +73,7 @@
         {
           "speaker": "npc",
           "name": "Quire",
-          "text": "I'm Quire, the librarian. Dust got in between\nmy books, and I'm not allowed to clean it."
+          "text": "The Scribe? Downstairs, with the Notary. I'm\nQuire. Dust got in my books and blocks the way."
         },
         {
           "speaker": "npc",
@@ -204,6 +204,16 @@
           "value": true
         }
       ]
+    },
+    {
+      "id": "stacks.death-hint",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The blot walks one step a turn. `j` then `daw`, then `j` and `.`: do not wander."
+        }
+      ],
+      "then": []
     }
   ],
   "cutscenes": [

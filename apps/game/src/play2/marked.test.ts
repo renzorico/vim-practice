@@ -10,6 +10,7 @@ import { learnedKeycaps } from './PlayScreen.js';
 import { readProgress, saveProgress } from './progress.js';
 import { darknessFor } from '../scene/darkness.js';
 import { loose } from '../scene/fine/tiles.js';
+import { proof } from './proof.js';
 
 vi.mock('../scene/FieldView.js', () => ({ FieldView: () => null }));
 const sim = createWorldSim(createEngine());
@@ -81,7 +82,7 @@ it.each([['x', 'o'], ['o', 'x']])('collects items in order %s, %s with exclusive
   expect(session.world.status).toBe('cleared');
   expect(session.queue[0]).toMatchObject({ cutscene: 'marked.end' });
   expect(content.cutscenes.find(scene => scene.id === 'marked.end')?.beats).toEqual([
-    { type: 'line', line: { speaker: 'system', text: 'Below, the labyrinth. Something heavy\nis walking its corridors.' } },
+    { type: 'line', line: { speaker: 'system', text: 'Below, the labyrinth. Something heavy walks\nthere. Above, the way back goes blank.' } },
   ]);
 });
 it('replays the supplied solution in par turns with three hearts', () => {
@@ -207,7 +208,7 @@ it('draws the oil jar and lights both item cells once collected', () => {
 // Checked instead: the lower fork alone needs one mark, so the search below proves it takes 5 from the end of the
 // crystal corridor; the upper loop is the old proven 7; and Codex's independent movement search (any marks, every
 // order, damage ignored) found no route under 13 through depth 12 (1.6M states).
-it('proves the lower fork: from the end of the crystal corridor, both new items take 5 turns', () => {
+proof('proves the lower fork: from the end of the crystal corridor, both new items take 5 turns', () => {
   const lower = { ...marked, start: { line: 5, col: 13 }, clear: [{ type: 'flag' as const, flag: 'marked.lower' }] };
   const solver = sessionSolver({ ...dependencies, stage: lower });
   const best = solveStage(solver, lower, markedLegend, { learnedCommands: MARKED_COMMANDS, flags: {} },

@@ -129,8 +129,11 @@ const goldenDirectory = new URL('../../../tools/golden/cases/', import.meta.url)
 describe('every golden key replays its edits', () => {
   for (const file of readdirSync(goldenDirectory).filter((name) => name.endsWith('.json'))) {
     const cases = JSON.parse(readFileSync(new URL(file, goldenDirectory), 'utf8')) as GoldenCase[];
-    it.each(cases)(`${file}: $keys`, ({ lines, cursor, keys }) => {
-      play(engine.init(lines, { line: cursor[0], col: cursor[1] }), keys);
+    it(`${file}: ${cases.length} cases`, () => {
+      for (const { lines, cursor, keys } of cases) {
+        try { play(engine.init(lines, { line: cursor[0], col: cursor[1] }), keys); }
+        catch (error) { throw new Error(`${keys} on ${JSON.stringify(lines)}`, { cause: error }); }
+      }
     });
   }
 });

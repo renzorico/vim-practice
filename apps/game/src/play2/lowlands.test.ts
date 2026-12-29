@@ -122,18 +122,18 @@ it('the door does not open before the far side and the Scribe\'s note', () => {
   const stepped = keys(atDoor, ['h', 'l']);
   expect(stepped.world.status).toBe('playing');
 });
-it('$ crosses the jetty untouched; single steps lose exactly two hearts', () => {
-  const start = jetty();
-  expect(start.world.engine.cursor).toEqual({ line: 9, col: 12 });
-  expect(start.world.firedTriggers).toContain('lowlands.jetty');
-  expect(start.world.entities.filter(entity => entity.def.kind === 'blot').map(entity => entity.at))
-    .toEqual([{ line: 9, col: 20 }, { line: 9, col: 23 }]);
+it('blots climb onto the jetty when the note is read: $ jumps over them, crawling is death', () => {
+  const start = dismiss(keys(startLowlands(), lowlands.solution.slice(0, -1)));
+  expect(start.world.engine.cursor).toEqual({ line: 9, col: 10 });
+  expect(start.world.entities.filter(entity => entity.id.startsWith('lowlands.blot')).map(entity => entity.at))
+    .toEqual([{ line: 9, col: 14 }, { line: 9, col: 18 }]);
   expect(start.story.flags['lowlands.knows-dollar']).toBe(true);
   const leap = controller.reduce(start, '$');
   expect(leap.world.status).toBe('cleared'); expect(leap.world.hearts).toBe(3);
   expect(leap.queue[0]).toMatchObject({ dialogue: 'lowlands.end' });
-  const slow = keys(start, Array.from({ length: 13 }, () => 'l'));
-  expect(slow.world.status).toBe('cleared'); expect(slow.world.hearts).toBe(1);
+  let slow = start;
+  for (let step = 0; step < 15 && slow.world.status === 'playing'; step += 1) slow = keys(slow, ['l']);
+  expect(slow.world.status).toBe('dead');
 });
 it('advances the Lighthouse quest and enters the castle after its ending', () => {
   const session = keys(startLowlands(), lowlands.solution);

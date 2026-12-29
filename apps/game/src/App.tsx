@@ -301,6 +301,8 @@ export function App() {
   useEffect(() => {
     const written = (event: StorageEvent): void => {
       if (event.key !== PROGRESS_KEY) return;
+      // The tab in use is the one that keeps the save: two that saved at once must not both stop.
+      if (started && document.hasFocus()) return;
       if (started) setSaveTrouble('elsewhere'); else setSaved(readProgress(storage, stageIds));
     };
     window.addEventListener('storage', written);

@@ -17,6 +17,10 @@ interface ObjectiveHudProps {
   readonly heartNote?: readonly string[] | null;
   readonly guide?: Guide | null;
   readonly positioned?: boolean;
+  /** The player has used these keys before: ask for them instead of naming them. */
+  readonly fromMemory?: boolean;
+  /** What the whole journey is for, and how far off it is. */
+  readonly trail?: string;
 }
 
 /** Objective text without its keycap markup, for titles and screen readers. */
@@ -25,7 +29,7 @@ function plainText(objective: string): string {
 }
 
 /** Three things over the field: hearts, the pinned note with what to do now, and the stage's own gauge if it has one. */
-export function ObjectiveHud({ objectives, hearts, maxHearts, guide, positioned, title, gauges, heartNote }: ObjectiveHudProps) {
+export function ObjectiveHud({ objectives, hearts, maxHearts, guide, positioned, fromMemory, trail, title, gauges, heartNote }: ObjectiveHudProps) {
   // With no tile to stand on, a guide would only repeat the keycaps already in the objective.
   const named = !guide?.standAt && keyParts(objectives[0] ?? '').some(part => part.keycap);
   return (
@@ -35,6 +39,7 @@ export function ObjectiveHud({ objectives, hearts, maxHearts, guide, positioned,
         {maxHearts > 0 && <span className="objective-hud__hearts" aria-label={`${hearts} of ${maxHearts} hearts`}>
           {heartsText(hearts, maxHearts)}
         </span>}
+        {trail && <p className="objective-hud__trail">{trail}</p>}
         <div role="status">{heartNote && <div className="heart-note">{heartNote.map(line => <p key={line}>{line}</p>)}</div>}</div>
       </div>
       <div className="objective-hud__strip" data-empty={objectives.length === 0}>
@@ -48,7 +53,7 @@ export function ObjectiveHud({ objectives, hearts, maxHearts, guide, positioned,
         <div className="objective-hud__guide">
       {guide && !named && <div className={`objective-guide${positioned ? ' objective-guide--ready' : ''}`}>
         {positioned || !guide.standAt ? 'Press' : <>Stand on <svg aria-label="the marker" width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor" strokeDasharray="2 2" /></svg> then</>}
-        {guide.keys.map((key, index) => <KeyFace key={index} name={key} />)}
+        {fromMemory ? <>the key you know, or <KeyFace name=":hint" /></> : guide.keys.map((key, index) => <KeyFace key={index} name={key} />)}
       </div>}
         </div>
       </div>

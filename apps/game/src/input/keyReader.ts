@@ -46,5 +46,5 @@ async function activeLayout(): Promise<LayoutMap | null> {
 export async function resolveDeadKey(event: KeyboardEvent): Promise<Key | null> {
   const pressed = { code: event.code, shiftKey: event.shiftKey, altKey: event.altKey };
   const layout = await activeLayout();
-  return layout ? deadKeyCharacter(pressed, layout) : deadKeyByLanguage(pressed, navigator.language);
+  return layout ? deadKeyCharacter(pressed, layout) : deadKeyByLanguage(pressed, navigator.languages ?? []);
 }

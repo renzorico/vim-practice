@@ -990,7 +990,9 @@ it('draws the labyrinth lair and three rune variants, lights only pulled levers,
   const at = (texture: string, line: number, col: number) => fake.images.find(image =>
     shows(image, texture) && image.x === col * 16 + 8 && image.y === line * 16 + 8);
   expect(at('minotaur-lair', 0, 1)).toBeDefined();
-  expect(fake.images.some(image => image.texture.startsWith('field:minotaur:') || shows(image, 'minotaur'))).toBe(false);
+  // The one that counts is only heard; the one that hunts stands in the room.
+  expect(fake.images.filter(image => shows(image, 'minotaur-body'))).toHaveLength(1);
+  expect(fake.images.some(image => shows(image, 'minotaur'))).toBe(false);
   expect(at('rune-lever-x', 2, 9)).toBeDefined();
   expect(at('rune-lever-y', 2, 2)).toBeDefined();
   expect(at('rune-lever-z', 16, 3)).toBeDefined();

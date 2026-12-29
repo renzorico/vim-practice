@@ -107,7 +107,7 @@
         {
           "speaker": "npc",
           "name": "Fern",
-          "text": "The Unwriter cut every bridge I ever built.\nIt never looked down. You'll have to."
+          "text": "The Unwriter cut every bridge I ever built.\nIt asked me where the Scribe went. I lied."
         }
       ],
       "then": []
@@ -218,7 +218,7 @@
           "type": "line",
           "line": {
             "speaker": "system",
-            "text": "Below the canopy, the glades. Someone down\nthere is counting. Out loud. Every glade."
+            "text": "Leaves go blank above you. Below, the glades:\nsomeone is counting them, out loud."
           }
         }
       ],

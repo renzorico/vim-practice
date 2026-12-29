@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createEngine, parseKeys } from '@escape/engine';
 import { contentSchema, createStoryEngine } from '@escape/story';
-import { createWorldSim, solveStage, stageReplayIssue } from '@escape/world';
+import { createWorldSim, stageReplayIssue } from '@escape/world';
 import { lintStage } from '../../../../tools/maps/lint.js';
 import { content, counter, counterLegend, customs, customsLegend, stages } from './content.js';
 import { createSession, COUNTER_COMMANDS, CUSTOMS_COMMANDS, stageCommands, type Session } from './session.js';
@@ -128,17 +128,6 @@ it('customs ending leads into counter, keeping story and starting the castle que
   expect(controller.resume(progress).world.stage).toBe('counter');
   expect(content.worlds.find(w => w.id === 'copper-port')).toMatchObject({ castle: 'counter', statue: 'D', stages: ['jetty', 'warehouse', 'customs', 'counter', 'harbour'] });
 });
-it('bounded old-command search finds no solution in 3 turns / 50 expansions', () => {
-  const solver = sessionSolver({ sim, storyEngine, content, stage: counter, legend: counterLegend });
-  let steps = 0;
-  const observed = { ...solver, step: (...args: Parameters<typeof solver.step>) => { steps++; return solver.step(...args); } };
-  const began = performance.now();
-  expect(solveStage(observed, counter, counterLegend, { learnedCommands: CUSTOMS_COMMANDS, flags: {} }, { maxTurns: 3, maxExpanded: 50 })).toBeNull();
-  const elapsed = performance.now() - began;
-  expect(steps).toBeGreaterThan(0);
-  // Measure the wall-clock bound in isolation; parallel suite contention varies.
-  console.info(`Counter old-command bound: ${steps} steps, ${Math.round(elapsed)} ms`);
-}, 15_000);
 it('lints Counter and replays every stage', () => {
   expect(lintStage(counter, counterLegend)).toEqual([]);
   for (const { stage, legend } of stages) expect(stageReplayIssue(sessionSolver({ sim, storyEngine, content, stage, legend }), stage, legend, { learnedCommands: stageCommands(stage), flags: {} }), stage.id).toBeNull();

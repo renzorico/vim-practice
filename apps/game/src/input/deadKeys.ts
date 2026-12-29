@@ -12,9 +12,10 @@ const US_INTERNATIONAL: DeadTable = {
 const FRENCH: DeadTable = { BracketLeft: '^', 'A-KeyN': '~' };
 const GERMAN: DeadTable = { Backquote: '^', 'S-Equal': '`', 'A-KeyN': '~' };
 
-/** Safari and Firefox do not say which layout is active: the player's language is the best answer left. A dropped key helps nobody. */
-export function deadKeyByLanguage(event: DeadKeyEvent, language: string): Key | null {
-  const table = { es: SPANISH, ca: SPANISH, de: GERMAN, fr: FRENCH }[language.slice(0, 2).toLowerCase()] ?? US_INTERNATIONAL;
+/** Safari and Firefox do not say which layout is active: the languages the player reads are the best answer left, the first with a keyboard of its own. A dropped key helps nobody. */
+export function deadKeyByLanguage(event: DeadKeyEvent, languages: readonly string[]): Key | null {
+  const tables: Readonly<Record<string, DeadTable>> = { es: SPANISH, ca: SPANISH, de: GERMAN, fr: FRENCH };
+  const table = languages.map(language => tables[language.slice(0, 2).toLowerCase()]).find(found => found !== undefined) ?? US_INTERNATIONAL;
   return characterIn(table, event);
 }
 

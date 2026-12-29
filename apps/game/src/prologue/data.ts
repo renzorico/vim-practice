@@ -13,11 +13,22 @@ export const CAPTIONS = [
 export const CHARACTERS_PER_SECOND = 45;
 export const WORLDS: readonly WorldId[] = ['margin', 'lowlands', 'quarry', 'wordwood', 'copper-port', 'library', 'echo-caves', 'last-page'];
 export const WORLD_WHY: Readonly<Record<WorldId, string>> = {
-  margin: "Home. What's left of it.", lowlands: 'The Lighthouse has to be warned.',
-  quarry: 'The road south, after the Scribe.', wordwood: 'Through the wood, to the ferry.',
-  'copper-port': 'Someone is filling the port with copies.', library: 'The Scribe signed a contract here.',
-  'echo-caves': "The Scribe's study, somewhere in the dark.", 'last-page': 'It is taking the page from the bottom up.',
+  margin: "Home. What's left of it.", lowlands: 'The Lighthouse has to be warned.\nBehind you, your village is going blank.',
+  quarry: 'The Scribe is two nights ahead.\nBehind you, there is no sea any more.', wordwood: 'The Scribe is one night ahead.\nBehind you, the quarry has gone quiet.',
+  'copper-port': 'The Scribe was here this morning.\nBehind you, the wood is a blank page.', library: 'The Scribe is in this building.\nSo is the Unwriter.',
+  'echo-caves': "The Scribe's study is down here, in the dark.\nAbove you, the library goes, shelf by shelf.", 'last-page': 'It is taking the page from the bottom up.',
 };
 export function goalLine(world: WorldId): string {
   return (world === 'last-page' || world === 'margin') ? 'Find the Scribe' : `World ${WORLDS.indexOf(world)} of 6 · Find the Scribe`;
+}
+
+/** Said on the play screen all the way: the one goal, and how close it has come. */
+const TRAIL: Partial<Readonly<Record<WorldId, string>>> = {
+  lowlands: 'three nights ahead', quarry: 'two nights ahead', wordwood: 'one night ahead',
+  'copper-port': 'here this morning', library: 'in this building', 'echo-caves': 'down here, somewhere',
+};
+export function trailLine(world: WorldId): string {
+  if (world === 'last-page') return 'Save the last page';
+  const trail = TRAIL[world];
+  return trail ? `Find the Scribe: ${trail}` : 'Find the Scribe';
 }

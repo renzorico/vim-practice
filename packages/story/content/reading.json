@@ -181,7 +181,7 @@
         {
           "speaker": "npc",
           "name": "Folio",
-          "text": "Free hands. Somebody read all the way down to\nme. That hasn't happened in years."
+          "text": "Free hands. I stop before every last page.\nTell me when you know: what happens next?"
         },
         {
           "speaker": "npc",
@@ -196,6 +196,16 @@
           "value": true
         }
       ]
+    },
+    {
+      "id": "reading.death-hint",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The blot takes two turns for one step. `j` then `da(`, then `j` and `.`: do not wander."
+        }
+      ],
+      "then": []
     }
   ],
   "cutscenes": [

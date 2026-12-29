@@ -84,7 +84,21 @@
           "type": "line",
           "line": {
             "speaker": "scribe",
-            "text": "Page 6. I read it aloud to the empty room. The\nroom answered. Most company I've had in years."
+            "text": "Page 6. I read it to the empty room. It asked\nme what happens next. It was only the Echo."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "speaker": "system",
+            "text": "Beside it, the letters from the walls: open,\nedit, recover, delete, quit, abort."
+          }
+        },
+        {
+          "type": "line",
+          "line": {
+            "speaker": "system",
+            "text": "They are what Vim asks when it finds a page\nnobody saved. One of them is circled: R."
           }
         },
         {

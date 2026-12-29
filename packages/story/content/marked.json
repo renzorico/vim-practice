@@ -154,6 +154,16 @@
         }
       ],
       "then": []
+    },
+    {
+      "id": "marked.death-hint",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "A blot hunts the lower corridor, one step a turn. Counts, as in `7l`, keep you ahead of it."
+        }
+      ],
+      "then": []
     }
   ],
   "cutscenes": [
@@ -164,7 +174,7 @@
           "type": "line",
           "line": {
             "speaker": "system",
-            "text": "Below, the labyrinth. Something heavy\nis walking its corridors."
+            "text": "Below, the labyrinth. Something heavy walks\nthere. Above, the way back goes blank."
           }
         }
       ],

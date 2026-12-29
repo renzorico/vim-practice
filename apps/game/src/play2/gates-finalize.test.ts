@@ -4,9 +4,10 @@ import { createStoryEngine } from '@escape/story';
 import { createWorldSim, playKeys, solveStage } from '@escape/world';
 import { content, gates, gatesLegend } from './content.js';
 import { sessionSolver } from './solver.js';
+import { PROOFS } from './proof.js';
 // Full GATES_COMMANDS and GLADES_COMMANDS motions were searched at 15,000 expansions:
 // both exhausted the cap. These focused searches reproduce the best known routes.
-it.each([['Gates', ['h', 'l', 'G', '%']], ['old motions', ['h', 'l', 'G']]] as const)('searches %s motions', (name, commands) => {
+it.skipIf(!PROOFS).each([['Gates', ['h', 'l', 'G', '%']], ['old motions', ['h', 'l', 'G']]] as const)('proof: %s motions', (name, commands) => {
   const solver = sessionSolver({ sim: createWorldSim(createEngine()), storyEngine: createStoryEngine(), content,
     stage: gates, legend: gatesLegend });
   const options = { learnedCommands: commands, flags: {} };

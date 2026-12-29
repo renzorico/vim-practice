@@ -83,7 +83,7 @@
         {
           "speaker": "npc",
           "name": "Bitt",
-          "text": "I'm Bitt. The ferry dumped its cargo all over\nmy jetty: nets, crates, rope."
+          "text": "The Scribe? Ream saw them last. I'm Bitt. The\nferry dumped its cargo all over my jetty."
         },
         {
           "speaker": "npc",
@@ -152,6 +152,10 @@
       "lines": [
         {
           "speaker": "system",
+          "text": "At the far end of the jetty, a grey hood. It\nwatches you work."
+        },
+        {
+          "speaker": "system",
           "text": "The last row is different: nets, rope and crates\nare one word each. One `db` takes only one."
         },
         {
@@ -159,7 +163,31 @@
           "text": "A number in front counts words: `3db` takes\nthree at once. Stand just past the last word."
         }
       ],
-      "then": []
+      "then": [
+        {
+          "type": "world",
+          "effects": [
+            {
+              "type": "spawn",
+              "entity": {
+                "id": "unwriter",
+                "kind": "unwriter",
+                "sprite": "unwriter",
+                "at": {
+                  "line": 1,
+                  "col": 1
+                },
+                "behaviour": {
+                  "type": "still"
+                },
+                "every": 1,
+                "damage": 0,
+                "solid": false
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "jetty.clear",
@@ -208,7 +236,7 @@
         },
         {
           "speaker": "npc",
-          "text": "No ship since the Flicker. And still\nsomeone fills them. With copies.",
+          "text": "The grey one took my order book. Now someone\nfills my shelves with copies. Wrong ones.",
           "name": "Ream"
         }
       ],
@@ -219,6 +247,16 @@
           "value": true
         }
       ]
+    },
+    {
+      "id": "jetty.death-hint",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The blot is slower than a count. `j` then `db` clears a pile and moves you on."
+        }
+      ],
+      "then": []
     }
   ],
   "cutscenes": [

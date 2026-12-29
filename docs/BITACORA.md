@@ -3,6 +3,19 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-29 · The story runs through every world, and the danger is real
+**Who:** Renzo (the line of the story got lost after the intro, the blots were harmless, 7,000 tests felt like too many), Claude (audit: lines and enemy places tried in simulation), Opus (story, rules, picture, tests), Codex (review).
+
+- **One line from the first page to the last.** The Elder now says it: find the Scribe. The play screen repeats it and says how close they are, from three nights ahead to "in this building". Every world ends with the page behind going blank. "What happens next?" is asked in five worlds before the player has to type it.
+- **The letters on the walls mean something.** O, E, R, D, Q, A are the six answers Vim offers when it finds a lost file. The study says so, and R is circled.
+- **Blots that hunt come back** (`packages/world/src/types.ts` rule 4, design lead). One that hits is thrown back to where it came from instead of bursting, so standing still or crawling can kill. Eight stages got a hunter, at places where the stored route keeps every heart. All pars are the same, and proven again.
+- **The Unwriter is seen** in the shaft, the glades, the jetty and the archive, and the Minotaur has a body and walks its room.
+- **Keys fade.** After the note has been followed twice with the same keys it asks for them instead of naming them; `:hint`, or being stuck, brings them back.
+- **Tests: 7,411 to about 3,990, and 423 seconds of work to 62, with the same protection.** The number was never the cost: 3,500 were rows of two tables, now one test for each file of cases that lists what differs. The time was in eight proofs that no shorter route exists; they run beside the others in CI and with `npm run test:proofs`. Ten searches that gave up too early to prove anything are gone.
+- `/?try=<stage>` on a development server opens any stage, in a save of its own.
+
+**Agentic lesson:** an auditor that tries its own suggestions in simulation hands over places that work, not opinions.
+
 ## 2026-12-29 · What the audits found in play
 **Who:** Renzo (asked for a full audit by both), Codex and Claude (two audits each, in `docs/audit/2026-12-29-*`), Opus (fixes, tests), Codex (review).
 

@@ -14,7 +14,8 @@ import {
 import type { DrillRep, RepResult } from './types.js';
 
 const DIFFICULTIES: readonly Difficulty[] = [1, 2, 3];
-const SEEDS = 200;
+/** A sample every time; all 200 with `npm run test:proofs`. */
+const SEEDS = process.env.PROOFS === undefined ? 40 : 200;
 const SOLVER_SEEDS = 12;
 const OWN_KEY_SEEDS = 60;
 /** Insert-mode text cannot be searched by the solver, and setup reps start from a state it cannot load. */

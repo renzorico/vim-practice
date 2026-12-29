@@ -9,7 +9,13 @@ const CLASSES: Readonly<Record<string, string>> = {
   l: '[a-z]', L: '[^a-z]', u: '[A-Z]', U: '[^A-Z]', x: '[0-9A-Fa-f]', X: '[^0-9A-Fa-f]', k: KEYWORD, t: '\\t',
 };
 const MAX_ENDLESS = 3;
-const MAX_STEPS = 300_000_000;
+const MAX_STEPS = 100_000_000;
+/** About how many ways a row of this length can be shared between endless repeats, from every place it can start. */
+function steps(length: number, endless: number): number {
+  let total = length;
+  for (let place = 1; place <= endless; place += 1) total *= length / (place + 1);
+  return total;
+}
 const literal = (char: string): string => char.replace(/[\\^$.*+?()[\]{}|/]/u, '\\$&');
 
 export type Compiled = { readonly regex: RegExp; readonly endless: number } | { readonly problem: string };
@@ -116,7 +122,7 @@ export interface Match { readonly at: number; readonly length: number }
 export function matchesIn(text: string, pattern: string): readonly Match[] {
   const compiled = compilePattern(pattern);
   // Rows in the game have some hundred letters. A row made endless by a count is left out, not searched for minutes.
-  return 'problem' in compiled || text.length ** (compiled.endless + 1) > MAX_STEPS ? [] : [...text.matchAll(compiled.regex)].map(match => ({ at: match.index, length: match[0].length }));
+  return 'problem' in compiled || steps(text.length, compiled.endless) > MAX_STEPS ? [] : [...text.matchAll(compiled.regex)].map(match => ({ at: match.index, length: match[0].length }));
 }
 
 /** A piece of text as a pattern that finds only itself, as `*` writes it. */

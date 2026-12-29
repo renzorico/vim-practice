@@ -204,9 +204,17 @@ describe('entity actions and damage', () => {
     expect(result.state.entities[0]?.at).toEqual({ line: 1, col: 1 });
     expect(result.state.hearts).toBe(3);
     const second = run('00', value);
-    expect(second.state.entities).toEqual([]);
-    expect(second.events).toContainEqual({ type: 'entity-removed', entity: value.entities[0]?.id, cause: 'hit' });
     expect(second.state.hearts).toBe(2);
+    // It goes back to where it came from, and hunts again.
+    expect(second.state.entities[0]?.at).toEqual({ line: 1, col: 2 });
+    expect(run('0000', value).state.hearts).toBe(1);
+  });
+  it('a chaser that hits beside its own lair is spent', () => {
+    const value = flat({ start: { line: 1, col: 0 }, entities: [blot({ line: 1, col: 1 }, { every: 1 })] });
+    const result = run('0', value);
+    expect(result.state.entities).toEqual([]);
+    expect(result.events).toContainEqual({ type: 'entity-removed', entity: value.entities[0]?.id, cause: 'hit' });
+    expect(result.state.hearts).toBe(2);
   });
   it('walking away from a chaser of the same speed is never a hit', () => {
     const value = flat({ start: { line: 1, col: 3 }, entities: [blot({ line: 1, col: 2 }, { every: 1 })] });

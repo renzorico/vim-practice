@@ -214,6 +214,11 @@
         {
           "speaker": "npc",
           "name": "Pilcrow",
+          "text": "One Scribe went down. One grey one, after. I\ncounted the rows between them: four."
+        },
+        {
+          "speaker": "npc",
+          "name": "Pilcrow",
           "text": "Every lamp lit. Counted. Now the rope,\nup at the lookout."
         }
       ],
@@ -316,7 +321,7 @@
         },
         {
           "speaker": "system",
-          "text": "Four empty rows below you. `5}` runs past them\nall, to the very end: the gate."
+          "text": "It is up here with you! Four empty rows below.\n`5}` runs past them all, to the gate."
         }
       ],
       "then": [
@@ -333,6 +338,29 @@
           "type": "set-flag",
           "flag": "glades.rope",
           "value": true
+        },
+        {
+          "type": "world",
+          "effects": [
+            {
+              "type": "spawn",
+              "entity": {
+                "id": "unwriter",
+                "kind": "unwriter",
+                "sprite": "unwriter",
+                "at": {
+                  "line": 0,
+                  "col": 9
+                },
+                "behaviour": {
+                  "type": "still"
+                },
+                "every": 1,
+                "damage": 0,
+                "solid": false
+              }
+            }
+          ]
         }
       ]
     },
