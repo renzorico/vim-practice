@@ -3,6 +3,17 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-29 · What the audits found in play
+**Who:** Renzo (asked for a full audit by both), Codex and Claude (two audits each, in `docs/audit/2026-12-29-*`), Opus (fixes, tests), Codex (review).
+
+- **The engine is closer to Vim.** Search and `:s` read Vim's patterns, `.` repeats a change made on a selection, counts have a limit so that no key freezes the page, and a delete that covers whole rows takes them whole. About 220 new cases are compared with Neovim. A pattern that would search for minutes is refused.
+- **Drills:** an insert exercise now ends in Normal mode, as an edit in a real file does; before, it was won without `Esc`. Two `Esc` leave a drill and `F1` shows the answer, where before only the mouse could.
+- **Saves:** a save that the browser refuses, or a game that went on in another tab, is now said on screen. One damaged record no longer loses the whole game, and a save that cannot be read is kept aside.
+- **The intro and the world cards wait for the reader.** They turned by themselves before.
+- **Smaller:** arrow keys on the title, Stages opens where the player is, the clear card says what three stars take, and dead keys work in Safari and Firefox by the language of the browser.
+
+**Agentic lesson:** the best engine findings came from Codex racing random keys against Neovim, not from reading the code.
+
 ## 2026-12-29 · The title shows the attack
 **Who:** Renzo (the first page was plain, did not say Vim or that anybody is in danger, and its box looked old), Opus (scene, menu, tests), Codex (review).
 
