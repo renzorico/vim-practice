@@ -3,6 +3,17 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-29 · Safari and Firefox
+
+**Who:** Renzo (chose it), Opus (checks and fixes), Codex (review).
+
+- The main screens were played in the engines of Chrome, Firefox and Safari side by side: title, intro, About, saves, Stages, Copybook, practice, Today's page, Help, three maps, a written stage, the last page.
+- **Every browser:** opening Help on a map hid the map, the canvas went to no size, and WebGL threw. Nobody saw it until the new error bar showed it, on every Help. The canvas now keeps its last size.
+- **Firefox:** the natural line height of the pixel font is rounded up there, so Stages scrolled by 13 px and Help by a few. Menus now say their line height. This also ends a 3 px scroll of Help on low screens in every browser.
+- Fine as they were: keys, dead keys, sound, new tabs, the save file, speed.
+
+**Agentic lesson:** a new alarm must be tried on the whole game, not only on the fault made up for it. It went live for a few hours ringing at an old, harmless error.
+
 ## 2026-12-29 · Ready to show
 
 **Who:** Renzo (chose the pass), Opus (build, checks in the browser), Codex (review).

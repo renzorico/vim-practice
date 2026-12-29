@@ -54,6 +54,8 @@ export function FieldView({ signs = NO_SIGNS, stepNumbers = false, ...props }: F
     const resize = new ResizeObserver(() => {
       if (!host.current) return;
       const { clientWidth: width, clientHeight: height } = host.current;
+      // Hidden under Help, the host measures nothing, and WebGL throws on a picture without size. It keeps the last one.
+      if (width === 0 || height === 0) return;
       game.scale.resize(width * DENSITY, height * DENSITY);
       setView(last => last.width === width && last.height === height ? last : { width, height });
     });
