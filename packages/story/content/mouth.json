@@ -124,6 +124,11 @@
         {
           "speaker": "npc",
           "name": "Echo",
+          "text": "...what happens next? ...happens next?\nSomebody asked it here, an hour ago. I kept it."
+        },
+        {
+          "speaker": "npc",
+          "name": "Echo",
           "text": "You called a letter, and here you are.\nBelow us, three stones still sleep."
         },
         {
@@ -180,6 +185,16 @@
           "value": true
         }
       ]
+    },
+    {
+      "id": "mouth.death-hint",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "A blot sits on the wrong crystal. `2n` skips one match, and the blot on it."
+        }
+      ],
+      "then": []
     }
   ],
   "cutscenes": [

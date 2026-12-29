@@ -150,6 +150,16 @@
           "value": true
         }
       ]
+    },
+    {
+      "id": "customs.death-hint",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "A blot sits on the middle floor by the crate. `f[` jumps past it; `l` stops on it."
+        }
+      ],
+      "then": []
     }
   ],
   "cutscenes": [

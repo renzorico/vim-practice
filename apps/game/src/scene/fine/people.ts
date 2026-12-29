@@ -1,6 +1,6 @@
 import type { PixelRect } from '../terrain/art.js';
-import { BLUSH, CLOAK, drawPerson, GOLD, GREEN, HAIR, HOLLOW, INK, LEATHER, MOUTH, personOf, RED, SKIN, WHITE, WHITE_HAIR, WOOD, type Breath, type Mood } from './cast.js';
-import { box, ellipse, FINE_DETAIL, FINE_TILE, FineGrid, part, type Layer } from './grid.js';
+import { BLUSH, CLOAK, drawPerson, GOLD, GREEN, HAIR, HOLLOW, INK, LEATHER, MOUTH, PAPER, personOf, RED, RUST, SKIN, WHITE, WHITE_HAIR, WOOD, type Breath, type Mood } from './cast.js';
+import { box, ellipse, FINE_DETAIL, FINE_TILE, FineGrid, part, type Layer, type Ramp, type Shape } from './grid.js';
 import { thingFrames, thingSheet } from './tiles.js';
 
 /** Sprites that stand taller than their tile: 20 by 24 field pixels, feet on the tile, head over the one behind. */
@@ -93,7 +93,24 @@ const TILDE_FRAMES: readonly (() => FineGrid)[] = [
   () => tilde('up', 0), () => tilde('up', 1), () => tilde('up', 2),
   () => tilde('side', 0), () => tilde('side', 1), () => tilde('side', 2),
 ];
-const FIGURES: Readonly<Record<string, readonly (() => FineGrid)[]>> = { player: TILDE_FRAMES, note: [note], unwriter: [unwriter] };
+const HIDE: Ramp = [0x2e1a1c, 0x4a2a28, 0x6c3f36, 0x8f5a48];
+/** Taller than its tile and all shoulders, with the horns as the widest thing in the room. */
+function minotaur(breath: number): FineGrid {
+  const grid = new FineGrid(FIGURE_WIDTH, FIGURE_HEIGHT);
+  const layer = (shape: Shape, ramp: Ramp): Layer => ({ shape, ramp });
+  grid.figure([layer(box(11, 38, 17, 46), HIDE), layer(box(23, 38, 29, 46), HIDE),
+    layer(ellipse(20, 30 + breath, 14, 11), HIDE), layer(ellipse(7, 33 + breath, 4, 7), HIDE), layer(ellipse(33, 33 + breath, 4, 7), HIDE),
+    layer(ellipse(20, 17 + breath, 8, 9), HIDE), layer(ellipse(20, 23 + breath, 6, 4), RUST)], INK);
+  for (let step = 0; step < 9; step++) for (const side of [-1, 1]) {
+    const x = 20 + side * (8 + step) - (side < 0 ? 1 : 0); const y = 12 + breath - (step > 3 ? (step - 3) * 2 : 0);
+    grid.rect(x, y - 1, INK, 2, 6); grid.rect(x, y, PAPER, 2, 3);
+  }
+  for (const x of [15, 23]) { grid.rect(x, 15 + breath, 0xff5a3c, 3, 2); grid.rect(x + 1, 15 + breath, 0xffd07a); }
+  for (const x of [17, 22]) grid.rect(x, 23 + breath, INK, 2, 2);
+  grid.rect(18, 26 + breath, 0xe0b048, 5, 2);
+  return grid;
+}
+const FIGURES: Readonly<Record<string, readonly (() => FineGrid)[]>> = { player: TILDE_FRAMES, note: [note], unwriter: [unwriter], 'minotaur-body': [() => minotaur(0), () => minotaur(1)] };
 /** The two pictures of somebody standing still are one breath apart. */
 const framesOf = (sprite: string): readonly (() => FineGrid)[] | undefined => Object.hasOwn(FIGURES, sprite) ? FIGURES[sprite]
   : personOf(sprite) ? [() => person(sprite, 0), () => person(sprite, 1)] : undefined;

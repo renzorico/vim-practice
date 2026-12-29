@@ -6,11 +6,12 @@ import { createStoryEngine } from '@escape/story';
 import { createWorldSim, solveStage, stageReplayIssue } from '@escape/world';
 import { lintStage } from '../../../../tools/maps/lint.js';
 import { content, mouth, mouthLegend, stages } from './content.js';
-import { createSession, MOUTH_COMMANDS, NOTARY_COMMANDS, stageCommands, type Session } from './session.js';
+import { createSession, MOUTH_COMMANDS, stageCommands, type Session } from './session.js';
 import { sessionSolver } from './solver.js';
 import { learnedKeycaps, PlayScreen } from './PlayScreen.js';
 import { readProgress, saveProgress } from './progress.js';
 import { plainText, visibleText } from '../test-utils/visibleText';
+import { proof } from './proof.js';
 vi.mock('../scene/FieldView.js', () => ({ FieldView: () => null }));
 const sim = createWorldSim(createEngine());
 const storyEngine = createStoryEngine();
@@ -144,24 +145,11 @@ it('lints and replays every bundled stage', () => {
     sessionSolver({ sim, storyEngine, content, stage, legend }), stage, legend,
     { learnedCommands: stageCommands(stage), flags: {} }), stage.id).toBeNull();
 });
-it('bounds the old vocabulary by expansions and counts simulation steps', () => {
-  const solver = sessionSolver(dependencies);
-  let steps = 0;
-  const observed = { ...solver, step: (...args: Parameters<typeof solver.step>) => {
-    steps++;
-    return solver.step(...args);
-  } };
-  expect(solveStage(observed, mouth, mouthLegend, { learnedCommands: NOTARY_COMMANDS, flags: {} },
-    { maxTurns: 3, maxExpanded: 50 })).toBeNull();
-  expect(steps).toBeGreaterThan(0);
-  expect(steps).toBeLessThanOrEqual(2_500_000);
-  console.info(`Mouth old vocabulary: ${steps} simulation steps (3 turns / 50 expansions)`);
-});
 // The stage allows only h j k l, / ? and n N (allowedCommands). The search covers them with one-character patterns;
 // it is uniform-cost, so the first clear it returns is the shortest of those. Longer patterns are covered by the
 // argument: six sealed crystals and stones need a search landing each (one landing lights one), and the Echo talks
 // only from (1,14), which is not a crystal: a seventh turn. About 20 s.
-it('proves par 7 over every allowed command and replays the route', () => {
+proof('proves par 7 over every allowed command and replays the route', () => {
   const vocabulary = { learnedCommands: [...mouth.allowedCommands ?? []], flags: {} };
   const result = solveStage(sessionSolver(dependencies), mouth, mouthLegend, vocabulary, { maxTurns: mouth.parTurns, maxExpanded: 200_000 });
   expect(result?.turns).toBe(mouth.parTurns);

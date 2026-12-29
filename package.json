@@ -9,6 +9,7 @@
   "scripts": {
     "typecheck": "tsc -b && tsc -p tools/golden/tsconfig.json && tsc -p tools/tsconfig.json && npm run typecheck -w @escape/game",
     "test": "vitest run",
+    "test:proofs": "PROOFS=1 vitest run -t \"proof: |generator \" apps/game/src/play2 packages/curriculum/src/drills",
     "play": "tsx tools/play.ts"
   },
   "devDependencies": {

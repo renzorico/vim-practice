@@ -11,6 +11,8 @@ import { heartsLost, starsFor } from './progress.js';
 import { objectiveTarget } from './objectiveTarget.js';
 import { signsFor } from './stageGuides.js';
 import { currentQuest } from './currentQuest.js';
+import { useKnownKeys } from './useKnownKeys.js';
+import { trailLine } from '../prologue/data.js';
 import { useMotionUses } from './useMotionUses.js';
 import { useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { StatusLine } from './frame/StatusLine.js';
@@ -108,6 +110,7 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
     && session.queue.length === 0 && !session.clearCard && world.status === 'playing';
   const guide = activeGuide(content, session.story, world);
   const visibleGuide = session.queue.length === 0 && !session.clearCard && !showKeyCard && world.status === 'playing' ? guide : null;
+  const known = useKnownKeys(session, guide);
   const mapGuide = canShowObjective ? visibleGuide : null;
   const positioned = Boolean(visibleGuide?.standAt?.some(at => at.line === activeEngine.cursor.line && at.col === activeEngine.cursor.col));
   const target = useMemo(() => canShowObjective ? objectiveTarget(content, session.story, stage, world) : null,
@@ -132,7 +135,7 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
         {stage.id === 'counter' && <CounterGauge world={world} />}
         {stage.id === 'notary' && <NotaryGauge world={world} />}
         {stage.id === 'labyrinth' && <HoofprintGauge world={world} />}
-      </>} guide={visibleGuide} positioned={positioned} objectives={shownObjectives} hearts={world.hearts} maxHearts={stage.type === 'text' ? 0 : stage.hearts} heartNote={heartNote} />
+      </>} guide={visibleGuide} fromMemory={known && !hints.stuck && !hints.hint} trail={trailLine(stage.world)} positioned={positioned} objectives={shownObjectives} hearts={world.hearts} maxHearts={stage.type === 'text' ? 0 : stage.hearts} heartNote={heartNote} />
     </header>
     <div className="play-field" ref={field}>
       {script && scriptEngine ? <ScriptPanel script={script} engine={scriptEngine} solved={scriptStamp} /> : stage.type === 'text' ? null : stage.id === 'last-page' ? <BattleView world={world} events={session.lastEvents} step={currentQuest(content, session.story)?.step.id} talking={session.queue.length > 0} busy={busy} onPlaying={setPlaying} covered={covered} label={`${stage.title}. ${stage.goalText}`} /> : <FieldView stepNumbers={stepNumbers} {...(darkness ? { darkness } : {})} state={world} events={session.lastEvents} stage={stage}

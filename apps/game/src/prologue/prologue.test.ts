@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
-import { CAPTIONS, AUTO_WAIT_MS, CHARACTERS_PER_SECOND, goalLine, WORLDS, WORLD_WHY } from './data.js';
+import { CAPTIONS, CHARACTERS_PER_SECOND, goalLine, WORLDS, WORLD_WHY } from './data.js';
 import { CurrentWorld, WorldMap } from './WorldMap.js';
-import { WorldBanner, BANNER_DURATION_MS } from '../scene/WorldBanner.js';
+import { WorldBanner } from '../scene/WorldBanner.js';
 import { HelpHere } from '../play2/help/HelpHere.js';
 import { stage } from '../play2/content.js';
 
@@ -18,7 +18,7 @@ it('keeps the eight captions in exact order and reaches the final prompt within 
     "Find the Scribe. Make them save the world\nbefore there's nothing left to save.",
     "You move the way text moves: with keys.\nYou'll learn each one when you need it.",
   ]);
-  expect(CAPTIONS.slice(0, -1).reduce((ms, text) => ms + text.length / CHARACTERS_PER_SECOND * 1000 + AUTO_WAIT_MS, 0)).toBeLessThan(45000);
+  expect(CAPTIONS.slice(0, -1).reduce((ms, text) => ms + text.length / CHARACTERS_PER_SECOND * 1000, 0)).toBeLessThan(20000);
   expect(CAPTIONS.join(' ')).not.toMatch(/\b(file|swap|crash|buffer)\b/i);
 });
 it.each(WORLDS)('shows visited, current and unknown map places for %s', world => {
@@ -35,7 +35,7 @@ it.each(WORLDS)('shows visited, current and unknown map places for %s', world =>
   }
   const banner = renderToStaticMarkup(createElement(WorldBanner, { world, onDismiss: () => {} }));
   expect(banner).toContain(renderToStaticMarkup(createElement('p', null, WORLD_WHY[world])));
-  expect(banner).toContain('Folio map'); expect(BANNER_DURATION_MS).toBe(2600);
+  expect(banner).toContain('Folio map');
 });
 it.each(WORLDS)('tells the goal in the help of %s', world => {
   const html = renderToStaticMarkup(createElement(HelpHere, { stage: { ...stage, world }, restartTaught: false }));

@@ -1,12 +1,12 @@
 import { Prologue, PrologueScene } from './prologue/Prologue.js';
-import { CAPTIONS, AUTO_WAIT_MS, CHARACTERS_PER_SECOND } from './prologue/data.js';
+import { CAPTIONS, CHARACTERS_PER_SECOND } from './prologue/data.js';
 import { lessonFor, lessonKeys } from './play2/notebook/lessons.js';
 import { keyCardEntries } from './play2/introducedAt.js';
 import { track, dismissed, type Tracker } from './play2/notebook/queue.js';
 import { clearSeenKeys, readSeenKeys, markKeysSeen, KEYS_SEEN_KEY } from './play2/notebook/seen.js';
 import { HELP_KEYS } from './play2/help/keys.js';
 import { openPage, pressKey } from './play2/notebook/pageModel.js';
-import { WorldBanner, BANNER_DURATION_MS } from './scene/WorldBanner.js';
+import { WorldBanner } from './scene/WorldBanner.js';
 import { HelpOverlay } from './play2/help/HelpOverlay.js';
 import type { HelpKey } from './play2/help/keys.js';
 import { isValidElement, type ReactNode } from 'react';
@@ -143,9 +143,13 @@ function flush(): void {
   }
   throw new Error('Hooks did not settle');
 }
+/** Any key puts the world's card away; nothing else does. */
+function passBanner(): void {
+  if (bannerWorld(appTree)) { window.dispatchEvent(new KeyEvent('x')); window.dispatchEvent(new KeyEvent('Shift')); flush(); }
+}
 function key(value: string, repeat = false, meta = false, ctrl = false): KeyEvent {
-  // Existing playthroughs wait through each first-visit banner before sending game input.
-  if (bannerWorld(appTree)) { vi.advanceTimersByTime(BANNER_DURATION_MS); flush(); }
+  // Playthroughs put each first-visit banner away before sending game input.
+  passBanner();
   const event = new KeyEvent(value, repeat, meta, ctrl);
   window.dispatchEvent(event); flush(); skipIntroForPlaythrough(); return event;
 }
@@ -370,7 +374,7 @@ it('Continue replays the Lowlands entry, including the note and both once-only j
   enterLowlands();
   const entry = values.get(PROGRESS_KEY);
   play([...lowlands.solution.slice(0, -1), 'l', 'l']); dismiss();
-  expect(session().world.entities.filter(entity => entity.def.kind === 'blot')).toHaveLength(2);
+  expect(session().world.entities.filter(entity => entity.id.startsWith('lowlands.blot'))).toHaveLength(2);
   expect(values.get(PROGRESS_KEY)).toBe(entry);
   // Reload the actual App while preserving storage.
   hooks.effects.forEach(effect => effect.cleanup?.());
@@ -381,7 +385,7 @@ it('Continue replays the Lowlands entry, including the note and both once-only j
   expect(session().world.entities.some(entity => entity.id === 'scribe-note')).toBe(true);
   play([...lowlands.solution.slice(0, -1), 'l', 'l']); dismiss();
   expect(session().world.entities.some(entity => entity.id === 'scribe-note')).toBe(false);
-  expect(session().world.entities.filter(entity => entity.def.kind === 'blot').map(entity => entity.id))
+  expect(session().world.entities.filter(entity => entity.id.startsWith('lowlands.blot')).map(entity => entity.id))
     .toEqual(['lowlands.blot-1', 'lowlands.blot-2']);
 });
 it('plays normally when the storage getter throws', () => {
@@ -481,7 +485,7 @@ function currentSound(): SoundRow {
   return row;
 }
 function clickSoundThenEnter(): void {
-  if (bannerWorld(appTree)) { vi.advanceTimersByTime(BANNER_DURATION_MS); flush(); }
+  passBanner();
   const button = currentSound();
   const mouseDown = new Event('mousedown', { cancelable: true });
   Reflect.apply(button.props.onMouseDown, undefined, [mouseDown]);
@@ -538,9 +542,12 @@ function reachedSave(): Progress {
     best: { lowlands: { turns: 999, stars: 1 } } };
 }
 function openStageMenu(): void { key('j'); key('Enter'); }
+/** Stages opens where the player is; these start from the first page. */
+function toFirstStage(): void { for (let step = 0; step < 6; step++) key('k'); }
 it('Stages skips locked rows in both directions and Escape or q returns to title', () => {
   values.set(PROGRESS_KEY, JSON.stringify(reachedSave()));
   flush(); openStageMenu();
+  expect(stageMenuProps(appTree)?.selected).toBe('quarry-road'); toFirstStage();
   expect(stageMenuProps(appTree)?.selected).toBe('margin');
   key('j'); expect(stageMenuProps(appTree)?.selected).toBe('lowlands');
   key('j'); expect(stageMenuProps(appTree)?.selected).toBe('log');
@@ -554,7 +561,7 @@ it('Stages skips locked rows in both directions and Escape or q returns to title
 it('an earlier stage starts from its entry, improves best and returns to Stages without moving Continue', () => {
   const saved = reachedSave();
   values.set(PROGRESS_KEY, JSON.stringify(saved));
-  flush(); openStageMenu(); key('j'); key('Enter'); dismiss();
+  flush(); openStageMenu(); toFirstStage(); key('j'); key('Enter'); dismiss();
   expect(session().world.stage).toBe('lowlands');
   expect(session().story.learnedSkills).toEqual(saved.story.learnedSkills);
   expect(session().world.engine.cursor).toEqual(lowlands.start);
@@ -604,7 +611,7 @@ it('mouse selection of the furthest stage continues the story after its clear ca
 });
 it('an old save can replay the Margin without changing Continue, then acquires its current entry', () => {
   values.set(PROGRESS_KEY, JSON.stringify({ stage: 'lowlands', story: createStoryEngine().init(content) }));
-  flush(); openStageMenu();
+  flush(); openStageMenu(); toFirstStage();
   expect(stageMenuProps(appTree)?.selected).toBe('margin');
   key('Enter');
   expect(session().world.stage).toBe('margin');
@@ -759,18 +766,18 @@ it('shows each world once per session and swallows the banner dismissal key and 
   key('Enter', true); expect(session()).toBe(before);
   key('Enter'); expect(session().queue[0]?.index).toBe(1);
 });
-it('expires a banner after exactly 2600ms without forwarding input', () => {
+it('keeps a banner until a key is pressed, and does not forward that key', () => {
   flush(); key('Enter');
-  vi.advanceTimersByTime(BANNER_DURATION_MS - 1); flush(); expect(bannerWorld(appTree)).toBe('margin');
-  vi.advanceTimersByTime(1); flush(); expect(bannerWorld(appTree)).toBeUndefined();
+  vi.advanceTimersByTime(60_000); flush(); expect(bannerWorld(appTree)).toBe('margin');
+  passBanner(); expect(bannerWorld(appTree)).toBeUndefined();
   expect(session().queue[0]?.index).toBe(0);
 });
 it('shows a new world banner once and does not show it on a same-session revisit', () => {
   flush(); key('Enter');
-  vi.advanceTimersByTime(BANNER_DURATION_MS); flush();
+  passBanner();
   hooks.session = { ...session(), world: { ...session().world, stage: 'lowlands' } }; flush();
   expect(bannerWorld(appTree)).toBe('lowlands');
-  vi.advanceTimersByTime(BANNER_DURATION_MS); flush();
+  passBanner();
   hooks.session = { ...session(), world: { ...session().world, stage: 'margin' } }; flush();
   expect(bannerWorld(appTree)).toBeUndefined();
 });
@@ -819,9 +826,8 @@ it('automatically reveals at 45 cps and waits 3.5 seconds after the caption', ()
   autoSkipIntro = false; flush(); key('Enter');
   vi.advanceTimersByTime(1000); flush();
   expect(introProps()?.shown).toBe(CAPTIONS[0].length);
-  const duration = CAPTIONS[0].length / CHARACTERS_PER_SECOND * 1000 + AUTO_WAIT_MS;
-  vi.advanceTimersByTime(duration - 1000 - 1); flush(); expect(introProps()?.beat).toBe(0);
-  vi.advanceTimersByTime(30); flush(); expect(introProps()?.beat).toBe(1);
+  vi.advanceTimersByTime(60_000); flush(); expect(introProps()?.beat).toBe(0);
+  key('Enter'); expect(introProps()?.beat).toBe(1);
 });
 it('Esc skips the entire opening and the held key never advances the game', () => {
   autoSkipIntro = false; flush(); key('Enter'); key('Escape');
@@ -941,7 +947,7 @@ it('keeps the final beat open and stops its ticker after the demonstration', () 
 it('retains seen banners on returning to title and clears them only for New game', () => {
   flush(); key('Enter');
   expect(bannerWorld(appTree)).toBe('margin');
-  vi.advanceTimersByTime(BANNER_DURATION_MS); flush();
+  passBanner();
   hooks.session = { ...session(), world: { ...session().world, status: 'cleared' }, queue: [], clearCard: false }; flush();
   key('Enter'); expect(appHtml()).toContain('Start game');
   key('Enter'); expect(bannerWorld(appTree)).toBeUndefined();
@@ -951,16 +957,11 @@ it('retains seen banners on returning to title and clears them only for New game
   key('Enter'); expect(bannerWorld(appTree)).toBe('margin');
 });
 
-it('stops idle frame updates while preserving a pausable auto-advance deadline', () => {
-  const page = new EventTarget(); Object.assign(page, { hidden: false }); vi.stubGlobal('document', page);
+it('stops drawing once an intro picture has settled, and waits for the reader', () => {
   autoSkipIntro = false; flush(); key('Enter');
   vi.advanceTimersByTime(2000); flush();
   const elapsed = introProps()?.elapsed;
-  vi.advanceTimersByTime(1000); flush(); expect(introProps()?.elapsed).toBe(elapsed);
-  Object.assign(page, { hidden: true }); page.dispatchEvent(new Event('visibilitychange'));
-  vi.advanceTimersByTime(60000); flush(); expect(introProps()?.beat).toBe(0);
-  Object.assign(page, { hidden: false }); page.dispatchEvent(new Event('visibilitychange'));
-  vi.advanceTimersByTime(1200); flush(); expect(introProps()?.beat).toBe(1);
+  vi.advanceTimersByTime(60000); flush(); expect(introProps()?.elapsed).toBe(elapsed); expect(introProps()?.beat).toBe(0);
 });
 
 it('cycles and saves on → effects only → off → on without requiring audio', () => {

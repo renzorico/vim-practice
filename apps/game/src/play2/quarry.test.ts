@@ -45,7 +45,7 @@ it('keeps story and starts the Quarry quest after the Lighthouse and its log', (
   const entered = dismiss(cleared);
   expect(entered.world.stage).toBe('quarry-road');
   expect(entered.story.flags['lighthouse.lit']).toBe(true);
-  expect(entered.story.statues).toContain('R');
+  expect(entered.story.statues).toContain('O');
   expect(entered.story.quests['quarry.road']).toEqual({ step: 0, done: false });
 });
 it('Ash calls out on the road; packed earth will not delete, and 4x slides the road under the shaft', () => {

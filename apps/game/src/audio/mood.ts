@@ -29,9 +29,9 @@ export type Pace = 'still' | 'steady' | 'urgent';
 export const TEMPO_FACTOR: Readonly<Record<Pace, number>> = { still: 0.92, steady: 1, urgent: 1.1 };
 /** Authored from stage goals: editing/reading breathes; enemies and turn races press on. */
 export const STAGE_PACE: Readonly<Record<string, Pace>> = {
-  margin: 'still', lowlands: 'still', lighthouse: 'urgent', 'quarry-road': 'urgent', cut: 'urgent', shaft: 'urgent',
+  margin: 'still', lowlands: 'urgent', lighthouse: 'urgent', 'quarry-road': 'urgent', cut: 'urgent', shaft: 'urgent',
   log: 'still', ledger: 'still', canopy: 'urgent', glades: 'urgent', gates: 'urgent', manifest: 'still', jetty: 'urgent',
-  warehouse: 'urgent', customs: 'urgent', counter: 'urgent', harbour: 'still', stacks: 'still', reading: 'urgent',
+  warehouse: 'urgent', customs: 'urgent', counter: 'urgent', harbour: 'still', stacks: 'urgent', reading: 'urgent',
   archive: 'urgent', notary: 'urgent', contract: 'still', mouth: 'urgent', gallery: 'urgent', marked: 'urgent',
   labyrinth: 'urgent', study: 'still', program: 'still', roll: 'still', 'last-page': 'urgent',
 };

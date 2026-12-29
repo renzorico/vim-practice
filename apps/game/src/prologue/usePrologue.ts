@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { synth } from '../audio/synth.js';
-import { AUTO_WAIT_MS, CAPTIONS, CHARACTERS_PER_SECOND } from './data.js';
+import { CAPTIONS, CHARACTERS_PER_SECOND } from './data.js';
 
 const FRAME_MS = 1000 / CHARACTERS_PER_SECOND;
 export const MAX_TICK_MS = 100;
@@ -23,26 +23,16 @@ export function usePrologue(onComplete: () => void, soundEnabled: boolean) {
     media?.addEventListener?.('change', change);
     return () => media?.removeEventListener?.('change', change);
   }, []);
-  // Once text and art settle, use a single pausable deadline instead of rendering idle frames.
+  // The player turns the page: nobody reads at the same speed. Once text and art settle, nothing runs.
   const moving = frame.elapsed < Math.max(ANIMATION_MS[frame.beat] ?? 0, caption.length * FRAME_MS);
   useEffect(() => {
-    if (reduced || (!moving && frame.beat === 7)) return;
+    if (reduced || !moving) return;
     let previous = Date.now();
-    let remaining = Math.max(0, caption.length * FRAME_MS + AUTO_WAIT_MS - frame.elapsed);
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let running = false;
-    const pause = (): void => {
-      if (running && !moving) remaining = Math.max(0, remaining - Math.max(0, Date.now() - previous));
-      clearTimeout(timer); clearInterval(timer); timer = undefined; running = false;
-    };
+    let timer: ReturnType<typeof setInterval> | undefined;
     const resume = (): void => {
-      pause();
+      clearInterval(timer);
       if (typeof document !== 'undefined' && document.hidden) return;
-      previous = Date.now(); running = true;
-      if (!moving) {
-        timer = setTimeout(() => { running = false; actions.current.next(); }, remaining);
-        return;
-      }
+      previous = Date.now();
       timer = setInterval(() => {
         const now = Date.now();
         const delta = Math.max(0, Math.min(MAX_TICK_MS, now - previous));
@@ -52,9 +42,7 @@ export function usePrologue(onComplete: () => void, soundEnabled: boolean) {
     };
     resume();
     if (typeof document !== 'undefined') document.addEventListener('visibilitychange', resume);
-    return () => { pause(); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', resume); };
-    // elapsed is captured when entering a beat or switching from animation to its idle deadline.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => { clearInterval(timer); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', resume); };
   }, [reduced, moving, frame.beat]);
   useEffect(() => {
     if (!soundEnabled || reduced || shown === 0 || shown >= caption.length || shown % 3 !== 0) return;
@@ -65,6 +53,8 @@ export function usePrologue(onComplete: () => void, soundEnabled: boolean) {
   }, [soundEnabled, frame.beat]);
   const handleKey = useCallback((event: KeyboardEvent): void => {
     if (event.key === 'Tab') return;
+    // Enter on the skip button skips.
+    if (event.key === 'Enter' && !event.repeat && event.target instanceof HTMLElement && event.target.classList.contains('prologue__skip')) return;
     if (event.isComposing || event.metaKey || event.ctrlKey || event.altKey || /^F\d+$/.test(event.key)) return;
     event.preventDefault(); event.stopImmediatePropagation();
     if (event.repeat) return;

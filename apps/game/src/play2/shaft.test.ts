@@ -64,7 +64,7 @@ it('teaches 3dd at the first boards and the dot once the first floor is gone', (
   const below = dismiss(keys(ready, '3dd'));
   expect(learnedKeycaps(below.story.flags)).toContain('.');
   expect(below.world.engine.cursor).toEqual({ line: 2, col: 23 });
-  expect(below.world.entities.map(entity => entity.id)).toEqual(['lantern', 'mason', 'dot', 'door']);
+  expect(below.world.entities.map(entity => entity.id)).toEqual(['lantern', 'mason', 'dot', 'door', 'blot-floor']);
 });
 it('names the same floor in the goal, the keys and the label, all the way down', () => {
   const stops = [['', 0, ['3', 'd', 'd'], 2, '3 rows'], ['j3dd', 1, ['.'], 3, '3 rows'], ['j3ddj.', 2, ['<CR>'], null, null],

@@ -18,6 +18,8 @@ const EDGE_REST = 22.4; const EDGE_WORST = 15.4;
 /** A tile shows its letter this many columns before it goes. */
 const LETTERS_WIDE = 1.9;
 const DELETE_EVERY = 1300;
+/** The widest key with its words, so it never leaves the picture. */
+const KEY_ROOM = 112;
 
 const held = (value: number): number => Math.max(0, Math.min(1, value));
 const ease = (value: number): number => { const part = held(value); return part * part * (3 - 2 * part); };
@@ -139,7 +141,7 @@ export function paintDrama(context: CanvasRenderingContext2D, { sky, bare, world
   const reach = ease(span(at, TEAR_TO, PRESS - 100)); const strike = tearing && !still ? Math.max(0, 1 - beat / 420) : 0;
   const palm = { x: mix(edge + 22, 246, reach), y: mix(134 + Math.sin(at / 700) * 8 + strike * 16, 118, reach) };
   paintArm(context, battle, snap(mix(palm.x, 344, thrown)), snap(mix(palm.y, 74, thrown)));
-  if (tearing) paintKey(context, snap(palm.x - 58), snap(palm.y - 38), 'dd', 'deletes a row', true, beat < 300);
+  if (tearing) paintKey(context, snap(Math.min(palm.x - 58, TITLE_WIDTH - KEY_ROOM)), snap(palm.y - 38), 'dd', 'deletes a row', true, beat < 300);
   if (at > PRESS - 700 && at < HEALED + 900) paintKey(context, snap(tilde.x - 34), snap(tilde.y - 40), 'u', 'takes it back', false, at >= PRESS - 80);
   const light = span(at, PRESS, HEALED + 500);
   paintSparks(context, tilde.x + 16, tilde.y, light, ['#ffd766', '#fff7dc', '#8fd3e8'], 150, 190);

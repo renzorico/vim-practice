@@ -26,7 +26,7 @@ import { content, legend, stage, stages } from './play2/content.js';
 import { createSession, type Session } from './play2/session.js';
 
 import { stageStart, trialStorage } from './play2/trial.js';
-import { clearProgressTo, endingProgress, readProgress, saveProgress, updateProgress, type Progress } from './play2/progress.js';
+import { PROGRESS_KEY, clearProgressTo, endingProgress, readProgress, saveProgress, updateProgress, type Progress } from './play2/progress.js';
 import { isScoredStage } from './play2/feedback.js';
 import { currentObjectives } from './play2/currentQuest.js';
 import type { FinishPicture } from './finale/FinaleScene.js';
@@ -63,6 +63,11 @@ const nowIso = (): string => new Date().toISOString();
 const FIRST_MENU = { newGame: 0, stages: 1, copybook: 2, keys: 3, intro: 4, sound: 5 } as const;
 const CONTINUE_MENU = { stages: 1, copybook: 2, keys: 3, intro: 4, newGame: 5, sound: 6 } as const;
 const FINISHED_MENU = { stages: 0, copybook: 1, keys: 2, intro: 3, newGame: 4, sound: 5 } as const;
+type SaveTrouble = 'refused' | 'elsewhere';
+const SAVE_TROUBLE: Readonly<Record<SaveTrouble, string>> = {
+  refused: 'Your progress is not being saved: this browser refuses to keep it. Private windows often do.',
+  elsewhere: 'The game went on in another tab, so this one no longer saves. Reload the page to go on from there.',
+};
 interface Practice { readonly skills: readonly SkillId[]; readonly from: 'clear' | 'copybook' }
 const scoredStages = stages.filter(({ stage }) => isScoredStage(stage));
 const stageIds = stages.map(item => item.stage.id);
@@ -102,6 +107,7 @@ export function App() {
   const [introRun, setIntroRun] = useState(0);
   const [showSource, setShowSource] = useState(false);
   const [saved, setSaved] = useState(() => readProgress(storage, stageIds));
+  const [saveTrouble, setSaveTrouble] = useState<SaveTrouble | null>(null);
   const [hintRequests, setHintRequests] = useState(0);
   const [choice, setChoice] = useState(0);
   const [selecting, setSelecting] = useState(false);
@@ -151,7 +157,7 @@ export function App() {
     setClearedSince([]); setReplayStage(null); setShowSource(false); setStarted(true);
   }, [intro, saved, banner.reset]);
   const openStages = useCallback(() => {
-    setSelectedStage(content.openingStage);
+    setSelectedStage(saved?.stage ?? content.openingStage);
     setSelecting(true);
   }, [saved]);
   const backToTitle = useCallback(() => { setSelecting(false); setChoice(menu.stages); }, [menu]);
@@ -249,7 +255,8 @@ export function App() {
       }
       const target = event.target instanceof HTMLElement ? event.target : null;
       const browserKey = shouldLeaveToBrowser(event.key, target, true);
-      const wakeKey = !browserKey && ([...event.key].length === 1 || event.key === 'Enter');
+      const arrow = !started && !browserKey ? { ArrowDown: 'j', ArrowUp: 'k' }[event.key] : undefined;
+      const wakeKey = !browserKey && ([...event.key].length === 1 || event.key === 'Enter' || arrow !== undefined);
       const blockedRepeat = event.repeat && (event.key === 'Enter' || event.key === ' '
         || session.world.status === 'dead' || terminal);
       if (blockedRepeat && wakeKey) {
@@ -258,8 +265,8 @@ export function App() {
       if ((!started || session.world.status === 'dead') && wakeKey) {
         event.preventDefault(); event.stopImmediatePropagation();
         if (!started) {
-          if (event.key === 'j') setChoice(value => Math.min(menu.sound, value + 1));
-          else if (event.key === 'k') setChoice(value => Math.max(0, value - 1));
+          if (event.key === 'j' || arrow === 'j') setChoice(value => Math.min(menu.sound, value + 1));
+          else if (event.key === 'k' || arrow === 'k') setChoice(value => Math.max(0, value - 1));
           else if (event.key === 'Enter') {
             if (choice === menu.stages) openStages();
             else if (choice === menu.keys) openHelp();
@@ -286,9 +293,21 @@ export function App() {
     const progress = next ? clearProgressTo(saved, entry, next, replayStage !== null)
       : updateProgress(saved, entry, replayStage !== null || again);
     if (saved === progress || (saved?.story === progress.story && saved?.stage === progress.stage && saved?.best === progress.best && saved?.entries === progress.entries)) return;
-    saveProgress(storage, progress);
+    // Another tab has gone on: writing here would put an older game over it.
+    if (saveTrouble === 'elsewhere') return;
+    setSaveTrouble(saveProgress(storage, progress) ? null : 'refused');
     setSaved(progress);
-  }, [started, session, saved, ending, replayStage]);
+  }, [started, session, saved, ending, replayStage, saveTrouble]);
+  useEffect(() => {
+    const written = (event: StorageEvent): void => {
+      if (event.key !== PROGRESS_KEY) return;
+      // The tab in use is the one that keeps the save: two that saved at once must not both stop.
+      if (started && document.hasFocus()) return;
+      if (started) setSaveTrouble('elsewhere'); else setSaved(readProgress(storage, stageIds));
+    };
+    window.addEventListener('storage', written);
+    return () => window.removeEventListener('storage', written);
+  }, [started]);
   useEffect(() => { if (!started) setHelpCommand(null); }, [started]);
   useEffect(() => { if (!session.clearCard) setClearDetails(false); }, [session.clearCard]);
   useEffect(() => {
@@ -309,6 +328,7 @@ export function App() {
   const helpStage = stages.find(item => item.stage.id === session.world.stage)?.stage;
   const withHelp = (view: ReactNode): ReactNode => <SoundModeContext.Provider value={sound.mode}>
     <div hidden={helpOpen}>{view}</div>
+    {saveTrouble && started && <p className="save-trouble" role="alert">{SAVE_TROUBLE[saveTrouble]}</p>}
     {reference && <HelpOverlay {...reference} onClose={closeHelp}
       here={started && helpStage ? <HelpHere stage={helpStage} restartTaught={Boolean(session.story.flags['quarry.knows-x']) || !['margin', 'lowlands', 'quarry'].includes(helpStage.world)}
         sound={<SoundButton enabled={sound.enabled} onToggle={sound.toggle} />} /> : null} />}
@@ -330,11 +350,11 @@ export function App() {
     <div className="play-title__menu">
       <h1>UNSAVED</h1>
       {finished ? <p className="play-title__pitch"><b>You took the world back.</b> Now keep your Vim sharp.</p>
-        : <p className="play-title__pitch"><b>Something is deleting the world.</b> Learn Vim, and take it back.</p>}
+        : <p className="play-title__pitch"><b>Something is deleting the world.</b> Learn <strong>Vim</strong>, and take it back.</p>}
       <TitleMenu selected={choice} choices={[
         ...(canContinue ? [{ label: 'Continue', note: stages.find(({ stage }) => stage.id === saved?.stage)?.stage.title ?? '', onChoose: () => choose(true) }] : []),
         ...(newGameLast ? [] : [newGame]),
-        { label: 'Stages', note: earned > 0 ? `${earned} of ${scoredStages.length * 3} stars` : 'every world', onChoose: openStages },
+        { label: 'Stages', note: earned > 0 ? `${earned} of ${scoredStages.length * 3} stars` : 'more open as you play', onChoose: openStages },
         { label: 'Copybook', note: 'practise your keys', onChoose: () => setCopybookOpen(true) },
         { label: 'Keys', note: 'all you have learned', onChoose: openHelp },
         { label: 'Intro', note: 'how it began', onChoose: watchIntro },

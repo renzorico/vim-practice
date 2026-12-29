@@ -10,7 +10,7 @@
         "log"
       ],
       "castle": "lighthouse",
-      "statue": "R"
+      "statue": "O"
     }
   ],
   "quests": [
@@ -190,11 +190,11 @@
       "lines": [
         {
           "speaker": "scribe",
-          "text": "Page 1. My little brother asked what's past\nthe sea. I wrote a jetty so he'd have to wait."
+          "text": "Page 1. Every night my brother asked: what\nhappens next? I wrote a jetty. He had to wait."
         },
         {
           "speaker": "system",
-          "text": "The door is at the end of this row. Press `$`:\nyou jump to the end of the row."
+          "text": "Blots climb out of the water onto the jetty!\nPress `$`: you jump over them, to the door."
         }
       ],
       "then": [
@@ -216,6 +216,47 @@
           "type": "set-flag",
           "flag": "lowlands.read-note",
           "value": true
+        },
+        {
+          "type": "world",
+          "effects": [
+            {
+              "type": "spawn",
+              "entity": {
+                "id": "lowlands.blot-1",
+                "kind": "blot",
+                "sprite": "blot",
+                "at": {
+                  "line": 9,
+                  "col": 14
+                },
+                "behaviour": {
+                  "type": "chase"
+                },
+                "every": 1,
+                "damage": 1,
+                "solid": false
+              }
+            },
+            {
+              "type": "spawn",
+              "entity": {
+                "id": "lowlands.blot-2",
+                "kind": "blot",
+                "sprite": "blot",
+                "at": {
+                  "line": 9,
+                  "col": 18
+                },
+                "behaviour": {
+                  "type": "chase"
+                },
+                "every": 1,
+                "damage": 1,
+                "solid": false
+              }
+            }
+          ]
         }
       ]
     },
@@ -285,7 +326,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The Lighthouse door. The lamp is dark and\nsomeone is crying inside. Go up the stairs."
+          "text": "The Lighthouse door. The lamp is dark, and\nsomeone cries inside. It is here before you."
         }
       ],
       "then": []
@@ -405,7 +446,8 @@
           "type": "dialogue",
           "dialogue": "lowlands.jetty"
         }
-      ]
+      ],
+      "unless": "lowlands.read-note"
     },
     {
       "id": "lowlands.far-side",

@@ -1,5 +1,6 @@
 import { applyTextEdits, offsetAt } from '../edits.js';
 import type { CommandLineOutcome, ModeDeps } from '../modules.js';
+import { compilePattern } from '../pattern.js';
 import { isSubstitute, parseSubstitute, substitute } from '../reshape.js';
 import type { EngineState, Key, Position } from '../types.js';
 
@@ -165,6 +166,8 @@ function executeSearch(state: EngineState, input: string, forward: boolean, deps
       error: { code: 'no-previous-search', message: 'E35: No previous regular expression' },
     };
   }
+  const compiled = compilePattern(pattern);
+  if ('problem' in compiled) return { state, completed, error: { code: 'pattern-not-found', message: compiled.problem } };
   const searched = { ...state, lastSearch: { pattern, forward } };
   const target = deps.findPattern(state.lines, state.cursor, pattern, forward);
   if (target === null) {

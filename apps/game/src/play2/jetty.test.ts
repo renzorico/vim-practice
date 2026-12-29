@@ -161,7 +161,9 @@ it('one word at a time also clears the last row, for two moves more, and the not
 });
 it('the rows can go in any order, and no lesson speaks of a row that is already clear', () => {
   const seen: string[] = [];
-  let session = start();
+  // Walking back and forth this long, the blot would win: this is about the rows.
+  const fresh = start();
+  let session: Session = { ...fresh, world: { ...fresh.world, entities: fresh.world.entities.filter(entity => entity.id !== 'blot-jetty') } };
   for (const input of [`4j$${'h'.repeat(10)}3db`, `${'l'.repeat(10)}kdb`, `${'l'.repeat(6)}k.`, `kk${'l'.repeat(6)}j.`]) {
     session = keys(session, input);
     seen.push(...queued(session));

@@ -5,6 +5,8 @@ import type { StoryState } from '@escape/story';
 import type { Stage } from '@escape/world';
 
 export const PROGRESS_KEY = 'unsaved.progress.v1';
+/** A save that could not be read is kept here, so that a new game does not write over the only copy. */
+export const DAMAGED_KEY = 'unsaved.progress.damaged';
 export interface BestResult { readonly turns: number; readonly stars: 1 | 2 | 3 }
 export type StageBests = Readonly<Record<string, BestResult>>;
 export type StageEntries = Readonly<Record<string, StoryState>>;
@@ -21,22 +23,41 @@ const storySchema = z.object({
   statues: z.array(z.enum(['O', 'E', 'R', 'D', 'Q', 'A'])),
   ending: z.enum(['recover', 'delete', 'quit']).nullable(),
 }).strict();
-const bestSchema = z.record(z.object({ turns: z.number().int().nonnegative(), stars: z.union([z.literal(1), z.literal(2), z.literal(3)]) }).strict());
-const entrySchema = z.object({ stage: z.string(), story: storySchema, best: bestSchema.optional() }).strict();
-// `previous` is in older saves: the stage a deleted page went back to.
-const progressSchema = entrySchema.extend({ previous: entrySchema.optional(), entries: z.record(storySchema).optional() }).strict();
+const bestSchema = z.object({ turns: z.number().int().nonnegative(), stars: z.union([z.literal(1), z.literal(2), z.literal(3)]) }).strict();
+// Only where the story stands is needed to go on; the rest is read piece by piece, and older saves may hold more.
+const progressSchema = z.object({ stage: z.string(), story: storySchema, best: z.unknown(), entries: z.unknown() });
+
+/** The pieces of a record that can still be read. */
+function readable<Value>(record: unknown, schema: z.ZodType<Value>, keep: (id: string) => boolean = () => true): Record<string, Value> | undefined {
+  if (typeof record !== 'object' || record === null) return undefined;
+  return Object.fromEntries(Object.entries(record).flatMap(([id, value]) => {
+    const parsed = schema.safeParse(value);
+    return parsed.success && keep(id) ? [[id, parsed.data] as const] : [];
+  }));
+}
 
 // Resolve storage inside the guard: even reading window.localStorage can throw.
 export function readProgress(storage: () => ProgressStorage, stageIds: readonly string[]): Progress | null {
-  try {
-    const value = storage().getItem(PROGRESS_KEY);
-    if (value === null) return null;
-    const parsed = progressSchema.safeParse(JSON.parse(value));
-    if (!parsed.success || !stageIds.includes(parsed.data.stage)) return null;
-    return withLastPageStart(withLampLog(withLateStages({ stage: parsed.data.stage, story: parsed.data.story,
-      ...(parsed.data.best ? { best: parsed.data.best } : {}),
-      ...(parsed.data.entries ? { entries: Object.fromEntries(Object.entries(parsed.data.entries).filter(([id]) => stageIds.includes(id))) } : {}) }, stageIds), stageIds));
-  } catch { return null; } // Storage is optional; blocked or corrupt saves mean a fresh game.
+  let value: string | null;
+  try { value = storage().getItem(PROGRESS_KEY); }
+  catch { return null; } // Storage is optional: a blocked one means a fresh game.
+  if (value === null) return null;
+  const progress = parseProgress(value, stageIds);
+  if (progress === null) {
+    try { storage().setItem(DAMAGED_KEY, value); } catch { /* Nowhere to keep it. */ }
+  }
+  return progress;
+}
+/** A save as text, or null when it does not say where the story stands. */
+export function parseProgress(value: string, stageIds: readonly string[]): Progress | null {
+  let raw: unknown;
+  try { raw = JSON.parse(value); } catch { return null; }
+  const parsed = progressSchema.safeParse(raw);
+  if (!parsed.success || !stageIds.includes(parsed.data.stage)) return null;
+  const { stage, story } = parsed.data;
+  const best = readable(parsed.data.best, bestSchema);
+  const entries = readable(parsed.data.entries, storySchema, id => stageIds.includes(id));
+  return withLastPageStart(withLampLog(withLateStages({ stage, story, ...(best ? { best } : {}), ...(entries ? { entries } : {}) }, stageIds), stageIds));
 }
 /** Saves that had left World 1 before the Lamp Log existed: it opens there, and Continue stays where it was. */
 function withLampLog(progress: Progress, stageIds: readonly string[]): Progress {

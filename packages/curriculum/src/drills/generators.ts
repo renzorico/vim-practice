@@ -1121,7 +1121,7 @@ const visualSelect: Design = (rng, difficulty) => {
     const lines = corpusLines(rng, 5, entry => SLASH_FILE.test(entry.file));
     return {
       goal: 'transform', goalText: 'Switch off the first three rows with "// " before each: `Ctrl-v`, `jj`, `I`, type it once, then `Esc`.', lines,
-      cursor: { line: 0, col: 0 }, keys: ['<C-v>', 'j', 'j', 'I', '/', '/', ' ', '<Esc>'], keepEsc: true,
+      cursor: { line: 0, col: 0 }, keys: ['<C-v>', 'j', 'j', 'I', '/', '/', ' ', '<Esc>'],
     };
   }
   const lines = corpusLines(rng, 5, prose).map((text, row) => (row < 4 ? `${BLOCK_PREFIX}${text}` : text));

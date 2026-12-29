@@ -93,3 +93,32 @@ describe('undo parity', () => {
     expect(engine.step(state, 'u').state.lines).toEqual(['abc']);
   });
 });
+
+describe('limits that keep the browser alive', () => {
+  const type = (lines: string[], keys: string[]): Pick<StepResult, 'state' | 'error'> =>
+    keys.reduce<Pick<StepResult, 'state' | 'error'>>((outcome, key) => createEngine().step(outcome.state, key), { state: createEngine().init(lines), error: null });
+  it('puts in a large count at once', () => {
+    const started = performance.now();
+    const { state } = type(['a'], [...'5000ox', '<Esc>']);
+    expect(state.lines).toHaveLength(5001);
+    expect(performance.now() - started).toBeLessThan(200);
+  });
+  it('refuses more text than a page holds, and keeps what was typed once', () => {
+    const { state, error } = type(['a'], [...'99999oxxxx', '<Esc>']);
+    expect(state.lines).toEqual(['a', 'xxxx']);
+    expect(error?.message).toMatch(/more text/);
+    expect(type(['a long row of text'], [...'yy99999p']).state.lines).toHaveLength(1);
+  });
+  it('refuses the patterns that would search for minutes', () => {
+    const started = performance.now();
+    for (const pattern of ['\\(a\\+\\)\\+$', '\\(a\\|a\\)*$', '\\(\\(a*\\)b\\=\\)*$', 'a*a*a*a*$', '.*.*.*x']) {
+      type(['a'.repeat(60) + '!'], ['/', ...pattern, '<CR>']);
+      type(['a'.repeat(9000) + '!'], ['/', ...pattern, '<CR>']);
+    }
+    expect(performance.now() - started).toBeLessThan(1500);
+  });
+  it('says what it does not read in a pattern, and keeps the last search', () => {
+    const { state, error } = type(['one two'], [...'/two', '<CR>', ...'/\\vtwo', '<CR>']);
+    expect(error?.message).toContain('\\v'); expect(state.lastSearch?.pattern).toBe('two');
+  });
+});

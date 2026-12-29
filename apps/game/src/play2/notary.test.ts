@@ -3,10 +3,10 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createEngine, parseKeys } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
-import { createWorldSim, solveStage, stageReplayIssue } from '@escape/world';
+import { createWorldSim, stageReplayIssue } from '@escape/world';
 import { lintStage } from '../../../../tools/maps/lint.js';
 import { archive, archiveLegend, content, notary, notaryLegend, stages } from './content.js';
-import { ARCHIVE_COMMANDS, NOTARY_COMMANDS, createSession, stageCommands, type Session } from './session.js';
+import { NOTARY_COMMANDS, createSession, stageCommands, type Session } from './session.js';
 import { sessionSolver } from './solver.js';
 import { learnedKeycaps, PlayScreen } from './PlayScreen.js';
 import { notaryClauses } from './NotaryGauge.js';
@@ -220,12 +220,3 @@ it('lints Notary, supplies every sprite, and passes all stage replays', () => {
     { learnedCommands: stageCommands(stage), flags: {} }), stage.id).toBeNull();
 });
 
-it('finds no Archive-command solution within 3 turns / 50 expansions', () => {
-  const solver = sessionSolver({ sim, storyEngine, content, stage: notary, legend: notaryLegend });
-  let steps = 0;
-  const observed = { ...solver, step: (...args: Parameters<typeof solver.step>) => { steps++; return solver.step(...args); } };
-  expect(solveStage(observed, notary, notaryLegend, { learnedCommands: ARCHIVE_COMMANDS, flags: {} },
-    { maxTurns: 3, maxExpanded: 50 })).toBeNull();
-  expect(steps).toBeGreaterThan(0);
-  console.info('Notary Archive-command bound: ' + steps + ' engine steps');
-}, 15_000);

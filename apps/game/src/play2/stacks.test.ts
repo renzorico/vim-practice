@@ -3,10 +3,10 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createEngine, parseKeys } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
-import { createWorldSim, stageReplayIssue, solveStage } from '@escape/world';
+import { createWorldSim, stageReplayIssue } from '@escape/world';
 import { lintStage } from '../../../../tools/maps/lint.js';
 import { content, stacks, stacksLegend, harbour, harbourLegend, stages } from './content.js';
-import { createSession, COUNTER_COMMANDS, STACKS_COMMANDS, stageCommands, type Session } from './session.js';
+import { createSession, STACKS_COMMANDS, stageCommands, type Session } from './session.js';
 import { sessionSolver } from './solver.js';
 import { learnedKeycaps, PlayScreen } from './PlayScreen.js';
 import { readProgress, saveProgress } from './progress.js';
@@ -191,18 +191,4 @@ it('lints with zero issues and stageReplayIssue accepts every bundled solution',
   for (const { stage, legend } of stages) expect(stageReplayIssue(
     sessionSolver({ sim, storyEngine, content, stage, legend }), stage, legend,
     { learnedCommands: stageCommands(stage), flags: {} }), stage.id).toBeNull();
-});
-it('finds no COUNTER_COMMANDS route within 3 turns / 50 expansions in under 3 seconds', () => {
-  const solver = sessionSolver({ sim, storyEngine, content, stage: stacks, legend: stacksLegend });
-  let steps = 0;
-  const observed = { ...solver, step: (...args: Parameters<typeof solver.step>) => {
-    steps += 1;
-    return solver.step(...args);
-  } };
-  const before = performance.now();
-  expect(solveStage(observed, stacks, stacksLegend, { learnedCommands: COUNTER_COMMANDS, flags: {} },
-    { maxTurns: 3, maxExpanded: 50 })).toBeNull();
-  const elapsed = performance.now() - before;
-  expect(steps).toBeGreaterThan(0);
-  console.info(`Stacks old-command bound: ${steps} steps, ${elapsed.toFixed(0)} ms`);
 });

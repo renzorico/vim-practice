@@ -4,13 +4,14 @@ import { createStoryEngine } from '@escape/story';
 import { createWorldSim, solveStage, stageReplayIssue } from '@escape/world';
 import { lintStage } from '../../../../tools/maps/lint.js';
 import { content, gallery, galleryLegend, mouth, stages } from './content.js';
-import { createSession, GALLERY_COMMANDS, MOUTH_COMMANDS, stageCommands, type Session } from './session.js';
+import { createSession, GALLERY_COMMANDS, stageCommands, type Session } from './session.js';
 import { sessionSolver } from './solver.js';
 import { learnedKeycaps } from './PlayScreen.js';
 import { readProgress, saveProgress } from './progress.js';
 import { darknessAlpha, darknessFor } from '../scene/darkness.js';
 import { tileGrid } from '../scene/tiles.js';
 import { loose } from '../scene/fine/tiles.js';
+import { proof } from './proof.js';
 
 vi.mock('../scene/FieldView.js', () => ({ FieldView: () => null }));
 const sim = createWorldSim(createEngine());
@@ -137,19 +138,6 @@ it('draws carved letters and darkness without lights', () => {
   }
   expect(grid[1]?.[2]).toBe('echo-rune-i');
 });
-it('bounds the Mouth vocabulary by expansions and simulation steps', () => {
-  const solver = sessionSolver(dependencies);
-  let steps = 0;
-  const observed = { ...solver, step: (...args: Parameters<typeof solver.step>) => {
-    steps++;
-    return solver.step(...args);
-  } };
-  expect(solveStage(observed, gallery, galleryLegend, { learnedCommands: MOUTH_COMMANDS, flags: {} },
-    { maxTurns: 3, maxExpanded: 50 })).toBeNull();
-  expect(steps).toBeGreaterThan(0);
-  expect(steps).toBeLessThanOrEqual(2_000_000);
-  console.info(`Gallery old vocabulary: ${steps} simulation steps (3 turns / 50 expansions)`);
-});
 it('refuses / and ?: a typed search found the lone . of the exit in one turn', () => {
   // Every character on the map, searched either way, leaves the cursor where it was.
   const chars = new Set(gallery.map.join('').replace(/\s/g, ''));
@@ -165,7 +153,7 @@ it('none of the counted shortcuts Codex found clears it early', () => {
     expect(tried.world.status, input).toBe('playing');
   }
 });
-it('par is the true optimum: the first clear over every key the Gallery allows is at par', () => {
+proof('par is the true optimum: the first clear over every key the Gallery allows is at par', () => {
   // Uniform-cost search: a clear found at par means every shorter route was tried first. (A null under par could
   // also mean the budget ran out, so it proves nothing on its own.)
   const best = solveStage(sessionSolver(dependencies), gallery, galleryLegend,

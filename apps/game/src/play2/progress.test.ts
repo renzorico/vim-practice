@@ -4,7 +4,7 @@ import { createWorldSim } from '@escape/world';
 import { createStoryEngine } from '@escape/story';
 import { createSession } from './session.js';
 import { content, stage, legend, stages } from './content.js';
-import { storeStageEntry, updateProgress, recordBest, clearProgress, PROGRESS_KEY, readProgress, saveProgress, type Progress, type ProgressStorage } from './progress.js';
+import { storeStageEntry, updateProgress, recordBest, clearProgress, DAMAGED_KEY, PROGRESS_KEY, readProgress, saveProgress, type Progress, type ProgressStorage } from './progress.js';
 
 const controller = createSession({ sim: createWorldSim(createEngine()), storyEngine: createStoryEngine(), stage, legend, stages, content });
 function memory() {
@@ -66,15 +66,21 @@ it('stores three canonical entries once and loads them through the strict schema
   saveProgress(() => store, progress);
   expect(readProgress(() => store, stages.map(item => item.stage.id))).toEqual(progress);
 });
-it('old saves have no invented entries and malformed entries are rejected', () => {
+it('old saves have no invented entries, and one malformed entry does not take the save with it', () => {
   const store = memory();
   const progress = { stage: 'margin', story: controller.init().story };
   saveProgress(() => store, progress);
   expect(readProgress(() => store, ['margin'])?.entries).toBeUndefined();
   for (const entries of [{ margin: { ...progress.story, extra: true } }, { margin: null }, []]) {
     store.setItem(PROGRESS_KEY, JSON.stringify({ ...progress, entries }));
-    expect(readProgress(() => store, ['margin'])).toBeNull();
+    expect(readProgress(() => store, ['margin'])).toEqual({ ...progress, entries: {} });
   }
+});
+it('keeps a save it cannot read at all, so a new game does not write over the only copy', () => {
+  const store = memory();
+  store.setItem(PROGRESS_KEY, '{"stage":"margin"');
+  expect(readProgress(() => store, ['margin'])).toBeNull();
+  expect(store.getItem(DAMAGED_KEY)).toBe('{"stage":"margin"');
 });
 it('replay bests improve without replacing Continue or its entries', () => {
   const story = controller.init().story;

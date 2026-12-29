@@ -231,7 +231,7 @@
         },
         {
           "speaker": "elder",
-          "text": "Someone must warn the Lighthouse, east along\nthe road. Or we're all unsaved. Unsaved!"
+          "text": "Find the Scribe, child. Make them save us.\nFirst warn the Lighthouse, east on the road."
         },
         {
           "speaker": "system",
@@ -311,7 +311,7 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "Still two on the wall. Funny, it keeps room\nfor a third.",
+          "text": "The Scribe's pages all ended on a question:\nwhat happens next? Nobody asks it now.",
           "name": "Mira"
         },
         {
@@ -488,7 +488,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "Past the Blots, and the gate is open. Ahead:\nthe Lowlands. Who took a row of your village?"
+          "text": "Behind you, a field goes blank. It is coming.\nAhead: the Lowlands, and the Lighthouse."
         }
       ],
       "then": []

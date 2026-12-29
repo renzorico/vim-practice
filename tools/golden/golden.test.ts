@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { createEngine } from '../../packages/engine/src/engine.js';
 import { runGolden, type Case } from './runner.js';
 
@@ -13,11 +13,9 @@ const CASES_DIR = join(dirname(fileURLToPath(import.meta.url)), 'cases');
 
 for (const file of readdirSync(CASES_DIR).filter((name) => name.endsWith('.json'))) {
   const cases = JSON.parse(readFileSync(join(CASES_DIR, file), 'utf8')) as Case[];
-  describe(`golden: ${file}`, () => {
-    for (const result of runGolden(createEngine(), cases)) {
-      it(result.name, () => {
-        expect(result.differences, JSON.stringify({ actual: result.actual, expected: result.expected })).toEqual([]);
-      });
-    }
+  // One test for each file of cases; every case that differs is listed with what Neovim did.
+  it(`golden: ${file}, ${cases.length} cases`, () => {
+    const wrong = runGolden(createEngine(), cases).filter(result => result.differences.length > 0);
+    expect(wrong.map(({ name, actual, expected }) => ({ name, actual, expected }))).toEqual([]);
   });
 }

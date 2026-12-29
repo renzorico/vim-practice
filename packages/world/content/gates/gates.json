@@ -204,6 +204,21 @@
       "every": 1,
       "damage": 1,
       "solid": false
+    },
+    {
+      "id": "blot-post",
+      "kind": "blot",
+      "sprite": "blot",
+      "at": {
+        "line": 18,
+        "col": 3
+      },
+      "behaviour": {
+        "type": "chase"
+      },
+      "every": 2,
+      "damage": 1,
+      "solid": false
     }
   ],
   "triggers": [

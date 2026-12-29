@@ -87,7 +87,7 @@ export const HELP_KEYS: readonly HelpKey[] = [
   port('d', 'Delete. Then say how much: dw deletes a word.', '[o]ld boat', '[b]oat', 'dw'),
   port('y', 'Copy. Then say how much: yw copies a word.', '[o]ld boat', '[o]ld boat', 'yw'),
   port('p', 'Put down what you copied or deleted, after the cursor.', 'l[o]k', 'lo[o]k', 'p', { setup: 'yl', initial: 'l[o]k' }),
-  port('"', 'Name a copy with a letter: "ayw copies a word as a.', '[o]ld boat', '[o]ld boat', '"ayw'),
+  port('"', 'Copy into a box with a letter: "ayw puts a word in box a.', '[o]ld boat', '[o]ld boat', '"ayw'),
   port('c', 'Delete, then type instead: cw changes a word.', '[o]ld boat', 'ne[w] boat', 'cwnew<Esc>'),
   port('C', 'Type instead of the rest of the row.', 'old [b]oat', 'old lam[p]', 'Clamp<Esc>'),
   port('P', 'Put down what you copied or deleted, before the cursor.', 'l[o]k', 'l[o]ok', 'P', { setup: 'yl', initial: 'l[o]k' }),

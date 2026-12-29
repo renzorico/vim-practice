@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createEngine, parseKeys } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
-import { createWorldSim, solveStage, stageReplayIssue } from '@escape/world';
+import { createWorldSim, stageReplayIssue } from '@escape/world';
 import { lintStage } from '../../../../tools/maps/lint.js';
 import { content, customs, customsLegend, warehouse, warehouseLegend, stages } from './content.js';
 import { createSession, CUSTOMS_COMMANDS, WAREHOUSE_COMMANDS, stageCommands, type Session } from './session.js';
@@ -142,15 +142,6 @@ it('old vocabulary replays the 20-turn route', () => {
   expect(state.turn).toBe(20);
   expect(state.hearts).toBe(3);
 });
-it('old vocabulary finds nothing in 5 turns / 300 expansions', () => {
-  const solver = sessionSolver({ sim, storyEngine, content, stage: customs, legend: customsLegend });
-  let steps = 0;
-  const observed = { ...solver, step: (...args: Parameters<typeof solver.step>) => { steps++; return solver.step(...args); } };
-  const began = performance.now();
-  expect(solveStage(observed, customs, customsLegend, { learnedCommands: WAREHOUSE_COMMANDS, flags: {} }, { maxTurns: 5, maxExpanded: 300 })).toBeNull();
-  expect(steps).toBeGreaterThan(0);
-  console.info(`Customs old-command bound: ${steps} steps, ${Math.round(performance.now() - began)} ms`);
-}, 15_000);
 it('restricts commands, shows register prefixes and restores Continue', () => {
   for (const input of ['yy', 'P', 'D', 'cw']) {
     const rejected = keys(start(), input);

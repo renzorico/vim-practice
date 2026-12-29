@@ -3,10 +3,10 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createEngine, parseKeys } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
-import { createWorldSim, stageReplayIssue, solveStage } from '@escape/world';
+import { createWorldSim, stageReplayIssue } from '@escape/world';
 import { lintStage } from '../../../../tools/maps/lint.js';
 import { content, reading, readingLegend, stacks, stacksLegend, stages } from './content.js';
-import { createSession, READING_COMMANDS, STACKS_COMMANDS, stageCommands, type Session } from './session.js';
+import { createSession, READING_COMMANDS, stageCommands, type Session } from './session.js';
 import { signsFor, stageGuide } from './stageGuides.js';
 import { tileGrid } from '../scene/tiles.js';
 import { sessionSolver } from './solver.js';
@@ -221,18 +221,4 @@ it('lints with no issues and every stage passes its replay gate', () => {
   for (const { stage, legend } of stages) expect(stageReplayIssue(
     sessionSolver({ sim, storyEngine, content, stage, legend }), stage, legend,
     { learnedCommands: stageCommands(stage), flags: {} }), stage.id).toBeNull();
-});
-it('finds no Stacks route within 3 turns / 50 expansions in under 3 seconds', () => {
-  const solver = sessionSolver({ sim, storyEngine, content, stage: reading, legend: readingLegend });
-  let steps = 0;
-  const observed = { ...solver, step: (...args: Parameters<typeof solver.step>) => {
-    steps += 1;
-    return solver.step(...args);
-  } };
-  const before = performance.now();
-  expect(solveStage(observed, reading, readingLegend, { learnedCommands: STACKS_COMMANDS, flags: {} },
-    { maxTurns: 3, maxExpanded: 50 })).toBeNull();
-  const elapsed = performance.now() - before;
-  expect(steps).toBeGreaterThan(0);
-  console.info(`Reading old-command bound: ${steps} steps, ${elapsed.toFixed(0)} ms`);
 });

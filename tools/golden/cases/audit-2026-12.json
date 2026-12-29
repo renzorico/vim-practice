@@ -1,0 +1,6622 @@
+[
+  {
+    "name": "search one.two",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/one.two<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        8
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice one.two",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/one.two<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back one.two",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?one.two<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        8
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to one.two",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/one.two<CR>",
+    "expect": {
+      "lines": [
+        "oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search one\\.two",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/one\\.two<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice one\\.two",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/one\\.two<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back one\\.two",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?one\\.two<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to one\\.two",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/one\\.two<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search ^end",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/^end<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice ^end",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/^end<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back ^end",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?^end<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to ^end",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/^end<CR>",
+    "expect": {
+      "lines": [
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search ^$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/^$<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice ^$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/^$<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back ^$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?^$<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to ^$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/^$<CR>",
+    "expect": {
+      "lines": [
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search two$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/two$<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        12
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice two$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/two$<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        12
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back two$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?two$<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        12
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to two$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/two$<CR>",
+    "expect": {
+      "lines": [
+        "two",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search oneXtwo$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/oneXtwo$<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        8
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice oneXtwo$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/oneXtwo$<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        8
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back oneXtwo$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?oneXtwo$<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        8
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to oneXtwo$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/oneXtwo$<CR>",
+    "expect": {
+      "lines": [
+        "oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search fo*",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/fo*<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice fo*",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/fo*<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        13
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back fo*",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?fo*<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        5,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to fo*",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/fo*<CR>",
+    "expect": {
+      "lines": [
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search fo\\+d",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/fo\\+d<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        13
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice fo\\+d",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/fo\\+d<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        13
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back fo\\+d",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?fo\\+d<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        13
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to fo\\+d",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/fo\\+d<CR>",
+    "expect": {
+      "lines": [
+        "food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search [0-9]\\+",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/[0-9]\\+<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        9
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice [0-9]\\+",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/[0-9]\\+<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        10
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back [0-9]\\+",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?[0-9]\\+<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        10
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to [0-9]\\+",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/[0-9]\\+<CR>",
+    "expect": {
+      "lines": [
+        "12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search \\d\\d\\d",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\d\\d\\d<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        10
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice \\d\\d\\d",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\d\\d\\d<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        10
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back \\d\\d\\d",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?\\d\\d\\d<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        10
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to \\d\\d\\d",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/\\d\\d\\d<CR>",
+    "expect": {
+      "lines": [
+        "345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search [^a-z ]",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/[^a-z ]<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice [^a-z ]",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/[^a-z ]<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back [^a-z ]",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?[^a-z ]<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        13
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to [^a-z ]",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/[^a-z ]<CR>",
+    "expect": {
+      "lines": [
+        ".two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search \\<foo\\>",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\<lt>foo\\><CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice \\<foo\\>",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\<lt>foo\\><CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        5,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back \\<foo\\>",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?\\<lt>foo\\><CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        5,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to \\<foo\\>",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/\\<lt>foo\\><CR>",
+    "expect": {
+      "lines": [
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search \\<foo",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\<lt>foo<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice \\<foo",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\<lt>foo<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        13
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back \\<foo",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?\\<lt>foo<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        5,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to \\<foo",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/\\<lt>foo<CR>",
+    "expect": {
+      "lines": [
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search foo\\>",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/foo\\><CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice foo\\>",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/foo\\><CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        5,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back foo\\>",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?foo\\><CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        5,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to foo\\>",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/foo\\><CR>",
+    "expect": {
+      "lines": [
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search foo(",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/foo(<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice foo(",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/foo(<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back foo(",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?foo(<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to foo(",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/foo(<CR>",
+    "expect": {
+      "lines": [
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search b\\|X",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/b\\|X<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice b\\|X",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/b\\|X<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        1,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back b\\|X",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?b\\|X<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to b\\|X",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/b\\|X<CR>",
+    "expect": {
+      "lines": [
+        "Xtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search \\(ab\\)*a",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\(ab\\)*a<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice \\(ab\\)*a",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\(ab\\)*a<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        1,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back \\(ab\\)*a",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?\\(ab\\)*a<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to \\(ab\\)*a",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/\\(ab\\)*a<CR>",
+    "expect": {
+      "lines": [
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search ab\\{2}",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/ab\\{2}<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice ab\\{2}",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/ab\\{2}<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back ab\\{2}",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?ab\\{2}<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        5,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to ab\\{2}",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/ab\\{2}<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search \\a\\{4,}",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\a\\{4,}<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        8
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice \\a\\{4,}",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\a\\{4,}<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back \\a\\{4,}",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?\\a\\{4,}<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        13
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to \\a\\{4,}",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/\\a\\{4,}<CR>",
+    "expect": {
+      "lines": [
+        "oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search o\\=X",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/o\\=X<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice o\\=X",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/o\\=X<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back o\\=X",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?o\\=X<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to o\\=X",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/o\\=X<CR>",
+    "expect": {
+      "lines": [
+        "Xtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search a*b",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/a*b<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice a*b",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/a*b<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        1,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back a*b",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?a*b<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to a*b",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/a*b<CR>",
+    "expect": {
+      "lines": [
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search *",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/*<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice *",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/*<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back *",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?*<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        5,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to *",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/*<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search x = ",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/x = <CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice x = ",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/x = <CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back x = ",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?x = <CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to x = ",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/x = <CR>",
+    "expect": {
+      "lines": [
+        "x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search \\s\\s",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\s\\s<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice \\s\\s",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\s\\s<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back \\s\\s",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?\\s\\s<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to \\s\\s",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/\\s\\s<CR>",
+    "expect": {
+      "lines": [
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search [",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/[<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice [",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/[<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back [",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?[<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        5,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to [",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/[<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search [b",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/[b<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice [b",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/[b<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back [b",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?[b<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        5,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to [b",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/[b<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search \\cONE",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\cONE<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        8
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice \\cONE",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\cONE<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back \\cONE",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?\\cONE<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        8
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to \\cONE",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/\\cONE<CR>",
+    "expect": {
+      "lines": [
+        "oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search a\\{-1,}b",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/a\\{-1,}b<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice a\\{-1,}b",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/a\\{-1,}b<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        1,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back a\\{-1,}b",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?a\\{-1,}b<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        1,
+        9
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to a\\{-1,}b",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/a\\{-1,}b<CR>",
+    "expect": {
+      "lines": [
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search \\u",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\u<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice \\u",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/\\u<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back \\u",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?\\u<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        11
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to \\u",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/\\u<CR>",
+    "expect": {
+      "lines": [
+        "Xtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search ^\\s*let",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/^\\s*let<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice ^\\s*let",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/^\\s*let<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back ^\\s*let",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?^\\s*let<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to ^\\s*let",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/^\\s*let<CR>",
+    "expect": {
+      "lines": [
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search $",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/$<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice $",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/$<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        1,
+        10
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back $",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?$<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        4,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to $",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/$<CR>",
+    "expect": {
+      "lines": [
+        "o",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search o$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/o$<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice o$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/o$<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        5,
+        6
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back o$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?o$<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to o$",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/o$<CR>",
+    "expect": {
+      "lines": [
+        "o",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search ^",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/^<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice ^",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/^<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back ^",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?^<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to ^",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/^<CR>",
+    "expect": {
+      "lines": [
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search [.,]",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/[.,]<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search twice [.,]",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/[.,]<CR>n",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "search back [.,]",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      5,
+      6
+    ],
+    "keys": "?[.,]<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        7
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "delete to [.,]",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/[.,]<CR>",
+    "expect": {
+      "lines": [
+        ".two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "overlap",
+    "lines": [
+      "aaaaaa"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/aa<CR>n",
+    "expect": {
+      "lines": [
+        "aaaaaa"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "overlap back",
+    "lines": [
+      "aaaaaa"
+    ],
+    "cursor": [
+      0,
+      5
+    ],
+    "keys": "?aa<CR>",
+    "expect": {
+      "lines": [
+        "aaaaaa"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "star on dots",
+    "lines": [
+      "... abc ..."
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "*",
+    "expect": {
+      "lines": [
+        "... abc ..."
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "star on stars",
+    "lines": [
+      "** a **"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "*x",
+    "expect": {
+      "lines": [
+        "**  **"
+      ],
+      "cursor": [
+        0,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": ":s/one.two/A/g",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":s/one.two/A/g<CR>",
+    "expect": {
+      "lines": [
+        "A A",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": ":s/\\d\\+/N/",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":s/\\d\\+/N/<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": ":%s/^/- /",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":%s/^/- /<CR>",
+    "expect": {
+      "lines": [
+        "- one.two oneXtwo",
+        "- abab ababab",
+        "- foo(bar, 12) food",
+        "-   let x = 345;",
+        "- ",
+        "- end foo"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": ":%s/$/;/",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":%s/$/;/<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo;",
+        "abab ababab;",
+        "foo(bar, 12) food;",
+        "  let x = 345;;",
+        ";",
+        "end foo;"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": ":%s/o*/0/g",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":%s/o*/0/g<CR>",
+    "expect": {
+      "lines": [
+        "0n0e0.0t0w0 0n0e0X0t0w0",
+        "0a0b0a0b0 0a0b0a0b0a0b",
+        "0f0(0b0a0r0,0 01020)0 0f0d",
+        "0 0 0l0e0t0 0x0 0=0 0304050;",
+        "0",
+        "0e0n0d0 0f0"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": ":%s/[aeiou]/_/g",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":%s/[aeiou]/_/g<CR>",
+    "expect": {
+      "lines": [
+        "_n_.tw_ _n_Xtw_",
+        "_b_b _b_b_b",
+        "f__(b_r, 12) f__d",
+        "  l_t x = 345;",
+        "",
+        "_nd f__"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": ":%s/\\<foo\\>/bar/",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":%s/\\<lt>foo\\>/bar/<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "bar(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end bar"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": ":%s/^\\s\\+//",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":%s/^\\s\\+//<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": ":%s/a\\|b/z/g",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":%s/a\\|b/z/g<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "zzzz zzzzzz",
+        "foo(zzr, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": ":s/one\\.two/A/g",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":s/one\\.two/A/g<CR>",
+    "expect": {
+      "lines": [
+        "A oneXtwo",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": ":%s/x*/-/",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":%s/x*/-/<CR>",
+    "expect": {
+      "lines": [
+        "-one.two oneXtwo",
+        "-abab ababab",
+        "-foo(bar, 12) food",
+        "-  let x = 345;",
+        "-",
+        "-end foo"
+      ],
+      "cursor": [
+        5,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": ":s/\\w\\+/W/g",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":s/\\w\\+/W/g<CR>",
+    "expect": {
+      "lines": [
+        "W.W W",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": ":s#one.#/#g",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":s#one.#/#g<CR>",
+    "expect": {
+      "lines": [
+        "/two /two",
+        "abab ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": ":%s/\\(ab\\)\\+/Q/",
+    "lines": [
+      "one.two oneXtwo",
+      "abab ababab",
+      "foo(bar, 12) food",
+      "  let x = 345;",
+      "",
+      "end foo"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":%s/\\(ab\\)\\+/Q/<CR>",
+    "expect": {
+      "lines": [
+        "one.two oneXtwo",
+        "Q ababab",
+        "foo(bar, 12) food",
+        "  let x = 345;",
+        "",
+        "end foo"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again xvld.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "xvld.",
+    "expect": {
+      "lines": [
+        "fghi",
+        "jklmnopqr",
+        "stuvwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again vlld.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vlld.",
+    "expect": {
+      "lines": [
+        "ghi",
+        "jklmnopqr",
+        "stuvwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again vllcX<Esc>w.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vllcX<Esc>w.",
+    "expect": {
+      "lines": [
+        "Xdefghi",
+        "Xmnopqr",
+        "stuvwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again vllcX<Esc>j0.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vllcX<Esc>j0.",
+    "expect": {
+      "lines": [
+        "Xdefghi",
+        "Xmnopqr",
+        "stuvwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again Vd.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Vd.",
+    "expect": {
+      "lines": [
+        "stuvwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again Vjd.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Vjd.",
+    "expect": {
+      "lines": [
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again Vjd..",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Vjd..",
+    "expect": {
+      "lines": [
+        ""
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again VcQ<Esc>j.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "VcQ<Esc>j.",
+    "expect": {
+      "lines": [
+        "Q",
+        "Q",
+        "stuvwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again vjd.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vjd.",
+    "expect": {
+      "lines": [
+        "tuvwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again vjlld.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vjlld.",
+    "expect": {
+      "lines": [
+        "vwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again vjllcZ<Esc>j0.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vjllcZ<Esc>j0.",
+    "expect": {
+      "lines": [
+        "Zmnopqr",
+        "ZDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again v$d.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "v$d.",
+    "expect": {
+      "lines": [
+        "stuvwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again vlx3.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vlx3.",
+    "expect": {
+      "lines": [
+        "efghi",
+        "jklmnopqr",
+        "stuvwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again vly.xvly.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vly.xvly.",
+    "expect": {
+      "lines": [
+        "cdefghi",
+        "jklmnopqr",
+        "stuvwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again vbd.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "vbd.",
+    "expect": {
+      "lines": [
+        "ghi",
+        "jklmnopqr",
+        "stuvwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again dlvld.u",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "dlvld.u",
+    "expect": {
+      "lines": [
+        "defghi",
+        "jklmnopqr",
+        "stuvwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again vhd.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "vhd.",
+    "expect": {
+      "lines": [
+        "afghi",
+        "jklmnopqr",
+        "stuvwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        0,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again wvlld.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "wvlld.",
+    "expect": {
+      "lines": [
+        "abcdefghi",
+        "pqr",
+        "stuvwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again vld2.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vld2.",
+    "expect": {
+      "lines": [
+        "efghi",
+        "jklmnopqr",
+        "stuvwxyz",
+        "ABCDEFGH",
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "visual again Vjd3.",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz",
+      "ABCDEFGH",
+      "IJKLMNOP"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "Vjd3.",
+    "expect": {
+      "lines": [
+        "IJKLMNOP"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "op search bs",
+    "lines": [
+      "one target text"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/targex<BS>t<CR>",
+    "expect": {
+      "lines": [
+        "target text"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "op search bs all",
+    "lines": [
+      "one target text"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/ab<BS><BS>tex<CR>",
+    "expect": {
+      "lines": [
+        "text"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "op search cancel",
+    "lines": [
+      "one target text"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/a<BS><BS>x",
+    "expect": {
+      "lines": [
+        "ne target text"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "emoji lx",
+    "lines": [
+      "😀x😀yz",
+      "ab"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "lx",
+    "expect": {
+      "lines": [
+        "😀😀yz",
+        "ab"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "emoji llx",
+    "lines": [
+      "😀x😀yz",
+      "ab"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "llx",
+    "expect": {
+      "lines": [
+        "😀xyz",
+        "ab"
+      ],
+      "cursor": [
+        0,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "emoji $x",
+    "lines": [
+      "😀x😀yz",
+      "ab"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "$x",
+    "expect": {
+      "lines": [
+        "😀x😀y",
+        "ab"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "emoji $hx",
+    "lines": [
+      "😀x😀yz",
+      "ab"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "$hx",
+    "expect": {
+      "lines": [
+        "😀x😀z",
+        "ab"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "emoji lh",
+    "lines": [
+      "😀x😀yz",
+      "ab"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "lh",
+    "expect": {
+      "lines": [
+        "😀x😀yz",
+        "ab"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "emoji ylp",
+    "lines": [
+      "😀x😀yz",
+      "ab"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "ylp",
+    "expect": {
+      "lines": [
+        "😀😀x😀yz",
+        "ab"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "emoji x",
+    "lines": [
+      "😀x😀yz",
+      "ab"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "x",
+    "expect": {
+      "lines": [
+        "x😀yz",
+        "ab"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "emoji vlx",
+    "lines": [
+      "😀x😀yz",
+      "ab"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vlx",
+    "expect": {
+      "lines": [
+        "😀yz",
+        "ab"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "emoji dl",
+    "lines": [
+      "😀x😀yz",
+      "ab"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "dl",
+    "expect": {
+      "lines": [
+        "x😀yz",
+        "ab"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "emoji 3lx",
+    "lines": [
+      "😀x😀yz",
+      "ab"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "3lx",
+    "expect": {
+      "lines": [
+        "😀x😀z",
+        "ab"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "emoji hx",
+    "lines": [
+      "😀x😀yz",
+      "ab"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "hx",
+    "expect": {
+      "lines": [
+        "x😀yz",
+        "ab"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "emoji down",
+    "lines": [
+      "abcd",
+      "a😀bc"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "lljx",
+    "expect": {
+      "lines": [
+        "abcd",
+        "abc"
+      ],
+      "cursor": [
+        1,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "emoji down half",
+    "lines": [
+      "abcd",
+      "a😀bc"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "llj",
+    "expect": {
+      "lines": [
+        "abcd",
+        "a😀bc"
+      ],
+      "cursor": [
+        1,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count insert 3iab<Esc>",
+    "lines": [
+      "one two",
+      "three"
+    ],
+    "cursor": [
+      0,
+      3
+    ],
+    "keys": "3iab<Esc>",
+    "expect": {
+      "lines": [
+        "oneababab two",
+        "three"
+      ],
+      "cursor": [
+        0,
+        8
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count insert 3ia<CR>b<Esc>",
+    "lines": [
+      "one two",
+      "three"
+    ],
+    "cursor": [
+      0,
+      3
+    ],
+    "keys": "3ia<CR>b<Esc>",
+    "expect": {
+      "lines": [
+        "onea",
+        "ba",
+        "ba",
+        "b two",
+        "three"
+      ],
+      "cursor": [
+        3,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count insert 3oab<Esc>",
+    "lines": [
+      "one two",
+      "three"
+    ],
+    "cursor": [
+      0,
+      3
+    ],
+    "keys": "3oab<Esc>",
+    "expect": {
+      "lines": [
+        "one two",
+        "ab",
+        "ab",
+        "ab",
+        "three"
+      ],
+      "cursor": [
+        3,
+        1
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count insert 2oa<CR>b<Esc>u",
+    "lines": [
+      "one two",
+      "three"
+    ],
+    "cursor": [
+      0,
+      3
+    ],
+    "keys": "2oa<CR>b<Esc>u",
+    "expect": {
+      "lines": [
+        "one two",
+        "three"
+      ],
+      "cursor": [
+        0,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count insert 3Aab<BS>c<Esc>",
+    "lines": [
+      "one two",
+      "three"
+    ],
+    "cursor": [
+      0,
+      3
+    ],
+    "keys": "3Aab<BS>c<Esc>",
+    "expect": {
+      "lines": [
+        "one twoacacac",
+        "three"
+      ],
+      "cursor": [
+        0,
+        12
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count insert 3ix<BS><BS>y<Esc>",
+    "lines": [
+      "one two",
+      "three"
+    ],
+    "cursor": [
+      0,
+      3
+    ],
+    "keys": "3ix<BS><BS>y<Esc>",
+    "expect": {
+      "lines": [
+        "ony two",
+        "three"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count insert 3Iab<Esc>.",
+    "lines": [
+      "one two",
+      "three"
+    ],
+    "cursor": [
+      0,
+      3
+    ],
+    "keys": "3Iab<Esc>.",
+    "expect": {
+      "lines": [
+        "ababababababone two",
+        "three"
+      ],
+      "cursor": [
+        0,
+        5
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count insert 4ia<Tab>b<Esc>",
+    "lines": [
+      "one two",
+      "three"
+    ],
+    "cursor": [
+      0,
+      3
+    ],
+    "keys": "4ia<Tab>b<Esc>",
+    "expect": {
+      "lines": [
+        "onea\tba\tba\tba\tb two",
+        "three"
+      ],
+      "cursor": [
+        0,
+        14
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count insert 3Oq<Esc>",
+    "lines": [
+      "one two",
+      "three"
+    ],
+    "cursor": [
+      0,
+      3
+    ],
+    "keys": "3Oq<Esc>",
+    "expect": {
+      "lines": [
+        "q",
+        "q",
+        "q",
+        "one two",
+        "three"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count insert 2ab<CR><Esc>",
+    "lines": [
+      "one two",
+      "three"
+    ],
+    "cursor": [
+      0,
+      3
+    ],
+    "keys": "2ab<CR><Esc>",
+    "expect": {
+      "lines": [
+        "one b",
+        "b",
+        "two",
+        "three"
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count insert 3ia<Esc>u",
+    "lines": [
+      "one two",
+      "three"
+    ],
+    "cursor": [
+      0,
+      3
+    ],
+    "keys": "3ia<Esc>u",
+    "expect": {
+      "lines": [
+        "one two",
+        "three"
+      ],
+      "cursor": [
+        0,
+        3
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "count insert 30ox<Esc>",
+    "lines": [
+      "one two",
+      "three"
+    ],
+    "cursor": [
+      0,
+      3
+    ],
+    "keys": "30ox<Esc>",
+    "expect": {
+      "lines": [
+        "one two",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "x",
+        "three"
+      ],
+      "cursor": [
+        30,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "rows and ends d} (0, 0)",
+    "lines": [
+      "  abc def",
+      "ghi",
+      "",
+      "  jkl mno",
+      "  pqr",
+      "stu"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d}",
+    "expect": {
+      "lines": [
+        "",
+        "  jkl mno",
+        "  pqr",
+        "stu"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "rows and ends d} (0, 2)",
+    "lines": [
+      "  abc def",
+      "ghi",
+      "",
+      "  jkl mno",
+      "  pqr",
+      "stu"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "d}",
+    "expect": {
+      "lines": [
+        "",
+        "  jkl mno",
+        "  pqr",
+        "stu"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "rows and ends d} (3, 1)",
+    "lines": [
+      "  abc def",
+      "ghi",
+      "",
+      "  jkl mno",
+      "  pqr",
+      "stu"
+    ],
+    "cursor": [
+      3,
+      1
+    ],
+    "keys": "d}",
+    "expect": {
+      "lines": [
+        "  abc def",
+        "ghi",
+        ""
+      ],
+      "cursor": [
+        2,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "rows and ends d/jkl<CR> (0, 2)",
+    "lines": [
+      "  abc def",
+      "ghi",
+      "",
+      "  jkl mno",
+      "  pqr",
+      "stu"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "d/jkl<CR>",
+    "expect": {
+      "lines": [
+        "  jkl mno",
+        "  pqr",
+        "stu"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "rows and ends d/^  pqr<CR> (3, 0)",
+    "lines": [
+      "  abc def",
+      "ghi",
+      "",
+      "  jkl mno",
+      "  pqr",
+      "stu"
+    ],
+    "cursor": [
+      3,
+      0
+    ],
+    "keys": "d/^  pqr<CR>",
+    "expect": {
+      "lines": [
+        "  abc def",
+        "ghi",
+        "",
+        "  pqr",
+        "stu"
+      ],
+      "cursor": [
+        3,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "rows and ends v$y$p (0, 2)",
+    "lines": [
+      "  abc def",
+      "ghi",
+      "",
+      "  jkl mno",
+      "  pqr",
+      "stu"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "v$y$p",
+    "expect": {
+      "lines": [
+        "  abc defabc def",
+        "",
+        "ghi",
+        "",
+        "  jkl mno",
+        "  pqr",
+        "stu"
+      ],
+      "cursor": [
+        0,
+        9
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "rows and ends v$cX<Esc> (0, 4)",
+    "lines": [
+      "  abc def",
+      "ghi",
+      "",
+      "  jkl mno",
+      "  pqr",
+      "stu"
+    ],
+    "cursor": [
+      0,
+      4
+    ],
+    "keys": "v$cX<Esc>",
+    "expect": {
+      "lines": [
+        "  abXghi",
+        "",
+        "  jkl mno",
+        "  pqr",
+        "stu"
+      ],
+      "cursor": [
+        0,
+        4
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "rows and ends v$U (0, 2)",
+    "lines": [
+      "  abc def",
+      "ghi",
+      "",
+      "  jkl mno",
+      "  pqr",
+      "stu"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "v$U",
+    "expect": {
+      "lines": [
+        "  ABC DEF",
+        "ghi",
+        "",
+        "  jkl mno",
+        "  pqr",
+        "stu"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "rows and ends vj$d (0, 3)",
+    "lines": [
+      "  abc def",
+      "ghi",
+      "",
+      "  jkl mno",
+      "  pqr",
+      "stu"
+    ],
+    "cursor": [
+      0,
+      3
+    ],
+    "keys": "vj$d",
+    "expect": {
+      "lines": [
+        "  a",
+        "  jkl mno",
+        "  pqr",
+        "stu"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "rows and ends v$dp (5, 1)",
+    "lines": [
+      "  abc def",
+      "ghi",
+      "",
+      "  jkl mno",
+      "  pqr",
+      "stu"
+    ],
+    "cursor": [
+      5,
+      1
+    ],
+    "keys": "v$dp",
+    "expect": {
+      "lines": [
+        "  abc def",
+        "ghi",
+        "",
+        "  jkl mno",
+        "  pqr",
+        "stu"
+      ],
+      "cursor": [
+        5,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "rows and ends jv$ky (0, 2)",
+    "lines": [
+      "  abc def",
+      "ghi",
+      "",
+      "  jkl mno",
+      "  pqr",
+      "stu"
+    ],
+    "cursor": [
+      0,
+      2
+    ],
+    "keys": "jv$ky",
+    "expect": {
+      "lines": [
+        "  abc def",
+        "ghi",
+        "",
+        "  jkl mno",
+        "  pqr",
+        "stu"
+      ],
+      "cursor": [
+        0,
+        8
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "rows and ends jjjmakkk0d`a (0, 0)",
+    "lines": [
+      "  abc def",
+      "ghi",
+      "",
+      "  jkl mno",
+      "  pqr",
+      "stu"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "jjjmakkk0d`a",
+    "expect": {
+      "lines": [
+        "  jkl mno",
+        "  pqr",
+        "stu"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "rows and ends ylv$d (1, 0)",
+    "lines": [
+      "  abc def",
+      "ghi",
+      "",
+      "  jkl mno",
+      "  pqr",
+      "stu"
+    ],
+    "cursor": [
+      1,
+      0
+    ],
+    "keys": "ylv$d",
+    "expect": {
+      "lines": [
+        "  abc def",
+        "",
+        "  jkl mno",
+        "  pqr",
+        "stu"
+      ],
+      "cursor": [
+        1,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "rows and ends y}P (0, 0)",
+    "lines": [
+      "  abc def",
+      "ghi",
+      "",
+      "  jkl mno",
+      "  pqr",
+      "stu"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "y}P",
+    "expect": {
+      "lines": [
+        "  abc def",
+        "ghi",
+        "  abc def",
+        "ghi",
+        "",
+        "  jkl mno",
+        "  pqr",
+        "stu"
+      ],
+      "cursor": [
+        0,
+        2
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "rows and ends c}X<Esc> (0, 0)",
+    "lines": [
+      "  abc def",
+      "ghi",
+      "",
+      "  jkl mno",
+      "  pqr",
+      "stu"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "c}X<Esc>",
+    "expect": {
+      "lines": [
+        "X",
+        "",
+        "  jkl mno",
+        "  pqr",
+        "stu"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review vld. a😀bcdefghi",
+    "lines": [
+      "a😀bcdefghi"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vld.",
+    "expect": {
+      "lines": [
+        "efghi"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review vld. 😀abcdefghi",
+    "lines": [
+      "😀abcdefghi"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vld.",
+    "expect": {
+      "lines": [
+        "efghi"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review vlld. ab😀cdefghi",
+    "lines": [
+      "ab😀cdefghi"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vlld.",
+    "expect": {
+      "lines": [
+        "ghi"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review d2ex abc",
+    "lines": [
+      "abc",
+      "  def  ",
+      "ghi"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d2ex",
+    "expect": {
+      "lines": [
+        "hi"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review d/  $<CR> abc",
+    "lines": [
+      "abc",
+      "  def  ",
+      "ghi"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/  $<CR>",
+    "expect": {
+      "lines": [
+        "ghi"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review :s/[&]/X/<CR> abc&def",
+    "lines": [
+      "abc&def"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":s/[&]/X/<CR>",
+    "expect": {
+      "lines": [
+        "abcXdef"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review :s/[-^]/X/g<CR> a-b^c",
+    "lines": [
+      "a-b^c"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":s/[-^]/X/g<CR>",
+    "expect": {
+      "lines": [
+        "aXbXc"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review :s/\\(ab\\)*/X/<CR> abab ab",
+    "lines": [
+      "abab ab"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":s/\\(ab\\)*/X/<CR>",
+    "expect": {
+      "lines": [
+        "X ab"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review /o.*e.*t<CR>x one two three",
+    "lines": [
+      "one two three"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/o.*e.*t<CR>x",
+    "expect": {
+      "lines": [
+        "ne two three"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review d/$<CR> abc",
+    "lines": [
+      "abc",
+      "def"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/$<CR>",
+    "expect": {
+      "lines": [
+        "c",
+        "def"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review lvjlcX<Esc>. abcdefghi",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "lvjlcX<Esc>.",
+    "expect": {
+      "lines": [
+        "aXvwxyz"
+      ],
+      "cursor": [
+        0,
+        1
+      ],
+      "mode": "n"
+    }
+  }
+]

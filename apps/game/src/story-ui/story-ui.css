@@ -31,6 +31,7 @@ button.dialogue__hint:focus-visible > kbd { outline: 2px solid; outline-color: i
 /* Hearts, one pinned note, and the stage's gauge if it has one. */
 .objective-hud { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr); align-items: start; gap: 16px; padding: 14px; color: var(--ink); font: 16px/1.2 var(--font-ui); }
 .objective-hud__hearts { font-size: 26px; line-height: 1; letter-spacing: 0.1em; color: var(--danger); text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink); }
+.objective-hud__trail { margin: 8px 0 0; color: #fff; font-size: 16px; line-height: 1.25; text-shadow: 1px 0 #15131f, -1px 0 #15131f, 0 1px #15131f, 0 -1px #15131f, 0 2px 3px #15131f; }
 .objective-hud__strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 16px; max-width: 760px; padding: 8px 16px; background: var(--paper); box-shadow: var(--paper-frame), var(--paper-drop); font-size: 18px; line-height: 24px; }
 .objective-hud__strip[data-empty='true'] { visibility: hidden; }
 .objective-hud__main { text-wrap: balance; animation: ink-in 200ms ease-out; }

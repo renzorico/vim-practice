@@ -507,8 +507,9 @@ export interface WorldOptions {
  * 4. ENTITIES. When a turn ends: `turn` goes up by one (the first turn is 1). Entities act in
  *    WorldState.entities order, each once if `turn % every == 0`. Then CONTACT: every entity with
  *    damage > 0 that is on the player's cell deals it once, whether or not it acted. An entity of
- *    kind 'blot' that dealt damage then bursts: it is removed ('entity-removed', cause 'hit'), so
- *    one Blot costs at most one heart. Being next
+ *    kind 'blot' that dealt damage then bursts: it is removed ('entity-removed', cause 'hit'). One
+ *    that chases is thrown back to the cell it came from instead ('entity-moved') and hunts again,
+ *    unless that cell is taken, gone, or within one step of the player: then it bursts too. Being next
  *    to an enemy costs nothing, so a chaser only hurts a player who stops, bumps or walks into
  *    it; moving away every turn is always enough against one chaser of the same speed. Then
  *    tile damage. Hearts at 0: status 'dead'.

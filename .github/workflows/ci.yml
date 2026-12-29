@@ -15,10 +15,9 @@ permissions:
   contents: read
 
 jobs:
-  gates:
+  tests:
     runs-on: ubuntu-24.04
-    # Exhaustive solver proofs (Canopy, Cut, Glades) take minutes each on a CI runner.
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -38,3 +37,24 @@ jobs:
         run: npm run typecheck
       - name: Tests (unit + golden fidelity)
         run: npx vitest run
+
+  # That no shorter route exists: long searches, beside the tests instead of in their way.
+  proofs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:proofs
+
+  # The one check that `main` asks for: green only when both are.
+  gates:
+    runs-on: ubuntu-24.04
+    needs: [tests, proofs]
+    if: always()
+    steps:
+      - run: test "${{ needs.tests.result }}" = success && test "${{ needs.proofs.result }}" = success

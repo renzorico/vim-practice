@@ -251,13 +251,21 @@
           "type": "line",
           "line": {
             "speaker": "npc",
-            "text": "The Scribe stayed here three nights ago.\nCarved a line in my wall. Look.",
+            "text": "The Scribe slept here three nights ago, and\ncarved my wall: a line, and the letter O.",
             "name": "The Lamplighter"
           }
         },
         {
           "type": "title",
           "text": "The Scribe is in another buffer."
+        },
+        {
+          "type": "line",
+          "line": {
+            "speaker": "npc",
+            "name": "The Lamplighter",
+            "text": "That grey thing ran from the light. South, the\nway the Scribe went. It is after them too."
+          }
         },
         {
           "type": "line",
@@ -271,7 +279,7 @@
       "then": [
         {
           "type": "light-statue",
-          "letter": "R"
+          "letter": "O"
         }
       ]
     }

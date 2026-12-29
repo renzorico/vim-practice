@@ -65,6 +65,16 @@
           "value": true
         }
       ]
+    },
+    {
+      "id": "gallery.death-hint",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "A blot sits in the dead end. A count, as in `2*`, skips the wrong match."
+        }
+      ],
+      "then": []
     }
   ],
   "cutscenes": [

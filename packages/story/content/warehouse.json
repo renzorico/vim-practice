@@ -134,6 +134,16 @@
           "value": true
         }
       ]
+    },
+    {
+      "id": "warehouse.death-hint",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "A blot sits on the floor row. `2j` jumps it; `j` twice stops on it."
+        }
+      ],
+      "then": []
     }
   ],
   "cutscenes": [

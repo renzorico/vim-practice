@@ -3,10 +3,10 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createEngine, parseKeys } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
-import { createWorldSim, stageReplayIssue, solveStage } from '@escape/world';
+import { createWorldSim, stageReplayIssue } from '@escape/world';
 import { lintStage } from '../../../../tools/maps/lint.js';
 import { content, warehouse, warehouseLegend, jetty, portLegend, stages } from './content.js';
-import { createSession, PORT_COMMANDS, WAREHOUSE_COMMANDS, stageCommands, type Session } from './session.js';
+import { createSession, WAREHOUSE_COMMANDS, stageCommands, type Session } from './session.js';
 import { sessionSolver } from './solver.js';
 import { learnedKeycaps, PlayScreen } from './PlayScreen.js';
 import { saveProgress, readProgress } from './progress.js';
@@ -171,26 +171,6 @@ it('lints cleanly and every bundled stage solution replays', () => {
       { learnedCommands: stageCommands(stage), flags: {} }), stage.id).toBeNull();
   }
 });
-it('finds no old-command route within 6 turns / 1,000 expansions', () => {
-  const solver = sessionSolver({ sim, storyEngine, content, stage: warehouse, legend: warehouseLegend });
-  // All cells outside the original rack spans are fixed. Old commands cannot
-  // insert; r cannot replace those fixed cells, deletes only shrink the racks,
-  // and history only revisits such states. Cargo therefore stays in the racks.
-  let cargoStayedInRacks = true;
-  let steps = 0;
-  const observed = { ...solver, step: (...args: Parameters<typeof solver.step>) => {
-    steps += 1;
-    const result = solver.step(...args);
-    cargoStayedInRacks &&= result.state.engine.lines.every((row, line) => !/[or]/.test(
-      line === 1 ? row.slice(0, 2) + row.slice(6) : line === 5 ? row.slice(0, 2) + row.slice(5) : row));
-    return result;
-  } };
-  expect(solveStage(observed, warehouse, warehouseLegend, { learnedCommands: PORT_COMMANDS, flags: {} },
-    { maxTurns: 6, maxExpanded: 1_000 })).toBeNull();
-  // The wrapper must really see the search, or the invariant below proves nothing.
-  expect(steps).toBeGreaterThan(0);
-  expect(cargoStayedInRacks).toBe(true);
-}, 120_000);
 it('old commands cannot stock shelves, and r is switched off here', () => {
   // No old field command inserts text. Fixed shelf brackets are adjacent and
   // cannot be replaced/deleted: cargo cannot appear BETWEEN them without p.

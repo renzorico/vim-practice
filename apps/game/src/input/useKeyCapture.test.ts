@@ -75,15 +75,15 @@ it('a Spanish dead key sends its character once, even though the hook re-renders
   press(' ', 'Space');
   expect(sent).toEqual(['^', ' ']);
 });
-it('a dead key is ignored where the layout is unknown', async () => {
+it.each([[undefined, '`'], [['en-GB', 'de-DE'], '^']])('where the layout is unknown a dead key follows the languages: %j', async (languages, expected) => {
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal('HTMLElement', class {});
-  vi.stubGlobal('navigator', { platform: 'MacIntel' });
+  vi.stubGlobal('navigator', { platform: 'MacIntel', languages });
   const onKey = vi.fn();
   useKeyCapture({ captureTab: true, onHint: () => {}, onKey });
   window.dispatchEvent(Object.assign(new Event('keydown', { cancelable: true }), {
-    key: 'Dead', code: 'BracketLeft', shiftKey: false, isComposing: false, metaKey: false, ctrlKey: false, altKey: false,
+    key: 'Dead', code: 'Backquote', shiftKey: false, isComposing: false, metaKey: false, ctrlKey: false, altKey: false,
   }));
   await new Promise(resolve => setTimeout(resolve));
-  expect(onKey).not.toHaveBeenCalled();
+  expect(onKey).toHaveBeenCalledWith(expected);
 });

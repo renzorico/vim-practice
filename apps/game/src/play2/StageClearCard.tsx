@@ -34,6 +34,7 @@ export function StageClearCard({ session, stage, onContinue, onReplay, practise,
       </svg>)}</span>
     </p>
     <p className="stage-clear__result">You took {countText(stage, turns)}.{turns < par ? ' That beats the fastest way we knew.' : turns === par ? ' That is the fastest way we know.' : ''}</p>
+    {stars < 3 && !details && <p className="stage-clear__result stage-clear__next">{threeStarRule(stage)}</p>}
     {heartCost > 0 && <p className="stage-clear__result">You lost {lost === 1 ? 'a heart' : `${lost} hearts`}: {heartCost === 1 ? 'one star' : 'two stars'} less.</p>}</>}
     {!scored && unit === 'turns' && <p className="stage-clear__result">{session.world.hearts} of {stage.hearts} hearts left.</p>}
     {scored && details && <div className="stage-clear__details">
