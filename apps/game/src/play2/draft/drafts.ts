@@ -70,7 +70,7 @@ export const DRAFTS: readonly Draft[] = [
     ],
   },
   {
-    stage: 'lighthouse', title: 'Two rows of a program', file: 'backup.py', cursor: start, adds: ['^', 'W', 'B', 'E'],
+    stage: 'lighthouse', title: 'A path and a call', file: 'backup.txt', cursor: start, adds: ['^', 'W', 'B', 'E'],
     why: 'Paths and code are full of dots and dashes. Capital W steps over them.',
     lines: ['copy /home/ana/notes-2026.txt to the safe', '    save(path, "ana", 3) or stop'],
     tasks: [
