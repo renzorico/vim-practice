@@ -7,6 +7,7 @@ export interface TitleChoice { readonly label: string; /** What is behind it, in
 export function TitleMenu({ choices, selected }: { readonly choices: readonly TitleChoice[]; readonly selected: number }) {
   const gutter = (index: number): ReactNode => index === selected - 1 ? <KeyFace name="k" /> : index === selected + 1 ? <KeyFace name="j" /> : null;
   return <nav aria-label="Start game" className="title-menu">
+    <span className="frame-accessible" role="status">{choices[selected]?.label}</span>
     {choices.map(({ label, note, onChoose, sound }, index) => <div key={label} className="title-menu__row">
       <span className="title-menu__gutter" aria-hidden="true">{gutter(index)}</span>
       <button type="button" {...(sound ? { 'data-sound-toggle': true, 'aria-label': `${label}: ${note}`, onMouseDown: (event: { preventDefault: () => void }) => event.preventDefault() } : {})}

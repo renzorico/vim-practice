@@ -10,7 +10,7 @@ import { generateRep, hasGenerator, solverAffordable } from './generators.js';
 import { repStartState } from './rep.js';
 import {
   applySetResult, buildDrillSet, continueDrill, giveUpRep, scoreSet, startDrill, stepDrill,
-} from './session.js';
+  stepRep } from './session.js';
 import type { DrillRep, RepResult } from './types.js';
 
 const DIFFICULTIES: readonly Difficulty[] = [1, 2, 3];
@@ -24,7 +24,7 @@ const RUN_OF_FOUR_LETTERS = /([A-Za-z])\1{3}/;
 function playRep(rep: DrillRep, keys: readonly Key[]): LevelRun {
   let run: LevelRun = { level: rep.level, state: repStartState(rep), status: 'playing', keystrokes: 0, commandLog: [],
     goalsMet: [false], lastError: null, stars: 0, failureReason: null };
-  for (const key of keys) run = stepLevel(run, key);
+  for (const key of keys) run = stepRep(run, key);
   return run;
 }
 
@@ -287,4 +287,11 @@ describe('scoring and mastery', () => {
     expect(applySetResult(first, 'edit.x', false, now).box).toBe(0);
     expect(applySetResult(applySetResult(first, 'edit.x', false, now), 'edit.x', false, now).box).toBe(0);
   });
+});
+
+it('an insert exercise is done when the player is back in Normal mode, not before', () => {
+  const rep = Array.from({ length: SEEDS }, (_, seed) => generateRep('operator.c', seed, 1)).find(each => each.level.solution.at(-1) === '<Esc>')!;
+  const before = playRep(rep, rep.level.solution.slice(0, -1));
+  expect(before.status).toBe('playing');
+  expect(stepRep(before, '<Esc>').status).toBe('won');
 });

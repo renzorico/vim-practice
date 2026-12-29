@@ -1,5 +1,5 @@
 import type { Key } from '@escape/engine';
-import { afterDeadKey, deadKeyCharacter, type LayoutMap } from './deadKeys.js';
+import { afterDeadKey, deadKeyByLanguage, deadKeyCharacter, type LayoutMap } from './deadKeys.js';
 import type { KeyEventLike } from './keys.js';
 
 /** A Space or letter this soon after a dead key belongs to it. */
@@ -36,7 +36,7 @@ export function readKey(event: KeyboardEvent, memory: DeadKeyMemory): KeyReading
     altGraph: event.getModifierState?.('AltGraph') ?? false, mac: IS_MAC } };
 }
 
-/** The Keyboard API (Chromium only) says which layout is active. Without it dead keys stay ignored. */
+/** The Keyboard API (Chromium only) says which layout is active. Without it the player's language decides. */
 async function activeLayout(): Promise<LayoutMap | null> {
   const keyboard = (navigator as Navigator & { keyboard?: { getLayoutMap?: () => Promise<LayoutMap> } }).keyboard;
   try { return await keyboard?.getLayoutMap?.() ?? null; }
@@ -46,5 +46,5 @@ async function activeLayout(): Promise<LayoutMap | null> {
 export async function resolveDeadKey(event: KeyboardEvent): Promise<Key | null> {
   const pressed = { code: event.code, shiftKey: event.shiftKey, altKey: event.altKey };
   const layout = await activeLayout();
-  return layout && deadKeyCharacter(pressed, layout);
+  return layout ? deadKeyCharacter(pressed, layout) : deadKeyByLanguage(pressed, navigator.language);
 }

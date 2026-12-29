@@ -159,7 +159,17 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
     if (next.phase === 'finished' && current.phase !== 'finished') finish(next);
     setDrill(next);
   }, [finish, setDrill]);
-  const onKey = useCallback((key: Key) => transition(state => stepDrill(state, key)), [transition]);
+  const [leaving, setLeaving] = useState(false);
+  const onKey = useCallback((key: Key) => {
+    const engineState = drillRef.current?.run.state;
+    // At rest Esc does nothing in Vim, so here two of them leave, as in a whole job.
+    if (key === '<Esc>' && engineState?.mode === 'normal' && engineState.pendingKeys.length === 0) {
+      if (leaving) onExit(); else setLeaving(true);
+      return;
+    }
+    setLeaving(false);
+    transition(state => stepDrill(state, key));
+  }, [transition, leaving, onExit]);
   const giveUp = useCallback(() => transition(giveUpRep), [transition]);
   const retry = useCallback(() => transition(continueDrill), [transition]);
   const again = useCallback(() => { if (drillRef.current) setDrill(begin(drillRef.current.set.skill)); }, [begin, setDrill]);
@@ -174,7 +184,7 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
   }, [nextSkill, begin, onExit, setDrill]);
 
   const playing = drill?.phase === 'playing';
-  useKeyCapture({ onKey, onHint: () => {}, captureTab: true, enabled: playing });
+  useKeyCapture({ onKey, onHint: giveUp, captureTab: true, enabled: playing });
   useEffect(() => {
     if (playing) return undefined;
     const listen = (event: KeyboardEvent): void => {
@@ -247,8 +257,8 @@ export function DrillScreen({ skills, progress, onProgress, onExit, exitLabel, n
         <Target rep={rep} engineState={drill.run.state} />
       </div>
       <div className="drill-actions">
-        <button onClick={giveUp}>Show me</button>
-        <button onClick={onExit}>{exitLabel}</button>
+        <button onClick={giveUp}><kbd>F1</kbd> show me</button>
+        <button onClick={onExit} data-leaving={leaving || undefined}><kbd>Esc</kbd> {leaving ? 'once more to leave' : exitLabel}</button>
       </div>
     </>}
 

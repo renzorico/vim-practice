@@ -6379,5 +6379,244 @@
       ],
       "mode": "n"
     }
+  },
+  {
+    "name": "review vld. a😀bcdefghi",
+    "lines": [
+      "a😀bcdefghi"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vld.",
+    "expect": {
+      "lines": [
+        "efghi"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review vld. 😀abcdefghi",
+    "lines": [
+      "😀abcdefghi"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vld.",
+    "expect": {
+      "lines": [
+        "efghi"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review vlld. ab😀cdefghi",
+    "lines": [
+      "ab😀cdefghi"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "vlld.",
+    "expect": {
+      "lines": [
+        "ghi"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review d2ex abc",
+    "lines": [
+      "abc",
+      "  def  ",
+      "ghi"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d2ex",
+    "expect": {
+      "lines": [
+        "hi"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review d/  $<CR> abc",
+    "lines": [
+      "abc",
+      "  def  ",
+      "ghi"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/  $<CR>",
+    "expect": {
+      "lines": [
+        "ghi"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review :s/[&]/X/<CR> abc&def",
+    "lines": [
+      "abc&def"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":s/[&]/X/<CR>",
+    "expect": {
+      "lines": [
+        "abcXdef"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review :s/[-^]/X/g<CR> a-b^c",
+    "lines": [
+      "a-b^c"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":s/[-^]/X/g<CR>",
+    "expect": {
+      "lines": [
+        "aXbXc"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review :s/\\(ab\\)*/X/<CR> abab ab",
+    "lines": [
+      "abab ab"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": ":s/\\(ab\\)*/X/<CR>",
+    "expect": {
+      "lines": [
+        "X ab"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review /o.*e.*t<CR>x one two three",
+    "lines": [
+      "one two three"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "/o.*e.*t<CR>x",
+    "expect": {
+      "lines": [
+        "ne two three"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review d/$<CR> abc",
+    "lines": [
+      "abc",
+      "def"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "d/$<CR>",
+    "expect": {
+      "lines": [
+        "c",
+        "def"
+      ],
+      "cursor": [
+        0,
+        0
+      ],
+      "mode": "n"
+    }
+  },
+  {
+    "name": "review lvjlcX<Esc>. abcdefghi",
+    "lines": [
+      "abcdefghi",
+      "jklmnopqr",
+      "stuvwxyz"
+    ],
+    "cursor": [
+      0,
+      0
+    ],
+    "keys": "lvjlcX<Esc>.",
+    "expect": {
+      "lines": [
+        "aXvwxyz"
+      ],
+      "cursor": [
+        0,
+        1
+      ],
+      "mode": "n"
+    }
   }
 ]

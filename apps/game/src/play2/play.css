@@ -55,7 +55,7 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .script-how { min-height: 54px; }
 .script-how p { display: flex; align-items: baseline; gap: 12px; margin: 0; line-height: 27px; }
 .script-how b { flex: 0 0 auto; padding: 0 8px; background: var(--moss); color: var(--meadow-ink); font-size: 18px; line-height: 22px; font-weight: 400; }
-.typed-text { padding: 1px 4px; background: var(--paper-secondary); border-bottom: 2px solid var(--tab-gold); color: var(--ink); font-family: var(--font-mono); white-space: pre-wrap; }
+.typed-text { padding: 1px 4px; background: var(--paper-secondary); border-bottom: 2px solid var(--tab-gold); color: var(--ink); font-family: var(--font-mono); white-space: pre; }
 .script-target h3 { margin-bottom: 0; }
 .script-count { margin: 0 0 12px; font-size: 15px; }
 .script-target mark { background: none; color: var(--ink); border-bottom: 2px solid var(--red-ink); }
@@ -163,7 +163,8 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 /* The chosen stone is the focused one, and its light frame says so. */
 .stage-select li button:focus-visible { outline: 0; }
 .stage-select__score { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.stage-select__missing { opacity: 0.25; }
+.stage-select__new { font-size: 0.8em; color: var(--night-soft); }
+[aria-current='true'] .stage-select__new { color: inherit; }
 
 .help-reference__spread { flex: 1; min-height: 0; display: grid; grid-template-columns: 23em minmax(0, 1fr); gap: 2.5em; align-items: start; }
 .help-reference__spread[data-alone='true'] { grid-template-columns: minmax(0, 52em); justify-content: center; }
@@ -222,6 +223,8 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .play-title:not(.play-ending) h1 { margin: 0 0 14px; font-size: 92px; color: #fff7e6; text-shadow: 0 5px 0 #0b0a1a; }
 .play-title:not(.play-ending) h1::after { width: 0.42em; height: 0.74em; background: #d8483f; vertical-align: -0.02em; }
 .play-title .play-title__pitch { margin: 0 0 28px; font-size: 21px; line-height: 1.35; color: #d9d3ea; }
+.play-title__pitch strong { font-weight: 400; color: #8fe08a; }
+.save-trouble { position: fixed; z-index: 60; inset: auto 0 0; margin: 0; padding: 8px 16px; font: 18px/1.3 var(--font-ui); text-align: center; color: #fff3e6; background: #8d2a30; }
 .play-title__pitch b { display: block; font-weight: 400; color: #ff9d8a; }
 .title-menu { display: grid; grid-auto-rows: 46px; }
 .title-menu__row { display: grid; grid-template-columns: 34px 1fr; align-items: center; }
@@ -312,7 +315,7 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { .story-scene__caption, .story-scene__caption, .story-scene__carving, .story-scene__chapter, .story-scene__terminal { animation: none; } }
 .stage-clear__stars path { stroke: var(--key-ink); }
 .stage-clear__stars path[fill='currentColor'] { fill: var(--you); }
-.stage-clear__empty { opacity: 0.45; }
+.stage-clear__stars .stage-clear__empty path { stroke: var(--night-soft); }
 
 /* What to do in a stone frame, and under it two slates: the text itself and what it should become. The sticky Vim gutter remains independent. */
 .script-panel { --sheet-size: clamp(16px, min(1.45vw, 2.35vh), 24px); --sheet-line: 1.6; --text: var(--paper); --text-soft: var(--paper-secondary); --bg: var(--ink); --line-strong: var(--ink-muted); --text-muted: var(--paper-edge); background: none; color: var(--ink); }
@@ -347,7 +350,6 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .draft-sheet__note { min-height: 27px; margin: 16px 0 0; color: var(--ink); line-height: 27px; }
 /* Where to go: the box breathes, so the eye finds it before it reads. */
 .script-panel .cell--target { outline: 3px dashed var(--red-ink); outline-offset: 1px; animation: target-breathe 1.4s ease-in-out infinite; }
-.script-panel .cell--target:not(.cell--cursor-block) { color: var(--meadow-ink); background: var(--moss); }
 @keyframes target-breathe { 50% { outline-offset: 4px; } }
 @media (prefers-reduced-motion: reduce) { .script-panel .cell--target { animation: none; } }
 /* An exercise is short: larger letters, on a desk as wide as its text, in the middle of the screen. */

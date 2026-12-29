@@ -27,6 +27,9 @@ export function StageSelect({ stages, content, progress, selected, onSelect, onC
   const active = useRef<HTMLButtonElement>(null);
   useEffect(() => { active.current?.focus(); }, [selected]);
   const reached = (id: string): boolean => id === content.openingStage || id === progress?.stage || Boolean(progress?.entries?.[id]);
+  const order = stages.map(item => item.stage.id);
+  // Whatever stands before the stage Continue goes to has been cleared.
+  const isCleared = (id: string): boolean => Boolean(progress && (progress.story.ending === 'recover' || progress.story.clearedStages.includes(id) || order.indexOf(id) < order.indexOf(progress.stage)));
   const shown = stages.find(item => item.stage.id === selected && reached(item.stage.id));
   const shownBest = shown ? progress?.best?.[shown.stage.id] : undefined;
   return <main className="night-menu stage-select">
@@ -52,7 +55,7 @@ export function StageSelect({ stages, content, progress, selected, onSelect, onC
             ref={stage.id === selected ? active : undefined} aria-current={stage.id === selected ? 'true' : undefined}
             onClick={() => onSelect(stage.id)} onFocus={() => onChoose?.(stage.id)} onMouseMove={() => onChoose?.(stage.id)}>
             <span>{stage.title}</span>
-            {!reached(stage.id) ? <span className="frame-accessible">Locked</span> : <Stars stage={stage} stars={progress?.best?.[stage.id]?.stars} />}
+            {!reached(stage.id) ? <span className="frame-accessible">Locked</span> : <Stars stage={stage} stars={progress?.best?.[stage.id]?.stars} cleared={isCleared(stage.id)} />}
           </button></li>)}</ul>
         </section>;
       })}
@@ -60,10 +63,11 @@ export function StageSelect({ stages, content, progress, selected, onSelect, onC
   </main>;
 }
 
-function Stars({ stage, stars }: { readonly stage: SessionStage['stage']; readonly stars: number | undefined }) {
-  if (!isScoredStage(stage) || stars === undefined) return null;
+function Stars({ stage, stars, cleared }: { readonly stage: SessionStage['stage']; readonly stars: number | undefined; readonly cleared: boolean }) {
+  if (stars === undefined && !cleared) return <span className="stage-select__new">new</span>;
+  if (!isScoredStage(stage) || stars === undefined) return <span className="stage-select__score">done</span>;
   return <span className="stage-select__score">
-    <span aria-hidden="true">{'★'.repeat(stars)}<span className="stage-select__missing">{'★'.repeat(STARS - stars)}</span></span>
+    <span aria-hidden="true">{'★'.repeat(stars)}<span>{'☆'.repeat(STARS - stars)}</span></span>
     <span className="frame-accessible">{`${stars} / ${STARS} stars`}</span>
   </span>;
 }

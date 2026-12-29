@@ -81,9 +81,15 @@ function miss(state: DrillState): DrillState {
   return { ...state, phase: 'replay', feedback: { result: 'missed', keys: state.keys, par: currentRep(state).level.solution } };
 }
 
+/** The right text is only half of an edit: a rep ends back in Normal mode, as an edit does in a real file. */
+export function stepRep(run: LevelRun, key: Key): LevelRun {
+  const next = stepLevel(run, key);
+  return next.status === 'won' && next.state.mode === 'insert' ? { ...next, status: 'playing' } : next;
+}
+
 export function stepDrill(state: DrillState, key: Key): DrillState {
   if (state.phase !== 'playing') return state;
-  const run = stepLevel(state.run, key);
+  const run = stepRep(state.run, key);
   const keys = [...state.keys, key];
   const par = currentRep(state).level.par;
   if (run.status === 'won') {

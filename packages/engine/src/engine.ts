@@ -12,6 +12,7 @@ import { applyTextEdits, editsSince, movedMarks, offsetAt } from './edits.js';
 import { enterCommandLine, enterInsert, enterVisual, exitToNormal, handleCommandLineKey, handleInsertKey } from './modes/index.js';
 import { findPattern, motions, setMark } from './motions/index.js';
 import { END_OF_LINE_COL } from './motions/text.js';
+import { charLengthAt } from './operators/text.js';
 import { operators, pushUndo, simpleCommands } from './operators/index.js';
 import { addToNumber, isReshapeOperator, reshape, shiftRows, toggleCase } from './reshape.js';
 import { isMacroRegister, keysOf, startRecording, stopRecording } from './macros.js';
@@ -276,6 +277,8 @@ function runOperator(
   let patched = state;
   /** The motion went over letters, and Vim takes whole rows because it covers just that. */
   let becameRows = false;
+  /** The same, but the cursor keeps the column it had before the motion. */
+  let covered = false;
   if (id === `${operator}${operator}`) {
     range = linewiseRange(state, count ?? 1);
     if (range === null) return { state, error: { code: 'invalid-range', message: 'No more lines below' } };
@@ -294,6 +297,7 @@ function runOperator(
     }
     range = rangeFromMotion(state, { target, inclusive: false, linewise: false });
     becameRows = range.linewise;
+    covered = operator === 'd' && coversRows(state, range);
     patched = { ...state, lastSearch: { pattern, forward: id === '/' } };
   } else if (isTextObject(id)) {
     range = textObjectRange(state, id, count ?? 1);
@@ -331,10 +335,14 @@ function runOperator(
     if (motion === null) return null;
     range = rangeFromMotion(state, motion);
     becameRows = range.linewise && !motion.linewise;
-    if (operator === 'd' && coversRows(state, range)) range = { ...range, linewise: true };
+    covered = operator === 'd' && coversRows(state, range);
     patched = { ...state, ...motion.statePatch };
   }
   if (range === null) return null;
+  if (covered) {
+    range = { ...range, linewise: true };
+    patched = { ...patched, desiredCol: state.desiredCol };
+  }
   // Backward operators save the ordered start, including linewise ranges.
   if (operator !== 'y' && id !== `${operator}${operator}` && comparePositions(range.start, state.cursor) < 0) {
     patched = { ...patched, cursor: range.start };
@@ -715,7 +723,9 @@ function selectAgain(state: EngineState): Key[] {
   const down = Array.from({ length: end.line - start.line }, () => 'j');
   if (state.mode === 'visual-line') return ['V', ...down];
   if (state.desiredCol === END_OF_LINE_COL) return ['v', ...down, '$'];
-  const along = down.length === 0 ? end.col - start.col : end.col;
+  // A wide letter counts twice, as on screen: `.` takes as much width again.
+  const wide = Math.max(1, charLengthAt(state.lines[end.line] ?? '', end.col)) - 1;
+  const along = wide + (down.length === 0 ? end.col - start.col : end.col);
   return ['v', ...down, ...(down.length === 0 ? [] : ['0']), ...(along === 0 ? [] : [...String(along), 'l'])];
 }
 

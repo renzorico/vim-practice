@@ -12,6 +12,12 @@ const US_INTERNATIONAL: DeadTable = {
 const FRENCH: DeadTable = { BracketLeft: '^', 'A-KeyN': '~' };
 const GERMAN: DeadTable = { Backquote: '^', 'S-Equal': '`', 'A-KeyN': '~' };
 
+/** Safari and Firefox do not say which layout is active: the player's language is the best answer left. A dropped key helps nobody. */
+export function deadKeyByLanguage(event: DeadKeyEvent, language: string): Key | null {
+  const table = { es: SPANISH, ca: SPANISH, de: GERMAN, fr: FRENCH }[language.slice(0, 2).toLowerCase()] ?? US_INTERNATIONAL;
+  return characterIn(table, event);
+}
+
 /** Recognises a layout by letters only it has in that place. Unknown layouts give null: never guess a character. */
 function tableFor(layout: LayoutMap): DeadTable | null {
   if (layout.get('Semicolon') === 'ñ') return SPANISH;
@@ -21,6 +27,9 @@ function tableFor(layout: LayoutMap): DeadTable | null {
   return null;
 }
 
+const characterIn = (table: DeadTable, event: DeadKeyEvent): Key | null =>
+  table[`${event.altKey ? 'A-' : event.shiftKey ? 'S-' : ''}${event.code}`] ?? null;
+
 export interface DeadKeyEvent {
   readonly code: string;
   readonly shiftKey: boolean;
@@ -29,7 +38,8 @@ export interface DeadKeyEvent {
 
 /** The character a dead key stands for. Its event says only `key: 'Dead'`, so position and layout decide. */
 export function deadKeyCharacter(event: DeadKeyEvent, layout: LayoutMap): Key | null {
-  return tableFor(layout)?.[`${event.altKey ? 'A-' : event.shiftKey ? 'S-' : ''}${event.code}`] ?? null;
+  const table = tableFor(layout);
+  return table && characterIn(table, event);
 }
 
 /**

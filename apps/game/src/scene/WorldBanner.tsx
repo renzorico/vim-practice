@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Legend, Stage, WorldId } from '@escape/world';
 import { StagePicture } from './StagePicture.js';
 
-export const BANNER_DURATION_MS = 2600;
 const BANNER_ROWS = 12;
 const BANNER_COLS = 20;
 export const WORLD_NAMES: Readonly<Record<WorldId, readonly [string, string]>> = {
@@ -27,8 +26,7 @@ export function useWorldBanner(world: WorldId, active: boolean) {
     seen.current.add(world);
     blocking.current = true;
     setVisible(world);
-    const timer = setTimeout(() => { blocking.current = false; setVisible(null); }, BANNER_DURATION_MS);
-    return () => { clearTimeout(timer); blocking.current = false; setVisible(null); };
+    return () => { blocking.current = false; setVisible(null); };
   }, [world, active]);
   const dismiss = useCallback((event?: KeyboardEvent): boolean => {
     if (!blocking.current) return false;

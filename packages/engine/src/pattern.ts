@@ -8,9 +8,11 @@ const CLASSES: Readonly<Record<string, string>> = {
   s: '[ \\t]', S: '[^ \\t]', d: '[0-9]', D: '[^0-9]', w: '[0-9A-Za-z_]', W: '[^0-9A-Za-z_]', a: '[A-Za-z]', A: '[^A-Za-z]',
   l: '[a-z]', L: '[^a-z]', u: '[A-Z]', U: '[^A-Z]', x: '[0-9A-Fa-f]', X: '[^0-9A-Fa-f]', k: KEYWORD, t: '\\t',
 };
+const MAX_ENDLESS = 3;
+const MAX_STEPS = 300_000_000;
 const literal = (char: string): string => char.replace(/[\\^$.*+?()[\]{}|/]/u, '\\$&');
 
-export type Compiled = { readonly regex: RegExp } | { readonly problem: string };
+export type Compiled = { readonly regex: RegExp; readonly endless: number } | { readonly problem: string };
 const refused = (what: string): Compiled => ({ problem: `This game does not read ${what} in a pattern` });
 
 /** `[a-z]`, `[^,]`: up to its closing bracket, which may also come first as a letter. Null: a lone `[`, which is only a letter. */
@@ -25,7 +27,7 @@ function readSet(pattern: string, open: number): { readonly source: string; read
     const escaped = char === '\\' ? pattern[at + 1] : undefined;
     if (escaped === 't') { source += '\\t'; at += 1; }
     else if (escaped !== undefined && '\\]^-'.includes(escaped)) { source += `\\${escaped}`; at += 1; }
-    else source += /[\\[\]^&]/u.test(char) ? `\\${char}` : char;
+    else source += /[\\[\]^]/u.test(char) ? `\\${char}` : char;
   }
   return null;
 }
@@ -45,25 +47,38 @@ function compile(pattern: string): Compiled {
   let depth = 0;
   /** At the start of a branch: here `^` ties to the row's start, and `*` is only a letter. */
   let starts = true;
-  const repeat = (times: string): void => { source += times; };
+  /** Repeats without an end. JavaScript tries every way to share a row between them, so too many would freeze the page. */
+  let endless = 0;
+  /** For each open group, and for the last one closed: whether it can match the same letters in more than one way. */
+  const open: boolean[] = [];
+  let closed: boolean | null = null;
+  const repeat = (times: string): boolean => {
+    source += times;
+    const loops = /^[*+]|,\}/u.test(times);
+    if (loops) endless += 1;
+    if (times !== '?' && open.length > 0) open[open.length - 1] = true;
+    return !(closed === true && times !== '?') && endless <= MAX_ENDLESS;
+  };
   for (let at = 0; at < pattern.length;) {
     const char = String.fromCodePoint(pattern.codePointAt(at) ?? 0);
     const next = pattern[at + 1];
     const wasStart: boolean = starts;
     starts = false;
+    const repeats = char === '*' || (char === '\\' && '+={?'.includes(next ?? ' '));
+    if (!repeats) closed = null;
     if (char === '\\') {
       if (next === undefined) return refused('a \\ at the end');
       at += 2;
       if (next === '<') { source += `(?<!${KEYWORD})(?=${KEYWORD})`; starts = wasStart; }
       else if (next === '>') source += `(?<=${KEYWORD})(?!${KEYWORD})`;
-      else if (next === '(') { source += '('; depth += 1; starts = true; }
-      else if (next === ')') { if (depth === 0) return { problem: 'E55: Unmatched \\)' }; source += ')'; depth -= 1; }
-      else if (next === '|') { source += '|'; starts = true; }
+      else if (next === '(') { source += '('; depth += 1; open.push(false); starts = true; }
+      else if (next === ')') { if (depth === 0) return { problem: 'E55: Unmatched \\)' }; source += ')'; depth -= 1; closed = open.pop() ?? false; if (closed && open.length > 0) open[open.length - 1] = true; }
+      else if (next === '|') { source += '|'; if (open.length > 0) open[open.length - 1] = true; starts = true; }
       else if (next === '+' || next === '=' || next === '?' || next === '{') {
         if (wasStart) return { problem: `E64: \\${next} follows nothing` };
         const times = next === '{' ? readTimes(pattern, at) : { source: next === '+' ? '+' : '?', next: at };
         if (times === null) return { problem: 'E554: Syntax error in \\{...}' };
-        repeat(times.source);
+        if (!repeat(times.source)) return refused('repeats inside repeats');
         at = times.next;
       } else if (next === 'c' || next === 'C') { ignoreCase = next === 'c'; starts = wasStart; }
       else if (CLASSES[next] !== undefined) source += CLASSES[next];
@@ -78,14 +93,14 @@ function compile(pattern: string): Compiled {
     at += char.length;
     const rest = pattern.slice(at);
     if (char === '.') source += '.';
-    else if (char === '*' && !wasStart) repeat('*');
+    else if (char === '*' && !wasStart) { if (!repeat('*')) return refused('repeats inside repeats'); }
     else if (char === '^' && wasStart) { source += '^'; starts = true; }
     else if (char === '$' && (rest === '' || rest.startsWith('\\)') || rest.startsWith('\\|'))) source += '$';
     else if (char === '~') return refused('~');
     else source += literal(char);
   }
   if (depth > 0) return { problem: 'E54: Unmatched \\(' };
-  try { return { regex: new RegExp(source, `gu${ignoreCase ? 'i' : ''}`) }; }
+  try { return { regex: new RegExp(source, `gu${ignoreCase ? 'i' : ''}`), endless }; }
   catch { return { problem: `E486: Pattern not found: ${pattern}` }; }
 }
 
@@ -100,7 +115,8 @@ export interface Match { readonly at: number; readonly length: number }
 /** Where a pattern stands in a row, left to right, without overlaps: Vim looks on from the end of each match. */
 export function matchesIn(text: string, pattern: string): readonly Match[] {
   const compiled = compilePattern(pattern);
-  return 'problem' in compiled ? [] : [...text.matchAll(compiled.regex)].map(match => ({ at: match.index, length: match[0].length }));
+  // Rows in the game have some hundred letters. A row made endless by a count is left out, not searched for minutes.
+  return 'problem' in compiled || text.length ** (compiled.endless + 1) > MAX_STEPS ? [] : [...text.matchAll(compiled.regex)].map(match => ({ at: match.index, length: match[0].length }));
 }
 
 /** A piece of text as a pattern that finds only itself, as `*` writes it. */

@@ -11,7 +11,6 @@ export const CAPTIONS = [
   "You move the way text moves: with keys.\nYou'll learn each one when you need it.",
 ] as const;
 export const CHARACTERS_PER_SECOND = 45;
-export const AUTO_WAIT_MS = 3500;
 export const WORLDS: readonly WorldId[] = ['margin', 'lowlands', 'quarry', 'wordwood', 'copper-port', 'library', 'echo-caves', 'last-page'];
 export const WORLD_WHY: Readonly<Record<WorldId, string>> = {
   margin: "Home. What's left of it.", lowlands: 'The Lighthouse has to be warned.',

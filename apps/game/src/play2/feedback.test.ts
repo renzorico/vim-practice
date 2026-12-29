@@ -82,7 +82,9 @@ it('keeps the star rules and the fastest way behind a key until they are asked f
     session: { ...session, world: { ...session.world, turn: 100 } }, stage: lowlands, onContinue: () => {}, onReplay: () => {} }));
   expect(card(false)).toContain('You took 100 moves.');
   expect(card(false)).toContain('see a faster way');
-  expect(card(false)).not.toMatch(/3 stars: |The fastest way we know:/);
+  // What three stars take is said at once; how, only when asked.
+  expect(card(false)).toContain('3 stars: ');
+  expect(card(false)).not.toContain('The fastest way we know:');
   expect(card(true)).toContain('3 stars: ');
   expect(card(true)).toContain('The fastest way we know:');
 });
@@ -137,7 +139,8 @@ it('persists only improving bests, loads old saves, and rejects invalid best res
   saveProgress(storage, { ...progress, best });
   expect(readProgress(storage, ['lowlands'])?.best).toEqual(best);
   storage().setItem(PROGRESS_KEY, JSON.stringify({ ...progress, best: { lowlands: { turns: -1, stars: 4 } } }));
-  expect(readProgress(storage, ['lowlands'])).toBeNull();
+  // A record that cannot be read is lost alone; the game goes on.
+  expect(readProgress(storage, ['lowlands'])).toEqual({ ...progress, best: {} });
 });
 
 
