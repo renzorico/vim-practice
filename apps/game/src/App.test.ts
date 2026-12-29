@@ -10,7 +10,7 @@ import { WorldBanner, BANNER_DURATION_MS } from './scene/WorldBanner.js';
 import { HelpOverlay } from './play2/help/HelpOverlay.js';
 import type { HelpKey } from './play2/help/keys.js';
 import { isValidElement, type ReactNode } from 'react';
-import { SoundButton } from './audio/SoundButton.js';
+import { TitleMenu } from './title/TitleMenu.js';
 import { synth } from './audio/synth.js';
 import { SoundModeContext, readSoundMode } from './audio/settings.js';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -282,7 +282,7 @@ it('Continue restores a Lowlands save and j / Enter chooses New game and replace
   dismiss();
   expect(savedProgress().story.ending).toBe('recover');
   key('Enter'); // title: Stages is selected after recovery, New game is last
-  expect(appHtml()).toMatch(/aria-current="true">Stages<\/button>.*New game<\/button>/);
+  expect(appHtml()).toMatch(/aria-current="true"><b>Stages<\/b>.*<b>New game<\/b>/);
   const reached = Object.keys(savedProgress().entries ?? {});
   expect(reached.length).toBeGreaterThan(1);
   for (let step = 0; step < 4; step++) key('j');
@@ -444,7 +444,7 @@ it('shows saved total stars on the title after a reload', () => {
   flush();
   hooks.cursor = 0;
   const html = renderToStaticMarkup(App());
-  expect(html).toContain('Stars: 2 / 84');
+  expect(html).toContain('2 of 84 stars');
   expect(html).toContain('Continue');
 });
 
@@ -463,23 +463,22 @@ it('New game resets the story and keeps best records and reached stages in the s
   key('j'); expect(stageMenuProps(appTree)?.selected).toBe('lowlands');
 });
 
-function soundProps(node: ReactNode): { enabled: boolean; onToggle: () => void; compact: boolean } | undefined {
+type SoundRow = { props: { onMouseDown: (event: Event) => void; onClick: () => void } };
+function soundRow(node: ReactNode): SoundRow | undefined {
   if (Array.isArray(node)) {
     for (const child of node) {
-      const found = soundProps(child);
+      const found = soundRow(child);
       if (found) return found;
     }
   }
-  if (!isValidElement<{ children?: ReactNode; enabled?: boolean; onToggle?: () => void }>(node)) return;
-  if (node.type === SoundButton && node.props.onToggle) {
-    return { enabled: node.props.enabled ?? true, onToggle: node.props.onToggle, compact: false };
-  }
-  return soundProps(node.props.children);
+  if (!isValidElement<{ children?: ReactNode; 'data-sound-toggle'?: boolean }>(node)) return;
+  if (node.type === TitleMenu) return soundRow(TitleMenu(node.props as Parameters<typeof TitleMenu>[0]));
+  return node.props['data-sound-toggle'] ? node as unknown as SoundRow : soundRow(node.props.children);
 }
-function currentSound() {
-  const props = soundProps(appTree);
-  if (!props) throw new Error('Missing sound control');
-  return SoundButton(props);
+function currentSound(): SoundRow {
+  const row = soundRow(appTree);
+  if (!row) throw new Error('Missing sound control');
+  return row;
 }
 function clickSoundThenEnter(): void {
   if (bannerWorld(appTree)) { vi.advanceTimersByTime(BANNER_DURATION_MS); flush(); }
@@ -678,7 +677,7 @@ it('F1 and the title Keys button open the saved reference without starting or ch
     ...createStoryEngine().init(content), flags: { 'lowlands.knows-w': true },
   } }));
   flush();
-  expect(appHtml()).toContain('>Keys</button>');
+  expect(appHtml()).toContain('<b>Keys</b>');
   const before = session();
   key('F1');
   expect(helpProps(appTree)?.entries.map(entry => entry.key)).toContain('w');
@@ -727,7 +726,7 @@ it('the menu goes back to the title with the game kept, and remembers the step n
   expect(values.get(STEP_NUMBERS_KEY)).toBe('off');
   menuProps(appTree)?.onTitle(); flush();
   expect(menuProps(appTree)).toBeUndefined();
-  expect(appHtml()).toContain('>Continue</button>');
+  expect(appHtml()).toContain('<b>Continue</b>');
 });
 it('a key held to close the reference never reaches the game; the next press does', () => {
   flush(); key('Enter'); dismiss();
@@ -841,7 +840,7 @@ it('Intro follows Keys and returns to the title without dispatch or save changes
   autoSkipIntro = false;
   values.set(PROGRESS_KEY, JSON.stringify(reachedSave())); flush();
   const before = session(); const saved = values.get(PROGRESS_KEY);
-  expect(appHtml()).toMatch(/Keys<\/button>.*Intro<\/button>.*New game<\/button>/);
+  expect(appHtml()).toMatch(/<b>Keys<\/b>.*<b>Intro<\/b>.*<b>New game<\/b>/);
   key('j'); key('j'); key('j'); key('j'); key('Enter'); // Stages, Copybook, Keys, Intro
   expect(introProps()).toBeDefined(); key('Escape');
   expect(appHtml()).toContain('Start game'); expect(session()).toBe(before);
@@ -856,12 +855,12 @@ it('renders the prologue and cleans up its canvas effect when no canvas exists',
   hooks.pending.splice(0).forEach(run => run());
 });
 it('keeps the new title menu indices correct with and without Continue', () => {
-  flush(); expect(appHtml()).toMatch(/aria-current="true">New game<\/button>.*Stages<\/button>/);
-  key('j'); key('j'); expect(appHtml()).toMatch(/aria-current="true">Copybook/);
-  key('j'); expect(appHtml()).toMatch(/aria-current="true">Keys/);
-  key('j'); expect(appHtml()).toMatch(/aria-current="true">Intro/);
+  flush(); expect(appHtml()).toMatch(/aria-current="true"><b>New game<\/b>.*<b>Stages<\/b>/);
+  key('j'); key('j'); expect(appHtml()).toMatch(/aria-current="true"><b>Copybook/);
+  key('j'); expect(appHtml()).toMatch(/aria-current="true"><b>Keys/);
+  key('j'); expect(appHtml()).toMatch(/aria-current="true"><b>Intro/);
   key('k'); key('k'); key('k'); key('Enter'); expect(stageMenuProps(appTree)).toBeDefined();
-  key('Escape'); expect(appHtml()).toMatch(/aria-current="true">Stages/);
+  key('Escape'); expect(appHtml()).toMatch(/aria-current="true"><b>Stages/);
   key('j'); key('j'); key('j'); key('j');
   expect(appHtml()).toContain('data-sound-toggle="true" aria-label="Sound: on" aria-current="true"');
 });

@@ -3,6 +3,7 @@ import { legend } from '../play2/content.js';
 import { FINE_DETAIL } from '../scene/fine/grid.js';
 import { chimneys, paintPaper, paintTops } from '../scene/fine/picture.js';
 import { findBuildings } from '../scene/terrain/buildings.js';
+import { cellAt, edgeAt, LOOP_MS, STILL_MS } from './drama.js';
 import { cellState, paintWorld, TITLE_HEIGHT, TITLE_ROWS, TITLE_WIDTH } from './scene.js';
 
 function recorder() {
@@ -61,4 +62,17 @@ it('lights the lamp, brighter sky included, only once the file is saved', () => 
   const paint = (saved: boolean): string => { const { brush, rects } = recorder(); paintWorld(brush, saved); return rects.map(rect => rect.color).join(); };
   expect(paint(true)).toContain('#ffe9a8');
   expect(paint(false)).not.toContain('#ffe9a8');
+});
+describe('the attack on the title', () => {
+  it('tears the page back in jerks, gives it back when u is pressed, and loops without a jump', () => {
+    const edges = Array.from({ length: LOOP_MS / 50 }, (_, step) => edgeAt(step * 50));
+    const worst = Math.min(...edges); const at = edges.indexOf(worst);
+    expect(edges.slice(0, at + 1).every((edge, step) => step === 0 || edge <= edges[step - 1]! + 1e-9)).toBe(true);
+    expect(edges.slice(at).every((edge, step, rest) => step === 0 || edge >= rest[step - 1]! - 1e-9)).toBe(true);
+    expect(edgeAt(LOOP_MS)).toBe(edgeAt(0)); expect(worst).toBeLessThan(edgeAt(0) - 5);
+  });
+  it('shows whole tiles, letters and blank page in the still picture', () => {
+    const states = new Set(TITLE_ROWS.flatMap((row, line) => [...row].map((_, col) => cellAt(line, col, STILL_MS))));
+    expect(states).toEqual(new Set([0, 1, 2]));
+  });
 });

@@ -1,6 +1,7 @@
 import { Prologue } from './prologue/Prologue.js';
 import { CurrentWorld } from './prologue/WorldMap.js';
 import { clearSeenKeys, keepSeenKeysInMemory } from './play2/notebook/seen.js';
+import { TitleMenu, type TitleChoice } from './title/TitleMenu.js';
 import { TitleScene } from './title/TitleScene.js';
 import { bannerBrowserKey, WorldBanner, useWorldBanner } from './scene/WorldBanner.js';
 import { HelpHere } from './play2/help/HelpHere.js';
@@ -322,27 +323,25 @@ export function App() {
     onPlay={skill => { setCopybookOpen(false); setPractice({ skills: [skill], from: 'copybook' }); }} onBack={() => setCopybookOpen(false)} />;
   if (practice?.from === 'copybook') return drillScreen;
   if (selecting) return withHelp(<StageSelect stages={stages} content={content} progress={saved} selected={selectedStage} onSelect={playStage} onChoose={setSelectedStage} onBack={backToTitle} />);
-  const newGameButton = <button className={newGameLast ? 'play-menu__group' : ''} aria-current={choice === menu.newGame ? 'true' : undefined} onClick={() => choose(false)}>New game</button>;
+  const earned = scoredStages.reduce((sum, { stage }) => sum + (saved?.best?.[stage.id]?.stars ?? 0), 0);
+  const newGame: TitleChoice = { label: 'New game', note: newGameLast ? 'from the first page' : 'start here', onChoose: () => choose(false) };
   if (!started) return withHelp(<main className="play-title">
-    <TitleScene saved={saved?.story.ending === 'recover'} />
+    <TitleScene saved={finished} />
     <div className="play-title__menu">
-    <p className="play-title__file" aria-hidden="true">{saved?.story.ending === 'recover' ? 'folio.txt' : 'folio.txt [+]'}</p>
-    <h1>UNSAVED</h1><p>A game that teaches Vim.</p>
-    <nav aria-label="Start game" className="play-menu">
-      {canContinue && <button aria-current={choice === 0 ? 'true' : undefined} onClick={() => choose(true)}>Continue</button>}
-      {saved?.best && scoredStages.some(({ stage }) => saved.best?.[stage.id]) && <p className="play-stars">Stars: {scoredStages.reduce((sum, { stage }) => sum + (saved.best?.[stage.id]?.stars ?? 0), 0)} / {scoredStages.length * 3}</p>}
-      {!newGameLast && newGameButton}
-      <button aria-current={choice === menu.stages ? 'true' : undefined} onClick={openStages}>Stages</button>
-      <button aria-current={choice === menu.copybook ? 'true' : undefined} onClick={() => setCopybookOpen(true)}>Copybook</button>
-      <button className="play-menu__group" aria-current={choice === menu.keys ? 'true' : undefined} onClick={openHelp}>Keys</button>
-      <button aria-current={choice === menu.intro ? 'true' : undefined} onClick={watchIntro}>Intro</button>
-      {newGameLast && newGameButton}
-      <div className="play-menu__sound">
-        <SoundButton selected={choice === menu.sound} enabled={sound.enabled} onToggle={sound.toggle} />
-      </div>
-    </nav>
-    <p className="play-menu-touch">You play this with a keyboard: every key is a Vim key. Open it on a computer.</p>
-    <p className="play-menu-hint"><kbd>j</kbd> / <kbd>k</kbd> to choose · <kbd>Enter</kbd> to start</p>
+      <h1>UNSAVED</h1>
+      {finished ? <p className="play-title__pitch"><b>You took the world back.</b> Now keep your Vim sharp.</p>
+        : <p className="play-title__pitch"><b>Something is deleting the world.</b> Learn Vim, and take it back.</p>}
+      <TitleMenu selected={choice} choices={[
+        ...(canContinue ? [{ label: 'Continue', note: stages.find(({ stage }) => stage.id === saved?.stage)?.stage.title ?? '', onChoose: () => choose(true) }] : []),
+        ...(newGameLast ? [] : [newGame]),
+        { label: 'Stages', note: earned > 0 ? `${earned} of ${scoredStages.length * 3} stars` : 'every world', onChoose: openStages },
+        { label: 'Copybook', note: 'practise your keys', onChoose: () => setCopybookOpen(true) },
+        { label: 'Keys', note: 'all you have learned', onChoose: openHelp },
+        { label: 'Intro', note: 'how it began', onChoose: watchIntro },
+        ...(newGameLast ? [newGame] : []),
+        { label: 'Sound', note: sound.enabled ? sound.mode : 'off', sound: true, onChoose: sound.toggle },
+      ]} />
+      <p className="play-menu-touch">You play this with a keyboard: every key is a Vim key. Open it on a computer.</p>
     </div>
   </main>);
   const current = stages.find(item => item.stage.id === session.world.stage);

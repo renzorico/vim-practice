@@ -17,7 +17,6 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .play-panel button { margin-top: 24px; }
 .play-panel p { white-space: pre-line; }
 
-.play-menu { display: flex; flex-direction: column; gap: 12px; min-width: 200px; }
 
 /* A text to work on, over the ground of its world; the field is never mounted beneath it. */
 .script-panel { position: relative; height: 100%; overflow: auto; padding: 24px; background: var(--text); color: var(--bg); scrollbar-color: var(--line-strong) var(--text-soft); }
@@ -141,7 +140,6 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .game-menu__value { font: 16px var(--font-mono); }
 .play-panel .game-menu__note { min-height: 3em; margin: 12px 0; font-size: 16px; color: var(--ink-muted); }
 .play-panel .game-menu__keys { margin: 0; font-size: 15px; color: var(--ink-muted); }
-.play-title .play-stars { margin: 0; font: 15px var(--font-ui); color: var(--you); }
 
 .stage-clear__route .learned-key { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
 
@@ -199,7 +197,6 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .star-rules__stars { font-size: 1.3em; letter-spacing: 0.1em; }
 .star-rules__stars > span { opacity: 0.2; }
 .star-rules__heart { color: var(--blossom); }
-.play-menu__sound button { width: 100%; }
 
 
 /* Instruction surfaces use the same keycaps and palette as the field. */
@@ -216,18 +213,26 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 @keyframes title-cursor { 50% { opacity: 0; } }
 .play-title__menu p { margin-bottom: 24px; color: var(--ink-muted); }
 .play-title__menu .play-title__file { margin: 0 0 4px; font: 600 13px var(--font-mono); color: var(--ink-muted); }
-.play-title__menu .play-menu { counter-reset: line; gap: 0; border-left: 1px solid var(--paper-edge); }
-.play-title__menu .play-menu button { display: block; width: 100%; min-height: 40px; padding: 8px 12px; text-align: left; font: 18px var(--font-ui); color: var(--ink); background: transparent; border: 0; }
-.play-title__menu .play-menu button::before { counter-increment: line; content: counter(line); content: counter(line) / ''; display: inline-block; width: 2ch; margin-right: 14px; color: var(--ink-muted); font: 13px var(--font-mono); text-align: right; }
-.play-title__menu .play-menu button:hover { background: var(--paper-secondary); }
-.play-title__menu .play-menu button[aria-current="true"] { color: var(--meadow-ink); background: var(--moss); box-shadow: inset 0 -4px 0 var(--moss-side), var(--chosen-frame); }
-.play-title__menu .play-menu button[aria-current="true"]::before { color: var(--meadow-ink); }
 .play-title__menu button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.play-title__menu .play-stars { margin: 0; padding: 2px 12px 8px; color: var(--ink-muted); }
-.play-title__menu .play-menu .play-menu__group { margin-top: 14px; }
-.play-title__menu .play-menu-hint { font-size: 15px; margin: 20px 0 0; color: var(--ink-muted); line-height: 1.7; }
 .play-title__menu .play-menu-touch { display: none; }
-@media (hover: none) and (pointer: coarse) { .play-title__menu .play-menu-touch { display: block; margin: 20px 0 0; padding: 8px 12px; color: var(--meadow-ink); background: var(--moss); font-size: 14px; line-height: 1.5; } .play-title__menu .play-menu-hint { display: none; } }
+@media (hover: none) and (pointer: coarse) { .play-title__menu .play-menu-touch { display: block; margin: 20px 0 0; padding: 8px 12px; color: var(--meadow-ink); background: var(--moss); font-size: 14px; line-height: 1.5; } }
+/* The first menu stands on the scene itself, in the shadow of what is coming. The ending keeps its card. */
+.play-title:not(.play-ending) { align-items: stretch; justify-content: stretch; padding: 0; background: #1a1530; }
+.play-title:not(.play-ending) .play-title__menu { display: flex; flex-direction: column; flex: 1; justify-content: center; align-self: flex-start; width: 590px; margin: 0; padding: 32px 140px 32px 40px; color: #fff7e6; background: linear-gradient(90deg, #15122cf5 0 58%, #15122c00); box-shadow: none; }
+.play-title:not(.play-ending) h1 { margin: 0 0 14px; font-size: 92px; color: #fff7e6; text-shadow: 0 5px 0 #0b0a1a; }
+.play-title:not(.play-ending) h1::after { width: 0.42em; height: 0.74em; background: #d8483f; vertical-align: -0.02em; }
+.play-title .play-title__pitch { margin: 0 0 28px; font-size: 21px; line-height: 1.35; color: #d9d3ea; }
+.play-title__pitch b { display: block; font-weight: 400; color: #ff9d8a; }
+.title-menu { display: grid; grid-auto-rows: 46px; }
+.title-menu__row { display: grid; grid-template-columns: 34px 1fr; align-items: center; }
+.title-menu__gutter kbd, .title-menu button kbd { font-size: 13px; }
+.title-menu button { display: flex; align-items: center; gap: 14px; height: 42px; padding: 0 14px; font: 24px var(--font-ui); color: #fff7e6; text-align: left; background: transparent; border: 0; border-radius: 0; cursor: pointer; }
+.title-menu b { flex: 1; font-weight: 400; white-space: nowrap; }
+.title-menu small { font-size: 16px; color: #b3abd0; white-space: nowrap; }
+.title-menu button:not([aria-current='true']) .title-menu__enter { visibility: hidden; }
+.title-menu button:hover { background: #ffffff14; }
+.title-menu button[aria-current='true'] { color: #22242f; background: #f7f3df; box-shadow: inset 0 -5px 0 #b9ad8b; }
+.title-menu button[aria-current='true'] small { color: #5a5346; }
 /* The story's last edit: two letters deleted. */
 .play-ending { position: fixed; inset: 0; z-index: 30; overflow-y: auto; }
 .play-ending .title-scene { position: fixed; }
@@ -392,7 +397,6 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 }
 @media (max-width: 640px) { .register-row > span:first-child { font-size: 12px; } }
 @media (max-width: 899px) { .counter-gauge__slots { display: none; } .counter-gauge { white-space: nowrap; } }
-.play-title__menu .play-menu__sound { margin-top: 14px; }
 
 /* No bars: the field takes the whole screen, and only what the player needs lies over it. */
 .play-screen { position: relative; overflow: hidden; }
