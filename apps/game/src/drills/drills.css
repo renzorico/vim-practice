@@ -85,15 +85,45 @@ main.copybook-desk.drill { padding-block: clamp(12px, 3vh, 40px); }
 .drill-replay-key kbd[data-pressed='false'] { opacity: 0.4; }
 .drill-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 .drill-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: auto 0 0; padding-top: 24px; font-size: 18px; color: var(--ink-muted); }
-.drill-summary h2 { margin: 0 0 8px; font-size: 40px; font-weight: 400; }
-.drill-summary p { max-width: 60ch; margin: 0 0 8px; font-size: 20px; line-height: 1.8; }
+
+/* What a set came to: the verdict and its marks beside a picture of where the key was learned, then the numbers. */
+.drill-result { flex: 1; display: grid; align-content: center; gap: 36px; padding-bottom: 24px; }
+.drill-result__top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 36px; align-items: center; }
+.copybook-page .drill-result h2 { margin: 0; font-size: 64px; font-weight: 400; line-height: 1.05; color: var(--moss-light); }
+.copybook-page .drill-result[data-passed='false'] h2 { color: var(--blossom); }
+.drill-result__why { margin: 10px 0 24px; font-size: 22px; line-height: 1.4; }
+.drill-result__picture { display: block; width: 100%; aspect-ratio: 3; box-sizing: border-box; border: 4px solid var(--key-ink); image-rendering: pixelated; }
+/* Not passed: night falls over the place. */
+.drill-result[data-passed='false'] .drill-result__picture { filter: grayscale(0.7) brightness(0.62); }
+.result-marks { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.result-mark { display: grid; place-items: center; box-sizing: border-box; width: 48px; height: 48px; font: 28px/1 var(--font-ui); }
+.result-mark svg { width: 30px; height: 30px; }
+.result-mark[data-result='clean'] { color: var(--key-ink); background: var(--moss-light); box-shadow: inset 0 -5px 0 var(--moss-side); }
+.result-mark[data-result='done'] { color: var(--key-ink); background: var(--key-face); box-shadow: inset 0 -5px 0 var(--key-side); }
+.result-mark[data-result='missed'] { color: var(--blossom); background: var(--night-deep); border: 3px solid var(--blossom); }
+.drill-result__numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.8fr); gap: 16px; }
+.drill-result__numbers:not(:has(.drill-result__mastery)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.drill-result__numbers > div { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 14px; padding: 16px 20px; background: var(--night-deep); }
+.drill-result__numbers strong { font-size: 56px; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; }
+.drill-result__numbers span { font-size: 19px; line-height: 1.3; }
+.drill-result__numbers > div[data-none] { opacity: 0.55; }
+.drill-result__numbers > .drill-result__mastery { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.drill-result__mastery p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin: 0; font-size: 19px; line-height: 1.3; }
+.drill-result__mastery b { font-size: 24px; font-weight: 400; }
+.drill-result__steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.drill-result__steps li { height: 26px; background: var(--night-line); }
+.drill-result__steps li[data-filled='true'] { background: var(--moss); box-shadow: inset 0 -5px 0 var(--moss-side); }
+.drill-result__steps li[data-new='true'] { background: var(--moss-light); outline: 3px solid var(--night-text); outline-offset: 2px; }
+.drill-result .drill-actions { margin-top: 0; }
+.copybook-page .drill-result__next { color: var(--key-ink); background: var(--moss-light); box-shadow: inset 0 -4px 0 var(--moss-side); }
+.copybook-page .drill-result__next:hover:not(:disabled) { background: var(--moss); }
+@media (max-height: 640px) { .drill-result { gap: 16px; } .copybook-page .drill-result h2 { font-size: 44px; } .drill-result__why { margin-bottom: 14px; } }
 
 /* A day's page when it is done: five marks to be proud of, and the text to send. */
 .day-done { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; max-width: 820px; }
 .day-done h1 { margin: 0; font-size: 56px; font-weight: 400; line-height: 1.1; }
 .day-done > p:not(.copybook-kicker) { margin: 0 0 20px; font-size: 22px; line-height: 1.4; }
-.day-done__marks { gap: 14px; margin: 28px 0; }
-.drill-results.day-done__marks li { width: 56px; height: 56px; border-width: 5px; }
+.day-done .result-marks { margin: 28px 0; }
 .day-done pre { box-sizing: border-box; width: 100%; margin: 0; padding: 16px 20px; font: 18px/1.6 var(--font-mono); white-space: pre-wrap; color: var(--night-text); background: var(--night-deep); user-select: text; }
 
 /* A whole job: the desk of the exercises on paper, by itself on the screen. */

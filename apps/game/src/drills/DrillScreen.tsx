@@ -11,12 +11,13 @@ import { useKeyCapture } from '../input/useKeyCapture.js';
 import { nextSeed, type DrillProgress } from './store.js';
 import { focusedButton } from './focusedButton.js';
 import { keyLabel as printedKey } from '../play2/keyLabel.js';
+import { DrillResult } from './DrillResult.js';
+import { RESULT_MARK } from './ResultMarks.js';
 import { KeyText } from '../play2/KeyText.js';
 import { keepCursorVisible, modeLine } from '../play2/script/Sheet.js';
 import './drills.css';
 
 const engine = createEngine();
-export const RESULT_MARK: Readonly<Record<RepResult, string>> = { clean: 'clean', done: 'solved', missed: 'missed' };
 const MAX_BOX = 5;
 /** So many keys, the player's and the shortest way's together, stand on one line. */
 const FEEDBACK_KEYS = 18;
@@ -330,7 +331,6 @@ export function DrillScreen({ skills, mixed, progress, onProgress, onExit, exitL
   const name = mixed?.name ?? skill?.name ?? '';
   const pauseRow = paused ? <Pause whole={mixed ? 'the page' : 'the ten'} exitLabel={exitLabel} onResume={resume} onRestart={startOver} onExit={onExit} /> : null;
   const repSkill = drillSkill(rep.skill);
-  const score = scoreSet(drill.results);
   const box = progress.mastery[drill.set.skill]?.box ?? 0;
 
   return <main ref={mainRef} tabIndex={-1} className="script-panel drill copybook-desk" aria-label={mixed ? name : `Copybook: ${name}`}>
@@ -343,8 +343,8 @@ export function DrillScreen({ skills, mixed, progress, onProgress, onExit, exitL
       {skill && <span className="copybook-keys copybook-keys--large" aria-label={`Keys: ${skill.keys.join(' ')}`}>
         {skill.keys.map(key => <KeyFace key={key} name={key} />)}
       </span>}
-      <div className="drill-progress">
-        <span>{drill.phase === 'finished' ? 'All done' : `${drill.index + 1} of ${drill.set.reps.length}`}</span>
+      {drill.phase !== 'finished' && <div className="drill-progress">
+        <span>{drill.index + 1} of {drill.set.reps.length}</span>
         <ol className="drill-results" aria-label="Exercises">
           {drill.set.reps.map((_, index) => {
             const result = drill.results[index];
@@ -352,23 +352,14 @@ export function DrillScreen({ skills, mixed, progress, onProgress, onExit, exitL
               aria-label={result === undefined ? `Exercise ${index + 1}` : `Exercise ${index + 1}: ${RESULT_MARK[result]}`} />;
           })}
         </ol>
-      </div>
+      </div>}
     </header>
 
-    {drill.phase === 'finished' && mixed ? <section className="drill-summary" role="status">
-      <h2>{score.clean === drill.results.length ? 'Nothing is lost.' : 'Reviewed.'}</h2>
-      <p>{score.clean} of {drill.results.length} the shortest way first time. Those will rest for some days. {score.clean < drill.results.length && 'The others come back in the next review.'}</p>
-      <div className="drill-actions"><button autoFocus onClick={onExit}><kbd>Enter</kbd> {exitLabel}</button></div>
-    </section> : drill.phase === 'finished' ? <section className="drill-summary" role="status">
-      <h2>{score.passed ? 'You know this one.' : 'Not yet.'}</h2>
-      <p>{score.clean + score.done} solved, {score.clean} of them the shortest way first time · {score.missed} missed. To pass, solve 8, with 6 the shortest way first time.</p>
-      <p>Mastery: <BoxDots box={box} /></p>
-      <div className="drill-actions">
-        <button autoFocus onClick={advance}><kbd>Enter</kbd> {nextSkill === undefined ? 'done' : `next: ${drillSkill(nextSkill)?.name ?? nextSkill}`}</button>
-        <button onClick={again}><kbd>r</kbd> ten more</button>
-        <button onClick={onExit}><kbd>Esc</kbd> {exitLabel}</button>
-      </div>
-    </section> : drill.phase === 'replay' ? <Replay rep={rep} onContinue={retry} onPause={pause} pause={pauseRow} /> : <>
+    {drill.phase === 'finished' ? <DrillResult results={drill.results} stage={(skill ?? repSkill)?.stage} box={mixed ? undefined : box}>
+      <button className="drill-result__next" autoFocus onClick={mixed ? onExit : advance}><kbd>Enter</kbd> {mixed ? exitLabel : nextSkill === undefined ? 'done' : `next: ${drillSkill(nextSkill)?.name ?? nextSkill}`}</button>
+      {!mixed && <button onClick={again}><kbd>r</kbd> ten more</button>}
+      {!mixed && <button onClick={onExit}><kbd>Esc</kbd> {exitLabel}</button>}
+    </DrillResult> : drill.phase === 'replay' ? <Replay rep={rep} onContinue={retry} onPause={pause} pause={pauseRow} /> : <>
       <p className="script-goal">
         {skill && rep.skill !== skill.id && repSkill && <span className="drill-recall">From before: {repSkill.name}. </span>}
         <KeyText text={rep.level.goalText ?? ''} />
