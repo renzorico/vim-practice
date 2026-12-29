@@ -14,11 +14,11 @@ export interface KeysTracked {
 }
 const toldBy = (guide: Guide | null): string => guide ? `${guide.keys.join('')} ${JSON.stringify(guide.standAt ?? [])}` : '';
 
-/** A note was followed when a turn went through and it now says something else. */
+/** A note was followed when its own keys were typed, they did their work, and it now says something else. */
 export function trackKeys(tracked: KeysTracked, events: Session['lastEvents'], guide: Guide | null): KeysTracked {
   if (events === tracked.events) return tracked;
   const told = toldBy(guide);
-  const moved = tracked.keys !== '' && told !== tracked.told && events.some(event => event.type === 'turn-ended')
+  const moved = tracked.keys !== '' && told !== tracked.told && events.some(event => event.type === 'command' && event.command.keys.join('') === tracked.keys)
     && !events.some(event => event.type === 'bump' || event.type === 'player-hit');
   return { events, told, keys: guide?.keys.join('') ?? '',
     followed: moved ? { ...tracked.followed, [tracked.keys]: (tracked.followed[tracked.keys] ?? 0) + 1 } : tracked.followed };

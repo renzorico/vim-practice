@@ -40,5 +40,7 @@ export function stageStart(stage: string): StoryState | null {
     if (!session.clearCard) return null;
     session = game.reduce(session, '<CR>');
   }
-  return session.stageEntry.story;
+  // It has not been opened yet: the stage begins with what is said there.
+  const story = session.stageEntry.story;
+  return { ...story, flags: { ...story.flags, [`${stage}.intro-seen`]: false } };
 }

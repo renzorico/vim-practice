@@ -374,7 +374,7 @@ it('Continue replays the Lowlands entry, including the note and both once-only j
   enterLowlands();
   const entry = values.get(PROGRESS_KEY);
   play([...lowlands.solution.slice(0, -1), 'l', 'l']); dismiss();
-  expect(session().world.entities.filter(entity => entity.def.kind === 'blot')).toHaveLength(2);
+  expect(session().world.entities.filter(entity => entity.id.startsWith('lowlands.blot'))).toHaveLength(2);
   expect(values.get(PROGRESS_KEY)).toBe(entry);
   // Reload the actual App while preserving storage.
   hooks.effects.forEach(effect => effect.cleanup?.());
@@ -385,7 +385,7 @@ it('Continue replays the Lowlands entry, including the note and both once-only j
   expect(session().world.entities.some(entity => entity.id === 'scribe-note')).toBe(true);
   play([...lowlands.solution.slice(0, -1), 'l', 'l']); dismiss();
   expect(session().world.entities.some(entity => entity.id === 'scribe-note')).toBe(false);
-  expect(session().world.entities.filter(entity => entity.def.kind === 'blot').map(entity => entity.id))
+  expect(session().world.entities.filter(entity => entity.id.startsWith('lowlands.blot')).map(entity => entity.id))
     .toEqual(['lowlands.blot-1', 'lowlands.blot-2']);
 });
 it('plays normally when the storage getter throws', () => {
