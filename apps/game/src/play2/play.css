@@ -218,7 +218,7 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 @media (hover: none) and (pointer: coarse) { .play-title__menu .play-menu-touch { display: block; margin: 20px 0 0; padding: 8px 12px; color: var(--meadow-ink); background: var(--moss); font-size: 14px; line-height: 1.5; } }
 /* The first menu stands on the scene itself, in the shadow of what is coming. The ending keeps its card. */
 .play-title:not(.play-ending) { align-items: stretch; justify-content: stretch; padding: 0; background: #1a1530; }
-.play-title:not(.play-ending) .play-title__menu { display: flex; flex-direction: column; flex: 1; justify-content: center; align-self: flex-start; width: 590px; margin: 0; padding: 32px 140px 32px 40px; color: #fff7e6; background: linear-gradient(90deg, #15122cf5 0 58%, #15122c00); box-shadow: none; }
+.play-title:not(.play-ending) .play-title__menu { display: flex; flex-direction: column; flex: 1; justify-content: center; align-self: flex-start; width: min(590px, 100%); box-sizing: border-box; margin: 0; padding: 32px 140px 32px 40px; color: #fff7e6; background: linear-gradient(90deg, #15122cf5 0 58%, #15122c00); box-shadow: none; }
 .play-title:not(.play-ending) h1 { margin: 0 0 14px; font-size: 92px; color: #fff7e6; text-shadow: 0 5px 0 #0b0a1a; }
 .play-title:not(.play-ending) h1::after { width: 0.42em; height: 0.74em; background: #d8483f; vertical-align: -0.02em; }
 .play-title .play-title__pitch { margin: 0 0 28px; font-size: 21px; line-height: 1.35; color: #d9d3ea; }
@@ -254,7 +254,7 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .world-banner .folio-map li[data-state='visited']::before, .world-banner .folio-map li[data-state='current']::after { border-color: var(--green-ink); }
 .world-banner button { color: var(--ink); background: var(--paper-secondary); border-color: var(--paper-edge); font: 18px var(--font-ui); }
 @media (prefers-reduced-motion: reduce) { .world-banner__picture { animation: none; } }
-@media (max-width: 540px) { .play-title { padding: 16px; justify-content: flex-end; } .play-title__menu { margin-left: 0; padding: 24px; } }
+@media (max-width: 540px) { .play-title:not(.play-ending) .play-title__menu { padding: 24px; background: #15122ce6; } .title-menu small { display: none; } .play-title { padding: 16px; justify-content: flex-end; } .play-title__menu { margin-left: 0; padding: 24px; } }
 
 /* P-19: a fixed frame. Both rows exist even before a quest starts. */
 
