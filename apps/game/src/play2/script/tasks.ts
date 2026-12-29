@@ -5,6 +5,8 @@ export interface ScriptTask {
   readonly task: string;
   /** Where to stand, then which keys. Text to type is in curly quotes. */
   readonly how: string;
+  /** True when every key it needs was used before: the player is asked to find the way, and `:hint` tells it. */
+  readonly alone?: true;
   readonly unfinished: (text: string) => boolean;
 }
 
@@ -35,7 +37,7 @@ const TASKS: Readonly<Record<string, readonly ScriptTask[]>> = {
     { task: "Fix Kit's name", unfinished: lacks('Kit '), how: 'Cursor on the K of Kt. `a` types after it: type “i”, then `Esc`.' },
     { task: 'Mark everyone paid', unfinished: has('unpaid'),
       how: 'Cursor on the u of unpaid. Press `2x`: un is gone. Then `j` to the next row and `.` to repeat.' },
-    { task: "Fix Bram's name", unfinished: lacks('Bram'), how: 'Cursor on the e of Brem. Press `r`, then `a`.' },
+    { task: "Fix Bram's name", alone: true, unfinished: lacks('Bram'), how: 'Cursor on the e of Brem. Press `r`, then `a`.' },
     { task: "Cut Mira's note", unfinished: has('owed'),
       how: "On Mira's row, cursor on the first space after paid. Press `D`: the rest of the row is gone." },
     { task: 'Add a door row', unfinished: text => !/^door$/m.test(text),
@@ -46,8 +48,8 @@ const TASKS: Readonly<Record<string, readonly ScriptTask[]>> = {
       how: 'From the start of row 1, `fo` jumps to an o and `;` to the next. On an o of Wordwoood, press `x`.' },
     { task: 'Add the twins', unfinished: lacks(', Shut, Ope)'),
       how: 'In row 2, `$` jumps to the last character, the ). Press `i`, type “, Shut, Ope”, then press `Esc`.' },
-    { task: 'Four coils of rope', unfinished: lacks('4 coils'), how: 'From the start of the rope row, `f2` jumps to the 2. Press `r`, then `4`.' },
-    { task: 'Strike the ink', unfinished: has(/^ink/m), how: 'Anywhere on the ink row, press `dd`.' },
+    { task: 'Four coils of rope', alone: true, unfinished: lacks('4 coils'), how: 'From the start of the rope row, `f2` jumps to the 2. Press `r`, then `4`.' },
+    { task: 'Strike the ink', alone: true, unfinished: has(/^ink/m), how: 'Anywhere on the ink row, press `dd`.' },
     { task: 'Sail on three', unfinished: lacks(', on three.'),
       how: 'On the Sails row, `$` jumps to the full stop. Press `i`, type “, on three”, then press `Esc`.' },
     { task: 'Checked today', unfinished: lacks('Last checked: today.'),
@@ -58,7 +60,7 @@ const TASKS: Readonly<Record<string, readonly ScriptTask[]>> = {
       how: 'On the Keeper row, cursor on the t of the. `ct,` cuts up to the comma. Type “Ream”, then press `Esc`.' },
     { task: 'The order goes first', unfinished: text => !text.startsWith('Order'),
       how: '`G` jumps to the last row, `dd` cuts it, `gg` jumps to the top, `P` puts it above.' },
-    { task: 'Oil before rope', unfinished: text => !/^oil \.[^]*^rope \./m.test(text),
+    { task: 'Oil before rope', alone: true, unfinished: text => !/^oil \.[^]*^rope \./m.test(text),
       how: 'On the rope row, `dd` cuts it and `p` puts it below the next one.' },
     { task: 'Mark the crates real', unfinished: text => count(text, 'real') < 3,
       how: 'Cursor on the c of copied. `cw`, type “real”, then `Esc`. On the next copied, `.` does it again.' },
@@ -66,7 +68,7 @@ const TASKS: Readonly<Record<string, readonly ScriptTask[]>> = {
       how: 'On the Expected row, cursor on the n of none. `C` cuts to the end. Type “the ferry, today”, then `Esc`.' },
     { task: 'Expect the rope boat', unfinished: lacks('Expected: the rope boat, today'),
       how: '`yyp` copies that row below. On the f of ferry, `ct,`, type “rope boat”, then `Esc`.' },
-    { task: 'Sign it', unfinished: lacks('Signed: Tilde, for Ream'),
+    { task: 'Sign it', alone: true, unfinished: lacks('Signed: Tilde, for Ream'),
       how: 'On the last row, cursor on the n of nobody. `C`, type “Tilde, for Ream”, then `Esc`.' },
   ],
   'contract.book': [
@@ -74,15 +76,15 @@ const TASKS: Readonly<Record<string, readonly ScriptTask[]>> = {
       how: 'From the start of row 3, `ci"` changes what is inside the first quotes. Type “the Librarians”, then `Esc`.' },
     { task: 'Three seals', unfinished: text => count(text, 'Seal: "the Librarians"') < 3,
       how: 'From the start of a Seal row, `ci"`, type “the Librarians”, then `Esc`. On the next row, `.` repeats it.' },
-    { task: 'Second party', unfinished: lacks('"the Readers"'),
+    { task: 'Second party', alone: true, unfinished: lacks('"the Readers"'),
       how: 'On row 3, `$` jumps to the last quote. `ci"`, type “the Readers”, then `Esc`.' },
-    { task: 'Free clause 1', unfinished: lacks('(unless they want to)'),
+    { task: 'Free clause 1', alone: true, unfinished: lacks('(unless they want to)'),
       how: 'From the start of row 5, `f(` jumps to the outer bracket. `ci(`, type “unless they want to”, then `Esc`.' },
     { task: 'Unbind the vault', unfinished: has('"always"'),
       how: 'From the start of the Clause 2 row, `da"` cuts "always", its quotes and one space.' },
-    { task: 'Open the vault', unfinished: lacks('[until the Scribe returns]'),
+    { task: 'Open the vault', alone: true, unfinished: lacks('[until the Scribe returns]'),
       how: 'From the start of the Clause 2 row, `f[` jumps to the bracket. `ci[`, type “until the Scribe returns”, then `Esc`.' },
-    { task: 'Strike clause 3', unfinished: has(/Clause 3|a single page/),
+    { task: 'Strike clause 3', alone: true, unfinished: has(/Clause 3|a single page/),
       how: 'Anywhere on Clause 3, `dap` cuts all of it and its empty row.' },
     { task: 'Sign it', unfinished: lacks('<name>Tilde</name>'),
       how: 'Cursor on the < of <name>. `cit` changes what is between the tags. Type “Tilde”, then `Esc`.' },
@@ -119,7 +121,7 @@ const TASKS: Readonly<Record<string, readonly ScriptTask[]>> = {
   ],
 };
 
-export interface TaskView extends Pick<ScriptTask, 'task' | 'how'> { readonly done: boolean }
+export interface TaskView extends Pick<ScriptTask, 'task' | 'how' | 'alone'> { readonly done: boolean }
 
 /** Every page ends the same way: nothing is kept until it is written. */
 const SAVE = { task: 'Save it', how: 'Type `:w`, then press `Enter`.' } as const;
@@ -128,5 +130,5 @@ const SAVE = { task: 'Save it', how: 'Type `:w`, then press `Enter`.' } as const
 export function tasksFor(scriptId: string, buffer: Pick<EngineState, 'lines' | 'saved' | 'modified'>): readonly TaskView[] {
   const text = buffer.lines.join('\n');
   const saved = buffer.saved && !buffer.modified;
-  return [...(TASKS[scriptId] ?? []).map(({ task, how, unfinished }) => ({ task, how, done: !unfinished(text) })), { ...SAVE, done: saved }];
+  return [...(TASKS[scriptId] ?? []).map(({ task, how, alone, unfinished }) => ({ task, how, ...(alone ? { alone } : {}), done: !unfinished(text) })), { ...SAVE, done: saved }];
 }

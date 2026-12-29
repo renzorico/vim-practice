@@ -73,8 +73,9 @@ function customs(step: string, world: WorldState): Guide | null {
     if (first.holds === OIL) return null;
     if (first.holds !== '') return undo(world);
     const nets = lastOf(row(world, 1), 'n');
-    if (nets >= 0) return guide(['d', 'b'], cell(1, nets + 1));
-    return register(world, '0') === OIL ? guide(['"', '0', 'p'], first.at) : guide(['y', 'w'], cell(1, 2));
+    // The copy comes first: it outlives what is deleted after it, and that is the lesson.
+    if (nets >= 0 && register(world, '0') === OIL) return guide(['d', 'b'], cell(1, nets + 1));
+    return nets >= 0 ? guide(['y', 'w'], cell(1, 2)) : register(world, '0') === OIL ? guide(['"', '0', 'p'], first.at) : guide(['y', 'w'], cell(1, 2));
   }
   if (second.holds === OIL + ROPE) return null;
   if (second.holds !== '' && second.holds !== OIL) return undo(world);

@@ -1,5 +1,6 @@
 import type { EngineState } from '@escape/engine';
 import type { Script } from '@escape/world';
+import { useEffect, useRef, useState } from 'react';
 import { Sheet } from './script/Sheet.js';
 import { tasksFor } from './script/tasks.js';
 
@@ -11,12 +12,24 @@ interface ScriptPanelProps {
   readonly script: Script;
   readonly engine: EngineState;
   readonly solved?: boolean;
+  /** Counts `:hint`; only its changes matter. */
+  readonly hintRequests?: number;
 }
 
-export function ScriptPanel({ script, engine, solved = false }: ScriptPanelProps) {
+export function ScriptPanel({ script, engine, solved = false, hintRequests = 0 }: ScriptPanelProps) {
+  const tasks = tasksFor(script.id, engine);
+  const current = tasks.find(task => !task.done)?.task ?? '';
+  // What was asked belongs to its task: the next one is the player's own again.
+  const [told, setTold] = useState('');
+  const seen = useRef(hintRequests);
+  useEffect(() => {
+    if (seen.current === hintRequests) return;
+    seen.current = hintRequests;
+    setTold(current);
+  }, [hintRequests, current]);
   const target = script.goals.find(goal => goal.type === 'transform');
   return <Sheet key={script.id} id={script.id} title={script.title} className={script.id === 'contract.book' ? ' script-panel--contract' : ''}
-    goal={script.goalText} tasks={tasksFor(script.id, engine)} engine={engine} given={script.startLines}
+    goal={script.goalText} tasks={tasks.map(({ alone, ...task }) => alone && task.task !== told ? { ...task, alone } : task)} engine={engine} given={script.startLines}
     {...(target ? { target: { name: TARGET_NAMES[script.id] ?? 'ledger', lines: target.targetLines } } : {})}>
     {solved && <div className="script-stamp" role="status">Set right</div>}
   </Sheet>;

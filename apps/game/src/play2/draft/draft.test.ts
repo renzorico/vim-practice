@@ -6,7 +6,8 @@ import { cellOf, DRAFTS } from './drafts.js';
 
 for (const draft of DRAFTS) it(`${draft.stage}: following its instructions finishes it, task by task, with keys the player has`, () => {
   const entry = stages.find(item => item.stage.id === draft.stage);
-  expect(entry?.stage.type).not.toBe('text');
+  // Text stages are practice on real text already; only leaving Vim has no other place.
+  if (draft.stage !== 'log') expect(entry?.stage.type).not.toBe('text');
   const commands = draftCommands(draft.stage);
   let state = openDraft(draft);
   expect(draftDone(draft, state)).toBe(false);

@@ -2,7 +2,7 @@ import { createEngine, type EngineState, type Key, type Position } from '@escape
 import { stages } from '../content.js';
 import { plainError } from '../plainError.js';
 import { stageCommands } from '../session.js';
-import { cellOf, standOf, type Draft, type DraftTask } from './drafts.js';
+import { cellOf, DRAFTS, standOf, type Draft, type DraftTask } from './drafts.js';
 
 const engine = createEngine();
 
@@ -45,10 +45,10 @@ export function draftDone(draft: Draft, state: DraftState): boolean {
     && (draft.target === undefined || draft.target.join('\n') === state.engine.lines.join('\n'));
 }
 
-/** Everything the player has learned by the end of this stage, text stages included. */
+/** Everything the player has learned by the end of this stage, text stages and written exercises included. */
 export function draftCommands(stageId: string): readonly string[] {
   const last = stages.findIndex(item => item.stage.id === stageId);
-  return [...new Set(stages.slice(0, last + 1).flatMap(item => stageCommands(item.stage)))];
+  return [...new Set(stages.slice(0, last + 1).flatMap(({ stage }) => [...stageCommands(stage), ...DRAFTS.find(draft => draft.stage === stage.id)?.adds ?? []]))];
 }
 
 /** One key. Pure: the caller keeps the result. */

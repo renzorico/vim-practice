@@ -2,7 +2,7 @@ import { KeyFace } from '../ui/KeyFace.js';
 import { MenuHeader } from '../ui/MenuHeader.js';
 import { isGroupKey, stepInGroups } from '../ui/groupNav.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DRILL_SKILLS, effectiveBox, JOBS, type DrillSkill, type SkillId } from '@escape/curriculum';
+import { DRILL_SKILLS, REVIEW_REPS, dueSkills, effectiveBox, JOBS, type DrillSkill, type SkillId } from '@escape/curriculum';
 import type { Progress } from '../play2/progress.js';
 import { content } from '../play2/content.js';
 import { BoxDots } from './DrillScreen.js';
@@ -40,6 +40,11 @@ function boxOf(skill: DrillSkill, progress: DrillProgress, now: string): number 
 export function nextSkill(skills: readonly DrillSkill[], progress: DrillProgress, now: string): DrillSkill | undefined {
   return skills.reduce<DrillSkill | undefined>((best, skill) =>
     best === undefined || boxOf(skill, progress, now) < boxOf(best, progress, now) ? skill : best, undefined);
+}
+
+/** What a review asks today: the skills that have rested long enough, a page of them at the most. */
+export function reviewSkills(skills: readonly DrillSkill[], progress: DrillProgress, now: string): readonly SkillId[] {
+  return dueSkills(skills.filter(skill => skill !== WHOLE_JOBS).map(skill => skill.id), progress.mastery, now).slice(0, REVIEW_REPS);
 }
 
 /** One word beside the dots: never written, slipping since last time, or kept for good. */
@@ -95,11 +100,13 @@ interface CopybookProps {
   readonly progress: DrillProgress;
   readonly now: string;
   readonly onPlay: (skill: SkillId) => void;
+  readonly onReview: (skills: readonly SkillId[]) => void;
   readonly onBack: () => void;
 }
 
 /** Every skill the player has met, on one screen: the chosen one on the meadow, the rest under their worlds. */
-export function Copybook({ skills, progress, now, onPlay, onBack }: CopybookProps) {
+export function Copybook({ skills, progress, now, onPlay, onReview, onBack }: CopybookProps) {
+  const review = useMemo(() => reviewSkills(skills, progress, now), [skills, progress, now]);
   const next = nextSkill(skills, progress, now);
   const columns = useMemo(() => copybookColumns(skills), [skills]);
   const [chosen, setChosen] = useState<SkillId | null>(next?.id ?? null);
@@ -111,6 +118,7 @@ export function Copybook({ skills, progress, now, onPlay, onBack }: CopybookProp
     const listen = (event: KeyboardEvent): void => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === 'Escape' || event.key === 'q') { event.preventDefault(); onBack(); }
+      else if (event.key === 'r' && !event.repeat && review.length > 0) { event.preventDefault(); onReview(review); }
       else if (isGroupKey(event.key)) {
         event.preventDefault();
         setChosen(stepInGroups(columns.map(column => column.flatMap(group => group.skills)), current ?? null, event.key)?.id ?? null);
@@ -123,10 +131,12 @@ export function Copybook({ skills, progress, now, onPlay, onBack }: CopybookProp
     };
     window.addEventListener('keydown', listen);
     return () => window.removeEventListener('keydown', listen);
-  }, [columns, current, onPlay, onBack]);
+  }, [columns, current, onPlay, onReview, review, onBack]);
 
   return <main className="night-menu copybook" aria-label="Copybook">
-    <MenuHeader title="The Copybook" choose="a key" enter="practise" onBack={onBack} />
+    <MenuHeader title="The Copybook" choose="a key" enter="practise" onBack={onBack}>
+      {skills.length > 0 && <button type="button" disabled={review.length === 0} onClick={() => onReview(review)}>{review.length === 0 ? 'Nothing to review today' : <><kbd>r</kbd> Review {review.length === 1 ? 'one key' : `${review.length} keys`}</>}</button>}
+    </MenuHeader>
     {current === undefined
       ? <p className="copybook__empty">The pages are blank. Clear The Margin, and the keys it teaches are written here.</p>
       : <>

@@ -15,6 +15,7 @@ import { useSound } from './audio/hooks.js';
 import { SoundButton } from './audio/SoundButton.js';
 import { useScriptStamp } from './play2/useScriptStamp.js';
 import { GameMenu } from './play2/menu/GameMenu.js';
+import { SaveMenu } from './play2/menu/SaveMenu.js';
 import { readStepNumbers, saveStepNumbers } from './play2/menu/stepNumbers.js';
 import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import { createEngine, type Key } from '@escape/engine';
@@ -37,12 +38,14 @@ import { StageSelect } from './play2/StageSelect.js';
 import { useWorldLook } from './ui/worldLook.js';
 import { isGroupKey, stepInGroups } from './ui/groupNav.js';
 import { PlayScreen } from './play2/PlayScreen.js';
-import { drillSkillsForStage, type SkillId } from '@escape/curriculum';
-import { DrillScreen } from './drills/DrillScreen.js';
+import { REVIEW_SET, applyMixedResults, buildReviewSet, drillSkillsForStage, type SkillId } from '@escape/curriculum';
+import { DrillScreen, type MixedSet } from './drills/DrillScreen.js';
 import { JobScreen } from './drills/JobScreen.js';
 import { WHOLE_JOBS } from './drills/jobs.js';
 import { Copybook, clearedForCopybook, copybookSkills } from './drills/Copybook.js';
-import { readDrills, saveDrills, type DrillProgress } from './drills/store.js';
+import { TodayScreen } from './drills/TodayScreen.js';
+import { dailyPage, daysInARow, localDate, readDaily, saveDaily, type DailyRecord } from './drills/daily.js';
+import { nextSeed, readDrills, saveDrills, type DrillProgress } from './drills/store.js';
 import './ui/fonts.css';
 import './ui/tokens.css';
 import './ui/keys.css';
@@ -57,18 +60,28 @@ const trial = import.meta.env.DEV && typeof window !== 'undefined' ? trialStorag
 if (trial) keepSeenKeysInMemory();
 const storage = () => trial ?? window.localStorage;
 const nowIso = (): string => new Date().toISOString();
-/** Title menu: Continue (when there is a save), then these, in order, offset by one when Continue shows. */
-/** Grouped by what you came to do: play on (Stages, Copybook), learn (Keys, Intro), start over, then sound. */
-/** Top to bottom. New game leads until there is a game to continue or one finished; then it is last, away from a stray Enter. */
-const FIRST_MENU = { newGame: 0, stages: 1, copybook: 2, keys: 3, intro: 4, sound: 5 } as const;
-const CONTINUE_MENU = { stages: 1, copybook: 2, keys: 3, intro: 4, newGame: 5, sound: 6 } as const;
-const FINISHED_MENU = { stages: 0, copybook: 1, keys: 2, intro: 3, newGame: 4, sound: 5 } as const;
+type TitleRow = 'continue' | 'today' | 'stages' | 'copybook' | 'intro' | 'new' | 'save' | 'sound';
+/**
+ * The rows of the title, top to bottom: play on, practise, look back, then the machine. New game leads until there is
+ * a game to continue or one finished; then it stands lower, away from a stray Enter. A row with nothing behind it yet is left out.
+ */
+function titleRows(state: { readonly canContinue: boolean; readonly finished: boolean; readonly hasPage: boolean }): readonly TitleRow[] {
+  const played = state.canContinue || state.finished;
+  return [...(state.canContinue ? ['continue' as const] : []), ...(played ? [] : ['new' as const]), ...(state.hasPage ? ['today' as const] : []),
+    'stages', 'copybook', 'intro', ...(played ? ['new' as const] : []), 'save', 'sound'];
+}
 type SaveTrouble = 'refused' | 'elsewhere';
 const SAVE_TROUBLE: Readonly<Record<SaveTrouble, string>> = {
   refused: 'Your progress is not being saved: this browser refuses to keep it. Private windows often do.',
   elsewhere: 'The game went on in another tab, so this one no longer saves. Reload the page to go on from there.',
 };
-interface Practice { readonly skills: readonly SkillId[]; readonly from: 'clear' | 'copybook' }
+interface Practice { readonly skills: readonly SkillId[]; readonly from: 'clear' | 'copybook'; /** One exercise of each, in place of ten. */ readonly review?: boolean }
+/** One exercise for each skill that is due; each counts for its own skill. */
+function reviewOf(skills: readonly SkillId[], progress: DrillProgress, onProgress: (progress: DrillProgress) => void): MixedSet {
+  const seed = nextSeed(progress, REVIEW_SET);
+  return { name: 'Review', kicker: 'What you know, before it fades', build: () => buildReviewSet(skills, seed),
+    onFinish: (results, set) => onProgress({ seeds: { ...progress.seeds, [REVIEW_SET]: seed + 1 }, mastery: applyMixedResults(progress.mastery, set.reps, results, nowIso()) }) };
+}
 const scoredStages = stages.filter(({ stage }) => isScoredStage(stage));
 const stageIds = stages.map(item => item.stage.id);
 type Action = Key | { readonly type: 'new'; readonly best: Progress['best'] } | { readonly type: 'continue'; readonly progress: Progress } | { readonly type: 'stage'; readonly progress: Progress };
@@ -118,7 +131,11 @@ export function App() {
   const updateDrills = useCallback((progress: DrillProgress) => { setDrillProgress(progress); saveDrills(storage, progress); }, []);
   const [practice, setPractice] = useState<Practice | null>(null);
   const [copybookOpen, setCopybookOpen] = useState(false);
-  const drilling = practice !== null || copybookOpen;
+  const [todayOpen, setTodayOpen] = useState(false);
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [daily, setDaily] = useState(() => readDaily(storage));
+  const updateDaily = useCallback((record: DailyRecord) => { setDaily(record); saveDaily(storage, record); }, []);
+  const drilling = practice !== null || copybookOpen || todayOpen;
   const stageDrills = drillSkillsForStage(session.world.stage);
   const currentWorld = stages.find(item => item.stage.id === session.world.stage)?.stage.world ?? 'margin';
   // The intro tells of The Margin. Then: the stage being chosen, else the one being played, else the one a saved game stands in.
@@ -134,8 +151,13 @@ export function App() {
     dead: session.world.status === 'dead', cleared: session.world.status === 'cleared', overlay: !!banner.visible || helpOpen || !!session.clearCard || !!session.queue.length || scriptStamp }, sound.mode);
   const canContinue = saved !== null && saved.story.ending !== 'recover';
   const finished = saved?.story.ending === 'recover';
-  const menu = canContinue ? CONTINUE_MENU : finished ? FINISHED_MENU : FIRST_MENU;
+  const cleared = clearedForCopybook(saved, stageIds, [...clearedSince, ...session.story.clearedStages]);
+  const page = dailyPage(cleared);
+  const rows = titleRows({ canContinue, finished, hasPage: page !== null });
+  const rowsRef = useRef(rows);
+  rowsRef.current = rows;
   const newGameLast = canContinue || finished;
+  const today = localDate(new Date());
   const terminal = session.world.status === 'cleared' && !session.clearCard && session.queue.length === 0;
   const watchIntro = useCallback(() => { setIntroRun(value => value + 1); setIntro('title'); }, []);
   const choose = useCallback((continueGame: boolean) => {
@@ -160,7 +182,7 @@ export function App() {
     setSelectedStage(saved?.stage ?? content.openingStage);
     setSelecting(true);
   }, [saved]);
-  const backToTitle = useCallback(() => { setSelecting(false); setChoice(menu.stages); }, [menu]);
+  const backToTitle = useCallback(() => { setSelecting(false); setChoice(rowsRef.current.indexOf('stages')); }, []);
   const playStage = useCallback((id: string) => {
     const continues = saved?.stage === id && saved.story.ending === null;
     const story = saved?.entries?.[id] ?? (id === content.openingStage ? controller.init().story : undefined);
@@ -174,6 +196,19 @@ export function App() {
     setReplayStage(saved && !continues ? id : null);
     setSelecting(false); setShowSource(false); setStarted(true);
   }, [saved]);
+  const chooseRow = useCallback((row: TitleRow | undefined) => {
+    switch (row) {
+      case 'continue': choose(true); break;
+      case 'new': choose(false); break;
+      case 'today': setTodayOpen(true); break;
+      case 'stages': openStages(); break;
+      case 'copybook': setCopybookOpen(true); break;
+      case 'intro': watchIntro(); break;
+      case 'save': setSaveOpen(true); break;
+      case 'sound': sound.toggle(); break;
+      default: break;
+    }
+  }, [choose, openStages, watchIntro, sound.toggle]);
   const askHint = useCallback(() => setHintRequests(count => count + 1), []);
   const leaveReplay = useCallback((stage: string) => {
     setStarted(false); setSelecting(true); setSelectedStage(stage); setReplayStage(null);
@@ -235,7 +270,7 @@ export function App() {
       }
       if (!event.repeat) swallowRepeats.current = false;
       else if (swallowRepeats.current) { event.preventDefault(); event.stopImmediatePropagation(); return; }
-      if (helpOpen || menuOpen || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (helpOpen || menuOpen || saveOpen || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.key === 'F1') { event.preventDefault(); event.stopImmediatePropagation(); openHelp(); return; }
       if (selecting) {
         if (isGroupKey(event.key) || ['Enter', 'Escape', 'q'].includes(event.key)) {
@@ -265,16 +300,9 @@ export function App() {
       if ((!started || session.world.status === 'dead') && wakeKey) {
         event.preventDefault(); event.stopImmediatePropagation();
         if (!started) {
-          if (event.key === 'j' || arrow === 'j') setChoice(value => Math.min(menu.sound, value + 1));
+          if (event.key === 'j' || arrow === 'j') setChoice(value => Math.min(rowsRef.current.length - 1, value + 1));
           else if (event.key === 'k' || arrow === 'k') setChoice(value => Math.max(0, value - 1));
-          else if (event.key === 'Enter') {
-            if (choice === menu.stages) openStages();
-            else if (choice === menu.keys) openHelp();
-            else if (choice === menu.copybook) setCopybookOpen(true);
-            else if (choice === menu.intro) watchIntro();
-            else if (choice === menu.sound) sound.toggle();
-            else choose(canContinue && choice === 0);
-          }
+          else if (event.key === 'Enter') chooseRow(rowsRef.current[choice]);
         } else if (event.key === ':' || helpCommand !== null) onKey(event.key === 'Enter' ? '<CR>' : event.key);
         else dispatch(event.key === 'Enter' ? '<CR>' : event.key);
       } else if (started && event.key === 'Tab' && !browserKey && !modalOpen()) {
@@ -283,7 +311,7 @@ export function App() {
     };
     window.addEventListener('keydown', wake, true);
     return () => window.removeEventListener('keydown', wake, true);
-  }, [intro, started, session.world.status, terminal, saved, canContinue, choice, choose, watchIntro, selecting, selectedStage, playStage, backToTitle, openStages, sound.toggle, helpOpen, menuOpen, openHelp, helpCommand, onKey, banner.dismiss, banner.visible, drilling, menu]);
+  }, [intro, started, session.world.status, terminal, saved, choice, chooseRow, selecting, selectedStage, playStage, backToTitle, helpOpen, menuOpen, saveOpen, openHelp, helpCommand, onKey, banner.dismiss, banner.visible, drilling]);
   useEffect(() => {
     if (!started) return;
     const entry = replayStage ? session.stageEntry : endingProgress(session.stageEntry, session.story);
@@ -334,35 +362,42 @@ export function App() {
         sound={<SoundButton enabled={sound.enabled} onToggle={sound.toggle} />} /> : null} />}
   </SoundModeContext.Provider>;
   if (intro) return <Prologue key={introRun} onComplete={finishIntro} soundEnabled={sound.enabled} />;
-  const cleared = clearedForCopybook(saved, stageIds, [...clearedSince, ...session.story.clearedStages]);
   const leavePractice = (): void => { if (practice?.from === 'copybook') setCopybookOpen(true); setPractice(null); };
   const drillScreen = practice && (practice.skills[0] === WHOLE_JOBS.id ? <JobScreen clearedStages={cleared} progress={drillProgress} onProgress={updateDrills} now={nowIso} onExit={leavePractice} /> : <DrillScreen skills={practice.skills} progress={drillProgress} onProgress={updateDrills} now={nowIso}
     exitLabel={practice.from === 'clear' ? 'Back to the stage' : 'Back to the Copybook'}
     onExit={leavePractice} />);
+  if (todayOpen && page) return <TodayScreen page={page} date={today} record={daily} onRecord={updateDaily} progress={drillProgress} onProgress={updateDrills}
+    now={nowIso} link={window.location.origin + window.location.pathname} onExit={() => setTodayOpen(false)} />;
+  if (practice?.review) return <DrillScreen skills={[]} progress={drillProgress} onProgress={updateDrills} now={nowIso} exitLabel="Back to the Copybook" onExit={leavePractice}
+    mixed={reviewOf(practice.skills, drillProgress, updateDrills)} />;
   if (copybookOpen) return <Copybook skills={copybookSkills(cleared)} progress={drillProgress} now={nowIso()}
+    onReview={skills => { setCopybookOpen(false); setPractice({ skills, from: 'copybook', review: true }); }}
     onPlay={skill => { setCopybookOpen(false); setPractice({ skills: [skill], from: 'copybook' }); }} onBack={() => setCopybookOpen(false)} />;
   if (practice?.from === 'copybook') return drillScreen;
   if (selecting) return withHelp(<StageSelect stages={stages} content={content} progress={saved} selected={selectedStage} onSelect={playStage} onChoose={setSelectedStage} onBack={backToTitle} />);
   const earned = scoredStages.reduce((sum, { stage }) => sum + (saved?.best?.[stage.id]?.stars ?? 0), 0);
-  const newGame: TitleChoice = { label: 'New game', note: newGameLast ? 'from the first page' : 'start here', onChoose: () => choose(false) };
+  const row = daysInARow(daily, today);
+  const titleChoice: Readonly<Record<TitleRow, Omit<TitleChoice, 'onChoose'>>> = {
+    continue: { label: 'Continue', note: stages.find(({ stage }) => stage.id === saved?.stage)?.stage.title ?? '' },
+    new: { label: 'New game', note: newGameLast ? 'from the first page' : 'start here' },
+    today: { label: "Today's page", note: daily[today] ? (row > 1 ? `done, ${row} days in a row` : 'done') : row > 0 ? `day ${row + 1} in a row` : 'five exercises' },
+    stages: { label: 'Stages', note: earned > 0 ? `${earned} of ${scoredStages.length * 3} stars` : 'more open as you play' },
+    copybook: { label: 'Copybook', note: 'practise your keys' },
+    intro: { label: 'Intro', note: 'how it began' },
+    save: { label: 'Your save', note: saved ? 'keep it as a file' : 'load a file' },
+    sound: { label: 'Sound', note: sound.enabled ? sound.mode : 'off', sound: true },
+  };
   if (!started) return withHelp(<main className="play-title">
     <TitleScene saved={finished} />
     <div className="play-title__menu">
       <h1>UNSAVED</h1>
       {finished ? <p className="play-title__pitch"><b>You took the world back.</b> Now keep your Vim sharp.</p>
         : <p className="play-title__pitch"><b>Something is deleting the world.</b> Learn <strong>Vim</strong>, and take it back.</p>}
-      <TitleMenu selected={choice} choices={[
-        ...(canContinue ? [{ label: 'Continue', note: stages.find(({ stage }) => stage.id === saved?.stage)?.stage.title ?? '', onChoose: () => choose(true) }] : []),
-        ...(newGameLast ? [] : [newGame]),
-        { label: 'Stages', note: earned > 0 ? `${earned} of ${scoredStages.length * 3} stars` : 'more open as you play', onChoose: openStages },
-        { label: 'Copybook', note: 'practise your keys', onChoose: () => setCopybookOpen(true) },
-        { label: 'Keys', note: 'all you have learned', onChoose: openHelp },
-        { label: 'Intro', note: 'how it began', onChoose: watchIntro },
-        ...(newGameLast ? [newGame] : []),
-        { label: 'Sound', note: sound.enabled ? sound.mode : 'off', sound: true, onChoose: sound.toggle },
-      ]} />
+      <TitleMenu selected={choice} choices={rows.map(id => ({ ...titleChoice[id], onChoose: () => chooseRow(id) }))} />
       <p className="play-menu-touch">You play this with a keyboard: every key is a Vim key. Open it on a computer.</p>
     </div>
+    {saveOpen && <SaveMenu storage={storage} stageIds={stageIds} hasGame={saved !== null} date={today} onClose={() => { swallowRepeats.current = true; setSaveOpen(false); }}
+      titleOf={id => stages.find(({ stage }) => stage.id === id)?.stage.title ?? id} onLoaded={() => window.location.reload()} />}
   </main>);
   const current = stages.find(item => item.stage.id === session.world.stage);
   if (!current) throw new Error(`Missing stage ${session.world.stage}`);

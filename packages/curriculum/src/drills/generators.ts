@@ -63,7 +63,7 @@ function fileNameOf(text: string): string {
 }
 
 /** Columns a motion key reaches, pressed again and again from `from`, without leaving the line. */
-function stops(line: string, key: 'w' | 'b' | 'e', from: number): number[] {
+function stops(line: string, key: 'w' | 'b' | 'e' | 'W' | 'B' | 'E', from: number): number[] {
   let state = engine.init([line], { line: 0, col: from });
   const found: number[] = [];
   for (;;) {
@@ -168,7 +168,34 @@ const word: Design = (rng, difficulty) => {
   };
 };
 
+const INDENTED_FILES: readonly { readonly file: string; readonly rows: readonly string[] }[] = [
+  { file: 'totals.py', rows: ['def total(orders):', '    paid = [one for one in orders if one.paid]', '    return sum(one.price for one in paid)'] },
+  { file: 'greet.js', rows: ['function greet(user) {', '  const name = user.name || "friend";', '  return `Hello, ${name}`;', '}'] },
+  { file: 'services.yml', rows: ['services:', '  shop:', '    image: books/shop:latest', '    ports: ["8080:80"]'] },
+  { file: 'goods.html', rows: ['<ul>', '  <li>Maps and charts</li>', '  <li>Rope, by the coil</li>', '</ul>'] },
+];
+
+/** `^` goes to the first letter of a row, where `0` goes to the edge of the page. */
+const firstLetter: Design = (rng, difficulty) => {
+  const { file, rows: written } = pick(rng, INDENTED_FILES);
+  const lines = [...written];
+  const rows = lines.flatMap((text, row) => text.startsWith(' ') && (difficulty === 1 || row > 0) ? [row] : []);
+  const row = pick(rng, rows);
+  const text = lines[row] ?? '';
+  if (difficulty === 3) {
+    // From the edge of the page, where `0` leaves you.
+    return { goal: 'reach', goalText: 'You are at the edge of the page. Jump to the first letter of the row.', file, lines, cursor: { line: row, col: 0 }, keys: ['^'] };
+  }
+  const from = difficulty === 1 ? row : row - 1;
+  const width = difficulty === 1 ? text.length : (lines[from] ?? '').length;
+  return {
+    goal: 'reach', goalText: 'Jump to the first letter of the marked row.', file, lines,
+    cursor: { line: from, col: int(rng, Math.floor(width / 2), width - 1) }, keys: [...(difficulty === 1 ? [] : ['j']), '^'],
+  };
+};
+
 const line: Design = (rng, difficulty) => {
+  if (rng() < 1 / 3) return firstLetter(rng, difficulty);
   const rows = difficulty === 3 ? 4 : 3;
   const lines = corpusLines(rng, rows);
   // A count on $ moves down first (3$ is 2j$), so two-line jumps only go to a line start.
@@ -181,6 +208,25 @@ const line: Design = (rng, difficulty) => {
   return {
     goal: 'reach', goalText: toEnd ? 'Jump to the end of the marked row.' : 'Jump to the start of the marked row.',
     lines, cursor: { line: startLine, col }, keys: [...repeat(vertical, distance), toEnd ? '$' : '0'],
+  };
+};
+
+/** How many stops a punctuated row must save before the big words are worth their Shift. */
+const WORDS_SAVED = 3;
+
+/** `W`, `B` and `E` see only spaces: one press passes a whole path or call. */
+const bigWord: Design = (rng, difficulty) => {
+  const variant = difficulty === 1 ? 'W' : difficulty === 2 ? pick(rng, ['B', 'E'] as const) : pick(rng, ['W', 'B', 'E'] as const);
+  const small = { W: 'w', B: 'b', E: 'e' } as const;
+  const startOf = (text: string): number => variant === 'B' ? text.length - 1 : 0;
+  /** Cells that n presses reach, where the small key would need several more. */
+  const targets = (text: string): number[] => stops(text, variant, startOf(text)).slice(0, 4)
+    .flatMap((col, index) => stops(text, small[variant], startOf(text)).indexOf(col) >= index + WORDS_SAVED ? [index + 1] : []);
+  const lines = corpusLines(rng, 3, line => targets(line.text).length > 0, 1);
+  const text = lines[1] ?? '';
+  return {
+    goal: 'reach', goalText: variant === 'E' ? 'Jump to the marked end. Only spaces end a word here.' : 'Jump to the marked start. Only spaces part the words here.',
+    lines, cursor: { line: 1, col: startOf(text) }, keys: repeat(variant, pick(rng, targets(text))),
   };
 };
 
@@ -376,6 +422,19 @@ const open: Design = (rng, difficulty) => {
   };
 };
 
+/** `O` is `o` upwards: the only way to type a row above the first one. */
+const openAbove: Design = (rng, difficulty) => {
+  const text = corpusLines(rng, 4, prose);
+  const first = pick(rng, SHORT_LINES);
+  const row = difficulty === 1 ? 0 : difficulty === 2 ? int(rng, 2, 3) : int(rng, 1, 2);
+  // Coming up from below, `O` is one step nearer than `o`.
+  const from = difficulty === 3 ? 3 : row;
+  return {
+    goal: 'transform', goalText: row === 0 ? `Add the row "${first}" at the very top.` : `Add the row "${first}" above row ${row + 1}.`, lines: text,
+    cursor: { line: from, col: int(rng, 2, 12) }, keys: [...repeat('k', from - row), 'O', ...chars(first), '<Esc>'],
+  };
+};
+
 /** A line that ends in a letter, so what is stuck to its end is a separate Vim word. */
 function plainEnd(text: string): string {
   return text.endsWith('.') ? text.slice(0, -1) : text;
@@ -446,6 +505,20 @@ const find: Design = (rng, difficulty) => {
     // The mark is where the cursor lands: on the letter for `f`, one short of the named letter for `t`.
     goal: 'reach', goalText: key === 'f' ? 'Jump to the marked letter.' : `Jump to the cell just before the "${target.char}", with \`t\`.`,
     lines, cursor: { line: 1, col: from }, keys: [...(row === 2 ? ['j'] : []), key, target.char],
+  };
+};
+
+/** `F` and `T` look to the left. */
+const findBack: Design = (rng, difficulty) => {
+  const lines = corpusLines(rng, 3);
+  const text = lines[1] ?? '';
+  const from = text.length - 1 - int(rng, 0, 4);
+  const mirrored = firstFinds([...text].reverse().join(''), text.length - 1 - from).map(({ char, col }) => ({ char, col: text.length - 1 - col }));
+  const key = difficulty === 1 ? 'F' : difficulty === 2 ? 'T' : pick(rng, ['F', 'T'] as const);
+  const target = pick(rng, mirrored.filter(entry => key === 'F' || from - entry.col > MIN_FIND_DISTANCE));
+  return {
+    goal: 'reach', goalText: key === 'F' ? 'Jump back to the marked letter.' : `Jump back to the cell just after the "${target.char}", with \`T\`.`,
+    lines, cursor: { line: 1, col: from }, keys: [key, target.char],
   };
 };
 
@@ -1236,10 +1309,10 @@ const macroRun: Design = (rng, difficulty) => {
 };
 
 const DESIGNS: Readonly<Record<SkillId, Design>> = {
-  'motion.hjkl': hjkl, 'motion.count': count, 'motion.word': word, 'motion.line': line,
+  'motion.hjkl': hjkl, 'motion.count': count, 'motion.word': word, 'motion.line': line, 'motion.WORD': bigWord,
   'edit.x': deleteChar, 'edit.r': replaceChar, 'edit.dd': deleteLine, 'edit.undo': undo, 'edit.dot': dot,
-  'mode.insert': insert, 'mode.append': append, 'mode.edges': edges, 'mode.open': open, 'edit.D': deleteToEnd,
-  'motion.find': find, 'motion.find-repeat': findRepeat, 'motion.paragraph': paragraph, 'motion.file': file, 'motion.match': match,
+  'mode.insert': insert, 'mode.append': append, 'mode.edges': edges, 'mode.open': open, 'mode.open-above': openAbove, 'edit.D': deleteToEnd,
+  'motion.find': find, 'motion.find-repeat': findRepeat, 'motion.find-back': findBack, 'motion.paragraph': paragraph, 'motion.file': file, 'motion.match': match,
   'operator.d': deleteMotion, 'operator.y': yankPut, 'register.named': register, 'operator.c': change, 'edit.lines': lineCopy,
   'textobj.word': wordObject, 'textobj.paren': parenObject, 'textobj.paragraph': paragraphObject,
   'textobj.bracket': bracketObject, 'textobj.quote': quoteObject,

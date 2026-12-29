@@ -7,6 +7,7 @@ import { keyParts } from './KeyText.js';
 export const introducedAt: Readonly<Record<string, string>> = {
   h: 'margin', j: 'margin', k: 'margin', l: 'margin', '3l': 'margin',
   w: 'lowlands', b: 'lowlands', e: 'lowlands', $: 'lowlands', '0': 'lighthouse',
+  '^': 'lighthouse', W: 'lighthouse', B: 'lighthouse', E: 'lighthouse', F: 'canopy', T: 'canopy', O: 'counter',
   x: 'quarry-road', r: 'quarry-road', ':e!': 'quarry-road',
   dd: 'cut', u: 'cut', '<C-r>': 'cut', '.': 'shaft',
   i: 'log', A: 'log', I: 'log', '<Esc>': 'log', ':w': 'log', ':q': 'log',
@@ -27,8 +28,8 @@ export const introducedAt: Readonly<Record<string, string>> = {
   J: 'program', '<C-a>': 'program', '<C-x>': 'program', q: 'roll', '@': 'roll',
 };
 
-/** Aliases and app controls: listed in `:help`, but a card for them would bury the key being taught. */
-export const REFERENCE_ONLY: ReadonlySet<string> = new Set([':e!', ':q', 'I', 'N', 'ib', 'ab', 'iB', 'aB', "i'", "a'", '<', 'gu', '~', '<C-x>']);
+/** Aliases, app controls and the keys a written exercise teaches: listed in `:help`, but a card for them would bury the key being taught. */
+export const REFERENCE_ONLY: ReadonlySet<string> = new Set(['^', 'W', 'B', 'E', 'F', 'T', 'O', ':e!', ':q', 'I', 'N', 'ib', 'ab', 'iB', 'aB', "i'", "a'", '<', 'gu', '~', '<C-x>']);
 
 const HELP_KEY_NAMES: ReadonlySet<string> = new Set(HELP_KEYS.map(entry => entry.key));
 /** Longest first, so `dd` wins over `d` and `i(` over `i`. */

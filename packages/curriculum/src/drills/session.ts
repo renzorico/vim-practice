@@ -5,6 +5,7 @@ import type { Difficulty } from '../phase3.js';
 import { checkGoals, startLevel, stepLevel } from '../runner/index.js';
 import { OVER_PAR_FACTOR } from '../session/index.js';
 import type { Mastery, SkillId } from '../types.js';
+import { exerciseOf } from './exercise.js';
 import { generateRep } from './generators.js';
 import { repStartState } from './rep.js';
 import { earlierSkills } from './skills.js';
@@ -23,21 +24,20 @@ export const PASS_COMPLETED = 8;
 export const PASS_CLEAN = 6;
 const MAX_BOX = 5;
 
-/** What makes two reps the same exercise to the player: the text, the place and the way. */
-function exerciseOf({ setup, level }: DrillRep): string {
-  return JSON.stringify([setup, level.startLines, level.startCursor, level.solution]);
-}
-
-/** Reps 1-7 drill the skill; of reps 8-10, two (at random places) bring back earlier skills at difficulty 2. */
-export function buildDrillSet(skill: SkillId, seed: number): DrillSet {
+/**
+ * Reps 1-7 drill the skill; of reps 8-10, two (at random places) bring back earlier skills at difficulty 2:
+ * the ones in `recall` first, which the caller orders by how much they need it, then any.
+ */
+export function buildDrillSet(skill: SkillId, seed: number, recall: readonly SkillId[] = []): DrillSet {
   const pool = earlierSkills(skill).map(entry => entry.id);
   const rng = createRng(seed >>> 0);
   const interleavedAt = new Set<number>();
   while (pool.length > 0 && interleavedAt.size < INTERLEAVED) interleavedAt.add(int(rng, FIRST_CHOOSE_REP, REPS_PER_SET - 1));
+  const wanted = recall.filter(id => pool.includes(id));
   const shown = new Set<string>();
   const reps: DrillRep[] = DIFFICULTIES.map((difficulty, index) => {
     const repSeed = seed * SEED_STRIDE + index;
-    const older = interleavedAt.has(index) ? pool[int(rng, 0, pool.length - 1)] ?? skill : null;
+    const older = interleavedAt.has(index) ? wanted.shift() ?? pool[int(rng, 0, pool.length - 1)] ?? skill : null;
     const draw = (attempt: number): DrillRep => generateRep(older ?? skill, repSeed + attempt * REDRAW_STRIDE, older === null ? difficulty : 2);
     let rep = draw(0);
     for (let attempt = 1; attempt <= MAX_REDRAWS && shown.has(exerciseOf(rep)); attempt += 1) rep = draw(attempt);

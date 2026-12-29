@@ -36,6 +36,8 @@
 .night-menu button:hover { background: var(--night-hover); }
 .night-menu button:focus-visible { outline-color: var(--night-text); }
 .night-menu__header { flex: none; display: flex; align-items: center; justify-content: space-between; }
+.night-menu__header button + button { margin-left: 0.6em; }
+.night-menu button:disabled { color: var(--night-soft); background: none; }
 .night-menu__header p { margin: 0 2.4em 0 auto; color: var(--night-soft); }
 /* The chosen thing, on the meadow, with Tilde at its far end. */
 .night-menu__chosen { flex: none; position: relative; display: grid; align-items: center; box-sizing: border-box; margin-bottom: 14px; color: var(--meadow-ink);

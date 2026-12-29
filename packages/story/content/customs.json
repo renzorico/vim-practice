@@ -11,7 +11,7 @@
       "steps": [
         {
           "id": "oil",
-          "objective": "Clear the nets, then put oil in crate 1.",
+          "objective": "Copy the oil, clear the nets, then put oil in crate 1.",
           "completeWhen": {
             "type": "flag",
             "flag": "customs.oil",
@@ -51,7 +51,7 @@
         },
         {
           "speaker": "system",
-          "text": "Nets first: stand just past them, press `db`.\nThen `yw` on oil, `\"0p` on crate 1's left edge."
+          "text": "Copy the oil first: `yw`. Then stand just past\nthe nets and press `db`."
         },
         {
           "speaker": "system",
@@ -74,7 +74,7 @@
         },
         {
           "speaker": "system",
-          "text": "Press `yw` on the oil. Then `\"0p` on the crate's\nleft edge: plain `p` would put the nets back."
+          "text": "Now `p` puts the nets back. Your copy is safe in\nplace 0: press `\"0p` on the crate's left edge."
         }
       ],
       "then": []
