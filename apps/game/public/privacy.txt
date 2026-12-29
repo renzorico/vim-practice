@@ -1,0 +1,29 @@
+UNSAVED: PRIVACY
+================
+
+The game has no accounts, no cookies and no advertising. Your saved game stays in your browser.
+
+WHAT IS COUNTED
+To see where the game is too hard or unclear, it sends short anonymous notes about play:
+- that the game was opened, the page that linked to it, and which stage a saved game stands in;
+- when a stage is begun, cleared or left, the step it was at, how long it took, the score,
+  and how many hearts, refused commands, restarts and hints there were;
+- which screens are opened (Help, Copybook, the intro and so on) and how today's page went;
+- errors in the game;
+- the kind of browser, computer and screen, the language and the time zone.
+
+WHAT IS NOT SENT
+Your name, your email address, the text you write, the keys you press, or a recording of your screen.
+
+WHO RECEIVES IT
+PostHog, a company that counts visits for websites, on its servers in the European Union. As with any
+website, your internet address reaches the server. PostHog uses it, with the browser type, to make an
+anonymous number, so that one visitor is not counted twice. Nothing for this is stored in your browser.
+More: https://posthog.com/docs/privacy/data-collection
+
+HOW TO TURN IT OFF
+On the title page choose About, then "Count my visit". The choice is kept in this browser.
+It is off from the start if your browser asks sites not to track you.
+
+WHO IS RESPONSIBLE
+Renzo Rico. Questions: https://github.com/renzorico/vim-practice/issues (public, so leave out anything private)

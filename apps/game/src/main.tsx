@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';
+import { startCounting } from './analytics/track.js';
 import { CrashGuard } from './crash/CrashGuard.js';
 import './crash/crash.css';
 
@@ -15,6 +16,7 @@ const fontsReady = Promise.race([
   new Promise(resolve => { setTimeout(resolve, FONT_WAIT_MS); }),
 ]);
 
+startCounting();
 const root = createRoot(container);
 void fontsReady.then(() => root.render(
   <StrictMode>

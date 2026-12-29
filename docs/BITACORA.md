@@ -3,6 +3,18 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-29 · Counting how far people get
+
+**Who:** Renzo (asked for it, made the PostHog account), Opus (build and checks), Codex (review).
+
+- The live game now sends anonymous events to PostHog in the EU: the game opened, a stage begun, cleared or left (with the step, the time played, refused commands, deaths, restarts, hints), screens opened, the intro watched or skipped, today's page, errors.
+- **Never sent:** keys, written text, names. `playLog.ts` is pure, and a test holds the list of facts an event may carry.
+- **Nothing kept in the browser:** cookieless mode, so somebody who comes back another day counts as new, and PostHog adds no country; the time zone is there instead.
+- About has "Count my visit" (on or off) and a privacy page. A browser that asks not to be tracked starts at off.
+- New dependency: `posthog-js` 1.467.15, its small build (63 kB zipped), loaded after the game has opened. The key is a GitHub variable, `VITE_POSTHOG_KEY`: without it, as in development and tests, nothing is loaded.
+
+**Agentic lesson:** read what leaves the browser, not what the library's settings promise. Three real browsers with the network caught in the middle answered it in a minute.
+
 ## 2026-12-29 · Safari and Firefox
 
 **Who:** Renzo (chose it), Opus (checks and fixes), Codex (review).

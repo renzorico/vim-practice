@@ -17,6 +17,8 @@ import { SoundButton } from './audio/SoundButton.js';
 import { useScriptStamp } from './play2/useScriptStamp.js';
 import { GameMenu } from './play2/menu/GameMenu.js';
 import { openTab, reportUrl } from './about.js';
+import { track } from './analytics/track.js';
+import { usePlayLog } from './analytics/usePlayLog.js';
 import { SaveMenu } from './play2/menu/SaveMenu.js';
 import { readStepNumbers, saveStepNumbers } from './play2/menu/stepNumbers.js';
 import { useCallback, useEffect, useReducer, useRef, useState, type ReactNode } from 'react';
@@ -137,7 +139,11 @@ export function App() {
   const [saveOpen, setSaveOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [daily, setDaily] = useState(() => readDaily(storage));
-  const updateDaily = useCallback((record: DailyRecord) => { setDaily(saveDaily(storage, record)); }, []);
+  const updateDaily = useCallback((record: DailyRecord) => {
+    setDaily(saveDaily(storage, record));
+    const done = record[localDate(new Date())];
+    if (done) track('today_finished', { world: done.world, right: done.results.filter(result => result !== 'missed').length, of: done.results.length, seconds: done.seconds });
+  }, []);
   const drilling = practice !== null || copybookOpen || todayOpen;
   const stageDrills = drillSkillsForStage(session.world.stage);
   const currentWorld = stages.find(item => item.stage.id === session.world.stage)?.stage.world ?? 'margin';
@@ -154,6 +160,10 @@ export function App() {
     dead: session.world.status === 'dead', cleared: session.world.status === 'cleared', overlay: !!banner.visible || helpOpen || !!session.clearCard || !!session.queue.length || scriptStamp }, sound.mode);
   const canContinue = saved !== null && saved.story.ending !== 'recover';
   const finished = saved?.story.ending === 'recover';
+  usePlayLog({ session, started, replay: replayStage !== null, hintRequests,
+    screen: intro ? 'intro' : helpOpen ? 'help' : menuOpen ? 'menu' : draft ? 'written exercise' : practice ? 'practice' : copybookOpen ? 'copybook'
+      : todayOpen ? 'today' : aboutOpen ? 'about' : saveOpen ? 'your save' : selecting ? 'stages' : null });
+  useEffect(() => { track('game_opened', { saved_stage: saved?.stage ?? null, finished: saved?.story.ending === 'recover' }); }, []); // Once, with the save as it was found.
   const cleared = clearedForCopybook(saved, stageIds, [...clearedSince, ...session.story.clearedStages]);
   const page = dailyPage(cleared);
   const rows = titleRows({ canContinue, finished, hasPage: page !== null });
@@ -390,7 +400,7 @@ export function App() {
     intro: { label: 'Intro', note: 'how it began' },
     save: { label: 'Your save', note: saved ? 'keep it as a file' : 'load a file' },
     sound: { label: 'Sound', note: sound.enabled ? sound.mode : 'off', sound: true },
-    about: { label: 'About', note: 'credits, report a problem' },
+    about: { label: 'About', note: 'credits, privacy, report a problem' },
   };
   if (!started) return withHelp(<main className="play-title">
     <TitleScene saved={finished} />

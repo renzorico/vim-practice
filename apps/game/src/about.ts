@@ -3,6 +3,7 @@ export const AUTHOR = 'Renzo Rico';
 export const SOURCE_URL = 'https://github.com/renzorico/vim-practice';
 /** Copied from the public folder; beside the page, whatever folder the game is served from. */
 export const LICENCES_URL = './licences.txt';
+export const PRIVACY_URL = './privacy.txt';
 
 /** An address has a limit, and the message is only a start: the player reads and edits it before it is sent. */
 const MAX_ERROR_LENGTH = 300;

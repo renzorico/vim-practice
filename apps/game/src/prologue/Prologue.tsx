@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
+import { track } from '../analytics/track.js';
 import { KeyFace } from '../ui/KeyFace.js';
 import { FINE_DETAIL } from '../scene/fine/grid.js';
 import { usePrologue } from './usePrologue.js';
@@ -11,8 +12,14 @@ import './prologue.css';
 const GOAL_BEAT = 6;
 
 export function Prologue({ onComplete, soundEnabled }: { readonly onComplete: () => void; readonly soundEnabled: boolean }) {
-  const state = usePrologue(onComplete, soundEnabled);
-  return <PrologueScene {...state} onNext={state.next} onSkip={onComplete} />;
+  const seen = useRef(0);
+  const finish = useCallback(() => {
+    track('intro_ended', { scene: seen.current + 1, scenes: CAPTIONS.length, skipped: seen.current < CAPTIONS.length - 1 });
+    onComplete();
+  }, [onComplete]);
+  const state = usePrologue(finish, soundEnabled);
+  seen.current = state.beat;
+  return <PrologueScene {...state} onNext={state.next} onSkip={finish} />;
 }
 
 export function PrologueScene({ beat, elapsed, shown, reduced, onNext, onSkip }: {
