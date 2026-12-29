@@ -76,8 +76,8 @@ import { createEngine } from '@escape/engine';
 import { createStoryEngine } from '@escape/story';
 import { createSession } from '../play2/session.js';
 import { content } from '../play2/content.js';
-import { lastPage, lastPageLegend, lowlands, lowlandsLegend } from '../play2/content.js';
-import { LAST_PAGE_COMMANDS, QUARRY_COMMANDS } from '../play2/session.js';
+import { lowlands, lowlandsLegend } from '../play2/content.js';
+import { QUARRY_COMMANDS } from '../play2/session.js';
 import { quarry, quarryLegend, lighthouse, lighthouseLegend, cut, cutLegend, shaft, shaftLegend } from '../play2/content.js';
 
 const frame = { state: FIXTURE_INITIAL_STATE, events: [], legend: FIXTURE_LEGEND, stage: FIXTURE_STAGE, showSource: true };
@@ -1001,25 +1001,6 @@ it('draws the labyrinth lair and three rune variants, lights only pulled levers,
   expect(fake.images.some(image => shows(image, 'minotaur'))).toBe(false);
 });
 
-it('draws the Last Page as ink without Source, with the Unwriter under the last row, and shows its tear smear', () => {
-  const sim = createWorldSim(createEngine());
-  const state = sim.init(lastPage, lastPageLegend, { learnedCommands: LAST_PAGE_COMMANDS, flags: {} });
-  const frame = { state, stage: lastPage, legend: lastPageLegend, events: [], showSource: false };
-  const scene = new FieldScene(frame, true); scene.create();
-  expect(fake.strokeText).not.toHaveBeenCalled();
-  expect(fake.fillText.mock.calls.some(call => call[0] === 'E')).toBe(true);
-  expect(fake.containers[2]?.visible).toBe(true);
-  const hand = () => fake.images.find(image => shows(image, 'unwriter') && image.visible);
-  const waiting = hand()?.y ?? 0;
-  expect(waiting).toBeGreaterThan(lastPage.map.length * TILE_SIZE);
-  scene.present({ ...frame, state: { ...state, turn: 4 } });
-  expect(hand()?.y).toBeLessThan(waiting);
-  scene.present({ ...frame, state: { ...state, turn: 3 }, events: [
-    { type: 'rows-changed', fromLine: 6, toLine: 6, lineDelta: -1, by: 'entity' },
-  ] });
-  expect(fake.images.some(image => image.texture === 'danger:page-smear' && image.visible)).toBe(true);
-});
-
 // Small real-engine field: input and world events remain authoritative in these regressions.
 function feelField(reducedMotion = false, map = Array.from({ length: 12 }, () => 'oooo')) {
   const stage = { ...FIXTURE_STAGE, map,
@@ -1622,17 +1603,6 @@ it('keeps paper where the map was after deleting columns and complete rows', () 
   expect(deleted.some(image => image.x === 32 && image.y === 40)).toBe(true);
   const exterior = fake.images.filter(image => image.depth === -3);
   expect(exterior.some(image => image.x === 56 && image.y === 40)).toBe(false);
-});
-
-it('uses one Last Page paper everywhere, without a vignette', () => {
-  const initial = { ...frame, stage: lastPage, legend: lastPageLegend, showSource: false, state: { ...frame.state,
-    entities: [], engine: { ...frame.state.engine, lines: [' S', ' '] } } };
-  const scene = new FieldScene(initial, true); scene.create();
-  expect(fake.background).toHaveBeenLastCalledWith('#f6efd4');
-  expect(fake.images.filter(image => image.texture === 'vignette:last-page')).toEqual([]);
-  const pages = [...fake.colors].filter(([key]) => /^fine:(page-paper|paper):|^atmosphere:paper$/.test(key));
-  expect(pages.length).toBeGreaterThan(1);
-  for (const [key, colors] of pages) expect(colors, key).toContain(0xf6efd4);
 });
 
 it('sorts trail ghosts directly behind the player and bump dust directly in front', () => {

@@ -184,9 +184,15 @@ export const CAST: Readonly<Record<string, Person>> = {
   cleat: { eyes: 15.4, mouth: 21, brow: 0x55331f, layers: breath => [
     L(box(5, 22, 27, 36, 0.14), NIGHT), ...boots, L(ellipse(7, 28, 3, 4.4), NIGHT), L(ellipse(25.6, 28, 3, 4.4), NIGHT), hand(7, 33), hand(26, 33), ...head(HAIR, breath), beard(HAIR, breath, 5.4), ...hat(PAPER_RAMP, breath, 10.6, 8.6), L(box(6, 9.6 + breath, 26, 12 + breath), NIGHT)],
     detail: (pen, breath) => { pen(14.6, 5 + breath, GOLD[2], 3, 3); for (const y of [25, 28.4, 31.8]) { pen(12, y, GOLD[2], 1.6, 1.6); pen(19, y, GOLD[2], 1.6, 1.6); } } },
+  /** The Scribe, with the hood down at last: ink to the wrists, and not much sleep. Seen once, at the end. */
+  author: { eyes: 15.6, mouth: 21, brow: 0x402a22, sleepy: true, layers: breath => [
+    L(box(5, 22, 27, 38, 0.24), CLOAK), L(box(11, 22, 21, 36), PAPER_RAMP), L(ellipse(7, 28.5, 3, 4.6), CLOAK), L(ellipse(25.6, 28, 3, 4.2), CLOAK),
+    L(part(box(26, 15, 34, 33), (x, y) => Math.abs(x + y * 0.4 - 39) < 2 * Math.min(1, (33 - y) / 7)), WHITE_HAIR), hand(8, 33), hand(26.4, 31.6),
+    L(ellipse(10, 6 + breath, 3.4, 2.6), DARK_HAIR), L(ellipse(20, 4.6 + breath, 4, 2.6), DARK_HAIR), ...head(DARK_HAIR, breath, SKIN, 19)],
+    detail: pen => { pen(12, 29, 0x282b3b, 3, 2); pen(17, 33, 0x282b3b, 2, 2); pen(6.6, 33.4, 0x282b3b, 2.6); pen(25.4, 32, 0x282b3b, 2.6); } },
 };
 /** Names the legends and the story use for somebody already drawn. */
-const ALIASES: Readonly<Record<string, string>> = { counterfeiter: 'clerk' };
+const ALIASES: Readonly<Record<string, string>> = { counterfeiter: 'clerk', 'scribe, at last': 'author' };
 export function personOf(name: string): Person | undefined {
   const own = ALIASES[name] ?? name;
   return Object.hasOwn(CAST, own) ? CAST[own] : undefined;

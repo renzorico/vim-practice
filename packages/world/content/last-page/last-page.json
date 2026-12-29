@@ -3,17 +3,34 @@
   "world": "last-page",
   "type": "field",
   "title": "The Last Page",
-  "goalText": "Hold the village with everybody you helped.",
+  "goalText": "Bring everybody up, stop the hand, and ask it your question.",
   "map": [
     "~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
     "the lamp is out",
     "rubble rubble",
-    "the ferry sails",
-    "every name"
+    "rubble rubble",
+    "jump over here!",
+    "the nets are full",
+    "say \"take them all\"",
+    "the dark is wide",
+    "the dark is deep",
+    "it is here",
+    "lamp on the lighthouse",
+    "windmills turn at home",
+    "stone on stone on stone",
+    "mind the falling rock",
+    "leaf over moss over fern",
+    "up the old rope to fern",
+    "",
+    "crates up to the roof",
+    "hush said the library",
+    "books on books on books",
+    "and who calls out echo",
+    "the dark, all the way up"
   ],
   "legend": "last-page",
   "start": {
-    "line": 3,
+    "line": 21,
     "col": 0
   },
   "hearts": 3,
@@ -45,30 +62,216 @@
         "type": "unwrite",
         "path": [
           {
-            "line": 1,
+            "line": 999,
             "col": 0
           }
         ]
       },
-      "every": 7,
+      "every": 3,
       "damage": 0,
       "solid": false
     }
   ],
   "triggers": [
     {
+      "id": "last.up-echo",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 20,
+          "col": 18
+        },
+        "to": {
+          "line": 20,
+          "col": 18
+        }
+      }
+    },
+    {
+      "id": "last.up-quire",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 18,
+          "col": 18
+        },
+        "to": {
+          "line": 18,
+          "col": 18
+        }
+      },
+      "onlyIf": "last.up-echo"
+    },
+    {
+      "id": "last.up-ream",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 16,
+          "col": 0
+        },
+        "to": {
+          "line": 16,
+          "col": 0
+        }
+      },
+      "onlyIf": "last.up-quire"
+    },
+    {
+      "id": "last.up-fern",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 15,
+          "col": 19
+        },
+        "to": {
+          "line": 15,
+          "col": 19
+        }
+      },
+      "onlyIf": "last.up-ream"
+    },
+    {
+      "id": "last.up-ash",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 12,
+          "col": 19
+        },
+        "to": {
+          "line": 12,
+          "col": 19
+        }
+      },
+      "onlyIf": "last.up-fern"
+    },
+    {
+      "id": "last.up-lamp",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 10,
+          "col": 0
+        },
+        "to": {
+          "line": 10,
+          "col": 0
+        }
+      },
+      "onlyIf": "last.up-ash"
+    },
+    {
+      "id": "last.top",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 0,
+          "col": 0
+        },
+        "to": {
+          "line": 1,
+          "col": 14
+        }
+      },
+      "onlyIf": "last.up-lamp"
+    },
+    {
       "id": "last.lamp",
       "once": true,
       "on": "text",
       "anchor": "margin",
-      "text": "\nthe lamp is lit"
+      "text": "\nthe lamp is lit\n",
+      "onlyIf": "last.top"
     },
     {
-      "id": "last.asked",
+      "id": "last.rubble",
       "once": true,
       "on": "text",
       "anchor": "margin",
-      "text": "What happens next?"
+      "text": "\njump over here!",
+      "onlyIf": "last.lamp"
+    },
+    {
+      "id": "last.leap",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 1,
+          "col": 14
+        },
+        "to": {
+          "line": 1,
+          "col": 14
+        }
+      },
+      "onlyIf": "last.rubble"
+    },
+    {
+      "id": "last.nets",
+      "once": true,
+      "on": "text",
+      "anchor": "margin",
+      "text": "\nthe nets are full\nthe nets are full\n",
+      "onlyIf": "last.leap"
+    },
+    {
+      "id": "last.order",
+      "once": true,
+      "on": "text",
+      "anchor": "margin",
+      "text": "\nsay \"let them go\"\n",
+      "onlyIf": "last.nets"
+    },
+    {
+      "id": "last.dark",
+      "once": true,
+      "on": "enter",
+      "area": {
+        "from": {
+          "line": 3,
+          "col": 6
+        },
+        "to": {
+          "line": 3,
+          "col": 6
+        }
+      },
+      "onlyIf": "last.order"
+    },
+    {
+      "id": "last.again",
+      "once": false,
+      "on": "text",
+      "anchor": "margin",
+      "text": "\nthe dark is wide",
+      "onlyIf": "last.gone",
+      "unless": "last.asked"
+    },
+    {
+      "id": "last.ask-1",
+      "once": true,
+      "on": "text",
+      "anchor": "margin",
+      "text": "\nWhat happens next",
+      "onlyIf": "last.gone"
+    },
+    {
+      "id": "last.ask-2",
+      "once": true,
+      "on": "text",
+      "anchor": "margin",
+      "text": "\nwhat happens next",
+      "onlyIf": "last.gone"
     }
   ],
   "scripts": [],
@@ -76,13 +279,34 @@
     {
       "type": "flag",
       "flag": "last.asked"
+    },
+    {
+      "type": "saved"
     }
   ],
   "teaches": [],
   "requires": [],
-  "parTurns": 4,
+  "parTurns": 20,
   "solution": [
+    "?",
+    "e",
+    "c",
+    "h",
+    "o",
+    "<CR>",
+    "2",
     "k",
+    "{",
+    "k",
+    "f",
+    "f",
+    "3",
+    "k",
+    "2",
+    "k",
+    "0",
+    "g",
+    "g",
     "k",
     "f",
     "o",
@@ -91,11 +315,63 @@
     "l",
     "i",
     "t",
-    "<Esc>"
+    "<Esc>",
+    "2",
+    "d",
+    "d",
+    "f",
+    "!",
+    "y",
+    "y",
+    "p",
+    "c",
+    "i",
+    "\"",
+    "l",
+    "e",
+    "t",
+    " ",
+    "t",
+    "h",
+    "e",
+    "m",
+    " ",
+    "g",
+    "o",
+    "<Esc>",
+    "/",
+    "h",
+    "e",
+    "r",
+    "e",
+    "<CR>",
+    "i",
+    "W",
+    "h",
+    "a",
+    "t",
+    " ",
+    "h",
+    "a",
+    "p",
+    "p",
+    "e",
+    "n",
+    "s",
+    " ",
+    "n",
+    "e",
+    "x",
+    "t",
+    "?",
+    "<Esc>",
+    ":",
+    "w",
+    "<CR>"
   ],
   "hints": [
-    "The red row is the one it wants. Go up to it with `k`.",
-    "`fo` jumps to the word out. `cw` changes the word: type lit, then `Esc`.",
-    "When it takes a row, `u` brings the row back."
+    "The order at the top left always shows the next key.",
+    "When the hand takes a row, `u` brings it back.",
+    "The red row is the one it wants. The plate beside it counts the turns."
   ]
 }

@@ -450,7 +450,9 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .play-screen:has(.battle-view) .objective-hud__strip { grid-row: 2; grid-column: 1 / -1; justify-self: start; justify-content: start; margin-top: 8px; padding: 12px 18px; font-size: 22px; }
 .play-screen:has(.battle-view) .dialogue-placement > .dialogue { left: 32px; right: auto; transform: none; margin: 0; }
 .play-screen:has(.battle-view) .heart-note { top: 116px; }
-/* First it rises; then somebody speaks. */
-.play-screen:has(.battle-view[data-entering='true']) .dialogue-placement { visibility: hidden; }
+/* On the empty page the only row is at the bottom: whoever speaks does so over it. */
+.play-screen:has(.battle-view[data-phase='page']) .dialogue-placement > .dialogue { top: 64px; bottom: auto; }
+/* First what happens is seen; then somebody speaks. */
+.play-screen:has(.battle-view[data-playing='true']) :is(.dialogue-placement, .story-scene, .prologue, .objective-hud__strip) { visibility: hidden; }
 /* A window narrower than the arena shows all of it, with night above. */
 @media (max-aspect-ratio: 8/5) { .battle-view { object-fit: contain; } }

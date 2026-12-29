@@ -17,7 +17,7 @@ export const WORLD_WHY: Readonly<Record<WorldId, string>> = {
   margin: "Home. What's left of it.", lowlands: 'The Lighthouse has to be warned.',
   quarry: 'The road south, after the Scribe.', wordwood: 'Through the wood, to the ferry.',
   'copper-port': 'Someone is filling the port with copies.', library: 'The Scribe signed a contract here.',
-  'echo-caves': "The Scribe's study, somewhere in the dark.", 'last-page': 'The end of the page.',
+  'echo-caves': "The Scribe's study, somewhere in the dark.", 'last-page': 'It is taking the page from the bottom up.',
 };
 export function goalLine(world: WorldId): string {
   return (world === 'last-page' || world === 'margin') ? 'Find the Scribe' : `World ${WORLDS.indexOf(world)} of 6 · Find the Scribe`;

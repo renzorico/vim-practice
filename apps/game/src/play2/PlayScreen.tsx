@@ -205,7 +205,7 @@ export function stageKeycaps(stage: Stage, flags: Readonly<Record<string, boolea
 }
 
 export function learnedKeycaps(flags: Readonly<Record<string, boolean>>, textStage = true, stageId = ''): readonly string[] {
-  if (stageId === 'last-page') return ['h', 'j', 'k', 'l', 'f', 'x', 'p', 'daw', 'dd', 'u', '<C-r>', '/', ':w'];
+  if (stageId === 'last-page') return ['h', 'j', 'k', 'l', '0', 'f', '{', 'gg', '/', '?', 'cw', 'ci"', 'dd', 'yy', 'p', 'u', ':w'];
   if (stageId === 'log') return ['h', 'j', 'k', 'l', 'w', 'b', 'e', '0', '$', 'i', 'A', '<Esc>', ':w'];
   if (stageId === 'roll') return ['j', 'k', '0', 'w', 'e', 'I', 'a', 'A', 'qa', 'q', '@a', '7@a', 'u', '<Esc>'];
   if (stageId === 'program') return ['h', 'j', 'k', 'l', 'w', 'b', ':%s/', '>', '>>', 'gUiw', 'J', '<C-a>', 'V', 'u', '<Esc>'];

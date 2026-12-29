@@ -47,29 +47,6 @@ it.each(CASES)('%s: no label covers goods, people or another label, before and a
   }
 });
 
-it.each(VIEWS)('last-page: no label covers a letter, whatever is still broken (%o)', view => {
-  const { stage, legend } = entry('last-page');
-  const start = sim.init(stage, legend, { learnedCommands: [], flags: {} });
-  const tile = stageZoom(stage, view) * TILE_SIZE;
-  const mend = (lines: readonly string[], row: number, text: string): readonly string[] => lines.map((line, index) => index === row ? text : line);
-  const lit = mend(stage.map, 2, 'The lamp is lit');
-  const cleared = lit.filter(line => !line.startsWith('rubble'));
-  const sails = mend(cleared, 4, 'The ferry sails at dawn');
-  const texts = [stage.map, lit, cleared, sails].map((lines, index) => {
-    const world: WorldState = { ...start, turn: 4, engine: { ...start.engine, lines } };
-    const signs = signsFor(world, 'hold');
-    const labels = layoutLabels(signs.map(sign => ({ id: sign.text, names: cellBox(sign.line, sign.from, sign.to, tile), width: labelWidth(sign.text), height: LABEL_HEIGHT })),
-      obstaclesFor(lines, [], legend, tile), labelArea(lines, tile, view), tile);
-    expect(labels, String(index)).toHaveLength(2);
-    for (const label of labels) lines.forEach((text, line) => [...text].forEach((char, col) => {
-      // A letter leaves a tenth of its cell free on every side: a label may graze that, never the ink.
-      if (char !== ' ' && char !== '~') expect(overlap(label, grow(cellBox(line, col, col, tile), -tile / 10)), `${label.id} on ${char}`).toBe(0);
-    }));
-    return signs.map(sign => sign.text);
-  });
-  expect(texts).toEqual(['write: lit', 'rubble: delete the row', 'one t too many', 'swapped rows'].map(text => [text, 'torn off next turn']));
-});
-
 const standing = (id: string, cursor: Position): WorldState => {
   const { stage, legend } = entry(id);
   const state = sim.init(stage, legend, { learnedCommands: [], flags: {} });

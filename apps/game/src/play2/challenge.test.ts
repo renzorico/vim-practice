@@ -37,10 +37,10 @@ describe('last-page', () => {
   if (entry === undefined) throw new Error('No stage last-page');
   const { stage } = entry;
 
-  it('clears only on the question and a write', () => {
+  it('clears only on the question, with a capital or without, and a write', () => {
     expect(stage.clear).toEqual([{ type: 'flag', flag: 'last.asked' }, { type: 'saved' }]);
     const asked = content.reactions.filter(reaction => reaction.then.some(effect => effect.type === 'set-flag' && effect.flag === 'last.asked'));
-    expect(asked).toHaveLength(4);
+    expect(asked).toHaveLength(2);
     for (const { when } of asked) {
       if (when.type !== 'trigger') throw new Error('The question is a trigger');
       expect(stage.triggers.find(trigger => trigger.id === when.trigger)).toMatchObject({ onlyIf: 'last.gone' });

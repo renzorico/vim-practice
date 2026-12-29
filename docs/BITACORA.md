@@ -3,6 +3,18 @@
 A log of what changed, why, and who (which model) did it. One entry per phase step or merge.
 Written so it can become a LinkedIn post or a talk later: each entry ends with the agentic lesson.
 
+## 2026-12-29 · The last battle
+**Who:** Renzo (asked for a battle, chose climb and battle, played round one first), Opus (contract, stage, story, pictures, tests), Codex (review).
+
+**Why:** Renzo found the new ending still flat: the plainest picture of the game at its end, unclear orders, and the people he had helped doing nothing. MASTERPLAN 3.5 has the new beats.
+
+- **The Last Page is a climb and a battle.** Up through all six worlds with the blank page rising behind, then six rounds against the Unwriter over the village at night. Every command is a blow that a friend strikes. Then the page is wiped, the player types the question, and the Scribe is seen as a person for the first time.
+- **One order at a time**, large, at the top left, with the keys to press. A test follows only those orders from the start to the end, and again after 28 kinds of mistake. A plate counts the turns until the hand lands; a lost row comes back with `u`, and every round won gives the hearts back.
+- **Its own drawing** (`apps/game/src/finale/battle`): the stage under it is an ordinary field stage, so rules, undo and replay did not change. Keys wait while a blow is shown. Six of the eight pictures of the last ending are gone; the two of the brother stay.
+- **Contract change** (`packages/world/src/types.ts`, design lead): an entity can have `countFrom: 'spawn'`, and then `every` counts from the turn it came. Without it a round could begin with one turn left. Nothing else counts differently.
+- For testing, a development server opens the finale at `/?try=last-page` and leaves the save alone. A published build has no such page.
+- **Agentic lesson:** one round was built and played before the other five. That one round settled the size of the giant, the place of the orders and the length of a blow, and five rounds were then built once.
+
 ## 2026-12-29 · A new ending
 **Who:** Renzo (finished the game, chose the ending first), Opus (story, stage, pictures, tests), Codex (review).
 

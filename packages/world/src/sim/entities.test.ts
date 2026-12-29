@@ -26,3 +26,19 @@ for (const kind of ['blot', 'keeper'] as const satisfies readonly EntityKind[]) 
     expect(initial.entities).toHaveLength(1);
   });
 }
+
+it('acts by the turns of the stage, or, with countFrom, by its own turns since it came', () => {
+  const sim = createWorldSim(createEngine());
+  const tearer = (countFrom?: 'spawn') => ({ id: 'tearer', kind: 'unwriter' as const, sprite: 'unwriter', at: { line: 0, col: 0 },
+    behaviour: { type: 'unwrite' as const, path: [{ line: 1, col: 0 }] }, every: 3, damage: 0, solid: false, ...(countFrom ? { countFrom } : {}) });
+  const options = { learnedCommands: ['0'], flags: {} };
+  const tornOn = (countFrom?: 'spawn'): number => {
+    const start = sim.init({ ...FIXTURE_STAGE, entities: [] }, FIXTURE_LEGEND, options);
+    let state = sim.apply({ ...start, turn: 2 }, [{ type: 'spawn', entity: tearer(countFrom) }], FIXTURE_STAGE, FIXTURE_LEGEND).state;
+    const rows = state.engine.lines.length;
+    for (let turn = 0; turn < 6 && state.engine.lines.length === rows; turn++) state = sim.step(state, '0', FIXTURE_STAGE, FIXTURE_LEGEND, options).state;
+    return state.turn;
+  };
+  expect(tornOn()).toBe(3);
+  expect(tornOn('spawn')).toBe(5);
+});

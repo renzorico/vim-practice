@@ -63,7 +63,7 @@ export const STUDY_COMMANDS = [...CONTRACT_COMMANDS, '/', '?', 'n', 'N', '*', '#
 export const PROGRAM_COMMANDS = [...STUDY_COMMANDS, '>', '<', 'gU', 'gu', '~', 'J', '<C-a>', '<C-x>', ':s'] as const;
 export const ROLL_COMMANDS = [...PROGRAM_COMMANDS, 'q', '@'] as const;
 /** The only field that takes typing: the player's own row is written there. */
-export const LAST_PAGE_COMMANDS = [...LABYRINTH_COMMANDS, 'i', 'a', 'A', 'I', 'o', 'D', '<Esc>', 'c', 'C'] as const;
+export const LAST_PAGE_COMMANDS = [...LABYRINTH_COMMANDS, 'i', 'a', 'A', 'I', 'o', 'D', '<Esc>', 'c', 'C', 'i"', 'a"'] as const;
 const WORLD_COMMANDS: Partial<Record<Stage['world'], readonly string[]>> = {
   margin: LEARNED_COMMANDS, lowlands: LOWLANDS_COMMANDS, quarry: QUARRY_COMMANDS, wordwood: WORDWOOD_COMMANDS,
   'copper-port': PORT_COMMANDS,

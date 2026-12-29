@@ -3,12 +3,15 @@ import { changeBuffer } from './effects.js';
 import { blocked, distance } from './movement.js';
 import { deleteRowEdit, offsetAt, tileAt } from './remap.js';
 
+/** The turns an entity counts: the stage's, or its own since it was spawned. */
+export const turnsLived = (entity: Entity, turn: number): number => entity.def.countFrom === 'spawn' ? turn - (entity.bornAt ?? 0) : turn;
+
 export function actEntities(state: WorldState, legend: Legend, events: WorldEvent[]): WorldState {
   let next = state;
   // Capture ids: deletion may remap/remove later actors, but never changes their order.
   for (const id of state.entities.map((entity) => entity.id)) {
     const entity = next.entities.find((entry) => entry.id === id);
-    if (entity === undefined || next.turn % entity.def.every !== 0) continue;
+    if (entity === undefined || turnsLived(entity, next.turn) % entity.def.every !== 0) continue;
     const behaviour = entity.def.behaviour;
     if (behaviour.type === 'put') {
       const row = next.engine.lines[entity.at.line] ?? '';
