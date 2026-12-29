@@ -5,7 +5,7 @@ import { synth } from '../../audio/synth.js';
 import { paintArena } from './arena.js';
 import { HEIGHT, prepareBattle, SHARP, WIDTH, type BattleLayers } from './art.js';
 import { paintClimb } from './climb.js';
-import { beatFor, beatMs, phaseOf, STRIKE_MS, type Beat } from './model.js';
+import { beatFor, beatMs, phaseOf, stillAt, STRIKE_MS, type Beat } from './model.js';
 import { paintHome, paintPage, paintWipe } from './page.js';
 import { span, type Scene } from './scene.js';
 import { IMPACT_MS } from './strikes.js';
@@ -51,15 +51,24 @@ function cuesOf(beat: Beat): readonly Cue[] {
   }
 }
 
+interface Showing { beat: Beat | null; since: number; line: number; col: number; camera: number; floor: number }
+const opening = (world: WorldState): Showing => {
+  const { cursor, lines } = world.engine;
+  return { beat: phaseOf(world) === 'climb' ? { kind: 'floor' } : null, since: performance.now(), line: cursor.line, col: cursor.col, camera: cursor.line, floor: lines.length - 1 };
+};
+
 /** The finale. The stage under it is an ordinary field stage: this only shows it. `busy` is true while a beat plays, and keys wait. */
-export function BattleView({ world, events, step, talking, busy, covered = false, label }: {
+export function BattleView({ world, events, step, talking, busy, onPlaying, covered = false, label }: {
   readonly world: WorldState; readonly events: readonly WorldEvent[]; readonly step: string | undefined; readonly talking: boolean;
+  readonly onPlaying?: (playing: boolean) => void;
   readonly busy?: MutableRefObject<boolean> | undefined; /** Nothing starts until it can be seen. */ readonly covered?: boolean; readonly label: string;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const latest = useRef({ world, step, talking }); latest.current = { world, step, talking };
-  const show = useRef<{ beat: Beat | null; since: number; line: number; col: number; camera: number; floor: number }>({ beat: phaseOf(world) === 'climb' ? { kind: 'floor' } : null, since: performance.now(),
-    line: world.engine.cursor.line, col: world.engine.cursor.col, camera: world.engine.cursor.line, floor: world.engine.lines.length - 1 });
+  const show = useRef(opening(world));
+  const told = useRef(onPlaying); told.current = onPlaying;
+  /** Without a canvas nothing is shown, and nobody has to wait for it. */
+  const painting = useRef(false);
   const before = useRef(world);
   const hidden = useRef(covered); hidden.current = covered;
   useEffect(() => {
@@ -67,20 +76,25 @@ export function BattleView({ world, events, step, talking, busy, covered = false
   }, [covered]);
   useEffect(() => {
     const beat = beatFor(events, before.current, world);
+    // Started again: whatever was being shown belongs to the attempt before.
+    if (world.turn < before.current.turn) show.current = opening(world);
     before.current = world;
-    if (!beat) return;
+    if (!beat || !painting.current) return;
     Object.assign(show.current, { beat, since: performance.now() });
     if (busy) busy.current = true;
     if (canvas.current) canvas.current.dataset.playing = 'true';
+    told.current?.(true);
     return synth.play(cuesOf(beat));
   // A beat belongs to the change that asked for it; the same world again asks for nothing.
   }, [events, world, busy]);
   useEffect(() => {
     const context = canvas.current?.getContext('2d'); const art = prepareBattle();
     if (!context || !art) return;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    painting.current = true;
+    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     let last = performance.now();
     const draw = (): void => {
+      const reduced = motion?.matches ?? false;
       const now = performance.now(); const passed = Math.min(100, now - last); last = now;
       const state = show.current; const current = latest.current; const { cursor, lines } = current.world.engine;
       if (hidden.current) state.since = now;
@@ -90,6 +104,7 @@ export function BattleView({ world, events, step, talking, busy, covered = false
         // The rows have moved up under Tilde meanwhile: nothing to walk.
         if (settles(state.beat.kind)) Object.assign(state, { line: cursor.line, col: cursor.col });
         state.beat = null;
+        told.current?.(false);
       }
       if (busy) busy.current = state.beat !== null;
       if (canvas.current) Object.assign(canvas.current.dataset, { playing: String(state.beat !== null), phase: phaseOf(current.world) });
@@ -98,11 +113,11 @@ export function BattleView({ world, events, step, talking, busy, covered = false
       const far = Math.hypot((goal.line - state.line) * 1.5, goal.col - state.col);
       state.line = towards(state.line, goal.line, WALK_MS); state.col = towards(state.col, goal.col, WALK_MS);
       state.camera = towards(state.camera, cursor.line, CAMERA_MS); state.floor = towards(state.floor, lines.length - 1, FLOOR_MS);
-      paint(context, art, { ...current, beat: state.beat, at, now, reduced, line: state.line, col: state.col, camera: state.camera, floor: state.floor, hop: Math.min(9, far * 1.6) });
+      paint(context, art, { ...current, beat: state.beat, at: reduced && state.beat ? stillAt(state.beat, at) : at, now, reduced, line: state.line, col: state.col, camera: state.camera, floor: state.floor, hop: Math.min(9, far * 1.6) });
     };
     draw();
     const timer = window.setInterval(draw, FRAME_MS);
-    return () => { window.clearInterval(timer); if (busy) busy.current = false; };
+    return () => { window.clearInterval(timer); painting.current = false; if (busy) busy.current = false; };
   }, [busy]);
   return <canvas ref={canvas} className="battle-view" width={WIDTH * SHARP} height={HEIGHT * SHARP} role="img" aria-label={label} />;
 }

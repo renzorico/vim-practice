@@ -12,7 +12,7 @@ import { objectiveTarget } from './objectiveTarget.js';
 import { signsFor } from './stageGuides.js';
 import { currentQuest } from './currentQuest.js';
 import { useMotionUses } from './useMotionUses.js';
-import { useMemo, useRef, type MutableRefObject } from 'react';
+import { useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { StatusLine } from './frame/StatusLine.js';
 import { ActionToast } from './frame/ActionToast.js';
 import { DialoguePlacement } from './frame/DialoguePlacement.js';
@@ -88,6 +88,8 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
   useNotebookDucking(showKeyCard);
   useStarChimes(Boolean(session.clearCard && !scriptStamp && isScoredStage(stage)), starsFor(score, stagePar(stage), heartsLost(stage, world.hearts)));
   const field = useRef<HTMLDivElement>(null);
+  /** The finale is showing something: a picture that moves waits until it is over. */
+  const [playing, setPlaying] = useState(false);
   const uses = useMotionUses(session);
   const markers = useMemo(() => landingMarkers({ world, queue: session.queue }, stage, legend, stages, uses),
     [world, stage, legend, uses, session.queue.length]);
@@ -133,7 +135,7 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
       </>} guide={visibleGuide} positioned={positioned} objectives={shownObjectives} hearts={world.hearts} maxHearts={stage.type === 'text' ? 0 : stage.hearts} heartNote={heartNote} />
     </header>
     <div className="play-field" ref={field}>
-      {script && scriptEngine ? <ScriptPanel script={script} engine={scriptEngine} solved={scriptStamp} /> : stage.type === 'text' ? null : stage.id === 'last-page' ? <BattleView world={world} events={session.lastEvents} step={currentQuest(content, session.story)?.step.id} talking={session.queue.length > 0} busy={busy} covered={covered} label={`${stage.title}. ${stage.goalText}`} /> : <FieldView stepNumbers={stepNumbers} {...(darkness ? { darkness } : {})} state={world} events={session.lastEvents} stage={stage}
+      {script && scriptEngine ? <ScriptPanel script={script} engine={scriptEngine} solved={scriptStamp} /> : stage.type === 'text' ? null : stage.id === 'last-page' ? <BattleView world={world} events={session.lastEvents} step={currentQuest(content, session.story)?.step.id} talking={session.queue.length > 0} busy={busy} onPlaying={setPlaying} covered={covered} label={`${stage.title}. ${stage.goalText}`} /> : <FieldView stepNumbers={stepNumbers} {...(darkness ? { darkness } : {})} state={world} events={session.lastEvents} stage={stage}
       objectiveTarget={showKeyCard ? null : nearestStand ?? target} {...(targetEntity && !showKeyCard ? { objectiveEntity: targetEntity } : {})} standAt={mapGuide?.standAt ?? []} signs={signsFor(world, currentQuest(content, session.story)?.step.id)} hideCursor={presentation?.type === 'cutscene'}
       hideObjective={showKeyCard || session.queue.length > 0 || session.clearCard || world.status !== 'playing'}
       markers={markers} legend={legend} showSource={showSource} hazards={throwbackAreas(stage, content, world.flags)} />}
@@ -155,7 +157,7 @@ export function PlayScreen({ onOpenHelp, onOpenMenu, stepNumbers = false, clearD
       <h2>You were unwritten.</h2><p>No hearts left. You go back to where the game last saved.</p><p><KeyText text={deathHint(content, world.stage)} /></p>
       <button onClick={onAdvance}>Press any key to return</button>
     </section> : scriptStamp ? null : <>
-      {cutscene && presentation && <CutsceneView id={cutscene.id} index={presentation.index} beat={cutscene.beats[presentation.index]} stage={stage} legend={legend} world={world} finishPicture={finishPicture} onAdvance={onAdvance} />}
+      {cutscene && presentation && !playing && <CutsceneView id={cutscene.id} index={presentation.index} beat={cutscene.beats[presentation.index]} stage={stage} legend={legend} world={world} finishPicture={finishPicture} onAdvance={onAdvance} />}
       {presentation?.type === 'teach' && <section className="play-panel" role="dialog" aria-label="Lesson">
         <h2>{presentation.skill}</h2><p>Lesson practice is coming in a later stage.</p><button onClick={onAdvance}>Continue</button>
       </section>}

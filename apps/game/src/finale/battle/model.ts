@@ -60,6 +60,13 @@ export const WIPE_MS = 5600;
 const BEAT_MS = { floor: 2200, stand: 2600, grab: 1100, again: 1500, hood: 4800, home: 11000 } as const;
 export const beatMs = (beat: Beat): number => beat.kind !== 'strike' ? BEAT_MS[beat.kind] : beat.round.step === 'dark' ? STRIKE_MS + WIPE_MS : STRIKE_MS;
 
+/** With reduced motion a beat is a few still pictures: before the blow, the blow, and after it. */
+export function stillAt(beat: Beat, at: number): number {
+  if (beat.kind === 'grab') return 350;
+  if (beat.kind !== 'strike') return beatMs(beat) - 1;
+  return at < 900 ? 0 : at < 2800 ? 1700 : at < STRIKE_MS ? STRIKE_MS - 1 : beatMs(beat) - 1;
+}
+
 /** The moment the last turn asks for: a friend's blow, a row in the hand, or a turn of the story. */
 export function beatFor(events: readonly WorldEvent[], before: WorldState, after: WorldState): Beat | null {
   if (before === after) return null;

@@ -9,7 +9,7 @@ import { figureFrames } from '../../scene/fine/people.js';
 import { paintArena } from './arena.js';
 import { HEIGHT, WIDTH, type BattleLayers } from './art.js';
 import { paintClimb } from './climb.js';
-import { beatFor, beatMs, CLIMB, phaseOf, ROUNDS, roundsWon, turnsLeft, type Beat } from './model.js';
+import { beatFor, beatMs, CLIMB, phaseOf, ROUNDS, roundsWon, stillAt, turnsLeft, type Beat } from './model.js';
 import { paintHome, paintPage, paintWipe } from './page.js';
 import { FRIENDS, type Scene } from './scene.js';
 
@@ -58,6 +58,13 @@ it('counts from when the hand came', () => {
   expect(roundsWon(SOLVED.at(-1)?.after.world ?? stood.world)).toBe(6);
 });
 
+it('is a few still pictures with reduced motion', () => {
+  for (const { beat } of SOLVED) if (beat) {
+    const shown = new Set(Array.from({ length: 200 }, (_, part) => stillAt(beat, beatMs(beat) * part / 200)));
+    expect(shown.size, beat.kind).toBeLessThanOrEqual(4);
+    for (const at of shown) expect(at).toBeLessThan(beatMs(beat));
+  }
+});
 function brush() {
   const values: number[] = [];
   const record = (...given: readonly unknown[]): void => { for (const value of given) if (typeof value === 'number') values.push(value); };
