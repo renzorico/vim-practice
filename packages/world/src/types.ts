@@ -341,7 +341,10 @@ export type WorldStatus = 'playing' | 'dead' | 'cleared';
 export interface OpenScript {
   readonly id: ScriptId;
   readonly engine: EngineState;
+  /** The keys that count, which is the score: a letter typed and taken back with Backspace does not (countKey). */
   readonly keys: number;
+  /** How many of them, at the end, are text that Backspace can still take back. */
+  readonly typed: number;
   /** Every command completed in this script since it was opened. `mustUse` is checked against it. */
   readonly commands: readonly CommandRecord[];
 }

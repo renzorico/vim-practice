@@ -1,8 +1,8 @@
 import { KeyFace } from '../ui/KeyFace.js';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createEngine, type EngineState, type Key } from '@escape/engine';
 import {
-  applyMixedResults, applySetResult, buildDrillSet, continueDrill, drillSkill, dueSkills, earlierSkills, giveUpRep, repStartState, scoreSet, startDrill, stepDrill,
+  applyMixedResults, applySetResult, buildDrillSet, continueDrill, drillSkill, dueSkills, earlierSkills, giveUpRep, repStartState, restartRep, restartSet, scoreSet, startDrill, stepDrill,
   type DrillRep, type DrillSet, type DrillState, type RepResult, type SkillId,
 } from '@escape/curriculum';
 import { Buffer } from '../ui/Buffer.js';
@@ -12,12 +12,14 @@ import { nextSeed, type DrillProgress } from './store.js';
 import { focusedButton } from './focusedButton.js';
 import { keyLabel as printedKey } from '../play2/keyLabel.js';
 import { KeyText } from '../play2/KeyText.js';
-import { modeLine } from '../play2/script/Sheet.js';
+import { keepCursorVisible, modeLine } from '../play2/script/Sheet.js';
 import './drills.css';
 
 const engine = createEngine();
 export const RESULT_MARK: Readonly<Record<RepResult, string>> = { clean: 'clean', done: 'solved', missed: 'missed' };
 const MAX_BOX = 5;
+/** So many keys, the player's and the shortest way's together, stand on one line. */
+const FEEDBACK_KEYS = 18;
 
 /** How a key reads on screen: as it is printed on the keyboard, with a space made visible. */
 export function keyLabel(key: Key): string {
@@ -35,9 +37,9 @@ function solutionFrames(rep: DrillRep): EngineState[] {
   return frames;
 }
 
-function KeyRow({ keys, label }: { readonly keys: readonly Key[]; readonly label: string }) {
+function KeyRow({ keys, label, pressed = keys.length }: { readonly keys: readonly Key[]; readonly label: string; readonly pressed?: number }) {
   return <span className="drill-keys" aria-label={`${label}: ${keys.join(' ')}`}>
-    {keys.map((key, index) => <KeyFace className="learned-key" key={index} name={key} />)}
+    {keys.map((key, index) => <KeyFace className="learned-key" key={index} name={key} data-pressed={index < pressed} />)}
   </span>;
 }
 
@@ -53,10 +55,69 @@ export function KeySlots({ keys, par }: { readonly keys: readonly Key[]; readonl
   </p>;
 }
 
+/** The last exercise beside its shortest way: key by key while that is one line, in numbers when much was typed. */
+function Feedback({ keys, par }: { readonly keys: readonly Key[]; readonly par: readonly Key[] }) {
+  if (keys.length === par.length) return null;
+  return <p className="drill-feedback" aria-live="polite">{keys.length + par.length > FEEDBACK_KEYS
+    ? <span>Last one, you typed {keys.length} keys. The shortest way takes {par.length}.</span>
+    : <><span>Last one, you typed:</span> <KeyRow keys={keys} label="Your keys" /><span>shortest:</span> <KeyRow keys={par} label="Shortest keys" /></>}
+  </p>;
+}
+
 export function BoxDots({ box }: { readonly box: number }) {
   return <span className="drill-box" aria-label={`Box ${box} of ${MAX_BOX}`}>
     {Array.from({ length: MAX_BOX }, (_, index) => <span key={index} data-filled={index < box} />)}
   </span>;
+}
+
+/** From this many rows on, the keys stand beside the text and not under it. */
+const TALL_ROWS = 12;
+const LARGEST_LETTER = 24;
+const SMALLEST_LETTER = 12;
+const FIT_ROUNDS = 6;
+
+/** Shrinks the letters until the page fits the window. It never lets them grow again while the player types. */
+function fitWindow(desk: HTMLElement, rows: number, from: number): number {
+  const page = desk.closest('main');
+  let letter = from;
+  for (let round = 0; page !== null && round < FIT_ROUNDS; round += 1) {
+    desk.style.setProperty('--tallest', `${letter}px`);
+    const over = page.scrollHeight - page.clientHeight;
+    if (over <= 0 || letter <= SMALLEST_LETTER) break;
+    const shown = parseFloat(getComputedStyle(desk.querySelector('.buffer') ?? desk).fontSize);
+    letter = Math.max(SMALLEST_LETTER, Math.min(letter, shown) - Math.max(0.25, over / (rows * 2)));
+  }
+  return letter;
+}
+
+/** The desk of one rep. Its letters are as large as lets the longest row, and all the rows, fit the screen. */
+function Desk({ rep, engineState, children }: { readonly rep: DrillRep; readonly engineState: EngineState; readonly children: ReactNode }) {
+  const viewport = useRef<HTMLDivElement>(null);
+  // A row that grows past its end while it is typed scrolls inside its own box.
+  useLayoutEffect(() => { if (viewport.current) keepCursorVisible(viewport.current); }, [engineState]);
+  const goal = rep.level.goals[0];
+  const lines = [...repStartState(rep).lines, ...(goal?.type === 'transform' ? goal.targetLines : [])];
+  const rows = Math.max(rep.level.startLines.length, goal?.type === 'transform' ? goal.targetLines.length : 0);
+  const desk = useRef<HTMLDivElement>(null);
+  const letter = useRef({ rep, size: LARGEST_LETTER });
+  useLayoutEffect(() => {
+    const fit = (from: number): void => { if (desk.current) letter.current = { rep, size: fitWindow(desk.current, rows, from) }; };
+    fit(letter.current.rep === rep ? letter.current.size : LARGEST_LETTER);
+    const refit = (): void => fit(LARGEST_LETTER);
+    window.addEventListener('resize', refit);
+    return () => window.removeEventListener('resize', refit);
+  }, [rep, rows, engineState]);
+  const size = { '--letters': Math.max(...lines.map(line => line.length)) + 1, '--rows': rows };
+  return <div className="script-columns" ref={desk} style={size as CSSProperties} data-tall={rows >= TALL_ROWS || undefined}>
+    <div className="script-editor">
+      {rep.level.intro !== '' && <p className="file-name">{rep.level.intro}</p>}
+      <div className="script-buffer-viewport" ref={viewport}>
+        <Buffer state={engineState} {...(goal?.type === 'reach' ? { target: goal.target } : {})} />
+      </div>
+      <div className="drill-under">{children}</div>
+    </div>
+    <Target rep={rep} engineState={engineState} />
+  </div>;
 }
 
 function Target({ rep, engineState }: { readonly rep: DrillRep; readonly engineState: EngineState }) {
@@ -75,35 +136,68 @@ function Target({ rep, engineState }: { readonly rep: DrillRep; readonly engineS
   </aside>;
 }
 
-function Replay({ rep, onContinue }: { readonly rep: DrillRep; readonly onContinue: () => void }) {
+interface ReplayProps {
+  readonly rep: DrillRep;
+  readonly onContinue: () => void;
+  readonly onPause: () => void;
+  /** Stands in for the buttons while the player decides whether to leave. */
+  readonly pause: ReactNode;
+}
+
+function Replay({ rep, onContinue, onPause, pause }: ReplayProps) {
   const frames = useMemo(() => solutionFrames(rep), [rep]);
   const { index, playing, reduced, replay } = useReplay(frames.length, frames);
+  const paused = pause !== null;
   useEffect(() => {
+    if (paused) return undefined;
     const listen = (event: KeyboardEvent): void => {
       if (event.key !== 'r' || event.repeat || playing || event.metaKey || event.ctrlKey || event.altKey) return;
       event.preventDefault(); replay();
     };
     window.addEventListener('keydown', listen);
     return () => window.removeEventListener('keydown', listen);
-  }, [playing, replay]);
+  }, [paused, playing, replay]);
   const frame = frames[index] ?? frames[0];
   if (frame === undefined) return null;
-  const goal = rep.level.goals[0];
   return <>
     <p className="script-goal">Watch how it is done, then try once more.</p>
-    <div className="script-columns">
-      <div className="script-editor">
-        {rep.level.intro !== '' && <p className="file-name">{rep.level.intro}</p>}
-        <Buffer state={frame} {...(goal?.type === 'reach' ? { target: goal.target } : {})} />
-        <p className="drill-replay-key">The keys: <KeyRow keys={rep.level.solution} label="The keys" /> · key {index} of {rep.level.solution.length}</p>
-      </div>
-      <Target rep={rep} engineState={frame} />
-    </div>
-    <div className="drill-actions">
+    <Desk rep={rep} engineState={frame}>
+      <p className="drill-replay-key"><span>The keys, {index} of {rep.level.solution.length}:</span> <KeyRow keys={rep.level.solution} label="The keys" pressed={index} /></p>
+    </Desk>
+    {pause ?? <div className="drill-actions">
       <button onClick={replay} disabled={playing}><kbd>r</kbd> {reduced ? 'next key' : 'watch again'}</button>
       <button autoFocus onClick={onContinue}><kbd>Enter</kbd> try it</button>
-    </div>
+      <button onClick={onPause}><kbd>Esc</kbd> leave or start over</button>
+    </div>}
   </>;
+}
+
+interface PauseProps {
+  /** "the page" or "the ten": what starts again. */
+  readonly whole: string;
+  readonly exitLabel: string;
+  readonly onResume: () => void;
+  readonly onRestart: () => void;
+  readonly onExit: () => void;
+}
+
+/** What Esc offers at rest, in place of the buttons under the exercise. */
+function Pause({ whole, exitLabel, onResume, onRestart, onExit }: PauseProps) {
+  useEffect(() => {
+    const listen = (event: KeyboardEvent): void => {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+      const act = event.key === 'Escape' ? onResume : event.key === 'r' ? onRestart : event.key === 'q' ? onExit : null;
+      if (act === null) return;
+      event.preventDefault(); act();
+    };
+    window.addEventListener('keydown', listen);
+    return () => window.removeEventListener('keydown', listen);
+  }, [onResume, onRestart, onExit]);
+  return <div className="drill-actions" role="group" aria-label="Stopped">
+    <button autoFocus onClick={onResume}><kbd>Esc</kbd> keep going</button>
+    <button onClick={onRestart}><kbd>r</kbd> start {whole} again</button>
+    <button onClick={onExit}><kbd>q</kbd> {exitLabel}</button>
+  </div>;
 }
 
 /** A set made of many skills. It has no keys to show and no squares of its own. */
@@ -182,18 +276,25 @@ export function DrillScreen({ skills, mixed, progress, onProgress, onExit, exitL
     if (next.phase === 'finished' && current.phase !== 'finished') finish(next);
     setDrill(next);
   }, [finish, setDrill]);
-  const [leaving, setLeaving] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const pause = useCallback(() => setPaused(true), []);
+  const resume = useCallback(() => setPaused(false), []);
+  const startOver = useCallback(() => {
+    if (drillRef.current === null) return;
+    startedAt.current = null;
+    setPaused(false);
+    setDrill(restartSet(drillRef.current));
+  }, [setDrill]);
+  const restart = useCallback(() => transition(restartRep), [transition]);
   const onKey = useCallback((key: Key) => {
     const engineState = drillRef.current?.run.state;
-    // At rest Esc does nothing in Vim, so here two of them leave, as in a whole job.
-    if (key === '<Esc>' && engineState?.mode === 'normal' && engineState.pendingKeys.length === 0) {
-      if (leaving) onExit(); else setLeaving(true);
-      return;
-    }
-    setLeaving(false);
+    // At rest Esc and Backspace do nothing in a taught Vim, so here they stop and start again.
+    const resting = engineState?.mode === 'normal' && engineState.pendingKeys.length === 0;
+    if (resting && key === '<Esc>') { pause(); return; }
+    if (resting && key === '<BS>') { restart(); return; }
     startedAt.current ??= Date.now();
     transition(state => stepDrill(state, key));
-  }, [transition, leaving, onExit]);
+  }, [transition, pause, restart]);
   const giveUp = useCallback(() => transition(giveUpRep), [transition]);
   const retry = useCallback(() => transition(continueDrill), [transition]);
   const again = useCallback(() => { if (drillRef.current && !mixedRef.current) setDrill(begin(drillRef.current.set.skill)); }, [begin, setDrill]);
@@ -208,25 +309,26 @@ export function DrillScreen({ skills, mixed, progress, onProgress, onExit, exitL
   }, [nextSkill, begin, onExit, setDrill]);
 
   const playing = drill?.phase === 'playing';
-  useKeyCapture({ onKey, onHint: giveUp, captureTab: true, enabled: playing });
+  useKeyCapture({ onKey, onHint: giveUp, captureTab: true, enabled: playing && !paused });
   useEffect(() => {
-    if (playing) return undefined;
+    if (playing || paused) return undefined;
     const listen = (event: KeyboardEvent): void => {
       if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key === 'Escape' || event.key === 'q') { event.preventDefault(); onExit(); }
+      if (event.key === 'Escape' && drill?.phase === 'replay') { event.preventDefault(); pause(); }
+      else if (event.key === 'Escape' || event.key === 'q') { event.preventDefault(); onExit(); }
       else if (event.key === 'Enter') { if (focusedButton(event)) return; event.preventDefault(); if (drill?.phase === 'replay') retry(); else advance(); }
       else if (event.key === 'r' && drill?.phase === 'finished') { event.preventDefault(); again(); }
     };
     window.addEventListener('keydown', listen);
     return () => window.removeEventListener('keydown', listen);
-  }, [playing, drill?.phase, onExit, retry, advance, again]);
+  }, [playing, paused, drill?.phase, pause, onExit, retry, advance, again]);
 
   if (drill === null) return null;
   const skill = drillSkill(drill.set.skill);
   const rep = drill.set.reps[drill.index];
   if ((skill === undefined && !mixed) || rep === undefined) return null;
   const name = mixed?.name ?? skill?.name ?? '';
-  const goal = rep.level.goals[0];
+  const pauseRow = paused ? <Pause whole={mixed ? 'the page' : 'the ten'} exitLabel={exitLabel} onResume={resume} onRestart={startOver} onExit={onExit} /> : null;
   const repSkill = drillSkill(rep.skill);
   const score = scoreSet(drill.results);
   const box = progress.mastery[drill.set.skill]?.box ?? 0;
@@ -266,35 +368,27 @@ export function DrillScreen({ skills, mixed, progress, onProgress, onExit, exitL
         <button onClick={again}><kbd>r</kbd> ten more</button>
         <button onClick={onExit}><kbd>Esc</kbd> {exitLabel}</button>
       </div>
-    </section> : drill.phase === 'replay' ? <Replay rep={rep} onContinue={retry} /> : <>
+    </section> : drill.phase === 'replay' ? <Replay rep={rep} onContinue={retry} onPause={pause} pause={pauseRow} /> : <>
       <p className="script-goal">
         {skill && rep.skill !== skill.id && repSkill && <span className="drill-recall">From before: {repSkill.name}. </span>}
         <KeyText text={rep.level.goalText ?? ''} />
         {drill.retry && <span className="drill-recall"> One more try.</span>}
       </p>
-      <div className="script-columns">
-        <div className="script-editor">
-          {rep.level.intro !== '' && <p className="file-name">{rep.level.intro}</p>}
-          <div className="script-buffer-viewport">
-            <Buffer state={drill.run.state} {...(goal?.type === 'reach' ? { target: goal.target } : {})} />
-          </div>
-          <output className="script-mode" aria-label="Vim mode">
-            {modeLine(drill.run.state)}
-          </output>
-          <KeySlots keys={drill.keys} par={rep.level.par} />
-        </div>
-        <Target rep={rep} engineState={drill.run.state} />
-      </div>
-      <div className="drill-actions">
+      <Desk rep={rep} engineState={drill.run.state}>
+        <output className="script-mode" aria-label="Vim mode">
+          {modeLine(drill.run.state)}
+        </output>
+        <KeySlots keys={drill.keys} par={rep.level.par} />
+      </Desk>
+      {pauseRow ?? <div className="drill-actions">
         <button onClick={giveUp}><kbd>F1</kbd> show me</button>
-        <button onClick={onExit} data-leaving={leaving || undefined}><kbd>Esc</kbd> {leaving ? 'once more to leave' : exitLabel}</button>
-      </div>
+        <button onClick={restart}><kbd>Backspace</kbd> start this one again</button>
+        <button onClick={pause}><kbd>Esc</kbd> leave or start over</button>
+      </div>}
     </>}
 
-    {drill.feedback && drill.phase !== 'replay' && <p className="drill-feedback" aria-live="polite">
-      <span>Last one, you typed:</span> <KeyRow keys={drill.feedback.keys} label="Your keys" />
-      <span>shortest:</span> <KeyRow keys={drill.feedback.par} label="Shortest keys" />
-    </p>}
+    {/* A missed one has just been shown key by key. */}
+    {drill.feedback?.result === 'done' && drill.phase !== 'replay' && <Feedback keys={drill.feedback.keys} par={drill.feedback.par} />}
     </article>
   </main>;
 }

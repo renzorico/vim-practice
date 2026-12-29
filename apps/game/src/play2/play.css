@@ -399,6 +399,8 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
   .script-panel:not(.drill) :is(.script-tasks li, .script-how p, .script-how b, .script-target h3) { font-size: 21px; }
   .script-panel:not(.drill) .script-count { font-size: 18px; }
   .objective-hud, .play-corners > *, .dialogue, .hint-slip, .action-toast, .play-panel.play-card > *, .play-title__menu, .world-banner__card, .notebook, .copybook-page--drill { zoom: 1.3333; }
+  /* A length in vh does not shrink with the zoom of its box. */
+  .copybook-page--drill { --drill-zoom: 1.3333; }
 }
 @media (max-width: 640px) { .register-row > span:first-child { font-size: 12px; } }
 @media (max-width: 899px) { .counter-gauge__slots { display: none; } .counter-gauge { white-space: nowrap; } }

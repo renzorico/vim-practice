@@ -2,6 +2,7 @@ import type { Key } from '@escape/engine';
 import type { LevelRun } from '../contracts.js';
 import { createRng, int } from '../generators/rng.js';
 import type { Difficulty } from '../phase3.js';
+import { countKey } from '../keyCount.js';
 import { checkGoals, startLevel, stepLevel } from '../runner/index.js';
 import { OVER_PAR_FACTOR } from '../session/index.js';
 import type { Mastery, SkillId } from '../types.js';
@@ -59,26 +60,32 @@ function currentRep(state: DrillState): DrillRep {
   return rep;
 }
 
+/** A rep nobody has pressed a key on. */
+const UNTOUCHED = { keys: [], typed: 0 } as const;
+
 export function startDrill(set: DrillSet): DrillState {
   const first = set.reps[0];
   if (first === undefined) throw new Error('Empty drill set');
-  return { set, index: 0, run: loadRep(first), keys: [], results: [], retry: false, phase: 'playing', feedback: null };
+  return { set, index: 0, run: loadRep(first), ...UNTOUCHED, spoiled: [], results: [], retry: false, phase: 'playing', feedback: null };
 }
+
+const spoil = (state: DrillState): readonly number[] => state.spoiled.includes(state.index) ? state.spoiled : [...state.spoiled, state.index];
 
 /** Records the rep's result and loads the next rep, or finishes the set. */
 function finishRep(state: DrillState, result: RepResult, keys: readonly Key[]): DrillState {
   const rep = currentRep(state);
   const feedback = result === 'clean' ? null : { result, keys, par: rep.level.solution };
   const results = [...state.results, result];
+  const spoiled = result === 'clean' ? state.spoiled : spoil(state);
   const next = state.set.reps[state.index + 1];
-  if (next === undefined) return { ...state, keys, results, feedback, retry: false, phase: 'finished' };
-  return { ...state, index: state.index + 1, run: loadRep(next), keys: [], results, feedback, retry: false, phase: 'playing' };
+  if (next === undefined) return { ...state, keys, spoiled, results, feedback, retry: false, phase: 'finished' };
+  return { ...state, index: state.index + 1, run: loadRep(next), ...UNTOUCHED, spoiled, results, feedback, retry: false, phase: 'playing' };
 }
 
 function miss(state: DrillState): DrillState {
   // First miss: show the par solution, then one retry. A missed retry ends the rep as missed.
   if (state.retry) return finishRep(state, 'missed', state.keys);
-  return { ...state, phase: 'replay', feedback: { result: 'missed', keys: state.keys, par: currentRep(state).level.solution } };
+  return { ...state, spoiled: spoil(state), phase: 'replay', feedback: { result: 'missed', keys: state.keys, par: currentRep(state).level.solution } };
 }
 
 /** The right text is only half of an edit: a rep ends back in Normal mode, as an edit does in a real file. */
@@ -90,14 +97,15 @@ export function stepRep(run: LevelRun, key: Key): LevelRun {
 export function stepDrill(state: DrillState, key: Key): DrillState {
   if (state.phase !== 'playing') return state;
   const run = stepRep(state.run, key);
-  const keys = [...state.keys, key];
+  const { keys: count, typed } = countKey({ keys: state.keys.length, typed: state.typed }, state.run.state, key);
+  const keys = [...state.keys, key].slice(0, count);
   const par = currentRep(state).level.par;
   if (run.status === 'won') {
-    // A won retry counts as done, never clean: the solution was shown first.
-    return finishRep(state, !state.retry && run.keystrokes <= par ? 'clean' : 'done', keys);
+    // A won retry counts as done, never clean: the solution was shown first, and missing it spoiled the rep.
+    return finishRep(state, !state.spoiled.includes(state.index) && count <= par ? 'clean' : 'done', keys);
   }
-  const next = { ...state, run, keys };
-  if (run.status === 'failed' || run.keystrokes > par * OVER_PAR_FACTOR) return miss(next);
+  const next = { ...state, run, keys, typed };
+  if (run.status === 'failed' || count > par * OVER_PAR_FACTOR) return miss(next);
   return next;
 }
 
@@ -105,10 +113,22 @@ export function giveUpRep(state: DrillState): DrillState {
   return state.phase === 'playing' ? miss(state) : state;
 }
 
+/** The same rep from its first key, for a player who has lost the way. */
+export function restartRep(state: DrillState): DrillState {
+  if (state.phase !== 'playing' || state.keys.length === 0) return state;
+  return { ...state, run: loadRep(currentRep(state)), ...UNTOUCHED, spoiled: spoil(state) };
+}
+
+/** The same reps from the first. What has gone wrong once stays so: its answer may have been shown. */
+export function restartSet(state: DrillState): DrillState {
+  const begun = state.phase === 'playing' && state.keys.length > 0;
+  return { ...startDrill(state.set), spoiled: begun ? spoil(state) : state.spoiled };
+}
+
 /** Leaves the replay: the missed rep reloads once for its retry. */
 export function continueDrill(state: DrillState): DrillState {
   if (state.phase !== 'replay') return state;
-  return { ...state, run: loadRep(currentRep(state)), keys: [], retry: true, phase: 'playing' };
+  return { ...state, run: loadRep(currentRep(state)), ...UNTOUCHED, retry: true, phase: 'playing' };
 }
 
 export function scoreSet(results: readonly RepResult[]): SetResult {

@@ -14,7 +14,7 @@ const FROM_MEMORY = 'You know the keys for this one. Any way that works is right
  * the view sits at the first column whenever the cursor fits there, and otherwise scrolls in
  * steps to keep the cursor clear of the (sticky) number column and the right edge.
  */
-function keepCursorVisible(viewport: HTMLDivElement): void {
+export function keepCursorVisible(viewport: HTMLDivElement): void {
   const cursor = viewport.querySelector('.cell--cursor-block, .cell--cursor-bar');
   if (cursor === null || viewport.clientWidth === 0) return;
   const cell = cursor.getBoundingClientRect();

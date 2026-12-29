@@ -310,6 +310,10 @@ describe('saves, triggers, scripts and ending', () => {
     expect(result.state.script?.id).toBe('river-spell');
     expect(result.state.turn).toBe(0);
   });
+  it('does not count a letter typed and taken back', () => {
+    const slip = run('<CR>fniq<BS>e<Esc>', stage({ start: { line: 2, col: 4 } }));
+    expect(slip.events).toContainEqual({ type: 'script-solved', script: 'river-spell', keys: 5 });
+  });
   it('solves the fixture script as one effect batch and stores a checkpoint', () => {
     const value = stage({ start: { line: 2, col: 4 } });
     const result = run('<CR>fnie<Esc>', value);
