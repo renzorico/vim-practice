@@ -7,9 +7,9 @@
   "map": [
     "|=================|",
     "|bbb bbbb ddddd bb|",
-    "|bb bbb dddd bbbbb|",
-    "|b bbb dddddd bbbb|",
     "|bb dddd bbb bbbbb|",
+    "|b bbb ddd dddd bb|",
+    "|bbb dd bb bbb ddd|",
     "####=##############"
   ],
   "legend": "stacks",
@@ -105,7 +105,7 @@
       "behaviour": {
         "type": "chase"
       },
-      "every": 1,
+      "every": 3,
       "damage": 1,
       "solid": false
     }
@@ -132,28 +132,35 @@
       "once": true,
       "on": "text",
       "anchor": "shelf-2",
-      "text": "bb bbb bbbbb|"
+      "text": "bb  bbb bbbbb|"
     },
     {
       "id": "stacks.shelf-3",
       "once": true,
       "on": "text",
       "anchor": "shelf-3",
-      "text": "b bbb bbbb|"
+      "text": "b bbb bb|"
     },
     {
       "id": "stacks.shelf-4",
       "once": true,
       "on": "text",
       "anchor": "shelf-4",
-      "text": "bb  bbb bbbbb|"
+      "text": "bbb  bb bbb|"
+    },
+    {
+      "id": "stacks.closed-2",
+      "once": false,
+      "on": "text",
+      "anchor": "shelf-2",
+      "text": "bb bbb bbbbb|"
     },
     {
       "id": "stacks.closed-4",
       "once": false,
       "on": "text",
       "anchor": "shelf-4",
-      "text": "bb bbb bbbbb|"
+      "text": "bbb bb bbb|"
     },
     {
       "id": "stacks.wide-1",
@@ -163,18 +170,11 @@
       "text": "bbb bbbb  bb|"
     },
     {
-      "id": "stacks.wide-2",
-      "once": false,
-      "on": "text",
-      "anchor": "shelf-2",
-      "text": "bb bbb  bbbbb|"
-    },
-    {
       "id": "stacks.wide-3",
       "once": false,
       "on": "text",
       "anchor": "shelf-3",
-      "text": "b bbb  bbbb|"
+      "text": "b bbb   bb|"
     }
   ],
   "scripts": [],
@@ -186,26 +186,43 @@
   ],
   "teaches": [],
   "requires": [],
-  "parTurns": 8,
+  "parTurns": 14,
   "solution": [
     "j",
     "d",
     "a",
     "w",
     "j",
-    ".",
-    "j",
-    ".",
-    "j",
+    "2",
+    "b",
     "d",
     "i",
     "w",
+    "j",
+    "w",
+    "2",
+    "d",
+    "a",
+    "w",
+    "j",
+    "3",
+    "w",
+    "d",
+    "a",
+    "w",
+    "3",
+    "b",
+    "d",
+    "i",
+    "w",
+    "h",
     "<CR>"
   ],
   "hints": [
     "Dust with no gap in it is one word. Stand anywhere on it and press `daw`: the whole word goes, and one gap with it.",
-    "`.` repeats your last change. After the first `daw`, press `j`, then `.`, for each of the next two shelves.",
-    "The last shelf must keep its gap: `diw` deletes only the word. Closed the gap by mistake? `u` undoes it."
+    "To keep a gap, delete only the word: `diw`. Closed the gap by mistake? `u` undoes it.",
+    "Two dust words next to each other: stand on the first and press `2daw`. Or press `daw`, then `.` to repeat it.",
+    "The last shelf: `diw` on the dust between the books, `daw` on the dust after the last book."
   ],
   "allowedCommands": [
     "h",

@@ -26,44 +26,64 @@ function rack(world: WorldState, line: number): { readonly at: Position; readonl
   return open < 0 ? null : { at: cell(line, open), holds: /^\[([^\]]*)\]/.exec(text.slice(open))?.[1] ?? '' };
 }
 
-// The Warehouse: oil on rows 1 and 3, rope on row 5; each shelf is the last rack of its row.
-const SHELVES = [{ line: 1, wants: OIL, goods: 'oil' }, { line: 3, wants: OIL, goods: 'oil' }, { line: 5, wants: ROPE, goods: 'rope' }] as const;
+// The Warehouse: oil on rows 1 and 3, twice as much on row 3, rope on row 5; each shelf is the last rack of its row.
+const TWO_LOADS = OIL + OIL;
+const SHELVES = [{ line: 1, wants: OIL, goods: '4 oil' }, { line: 3, wants: TWO_LOADS, goods: '8 oil' }, { line: 5, wants: ROPE, goods: '3 rope' }] as const;
 const stocked = (world: WorldState, shelf: (typeof SHELVES)[number]): boolean => rack(world, shelf.line)?.holds === shelf.wants;
 
 function warehouse(world: WorldState): Guide | null {
-  const open = SHELVES.filter(shelf => !stocked(world, shelf));
-  const first = open[0];
+  const first = SHELVES.find(shelf => !stocked(world, shelf));
   if (!first) return null;
-  if (!row(world, 1).startsWith(`#[${OIL}]`) || !row(world, 5).startsWith(`#[${ROPE}]`)
-    || open.some(shelf => rack(world, shelf.line)?.holds !== '')) return undo(world);
-  const same = open.filter(shelf => shelf.wants === first.wants);
-  if (register(world, '"') !== first.wants) return guide(['y', 'w'], first.wants === OIL ? cell(1, 2) : cell(5, 2));
-  return guide(['p'], ...same.flatMap(shelf => rack(world, shelf.line)?.at ?? []));
+  const shelf = rack(world, first.line);
+  if (!shelf || !row(world, 1).startsWith(`#[${OIL}]`) || !row(world, 5).startsWith(`#[${ROPE}]`)
+    || shelf.holds !== '' && (shelf.holds !== OIL || first.wants !== TWO_LOADS)) return undo(world);
+  const load = first.wants === ROPE ? ROPE : OIL;
+  if (register(world, '"') !== load) return guide(['y', 'w'], cell(load === OIL ? 1 : 5, 2));
+  return guide(first.wants === TWO_LOADS && shelf.holds === '' ? ['2', 'p'] : ['p'], cell(first.line, shelf.at.col + shelf.holds.length));
 }
 
-// The Jetty: one pile per row, then three words in one row. The step names the row, as in the Reading Room.
+// The Jetty: one pile, a row of three words, a row whose rope stays, a row too long to count. The step names the row.
 const JETTY_ROWS: Readonly<Record<string, number>> = { first: 2, second: 3, third: 4, row: 5 };
+const CARGO = /[nc,]/;
 const cargoWords = (text: string): readonly string[] => text.match(/[nc]+|,+/g) ?? [];
-const BACK_ONE_WORD = 'db';
+const KEPT_ROPE = ',,';
+/** The runs of one row: where each kind of cargo starts, and how long it is. */
+const cargoRuns = (text: string): readonly { readonly char: string; readonly from: number; readonly to: number }[] =>
+  [...text.matchAll(/n+|c+|,+/g)].map(match => ({ char: match[0].charAt(0), from: match.index, to: match.index + match[0].length - 1 }));
+
+/** `u` puts the player back where the delete began. When a crate stands there again the undo bumps, so go back one more. */
+function jettyUndo(world: WorldState): Guide {
+  const back = [...world.engine.undoStack].reverse();
+  const free = back.findIndex(({ lines, cursor }) => lines[cursor.line]?.charAt(cursor.col) !== 'c');
+  return free > 0 ? guide([String(free + 1), 'u'], world.engine.cursor) : undo(world);
+}
 
 function jetty(step: string, world: WorldState): Guide | null {
   const line = JETTY_ROWS[step];
   if (line === undefined) return null;
   const text = row(world, line);
+  const runs = cargoRuns(text);
+  const last = runs.at(-1);
+  if (step === 'third') {
+    if (!runs.some(run => run.char === ',' && text.slice(run.from, run.to + 1) === KEPT_ROPE)) return jettyUndo(world);
+    const nets = runs.find(run => run.char === 'n');
+    return nets ? guide(['d', 'w'], cell(line, nets.from)) : null;
+  }
+  const first = runs[0];
+  if (!first || !last) return null;
+  // Nets carry the player and crates do not: from the first net, one move reaches the planks.
+  if (step === 'row' && first.char !== 'c') return guide(['d', 't', '.'], cell(line, first.from));
   const words = cargoWords(text).length;
-  if (words === 0) return null;
-  const past = cell(line, Math.max(...['n', 'c', ','].map(char => lastOf(text, char))) + 1);
-  if (words > 1) return guide([String(words), ...BACK_ONE_WORD], past);
-  return guide(world.engine.lastChange?.join('') === BACK_ONE_WORD ? ['.'] : [...BACK_ONE_WORD], past);
+  return guide(words > 1 ? [String(words), 'd', 'b'] : ['d', 'b'], cell(line, last.to + 1));
 }
 function jettySign(step: string | undefined, world: WorldState): readonly FieldSign[] {
   const line = JETTY_ROWS[step ?? ''];
   if (line === undefined) return [];
   const text = row(world, line);
-  const words = cargoWords(text).length;
-  if (words === 0) return [];
-  const from = text.search(/[nc,]/);
-  return [{ line, from, to: text.search(/[nc,][.=]/), text: words === 1 ? 'one word' : `${words} words` }];
+  const runs = cargoRuns(text);
+  if (step === 'third') return runs.map(run => ({ line, from: run.from, to: run.to, text: run.char === ',' ? 'leave' : 'take', reach: true as const, ...(run.char === ',' && runs.length === 1 ? { done: true } : {}) }));
+  if (!CARGO.test(text)) return [];
+  return [{ line, from: runs[0]?.from ?? 0, to: runs.at(-1)?.to ?? 0, text: step === 'first' ? 'one word' : 'all of it', reach: true }];
 }
 
 function customs(step: string, world: WorldState): Guide | null {
@@ -77,7 +97,9 @@ function customs(step: string, world: WorldState): Guide | null {
     if (nets >= 0 && register(world, '0') === OIL) return guide(['d', 'b'], cell(1, nets + 1));
     return nets >= 0 ? guide(['y', 'w'], cell(1, 2)) : register(world, '0') === OIL ? guide(['"', '0', 'p'], first.at) : guide(['y', 'w'], cell(1, 2));
   }
-  if (second.holds === OIL + ROPE) return null;
+  if (second.holds === OIL + ROPE && !row(world, 3).includes('n')) return null;
+  // The nets go after the copies are safe: what is deleted takes the place of the last copy.
+  if (row(world, 3).includes('n')) return guide(['d', 'b'], cell(3, lastOf(row(world, 3), 'n') + 1));
   if (second.holds !== '' && second.holds !== OIL) return undo(world);
   if (register(world, 'b') !== ROPE) return guide(['"', 'b', 'y', 'w'], cell(5, 2));
   if (second.holds === OIL) return guide(['"', 'b', 'p'], cell(3, second.at.col + OIL.length));
@@ -135,75 +157,68 @@ function gates(step: string, world: WorldState): Guide | null {
   }
 }
 
-// The Stacks: one dust word per shelf. Three close up behind it; the last must keep both its gaps.
-const DUST_SHELVES = [
-  { line: 1, dusty: /^\|bbb bbbb d+ bb\|$/, clean: '|bbb bbbb bb|' },
-  { line: 2, dusty: /^\|bb bbb d+ bbbbb\|$/, clean: '|bb bbb bbbbb|' },
-  { line: 3, dusty: /^\|b bbb d+ bbbb\|$/, clean: '|b bbb bbbb|' },
-  { line: 4, dusty: /^\|bb d+ bbb bbbbb\|$/, clean: '|bb  bbb bbbbb|' },
-] as const;
-const KEEPS_GAP = 4;
-const AROUND_WORD = 'daw';
-const nextDust = (world: WorldState) => DUST_SHELVES.find(shelf => shelf.dusty.test(row(world, shelf.line)));
+// The Stacks: what each dust word leaves behind, in the order of its shelf. A row of the table is a shelf with each run of dust as one `d`.
+type Dust = 'close' | 'gap';
+interface DustShelf { readonly line: number; readonly clean: string; readonly rows: Readonly<Record<string, readonly Dust[]>> }
+const DUST_SHELVES: readonly DustShelf[] = [
+  { line: 1, clean: '|bbb bbbb bb|', rows: { '|bbb bbbb d bb|': ['close'] } },
+  { line: 2, clean: '|bb  bbb bbbbb|', rows: { '|bb d bbb bbbbb|': ['gap'] } },
+  { line: 3, clean: '|b bbb bb|', rows: { '|b bbb d d bb|': ['close', 'close'], '|b bbb d bb|': ['close'] } },
+  { line: 4, clean: '|bbb  bb bbb|', rows: { '|bbb d bb bbb d|': ['gap', 'close'], '|bbb  bb bbb d|': ['close'], '|bbb d bb bbb|': ['gap'] } },
+];
+const DUST_LABELS: Readonly<Record<Dust, string>> = { close: 'close it up', gap: 'leave its gap' };
+interface DustWord { readonly line: number; readonly from: number; readonly to: number; readonly leaves: Dust }
+/** The dust still on a shelf; null when the shelf is not on the way to clean any more. */
+function dustOn(world: WorldState, shelf: DustShelf): readonly DustWord[] | null {
+  const text = row(world, shelf.line);
+  if (text === shelf.clean) return [];
+  const leaves = shelf.rows[text.replace(/d+/g, 'd')];
+  return leaves ? [...text.matchAll(/d+/g)].map((match, index) => ({ line: shelf.line, from: match.index, to: match.index + match[0].length - 1, leaves: leaves[index] ?? 'close' })) : null;
+}
+const nextDust = (world: WorldState): readonly DustWord[] => DUST_SHELVES.map(shelf => dustOn(world, shelf)).find(dust => dust === null || dust.length > 0) ?? [];
 
 function stacks(world: WorldState): Guide | null {
-  if (DUST_SHELVES.some(shelf => row(world, shelf.line) !== shelf.clean && !shelf.dusty.test(row(world, shelf.line)))) return undo(world);
-  const shelf = nextDust(world);
-  if (!shelf) return null;
-  const cells = [...row(world, shelf.line)].flatMap((char, col) => char === 'd' ? [cell(shelf.line, col)] : []);
-  const keys = shelf.line === KEEPS_GAP ? ['d', 'i', 'w']
-    : world.engine.lastChange?.join('') === AROUND_WORD ? ['.'] : [...AROUND_WORD];
-  return guide(keys, ...cells);
+  if (DUST_SHELVES.some(shelf => dustOn(world, shelf) === null)) return undo(world);
+  const dust = nextDust(world);
+  const word = dust[0];
+  if (!word) return null;
+  const cells = Array.from({ length: word.to - word.from + 1 }, (_, offset) => cell(word.line, word.from + offset));
+  if (word.leaves === 'gap') return guide(['d', 'i', 'w'], ...cells);
+  return guide(dust.length > 1 ? [String(dust.length), 'd', 'a', 'w'] : ['d', 'a', 'w'], ...cells);
 }
+const stacksSign = (world: WorldState): readonly FieldSign[] => nextDust(world).map(word =>
+  ({ line: word.line, from: word.from, to: word.to, text: word.line === 1 ? 'one word' : DUST_LABELS[word.leaves], reach: true }));
 
-// The Reading Room: one chain per row. The first four go with their brackets; Folio's keeps them.
-const FOLIO_ROW = 6;
-const READING_ROWS: Readonly<Record<string, number>> = { first: 2, second: 3, double: 4, triple: 5, own: FOLIO_ROW };
-const FOLIO_CHAIN = '|(ccccc).....|';
-const FOLIO_OPEN = '|().....|';
-/** The innermost block of a row, and how many pairs it sits in. Null without brackets, undefined when they do not pair up. */
-function innerBlock(text: string): { readonly from: number; readonly to: number; readonly pairs: number } | null | undefined {
-  const open: number[] = [];
-  let inner: { from: number; to: number; pairs: number } | null = null;
-  for (const [col, char] of [...text].entries()) {
-    if (char === '(') open.push(col);
-    else if (char === ')') {
-      const from = open.pop();
-      if (from === undefined) return undefined;
-      if (!inner || open.length + 1 > inner.pairs) inner = { from, to: col, pairs: open.length + 1 };
-    } else if (char === 'c' && open.length === 0) return undefined;
-  }
-  return open.length ? undefined : inner;
-}
-const AROUND_BLOCK = 'da(';
+// The Reading Room: every way a row can look on the way to its goal, what to do there, and from which tiles.
+interface ChainMove { readonly keys: string; readonly from: number; readonly to: number }
+interface ChainLabel { readonly from: number; readonly to: number; readonly text: string }
+interface ChainRow { readonly line: number; readonly clean: string; readonly moves: Readonly<Record<string, ChainMove>>; readonly labels: Readonly<Record<string, readonly ChainLabel[]>> }
+const TAKE = 'take it all'; const EMPTY = 'leave the ( )';
+const READING_ROWS: Readonly<Record<string, ChainRow>> = {
+  first: { line: 2, clean: '|.......|', moves: { '|......(ccc).|': { keys: 'da(', from: 7, to: 11 } }, labels: { '|......(ccc).|': [{ from: 7, to: 11, text: 'one block' }] } },
+  second: { line: 3, clean: '|...|',
+    moves: { '|..((ccc)cc).|': { keys: 'da(', from: 3, to: 3 }, '|..(cc).|': { keys: 'da(', from: 3, to: 6 } },
+    labels: { '|..((ccc)cc).|': [{ from: 3, to: 11, text: TAKE }], '|..(cc).|': [{ from: 3, to: 6, text: TAKE }] } },
+  double: { line: 4, clean: '|.().|',
+    moves: { '|.(cc)(cccc).|': { keys: 'da(', from: 2, to: 5 }, '|.(cccc).|': { keys: 'di(', from: 2, to: 7 }, '|.(cc)().|': { keys: 'da(', from: 2, to: 5 } },
+    labels: { '|.(cc)(cccc).|': [{ from: 2, to: 5, text: 'take' }, { from: 6, to: 11, text: EMPTY }], '|.(cccc).|': [{ from: 2, to: 7, text: EMPTY }], '|.(cc)().|': [{ from: 2, to: 5, text: 'take' }] } },
+  triple: { line: 5, clean: '|()...|',
+    moves: { '|((ccc)cc)...|': { keys: 'di(', from: 1, to: 1 }, '|(()cc)...|': { keys: 'di(', from: 1, to: 1 }, '|(cc)...|': { keys: 'di(', from: 1, to: 4 } },
+    labels: { '|((ccc)cc)...|': [{ from: 1, to: 9, text: 'leave the outer ( )' }], '|(()cc)...|': [{ from: 1, to: 6, text: 'leave the outer ( )' }], '|(cc)...|': [{ from: 1, to: 4, text: EMPTY }] } },
+  own: { line: 6, clean: '|(cc()c)..|', moves: { '|(cc(ccc)c)..|': { keys: 'di(', from: 4, to: 8 } }, labels: { '|(cc(ccc)c)..|': [{ from: 4, to: 8, text: EMPTY }] } },
+};
 
 /** The step names the row, so the goal, the keys and the label always speak of the same chain, also after an undo. */
 function reading(step: string, world: WorldState): Guide | null {
-  const line = READING_ROWS[step];
-  if (line === undefined) return null;
-  const folio = row(world, FOLIO_ROW);
-  if (folio !== FOLIO_CHAIN && folio !== FOLIO_OPEN) return undo(world);
-  if (Object.values(READING_ROWS).some(chain => innerBlock(row(world, chain)) === undefined)) return undo(world);
-  const block = innerBlock(row(world, line));
-  if (!block || (line === FOLIO_ROW && folio === FOLIO_OPEN)) return null;
-  const cells = Array.from({ length: block.to - block.from + 1 }, (_, offset) => cell(line, block.from + offset));
-  if (line === FOLIO_ROW) return guide(['d', 'i', '('], ...cells);
-  // Where you stand decides which pair goes: on the first bracket of the triple chain, that is all of it.
-  if (step === 'triple' && block.pairs > 1) return guide([...AROUND_BLOCK], cell(line, row(world, line).indexOf('(')));
-  return guide(world.engine.lastChange?.join('') === AROUND_BLOCK ? ['.'] : [...AROUND_BLOCK], ...cells);
+  const chain = READING_ROWS[step];
+  if (!chain || row(world, chain.line) === chain.clean) return null;
+  const move = chain.moves[row(world, chain.line)];
+  if (!move) return undo(world);
+  return guide([...move.keys], ...Array.from({ length: move.to - move.from + 1 }, (_, offset) => cell(chain.line, move.from + offset)));
 }
 function readingSign(step: string | undefined, world: WorldState): readonly FieldSign[] {
-  const line = READING_ROWS[step ?? ''];
-  if (line === undefined) return [];
-  const text = row(world, line);
-  const block = innerBlock(text);
-  if (!block || (line === FOLIO_ROW && text !== FOLIO_CHAIN)) return [];
-  if (step === 'triple' && block.pairs > 1) {
-    const outer = text.indexOf('(');
-    return [{ line, from: outer, to: outer, text: 'the outer (' }];
-  }
-  return [{ line, from: block.from, to: block.to,
-    text: line === FOLIO_ROW ? 'keep the ( )' : block.pairs === 1 ? 'one block' : 'the inner block' }];
+  const chain = READING_ROWS[step ?? ''];
+  return (chain?.labels[row(world, chain.line)] ?? []).map(label => ({ line: chain?.line ?? 0, ...label, reach: true }));
 }
 
 // The Archive: shelves are paragraphs. One letter per whole row, a dot for an empty one, says which shelf is where.
@@ -286,13 +301,15 @@ function shaftSign(step: string | undefined, world: WorldState): readonly FieldS
   return floor ? [{ line: floor.line, from: floor.from, to: floor.to, text: `${floor.rows} rows` }] : [];
 }
 
-// The Notary: one lock per row. The first three go whole, the last three keep their brackets.
-const KEYS_IN_LOCK = 'k'.repeat(12);
+// The Notary: one lock per row, some inside another. The label covers the part that goes.
 const WAX_IN_TAG = 'w'.repeat(12);
 const LOCKS = [
-  { line: 2, lock: `[${KEYS_IN_LOCK}]`, open: '', object: '[' }, { line: 4, lock: `{${KEYS_IN_LOCK}}`, open: '', object: '{' },
-  { line: 6, lock: `<w>${WAX_IN_TAG}</w>`, open: '', object: 't' }, { line: 8, lock: `[${KEYS_IN_LOCK}]`, open: '[]', object: '[' },
-  { line: 10, lock: `{${KEYS_IN_LOCK}}`, open: '{}', object: '{' }, { line: 12, lock: `<w>${WAX_IN_TAG}</w>`, open: '<w></w>', object: 't' },
+  { line: 2, lock: `[${'k'.repeat(12)}]`, open: '', keys: 'da[', from: 1, to: 14 },
+  { line: 4, lock: '[kkk{kkkk}kkk]', open: '[]', keys: 'di[', from: 1, to: 14 },
+  { line: 6, lock: `<w>${WAX_IN_TAG}</w>`, open: '<w></w>', keys: 'dit', from: 1, to: 19 },
+  { line: 8, lock: '[kk{kkkk}kkkk]', open: '[kk{}kkkk]', keys: 'di{', from: 4, to: 9 },
+  { line: 10, lock: `{${'k'.repeat(12)}}`, open: '', keys: 'da{', from: 1, to: 14 },
+  { line: 12, lock: '[<w>wwww</w>kk]', open: '[kk]', keys: 'dat', from: 2, to: 12 },
 ] as const;
 type Lock = (typeof LOCKS)[number];
 /** What is left of a row between the stairs and the floor behind it. */
@@ -302,18 +319,13 @@ const nextLock = (world: WorldState): Lock | undefined => LOCKS.find(lock => loc
 function notary(world: WorldState): Guide | null {
   const lock = nextLock(world);
   if (!lock) return null;
-  const left = lockText(world, lock);
-  const whole = lock.open === '';
-  // A lock that has to go whole can still go once it is empty; anything else is a slip.
-  if (left !== lock.lock && !(whole && left === LOCKS.find(other => other.object === lock.object && other.open !== '')?.open)) return undo(world);
-  // Vim looks ahead on the row for a bracket, but a tag only counts from inside it.
-  const from = lock.object === 't' ? 1 : 0;
-  return guide(['d', whole ? 'a' : 'i', lock.object], ...Array.from({ length: left.length + 1 - from }, (_, offset) => cell(lock.line, from + offset)));
+  if (lockText(world, lock) !== lock.lock) return undo(world);
+  return guide([...lock.keys], ...Array.from({ length: lock.to - lock.from + 1 }, (_, offset) => cell(lock.line, lock.from + offset)));
 }
 function notarySign(world: WorldState): readonly FieldSign[] {
   const lock = nextLock(world);
-  if (!lock || lockText(world, lock) === '') return [];
-  return [{ line: lock.line, from: 1, to: lockText(world, lock).length, text: lock.open === '' ? 'all of it' : 'only the inside' }];
+  if (!lock || lockText(world, lock) !== lock.lock) return [];
+  return [{ line: lock.line, from: lock.from, to: lock.to, text: lock.keys.startsWith('da') ? 'all of it' : 'only the inside', reach: true }];
 }
 
 /** Guides that depend on the field: what is yanked, what is stocked, where the player is. Undefined: not one of these steps. */
@@ -355,13 +367,12 @@ export function signsFor(world: WorldState, step?: string): readonly FieldSign[]
       ...pileSign(world, 1, 'o', 'oil'), ...pileSign(world, 5, 'r', 'rope'),
       ...SHELVES.flatMap((shelf, index) => rackSign(world, shelf.line, `shelf ${index + 1}: ${shelf.goods}`, stocked(world, shelf)))];
     case 'customs': return [
-      ...pileSign(world, 1, 'o', 'oil'), ...pileSign(world, 1, 'n', 'nets'), ...pileSign(world, 5, 'r', 'rope'),
+      ...pileSign(world, 1, 'o', 'oil'), ...pileSign(world, 1, 'n', 'nets'), ...pileSign(world, 3, 'n', 'nets'), ...pileSign(world, 5, 'r', 'rope'),
       ...rackSign(world, 1, 'crate 1: oil', rack(world, 1)?.holds === OIL),
       ...rackSign(world, 3, 'crate 2: oil, rope', rack(world, 3)?.holds === OIL + ROPE)];
     case 'counter': return [{ line: 3, from: 1, to: 1, text: 'oil' }, { line: 5, from: 1, to: 1, text: 'rope' },
       ...counterCrates(world).map(crate => ({ line: 7, from: crate.at.col, to: crate.at.col + crate.holds.length + 1, text: crate.text, done: crate.holds === crate.wants }))];
-    // One at a time: the shelf to clean now shows what counts as a word.
-    case 'stacks': return pileSign(world, nextDust(world)?.line ?? -1, 'd', nextDust(world)?.line === KEEPS_GAP ? 'one word: keep the gap' : 'one word');
+    case 'stacks': return stacksSign(world);
     case 'reading': return readingSign(step, world);
     case 'archive': return archiveSign(world);
     case 'notary': return notarySign(world);

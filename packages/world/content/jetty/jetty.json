@@ -8,9 +8,9 @@
     "###################",
     "=.................=",
     "=.............nnn.=",
-    "=..........ccc....=",
-    "=.......nnn.......=",
-    "=nn,,ccc..........=",
+    "=.....ccc,nn......=",
+    "=....nnnn,,nnn....=",
+    "=.....nn,cc,nn,c..=",
     "=.................=",
     "~~~~~~~~~~~~~~~~~~~",
     "~~~~~~~~~~~~~~~~~~~"
@@ -132,13 +132,13 @@
       "kind": "blot",
       "sprite": "blot",
       "at": {
-        "line": 3,
+        "line": 6,
         "col": 15
       },
       "behaviour": {
         "type": "chase"
       },
-      "every": 2,
+      "every": 3,
       "damage": 1,
       "solid": false
     }
@@ -174,21 +174,21 @@
       "once": true,
       "on": "text",
       "anchor": "row-2",
-      "text": "..............="
+      "text": "...........="
     },
     {
       "id": "jetty.row-3",
       "once": true,
       "on": "text",
       "anchor": "row-3",
-      "text": "..............="
+      "text": "....,,....="
     },
     {
       "id": "jetty.row-4",
       "once": true,
       "on": "text",
       "anchor": "row-4",
-      "text": "..........="
+      "text": ".......="
     }
   ],
   "scripts": [],
@@ -222,25 +222,36 @@
     "<C-d>",
     "<C-u>"
   ],
-  "parTurns": 8,
+  "parTurns": 15,
   "solution": [
     "j",
     "d",
     "b",
     "j",
-    ".",
-    "j",
-    ".",
-    "j",
+    "b",
     "3",
     "d",
     "b",
+    "j",
+    "b",
+    "d",
+    "w",
+    "w",
+    "d",
+    "w",
+    "j",
+    "h",
+    "d",
+    "t",
+    ".",
+    "j",
+    "0",
     "<CR>"
   ],
   "hints": [
     "`d` deletes, and the next key says how far. `b` goes back to the start of a word, so `db` deletes the word behind you: one pile.",
-    "Stand on the plank just right of a pile and press `db`. Then `j` steps down, just past the next pile.",
-    "`.` repeats your last change: after a `db`, one key clears the next pile.",
-    "The last row is three words: nets, rope, crates. A number counts words: `3db` takes all three in one move."
+    "A number counts words. From the plank just past the last word, `3db` takes all three in one move.",
+    "The rope stays. From the first net, `dw` takes the nets. `w` steps over the rope to the other nets.",
+    "On the last row, stand on the first net: `dt.` deletes everything up to the first plank, however many words it is."
   ]
 }

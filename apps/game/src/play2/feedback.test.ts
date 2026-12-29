@@ -81,12 +81,12 @@ it('keeps the star rules and the fastest way behind a key until they are asked f
   const card = (details: boolean) => renderToStaticMarkup(createElement(StageClearCard, { details, onDetails: () => {},
     session: { ...session, world: { ...session.world, turn: 100 } }, stage: lowlands, onContinue: () => {}, onReplay: () => {} }));
   expect(card(false)).toContain('You took 100 moves.');
-  expect(card(false)).toContain('see a faster way');
+  expect(card(false)).toContain('see a shorter route');
   // What three stars take is said at once; how, only when asked.
   expect(card(false)).toContain('3 stars: ');
-  expect(card(false)).not.toContain('The fastest way we know:');
+  expect(card(false)).not.toContain('Our route:');
   expect(card(true)).toContain('3 stars: ');
-  expect(card(true)).toContain('The fastest way we know:');
+  expect(card(true)).toContain('Our route:');
 });
 it('rounds the two-star boundary upward for odd pars', () => {
   expect(starsFor(7, 5)).toBe(2);

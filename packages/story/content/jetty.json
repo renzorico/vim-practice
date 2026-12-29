@@ -36,7 +36,7 @@
         },
         {
           "id": "second",
-          "objective": "Clear the marked pile the same way.",
+          "objective": "Clear the marked row, all of it.",
           "completeWhen": {
             "type": "flag",
             "flag": "jetty.row-2",
@@ -46,7 +46,7 @@
         },
         {
           "id": "third",
-          "objective": "Clear the marked pile the same way.",
+          "objective": "Clear the nets on both sides. Leave the rope.",
           "completeWhen": {
             "type": "flag",
             "flag": "jetty.row-3",
@@ -56,7 +56,7 @@
         },
         {
           "id": "row",
-          "objective": "Clear the whole marked row.",
+          "objective": "Clear the last row, all of it.",
           "completeWhen": {
             "type": "flag",
             "flag": "jetty.row-4",
@@ -127,16 +127,16 @@
       "lines": [
         {
           "speaker": "npc",
-          "name": "Dot",
+          "name": "Bitt",
           "text": "Again! ...again."
         },
         {
           "speaker": "system",
-          "text": "Step down with `j`. Stand just past the next\npile and press `db` again."
+          "text": "The next row holds three words: crates, rope and\nnets. One `db` takes only one."
         },
         {
           "speaker": "system",
-          "text": "Or press `.`: it repeats your last change."
+          "text": "A number in front counts words: `3db` takes\nthree at once. Stand just past the last word."
         }
       ],
       "then": [
@@ -155,12 +155,17 @@
           "text": "At the far end of the jetty, a grey hood. It\nwatches you work."
         },
         {
-          "speaker": "system",
-          "text": "The last row is different: nets, rope and crates\nare one word each. One `db` takes only one."
+          "speaker": "npc",
+          "name": "Bitt",
+          "text": "Careful with the next row. Ream is short of\nrope: leave me that, take the nets."
         },
         {
           "speaker": "system",
-          "text": "A number in front counts words: `3db` takes\nthree at once. Stand just past the last word."
+          "text": "You can walk on nets and rope, not on crates.\n`w` goes to the next word, `b` back."
+        },
+        {
+          "speaker": "system",
+          "text": "`d` takes any move you know. `db` goes back a\nword, `dw` goes forward to the next one."
         }
       ],
       "then": [
@@ -188,6 +193,16 @@
           ]
         }
       ]
+    },
+    {
+      "id": "jetty.last",
+      "lines": [
+        {
+          "speaker": "system",
+          "text": "The last row is long. Count its words, or think:\nwhich move goes from the first net to a plank?"
+        }
+      ],
+      "then": []
     },
     {
       "id": "jetty.clear",
@@ -253,7 +268,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The blot is slower than a count. `j` then `db` clears a pile and moves you on."
+          "text": "The blot takes three turns for one step. Decide what to delete, then move."
         }
       ],
       "then": []
@@ -470,7 +485,7 @@
       "id": "jetty.count",
       "when": {
         "type": "flag",
-        "flag": "jetty.three",
+        "flag": "jetty.two",
         "value": true
       },
       "once": true,
@@ -478,6 +493,22 @@
         {
           "type": "dialogue",
           "dialogue": "jetty.count"
+        }
+      ],
+      "unless": "jetty.row-3"
+    },
+    {
+      "id": "jetty.last",
+      "when": {
+        "type": "flag",
+        "flag": "jetty.three",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "jetty.last"
         }
       ],
       "unless": "jetty.row-4"

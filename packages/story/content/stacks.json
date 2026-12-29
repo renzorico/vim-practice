@@ -29,14 +29,24 @@
           "objective": "Clean the dust off the marked shelf.",
           "completeWhen": {
             "type": "flag",
-            "flag": "stacks.knows-dot",
+            "flag": "stacks.shelf-1",
             "value": true
           },
           "then": []
         },
         {
-          "id": "repeat",
-          "objective": "Clean the marked shelf the same way.",
+          "id": "gap",
+          "objective": "Clean the marked shelf. Leave its gap open.",
+          "completeWhen": {
+            "type": "flag",
+            "flag": "stacks.upper",
+            "value": true
+          },
+          "then": []
+        },
+        {
+          "id": "two",
+          "objective": "Clean both dust words off. The books close up.",
           "completeWhen": {
             "type": "flag",
             "flag": "stacks.three",
@@ -46,7 +56,7 @@
         },
         {
           "id": "last",
-          "objective": "Clean the last shelf. Keep its gap open.",
+          "objective": "Clean the last shelf. Leave the first gap open.",
           "completeWhen": {
             "type": "flag",
             "flag": "stacks.dusted",
@@ -82,7 +92,7 @@
         },
         {
           "speaker": "system",
-          "text": "To Vim, a run of dust with no gap in it is one\nword. Each shelf has one dust word."
+          "text": "To Vim, a run of dust with no gap in it is one\nword. The first shelf has one dust word."
         },
         {
           "speaker": "system",
@@ -99,17 +109,26 @@
           "text": "The whole word is gone, and one gap with it.\nThe books close up."
         },
         {
+          "speaker": "npc",
+          "name": "Quire",
+          "text": "Careful with the next shelf. A book is missing\nthere, and I need its gap left open."
+        },
+        {
           "speaker": "system",
-          "text": "Same again on the marked shelf: stand on its\ndust, then press `.` to repeat your last change."
+          "text": "`daw` deletes the word and a gap.\n`diw` deletes only the word. Use `diw` here."
         }
       ],
-      "then": [
+      "then": []
+    },
+    {
+      "id": "stacks.two",
+      "lines": [
         {
-          "type": "set-flag",
-          "flag": "stacks.knows-dot",
-          "value": true
+          "speaker": "system",
+          "text": "Two dust words here, and the books close up.\nA number counts words for `daw` too."
         }
-      ]
+      ],
+      "then": []
     },
     {
       "id": "stacks.last",
@@ -117,11 +136,11 @@
         {
           "speaker": "npc",
           "name": "Quire",
-          "text": "Careful with the last shelf. A book is missing\nthere, and I need its gap left open."
+          "text": "The last shelf. Leave the first gap open: a book\nis missing. After the last book, leave nothing."
         },
         {
           "speaker": "system",
-          "text": "`daw` deletes the word and a gap.\n`diw` deletes only the word. Use `diw` here."
+          "text": "One dust word needs `diw`, the other `daw`.\nThe labels say what has to be left."
         }
       ],
       "then": []
@@ -139,7 +158,13 @@
           "text": "`daw` took the gap too. Press `u` to undo it,\nthen press `diw`."
         }
       ],
-      "then": []
+      "then": [
+        {
+          "type": "set-flag",
+          "flag": "stacks.saw-closed",
+          "value": true
+        }
+      ]
     },
     {
       "id": "stacks.wide",
@@ -210,7 +235,7 @@
       "lines": [
         {
           "speaker": "system",
-          "text": "The blot walks one step a turn. `j` then `daw`, then `j` and `.`: do not wander."
+          "text": "The blot takes three turns for one step. Clean a shelf, step down, and do not wander."
         }
       ],
       "then": []
@@ -243,51 +268,6 @@
         {
           "type": "start-quest",
           "quest": "library.stacks"
-        }
-      ]
-    },
-    {
-      "id": "stacks.down-1",
-      "when": {
-        "type": "trigger",
-        "trigger": "stacks.shelf-1"
-      },
-      "once": false,
-      "unless": "stacks.knows-dot",
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "stacks.down"
-        }
-      ]
-    },
-    {
-      "id": "stacks.down-2",
-      "when": {
-        "type": "trigger",
-        "trigger": "stacks.shelf-2"
-      },
-      "once": false,
-      "unless": "stacks.knows-dot",
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "stacks.down"
-        }
-      ]
-    },
-    {
-      "id": "stacks.down-3",
-      "when": {
-        "type": "trigger",
-        "trigger": "stacks.shelf-3"
-      },
-      "once": false,
-      "unless": "stacks.knows-dot",
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "stacks.down"
         }
       ]
     },
@@ -454,6 +434,37 @@
       ]
     },
     {
+      "id": "stacks.down",
+      "when": {
+        "type": "trigger",
+        "trigger": "stacks.shelf-1"
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "stacks.down"
+        }
+      ],
+      "unless": "stacks.shelf-2"
+    },
+    {
+      "id": "stacks.two",
+      "when": {
+        "type": "flag",
+        "flag": "stacks.upper",
+        "value": true
+      },
+      "once": true,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "stacks.two"
+        }
+      ],
+      "unless": "stacks.shelf-3"
+    },
+    {
       "id": "stacks.last",
       "when": {
         "type": "flag",
@@ -461,49 +472,49 @@
         "value": true
       },
       "once": true,
-      "unless": "stacks.shelf-4",
       "then": [
         {
           "type": "dialogue",
           "dialogue": "stacks.last"
         }
-      ]
+      ],
+      "unless": "stacks.shelf-4"
     },
     {
-      "id": "stacks.closed",
+      "id": "stacks.closed-2",
       "when": {
         "type": "trigger",
-        "trigger": "stacks.closed-4"
+        "trigger": "stacks.closed-2"
       },
-      "once": true,
-      "unless": "stacks.shelf-4",
+      "once": false,
       "then": [
         {
           "type": "dialogue",
           "dialogue": "stacks.closed"
         }
-      ]
+      ],
+      "unless": "stacks.saw-closed"
+    },
+    {
+      "id": "stacks.closed-4",
+      "when": {
+        "type": "trigger",
+        "trigger": "stacks.closed-4"
+      },
+      "once": false,
+      "then": [
+        {
+          "type": "dialogue",
+          "dialogue": "stacks.closed"
+        }
+      ],
+      "unless": "stacks.saw-closed"
     },
     {
       "id": "stacks.wide-1",
       "when": {
         "type": "trigger",
         "trigger": "stacks.wide-1"
-      },
-      "once": false,
-      "unless": "stacks.saw-wide",
-      "then": [
-        {
-          "type": "dialogue",
-          "dialogue": "stacks.wide"
-        }
-      ]
-    },
-    {
-      "id": "stacks.wide-2",
-      "when": {
-        "type": "trigger",
-        "trigger": "stacks.wide-2"
       },
       "once": false,
       "unless": "stacks.saw-wide",

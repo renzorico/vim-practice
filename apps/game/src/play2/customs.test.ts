@@ -38,9 +38,11 @@ const screen = (session: Session) => renderToStaticMarkup(createElement(PlayScre
 const rope = () => keys(move(start(), 5, 2), '"byw');
 const oil = () => keys(move(rope(), 1, 2), 'yw');
 const clearedNets = () => keys(oil(), '3wdb');
+/** The nets of the second row are just behind the player who comes down the gap. */
+const clearFloor = (session: Session) => keys(move(dismiss(session), 3, 7), 'db');
 function fill(session: Session, crate: string, reverse = false): Session {
   return crate === 'oil' ? keys(move(dismiss(session), 1, 12), '"0p')
-    : route(move(dismiss(session), 3, 11), reverse ? '"bp3h"0p' : '"0p"bp');
+    : route(clearFloor(session), reverse ? 'f["bp3h"0p' : 'f["0p"bp');
 }
 it('warehouse.end precedes customs.intro, retaining story and starting Customs', () => {
   const previous = createSession({ sim, storyEngine, content, stages, stage: warehouse, legend: warehouseLegend });
@@ -104,7 +106,7 @@ it('seven cargo connect Tare, and every Tare line plays exclusively in its state
   const adjacent = [{ line: 3, col: 18 }, { line: 5, col: 18 }, { line: 4, col: 17 }, { line: 4, col: 19 }];
   const reachable = (s: Session) => adjacent.filter(at => customsLegend.tiles.some(t => t.walkable && t.char === s.world.engine.lines[at.line]?.[at.col]));
   expect(reachable(start())).toEqual([]);
-  const partial = keys(move(oil(), 3, 11), '"0p');
+  const partial = keys(clearFloor(oil()), 'f["0p');
   expect(reachable(partial)).toEqual([]);
   const mixed = fill(oil(), 'mixed');
   expect(reachable(mixed)).toEqual([{ line: 3, col: 18 }]);
@@ -119,12 +121,12 @@ it('seven cargo connect Tare, and every Tare line plays exclusively in its state
     }
   }
 });
-it('par replays in 14 turns / three hearts, then customs.end and continuation', () => {
+it('par replays in 16 turns / three hearts, then customs.end and continuation', () => {
   let session = route(start(), customs.solution.join(''));
   for (let i = 0; i < 3; i++) session = controller.reduce(session, '<CR>');
   expect(session.queue[0]).toMatchObject({ cutscene: 'customs.end' });
   expect(session.world.status).toBe('cleared');
-  expect(session.world.turn).toBe(14);
+  expect(session.world.turn).toBe(16);
   expect(session.world.hearts).toBe(3);
   session = controller.reduce(session, '<CR>');
   expect(session.clearCard).toBe(true);
@@ -132,14 +134,14 @@ it('par replays in 14 turns / three hearts, then customs.end and continuation', 
   expect(session.world.stage).toBe('counter');
   expect(queued(session)).toEqual(['counter.intro']);
 });
-it('old vocabulary replays the 20-turn route', () => {
+it('old vocabulary replays the 25-turn route', () => {
   const solver = sessionSolver({ sim, storyEngine, content, stage: customs, legend: customsLegend });
   let state = solver.init(customs, customsLegend, { learnedCommands: WAREHOUSE_COMMANDS, flags: {} });
-  for (const key of parseKeys('3k4wdb2bywf[p8h2jf[p14h2jlywh2kf[4lp<CR>')) {
+  for (const key of parseKeys('kf[bdb3h2k4wdb2bywf[p8h2jf[p14h2jlywh2kf[4lp<CR>')) {
     state = solver.step(state, key, customs, customsLegend, { learnedCommands: WAREHOUSE_COMMANDS, flags: {} }).state;
   }
   expect(state.status).toBe('cleared');
-  expect(state.turn).toBe(20);
+  expect(state.turn).toBe(25);
   expect(state.hearts).toBe(3);
 });
 it('restricts commands, shows register prefixes and restores Continue', () => {
@@ -165,12 +167,12 @@ it('lints Customs and replays every stage', () => {
   expect(lintStage(customs, customsLegend)).toEqual([]);
   for (const { stage, legend } of stages) expect(stageReplayIssue(sessionSolver({ sim, storyEngine, content, stage, legend }), stage, legend, { learnedCommands: stageCommands(stage), flags: {} }), stage.id).toBeNull();
 });
-// Par 14 (Codex's route) is the best known over the stage's set (allowedCommands: motions, finds, x, ., d, y, p, ", undo). Even a
+// Par 16 (Codex's route, with the second nets) is the best known over the stage's set (allowedCommands: motions, finds, x, ., d, y, p, ", undo). Even a
 // search under par capped at 20,000 states runs out of a 6 GB heap: the registers multiply the states (2026-11-30).
-it('the teaching route (jl, 4kl, as the hints walk it) still clears, in 16 turns with every heart', () => {
-  // Codex found the par route: counted word motions (2w, 8b) cross rows and save two turns.
-  const played = route(start(), 'jl"bywh4klyw3wdbf["0p8h2jf["0p"bp<CR>');
-  expect(played.world.turn).toBe(16);
+it('the teaching route (jl, 4kl, as the hints walk it) still clears, in 18 turns with every heart', () => {
+  // Codex found the par route: counted word motions (2w, 10b) cross rows and save two turns.
+  const played = route(start(), 'jl"bywh4klyw3wdbf["0p8h2jbdbf["0p"bp<CR>');
+  expect(played.world.turn).toBe(18);
   expect(played.world.hearts).toBe(3);
   expect(dismiss(played).story.clearedStages).toContain('customs');
 });

@@ -19,6 +19,8 @@ interface ObjectiveHudProps {
   readonly positioned?: boolean;
   /** The player has used these keys before: ask for them instead of naming them. */
   readonly fromMemory?: boolean;
+  /** With `fromMemory`: the place is the player's to find as well. */
+  readonly ownMove?: boolean;
   /** What the whole journey is for, and how far off it is. */
   readonly trail?: string;
 }
@@ -29,7 +31,7 @@ function plainText(objective: string): string {
 }
 
 /** Three things over the field: hearts, the pinned note with what to do now, and the stage's own gauge if it has one. */
-export function ObjectiveHud({ objectives, hearts, maxHearts, guide, positioned, fromMemory, trail, title, gauges, heartNote }: ObjectiveHudProps) {
+export function ObjectiveHud({ objectives, hearts, maxHearts, guide, positioned, fromMemory, ownMove, trail, title, gauges, heartNote }: ObjectiveHudProps) {
   // With no tile to stand on, a guide would only repeat the keycaps already in the objective.
   const named = !guide?.standAt && keyParts(objectives[0] ?? '').some(part => part.keycap);
   return (
@@ -51,7 +53,8 @@ export function ObjectiveHud({ objectives, hearts, maxHearts, guide, positioned,
             <ul className="frame-accessible">{objectives.slice(1).map(objective => <li key={objective}>{plainText(objective)}</li>)}</ul></>}
         </div>
         <div className="objective-hud__guide">
-      {guide && !named && <div className={`objective-guide${positioned ? ' objective-guide--ready' : ''}`}>
+      {guide && !named && fromMemory && ownMove && <div className="objective-guide">Your move, or <KeyFace name=":hint" /></div>}
+      {guide && !named && !(fromMemory && ownMove) && <div className={`objective-guide${positioned ? ' objective-guide--ready' : ''}`}>
         {positioned || !guide.standAt ? 'Press' : <>Stand on <svg aria-label="the marker" width="16" height="16" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor" strokeDasharray="2 2" /></svg> then</>}
         {fromMemory ? <>the key you know, or <KeyFace name=":hint" /></> : guide.keys.map((key, index) => <KeyFace key={index} name={key} />)}
       </div>}

@@ -41,6 +41,10 @@
         },
         {
           "speaker": "system",
+          "text": "Every lever has a false copy. The true x, y, z\nlie behind the stair, the false ones ahead."
+        },
+        {
+          "speaker": "system",
           "text": "You stand on the stair. Press `ma` to mark it.\nLater, `` `a `` brings you back."
         }
       ],

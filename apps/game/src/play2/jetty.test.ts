@@ -98,27 +98,25 @@ it('has no lint findings and every stage solution replays', () => {
 });
 
 const rows = (session: Session) => session.world.engine.lines.slice(2, 6);
-const CLEAR = ['=..............=', '=..............=', '=..............=', '=..........='];
+const CLEAR = ['=..............=', '=...........=', '=....,,....=', '=.......='];
+const TAUGHT = ['jdb', 'jb3db', 'jbdwwdw', 'jhdt.'] as const;
 /** Quest steps finish in order, each on its own flag. */
 const stepOf = (session: Session) => content.quests.find(quest => quest.id === 'port.jetty')!.steps
   .find(step => step.completeWhen.type !== 'flag' || !session.story.flags[step.completeWhen.flag])!.id;
 const guideOf = (session: Session) => stageGuide('port.jetty', stepOf(session), session.world) ?? guideFor('port.jetty', stepOf(session));
 const signOf = (session: Session) => signsFor(session.world, stepOf(session)).map(sign => [sign.line, sign.from, sign.to, sign.text]);
 
-it('teaches db, then the repeat, then the count, then sends the player to Ream', () => {
+it('asks for something else on every row: a word, a count, both ways round what stays, and one long cut', () => {
   expect(controller.init().queue[0]).toMatchObject({ dialogue: 'jetty.intro' });
-  let session = keys(start(), 'jdb');
-  expect(rows(session)[0]).toBe(CLEAR[0]);
-  expect(queued(session)).toEqual(['jetty.again']);
-  session = keys(dismiss(session), 'j.');
-  expect(rows(session)[1]).toBe(CLEAR[1]);
-  expect(queued(session)).toEqual([]);
-  session = keys(session, 'j.');
-  expect(queued(session)).toEqual(['jetty.count']);
-  session = keys(dismiss(session), 'j3db');
-  expect(rows(session)).toEqual(CLEAR);
-  expect(queued(session)).toEqual(['jetty.clear']);
-  session = keys(dismiss(session), '<CR>');
+  const said = ['jetty.again', 'jetty.count', 'jetty.last', 'jetty.clear'];
+  let session = start();
+  for (const [index, input] of TAUGHT.entries()) {
+    session = keys(session, input);
+    expect(rows(session)[index], input).toBe(CLEAR[index]);
+    expect(queued(session)).toEqual([said[index]]);
+    session = dismiss(session);
+  }
+  session = keys(session, 'j0<CR>');
   expect(queued(session)).toEqual(['jetty.ream-through']);
   expect(session.world.turn).toBe(jetty.parTurns);
   expect(session.world.hearts).toBe(3);
@@ -126,59 +124,48 @@ it('teaches db, then the repeat, then the count, then sends the player to Ream',
   expect(session.story.clearedStages).toContain('jetty');
   expect(session.world.stage).toBe('warehouse');
 });
-it('each db leaves the player above the plank just past the next pile', () => {
+it('the note and the labels follow the next row', () => {
   let session = start();
-  for (const input of ['db', '.', '.', '3db']) {
-    session = keys(session, 'j');
-    const { line, col } = session.world.engine.cursor;
-    expect(session.world.engine.lines[line]!.slice(col - 1, col + 1)).toMatch(/^[nc]\.$/);
-    session = dismiss(keys(session, input));
-  }
-});
-it('the note, the marked plank and the label follow the next pile', () => {
-  let session = start();
-  const steps = [['db', ['d', 'b'], [2, 14, 16, 'one word']], ['.', ['.'], [3, 11, 13, 'one word']], ['.', ['.'], [4, 8, 10, 'one word']],
-    ['3db', ['3', 'd', 'b'], [5, 1, 7, '3 words']]] as const;
-  for (const [input, expected, label] of steps) {
-    const guide = guideOf(session);
-    expect(guide?.keys).toEqual(expected);
-    expect(signOf(session)).toEqual([label]);
-    session = keys(session, 'j');
-    expect(guide?.standAt).toEqual([session.world.engine.cursor]);
-    session = dismiss(keys(session, input));
+  const steps = [['db', [[2, 14, 16, 'one word']]], ['3db', [[3, 6, 11, 'all of it']]],
+    ['dw', [[4, 5, 8, 'take'], [4, 9, 10, 'leave'], [4, 11, 13, 'take']]], ['dt.', [[5, 6, 15, 'all of it']]]] as const;
+  for (const [index, [expected, labels]] of steps.entries()) {
+    expect(guideOf(session)?.keys.join('')).toBe(expected);
+    expect(signOf(session)).toEqual(labels);
+    session = dismiss(keys(session, TAUGHT[index] ?? ''));
   }
   expect(guideOf(session)?.keys).toEqual(['<CR>']);
   expect(signOf(session)).toEqual([]);
 });
-it('one word at a time also clears the last row, for two moves more, and the note counts down', () => {
-  let session = dismiss(route(start(), 'jdbj.j.jdb'));
-  expect(rows(session)[3]).toBe('=nn,,..........=');
-  expect(guideOf(session)?.keys).toEqual(['2', 'd', 'b']);
-  session = dismiss(keys(session, '.'));
-  expect(guideOf(session)?.keys).toEqual(['.']);
-  session = dismiss(route(session, '.<CR>'));
-  expect(session.story.clearedStages).toContain('jetty');
+it('the rope of the third row has to stay: a count takes it too, and the note says u', () => {
+  const session = TAUGHT.slice(0, 2).reduce((current, input) => dismiss(keys(current, input)), start());
+  const taken = keys(session, 'jb3dw');
+  expect(rows(taken)[2]).toBe('=........=');
+  expect(taken.world.firedTriggers).not.toContain('jetty.row-3');
+  expect(guideOf(taken)?.keys).toEqual(['u']);
+});
+it('nets and rope carry the player, crates do not', () => {
+  const at = (char: string) => portLegend.tiles.find(tile => tile.char === char)?.walkable;
+  expect([at('n'), at(','), at('c')]).toEqual([true, true, false]);
 });
 it('the rows can go in any order, and no lesson speaks of a row that is already clear', () => {
   const seen: string[] = [];
-  // Walking back and forth this long, the blot would win: this is about the rows.
-  const fresh = start();
-  let session: Session = { ...fresh, world: { ...fresh.world, entities: fresh.world.entities.filter(entity => entity.id !== 'blot-jetty') } };
-  for (const input of [`4j$${'h'.repeat(10)}3db`, `${'l'.repeat(10)}kdb`, `${'l'.repeat(6)}k.`, `kk${'l'.repeat(6)}j.`]) {
-    session = keys(session, input);
+  let session = start();
+  for (const input of parseKeys('8wd3b7wdt.8bdb3wdwwdw')) {
+    session = controller.reduce(session, input);
     seen.push(...queued(session));
     session = dismiss(session);
   }
   expect(rows(session)).toEqual(CLEAR);
-  expect(seen).toEqual(['jetty.clear']);
+  // Two rows done and the one with the rope still to do: that lesson is about what comes next.
+  expect(seen).toEqual(['jetty.count', 'jetty.clear']);
 });
 it('Ream waits until the jetty is clear; Bitt repeats how, then sends the player on', () => {
   expect(queued(keys(start(), '<CR>'))).toEqual(['jetty.bitt-wait']);
-  const early = keys(start(), '5j$hhhhhhhhhhhhhhhh<CR>');
+  const early = keys(start(), '5j0<CR>');
   expect(queued(early)).toEqual(['jetty.ream-wait']);
   expect(dismiss(early).world.status).toBe('playing');
-  const done = dismiss(route(start(), 'jdbj.j.j3db'));
-  expect(queued(keys(done, `4k${'l'.repeat(16)}<CR>`))).toEqual(['jetty.bitt-done']);
+  const done = dismiss(route(start(), '8wd3b7wdt.8bdb3wdwwdw'));
+  expect(queued(keys(done, '3k10l<CR>'))).toEqual(['jetty.bitt-done']);
 });
 it.each(content.dialogues.filter(dialogue => dialogue.id.startsWith('jetty.')).map(dialogue => dialogue.id))('presents every line of %s in order', id => {
   const dialogue = content.dialogues.find(item => item.id === id)!;
@@ -197,9 +184,20 @@ it('the planks and the end post stay put when a row gets shorter', () => {
   expect(grid[1]).toEqual(['pier-post', 'boards', 'boards', 'boards', 'boards-bare', 'pier-post']);
   expect(grid[3]).toEqual(Array<string>(6).fill('port-water'));
 });
-// Par 8 is the least. Each of the four rows holds planks and posts that cannot be deleted, so no delete spans two rows:
-// four rows need four deletes. A delete leaves the player in its row and the start is in none of them, so reaching
-// the four takes four moves. Talking costs none.
-it('par is the counting bound: a move and a delete for each of the four rows', () => {
-  expect(jetty.parTurns).toBe(2 * CLEAR.length);
+// Par 15 is the taught way, not the least: counted words also cross rows (`8wd3b`), which nothing asks for.
+it('counting words across the rows takes fewer moves, though nothing asks for it', () => {
+  const session = dismiss(route(start(), '8wd3b7wdt.8bdb3wdwwdw2j0<CR>'));
+  expect(session.story.clearedStages).toContain('jetty');
+  expect(route(start(), jetty.solution.join('')).world.turn).toBe(jetty.parTurns);
+});
+
+it('the way back from a cut rope skips an undo that would land on a crate', () => {
+  let session = ['jdb', 'jbb', 'jdlk2l', '3db'].reduce(route, start());
+  expect(guideOf(session)?.keys).toEqual(['2', 'u']);
+  expect(route(session, 'u').world.engine.lines).toEqual(session.world.engine.lines);
+  for (let count = 0; guideOf(session)?.keys.at(-1) === 'u'; count += 1) {
+    if (count > 5) throw new Error('The note never leads back');
+    session = route(session, guideOf(session)!.keys.join(''));
+  }
+  expect(session.world.engine.lines[4]).toContain('nnnn,,nnn');
 });

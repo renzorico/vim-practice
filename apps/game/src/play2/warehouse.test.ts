@@ -109,7 +109,7 @@ it.each(orders)('sets stocked exactly on the third shelf: %s, %s, %s', (...order
   order.forEach((shelf, index) => {
     const rope = shelf === 'bottom';
     session = keys(move(dismiss(session), rope ? 5 : 1, 2), 'yw');
-    session = keys(move(session, shelf === 'top' ? 1 : shelf === 'middle' ? 3 : 5, 10), 'p');
+    session = keys(move(session, shelf === 'top' ? 1 : shelf === 'middle' ? 3 : 5, 10), shelf === 'middle' ? '2p' : 'p');
     still += queued(session).filter(id => id === 'warehouse.still').length;
     expect(session.story.flags['warehouse.stocked'] === true).toBe(index === 2);
     expect(session.world.flags['warehouse.stocked'] === true).toBe(index === 2);
@@ -121,12 +121,12 @@ it('Ream touches no walkable cell initially; the middle put connects his counter
   const adjacent = [{ line: 3, col: 13 }, { line: 5, col: 13 }, { line: 4, col: 12 }, { line: 4, col: 14 }];
   const walkable = (session: Session) => adjacent.filter(at => warehouseLegend.tiles.some(tile => tile.walkable && tile.char === session.world.engine.lines[at.line]?.[at.col]));
   expect(walkable(start())).toEqual([]);
-  const stocked = keys(move(keys(move(start(), 1, 2), 'yw'), 3, 10), 'p');
+  const stocked = keys(move(keys(move(start(), 1, 2), 'yw'), 3, 10), '2p');
   expect(walkable(stocked)).toEqual([{ line: 3, col: 13 }]);
   expect(queued(keys(move(dismiss(stocked), 3, 13), '<CR>'))).toEqual(['warehouse.ream-wait']);
 });
 it.each([false, true])('presents every Ream line exclusively when stocked=%s', stocked => {
-  let ready = dismiss(keys(move(keys(move(start(), 1, 2), 'yw'), 3, 10), 'p'));
+  let ready = dismiss(keys(move(keys(move(start(), 1, 2), 'yw'), 3, 10), '2p'));
   if (stocked) ready = dismiss(route(start(), warehouse.solution.slice(0, -1).join('')));
   let session = keys(move(ready, 3, 13), '<CR>');
   const id = stocked ? 'warehouse.ream-through' : 'warehouse.ream-wait';
@@ -189,7 +189,7 @@ it('old commands cannot stock shelves, and r is switched off here', () => {
 // word motions across rows, so this is no bound; a full search is out of reach.
 it('the teaching route (2j between shelves, as the hints walk it) still clears, in 15 turns with every heart', () => {
   // Codex found the par route: counted word motions (10b, 9w, 12w) cross rows and save three turns.
-  const played = route(start(), 'b2klywf[p4h2jp4h2j3bywf[p<CR>');
+  const played = route(start(), 'b2klywf[p4h2j2p8h2j3bywf[p<CR>');
   expect(played.world.turn).toBe(15);
   expect(played.world.hearts).toBe(3);
   expect(dismiss(played).story.clearedStages).toContain('warehouse');
@@ -202,5 +202,5 @@ it('a yank cannot carry the cursor through a wall: y11b bumps like 11b (Codex, 2
     expect(after.world.engine.cursor, input).toEqual(begin.world.engine.cursor);
     expect(after.lastEvents.some(event => event.type === 'bump'), input).toBe(true);
   }
-  expect(dismiss(route(start(), 'y11bywf[p9wp12w3bywf[p<CR>')).world.status).toBe('playing');
+  expect(dismiss(route(start(), 'y11bywf[p9w2p12w3bywf[p<CR>')).world.status).toBe('playing');
 });

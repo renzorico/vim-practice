@@ -383,6 +383,7 @@ button:focus-visible { outline: 2px solid var(--you); outline-offset: 4px; }
 .step-rulers span[data-here='true']::before { content: ''; width: 8px; height: 8px; background: var(--tab-gold); box-shadow: 0 0 0 2px var(--ink); }
 /* The key that would land here, on the foot of its tile: the arrow is over its head. */
 .field-key { position: absolute; left: 0; top: 0; margin: 0; background: var(--tab-gold); font-size: calc(14px * var(--label-scale, 1)); }
+.field-reach { position: absolute; left: 0; top: -9px; height: 9px; box-sizing: border-box; border: 3px solid var(--night-text); border-top: 0; filter: drop-shadow(0 2px 0 var(--night-deep)) drop-shadow(0 -1px 0 var(--night-deep)); }
 .field-label--prompt kbd { margin: 0; font-size: calc(14px * var(--label-scale, 1)); }
 .field-label svg { width: calc(16px * var(--label-scale, 1)); height: auto; fill: currentColor; }
 .field-label[data-done='true'] { color: var(--moss-light); background: var(--night-deep); }

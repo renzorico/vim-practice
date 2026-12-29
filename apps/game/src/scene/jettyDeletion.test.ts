@@ -9,8 +9,8 @@ const sim = createWorldSim(createEngine());
 const options = { learnedCommands: PORT_COMMANDS, flags: {} };
 it.each([
   { keys: 'jdb', line: 2, col: 14, junk: 'nnn' },
-  { keys: 'jdbj.', line: 3, col: 11, junk: 'ccc' },
-  { keys: 'jdbj.j.j3db', line: 5, col: 1, junk: 'nn,,ccc' },
+  { keys: 'jdbjb3db', line: 3, col: 6, junk: 'ccc,nn' },
+  { keys: 'jdbjb3dbjbdw', line: 4, col: 5, junk: 'nnnn' },
   { keys: 'db', line: 0, col: 0, junk: null },
   { keys: 'j', line: 0, col: 0, junk: null },
 ])('uses exact engine edits for $keys', ({ keys, line, col, junk }) => {
@@ -21,7 +21,7 @@ it.each([
 });
 
 it.each([
-  ['jdaw', 'ddddd '], ['jdiw', 'ddddd'], ['jdawj.', 'dddd '], ['jdawu', null], ['jdawu<C-r>', null],
+  ['jdaw', 'ddddd '], ['jdiw', 'ddddd'], ['jdawj2bdiwjw2daw', 'ddd dddd '], ['jdawu', null], ['jdawu<C-r>', null],
 ] as const)('reads a shelf dust edit and its real spaces for %s', async (keys, junk) => {
   const { stacks, stacksLegend } = await import('../play2/content.js');
   const { STACKS_COMMANDS } = await import('../play2/session.js');
@@ -31,7 +31,7 @@ it.each([
 
 
 it.each(['u', 'u<C-r>'])('blocks %s when the Vim undo cursor would land on crates', (keys) => {
-  const deleted = playKeys(sim, jetty, portLegend, options, parseKeys('jdbj.'));
+  const deleted = playKeys(sim, jetty, portLegend, options, parseKeys('jdbjb3db'));
   let state = deleted.state;
   const events = [...deleted.events];
   for (const key of parseKeys(keys)) {
@@ -39,17 +39,17 @@ it.each(['u', 'u<C-r>'])('blocks %s when the Vim undo cursor would land on crate
     events.push(...result.events);
     state = result.state;
   }
-  // Backward-delete undo now returns to the deleted range start (crate column 11),
+  // Backward-delete undo now returns to the deleted range start (crate column 6),
   // rather than the original cursor on ground. The field rejects that landing.
-  expect(events).toContainEqual({ type: 'bump', reason: 'wall', at: { line: 3, col: 11 } });
+  expect(events).toContainEqual({ type: 'bump', reason: 'wall', at: { line: 3, col: 6 } });
   expect(state.engine).toEqual(deleted.state.engine);
   expect(state.turn).toBe(deleted.state.turn);
-  expect(jettyDeletion(state, events)).toEqual({ line: 3, col: 11, junk: 'ccc' });
+  expect(jettyDeletion(state, events)).toEqual({ line: 3, col: 6, junk: 'ccc,nn' });
 });
 
 it.each([
-  ['3Gda[', `[${'k'.repeat(12)}]`], ['5Gda{', `{${'k'.repeat(12)}}`], ['7G0ldit', 'w'.repeat(12)],
-  ['9Gdi[', 'k'.repeat(12)], ['11Gdi{', 'k'.repeat(12)], ['13G0ldat', `<w>${'w'.repeat(12)}</w>`],
+  ['3Gda[', `[${'k'.repeat(12)}]`], ['5Gdi[', 'kkk{kkkk}kkk'], ['7G0ldit', 'w'.repeat(12)],
+  ['9Gdi{', 'kkkk'], ['11Gda{', `{${'k'.repeat(12)}}`], ['13G2ldat', '<w>wwww</w>'],
 ] as const)('splashes every Notary deletion, the whole tag pair included: %s', async (keys, junk) => {
   const { notary, notaryLegend } = await import('../play2/content.js');
   const { NOTARY_COMMANDS } = await import('../play2/session.js');

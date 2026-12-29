@@ -8,10 +8,10 @@
     "##############",
     "|............|",
     "|......(ccc).|",
-    "|....(ccccc).|",
     "|..((ccc)cc).|",
-    "|(((ccc)c)c).|",
-    "|(ccccc).....|",
+    "|.(cc)(cccc).|",
+    "|((ccc)cc)...|",
+    "|(cc(ccc)c)..|",
     "##.###########"
   ],
   "legend": "reading",
@@ -137,7 +137,7 @@
       "behaviour": {
         "type": "chase"
       },
-      "every": 2,
+      "every": 4,
       "damage": 1,
       "solid": false
     }
@@ -164,35 +164,35 @@
       "once": true,
       "on": "text",
       "anchor": "chain-2",
-      "text": ".....|"
+      "text": "...|"
     },
     {
       "id": "reading.chain-3",
       "once": true,
       "on": "text",
       "anchor": "chain-3",
-      "text": "...|"
+      "text": ".().|"
     },
     {
       "id": "reading.chain-4",
       "once": true,
       "on": "text",
       "anchor": "chain-4",
-      "text": ".|"
+      "text": "()...|"
     },
     {
       "id": "reading.own",
       "once": true,
       "on": "text",
       "anchor": "chain-5",
-      "text": "().....|"
+      "text": "(cc()c)..|"
     },
     {
       "id": "reading.own-taken",
       "once": false,
       "on": "text",
       "anchor": "chain-5",
-      "text": ".....|"
+      "text": "(ccc)..|"
     }
   ],
   "scripts": [],
@@ -204,34 +204,46 @@
   ],
   "teaches": [],
   "requires": [],
-  "parTurns": 12,
+  "parTurns": 15,
   "solution": [
     "j",
     "d",
     "a",
     "(",
     "j",
-    ".",
-    "j",
-    ".",
-    ".",
-    "j",
     "2",
-    "h",
     "d",
     "a",
     "(",
     "j",
+    "b",
+    "d",
+    "a",
+    "(",
     "d",
     "i",
     "(",
+    "j",
+    "2",
+    "h",
+    "d",
+    "i",
+    "(",
+    "j",
+    "3",
+    "l",
+    "d",
+    "i",
+    "(",
+    "3",
+    "h",
     "<CR>"
   ],
   "hints": [
     "A block is a ( , its ) and all between them. Stand anywhere in it and press `da(`: the whole block goes.",
-    "`.` repeats your last change: after the first `da(`, step down with `j` and press `.`.",
-    "A block inside a block: `da(` takes the pair you stand in, and `.` then takes the one around it. On the triple chain, stand on its first ( : that is the outer pair, so one `da(` takes all of it.",
-    "Folio's chain must keep its brackets: `di(` deletes only what is inside. Took them too? `u` undoes it."
+    "A block inside a block: `da(` takes the pair you stand in, and `.` then takes the one around it. On the first ( you stand in the outer pair, so one `da(` takes all of it.",
+    "`di(` deletes only what is inside and leaves the brackets. Stand on the outer ( to empty the outer pair.",
+    "Folio's chain: stand in the inner pair and press `di(`. Took the brackets too? `u` undoes it."
   ],
   "allowedCommands": [
     "h",
